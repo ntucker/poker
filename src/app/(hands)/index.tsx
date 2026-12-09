@@ -34,6 +34,7 @@ export default function Lookup() {
   const { data } = useDLE(getSettings);
   const players = data?.players ?? DEFAULT_PLAYERS;
   const hand = pickedHand(pick);
+  const pair = hand !== undefined && hand.high === hand.low;
   const set = (next: Pick) => router.setParams({ hand: formatPick(next) || undefined });
 
   return (
@@ -47,9 +48,7 @@ export default function Lookup() {
             style={styles.later}
             pressStyle={styles.laterButton}
           >
-            <Text role="label" style={{ color: brand('accent') }}>
-              When do I play this?
-            </Text>
+            <Text style={[styles.laterText, { color: brand('accent') }]}>When do I play this?</Text>
           </ComingSoon>
         </VerdictPanel>
       )}
@@ -77,8 +76,9 @@ export default function Lookup() {
           { value: 'suited', label: 'Same suit' },
           { value: 'offsuit', label: 'Different suits' },
         ]}
-        value={pick.suited ? 'suited' : 'offsuit'}
-        disabled={pick.ranks.length === 2 && pick.ranks[0] === pick.ranks[1]}
+        // A pair is always two suits, so it shows that, fixed.
+        value={pair || !pick.suited ? 'offsuit' : 'suited'}
+        disabled={pair}
         onChange={(value) => set({ ...pick, suited: value === 'suited' })}
       />
     </>
@@ -109,6 +109,7 @@ function RankKey({ rank, picked, onPress }: { rank: Rank; picked: boolean; onPre
 
 const styles = StyleSheet.create({
   later: { alignSelf: 'flex-start' },
+  laterText: { fontWeight: '600' },
   laterButton: { minHeight: 44, justifyContent: 'center', opacity: 0.6 },
   section: { fontWeight: '600', letterSpacing: 1, textTransform: 'uppercase' },
   pad: { gap: 6 },
