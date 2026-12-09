@@ -11,6 +11,7 @@ target="$2"
 [ -z "$src" ] || src="$(cd "$src" && pwd)"
 auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
 url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+built="$(git rev-parse HEAD)" # the commit checked out and exported
 work="$(mktemp -d)"
 cd "$work"
 
@@ -37,7 +38,7 @@ for attempt in 1 2 3 4 5; do
 
   git add -A
   git diff --cached --quiet && { echo "gh-pages already up to date"; exit 0; }
-  git commit -q -m "Publish ${target:-site} from $GITHUB_SHA"
+  git commit -q -m "Publish ${target:-site} from $built"
   if git -c http.extraheader="$auth" push -q "$url" gh-pages; then
     echo "Published ${target:-the site} to gh-pages"
     exit 0
