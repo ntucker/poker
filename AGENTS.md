@@ -1,0 +1,60 @@
+Read `GOALS.md` first: what Outs is for, who uses it, and which changes need a check on a phone.
+
+Outs is an Expo app (Expo Router, TypeScript) for web and Android, built mobile-first. The web
+build is a static export on GitHub Pages; there is no server.
+
+## Checks
+
+Run all of these before calling any task done. CI runs the same ones.
+
+```sh
+yarn check                       # format:check, lint, typecheck, unit tests
+yarn export:web && yarn test:layout   # the exported site at phone and desktop sizes, dark and light
+```
+
+`yarn format` fixes formatting. The layout check opens every exported page in Chromium and fails
+when a page is wider than the screen, or text runs off it, is clipped or overlaps other text. Where
+Playwright's own browser can't be downloaded, point it at a local Chromium with
+`PLAYWRIGHT_CHROMIUM_PATH`.
+
+## Choices to keep
+
+- Expo changes with every SDK: before using an Expo or React Native API, read the docs for the
+  installed major (`https://docs.expo.dev/versions/v<major>.0.0/`, major from `expo` in
+  `package.json`), or the package's types when the docs can't be reached.
+- Add packages with `npx expo install`, which picks versions that match the SDK
+  (`EXPO_OFFLINE=1` when Expo's servers can't be reached). Prefer Expo's own modules; use no code
+  or library that web or Android lacks. Yarn's release age gate stays on: when a version is
+  quarantined, take the newest one that isn't.
+- `android/` and `ios/` are generated and never committed: native behavior goes in
+  `app.config.ts` and config plugins.
+- Routes live in `src/app/`; everything else goes outside it. The router runs every navigation
+  in a transition; `src/navigation/transitions.ts` sets that before the router loads, so keep it
+  the first import in `index.ts`.
+- The first render is pre-rendered: it reads no window size, color scheme, search params or
+  suspended data. Read those after hydration, as `src/theme/useScheme.ts` does.
+- The export builds only paths known at build time. A page for anything the user types or makes
+  (a hand, a board) takes it as a search param, read after the first render.
+- A library that needs the DOM (a chart, a board) runs in an Expo DOM component, so Android keeps
+  the feature.
+- State: Reactive Data Client, on-device work included (`@data-client/endpoint` wraps local async
+  work); no other state library. Read the matching `data-client-*` skill before writing, changing
+  or debugging code that loads or changes data. After adding, removing or upgrading
+  `@data-client/*` packages, run `yarn data-client-skills` and commit the skill links.
+- UI: Silk (`@reactive/silk-native`), from tarballs in `vendor/` until it is on npm; rebuild them
+  with `scripts/vendor-silk.sh`. Use Silk's components and theme tokens rather than hand-styled
+  views. The themes live in `src/theme/theme.ts`, built from the brand palette.
+- Colors: written in OKLCH, only in `src/brand/palette.ts`; everything else names a brand color
+  or a Silk token. `brandColor()` turns one into the sRGB string React Native draws.
+- The logo and icons are drawn from `src/brand/mark.ts`. Change the mark or palette, then run
+  `yarn icons`; never edit the PNGs in `assets/` by hand.
+- UI rules: explanations live in tooltips (a tap on a phone), not text blocks; a control that does
+  nothing right now is shown disabled; icons over text labels; each area of a screen has one way
+  to change what it shows; motion is springs, and gestures run on the UI thread.
+- Browser storage is shared with every site on the GitHub Pages origin: name every saved key with
+  `storageKey()` from `src/storage/key.ts`, which adds the app's prefix and a PR preview's own.
+- Tests sit beside the code and import `describe`, `it` and `expect` from `@jest/globals`.
+
+## Multi-agent projects
+
+Agents working through a Claude project also follow `PROJECTS.md`.

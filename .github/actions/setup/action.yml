@@ -1,0 +1,14 @@
+name: Set up
+description: Node, Yarn through Corepack, and the project's packages.
+runs:
+  using: composite
+  steps:
+    # Before setup-node, so its Yarn cache step finds Yarn 4.
+    - run: corepack enable
+      shell: bash
+    - uses: actions/setup-node@v5
+      with:
+        node-version: 22
+        cache: yarn
+    - run: yarn install --immutable
+      shell: bash
