@@ -19,7 +19,17 @@ jobs:
     name: apk
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      # actions/checkout can't fetch a repository with SHA-256 object names.
+      - &checkout
+        name: Check out
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" \
+            fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+        env:
+          TOKEN: ${{ github.token }}
       - uses: ./.github/actions/setup
       - uses: actions/setup-java@v5
         with:
