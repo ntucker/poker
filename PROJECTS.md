@@ -25,7 +25,7 @@ project on this repo. Plain agent sessions follow `AGENTS.md` alone.
   `commit` is that branch's head).
 
 - Waits for the person, besides the paths [Autoland](.agents/projects/autoland.md) lists: `.github/`,
-  `package.json` scripts, `playwright.config.ts`, `e2e/`, and `vendor/`.
+  `scripts/publish-pages.sh`, `package.json` scripts, `playwright.config.ts`, `e2e/`, and `vendor/`.
 
 ## Roles and models
 
