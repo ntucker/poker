@@ -33,8 +33,9 @@ jobs:
           git checkout -q FETCH_HEAD
         env:
           TOKEN: ${{ github.token }}
-          # A closed pull request's merge commit may be gone; its base has the scripts.
-          SHA: ${{ github.event.action == 'closed' && github.event.pull_request.base.sha || github.sha }}
+          # A preview builds the PR's head, the commit its comment names; a closed
+          # PR's cleanup only needs the scripts, from its base branch.
+          SHA: ${{ github.event.action == 'closed' && github.event.pull_request.base.ref || github.event.pull_request.head.sha || github.sha }}
       - uses: ./.github/actions/setup
       - run: yarn export:web
         env:
