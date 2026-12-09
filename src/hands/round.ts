@@ -1,5 +1,6 @@
 import { dealTwo, handOfCards, type Card } from './cards';
 import { kindOf } from './categorize';
+import type { PlayerCount } from '../players/players';
 import type { Tier } from './tiers';
 
 /** Hands in one practice round. */
@@ -10,6 +11,8 @@ export interface Answered {
   readonly cards: readonly [Card, Card];
   readonly guess: Tier;
   readonly answer: Tier;
+  /** The table size it was graded for, so changing it later can't contradict the grade. */
+  readonly players: PlayerCount;
 }
 
 /** A practice round: the hand on the table, the one just answered, and the score so far. */
@@ -31,14 +34,20 @@ export function isOver(round: Round): boolean {
 }
 
 /** The round after answering the hand on the table; the next hand is dealt at once. */
-export function answer(round: Round, guess: Tier, correct: Tier, random?: () => number): Round {
+export function answer(
+  round: Round,
+  guess: Tier,
+  correct: Tier,
+  players: PlayerCount,
+  random?: () => number,
+): Round {
   const right = guess === correct;
   return {
     cards: dealTwo(random),
     played: round.played + 1,
     right: round.right + (right ? 1 : 0),
     streak: right ? round.streak + 1 : 0,
-    last: { cards: round.cards, guess, answer: correct },
+    last: { cards: round.cards, guess, answer: correct, players },
   };
 }
 

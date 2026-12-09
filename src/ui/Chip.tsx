@@ -8,7 +8,8 @@ import { useBrand, type BrandName } from '../theme/useBrand';
 /** A tier's chip, or the accent chip that marks a choice. */
 export type ChipColor = 'play' | 'mid' | 'junk' | 'accent';
 
-const FACE: Record<ChipColor, readonly [BrandName, BrandName]> = {
+/** Each chip's face colour and the ink printed on it. */
+export const CHIP_COLORS: Record<ChipColor, readonly [face: BrandName, ink: BrandName]> = {
   play: ['chipPlay', 'inkOnPlay'],
   mid: ['chipMid', 'inkOnMid'],
   junk: ['chipJunk', 'inkOnJunk'],
@@ -33,7 +34,7 @@ export interface ChipProps {
  */
 export function Chip({ color, size, label, style }: ChipProps) {
   const brand = useBrand();
-  const [face, ink] = FACE[color];
+  const [face, ink] = CHIP_COLORS[color];
   const r = size / 2;
   // The rim is the outer tenth of the radius; the spots are dashes along its middle.
   const rim = r * 0.2;

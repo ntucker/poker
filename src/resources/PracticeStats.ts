@@ -39,10 +39,15 @@ const SAVED = 'practice-hands';
 const EMPTY: StatsData = { id: 'hands', answered: 0, correct: 0, bestStreak: 0, kinds: {} };
 
 function stored(): StatsData {
-  const saved = loadSaved(SAVED);
-  return saved && typeof saved === 'object'
-    ? { ...EMPTY, ...(saved as object), id: 'hands' }
-    : EMPTY;
+  const saved = loadSaved(SAVED) as Partial<StatsData> | undefined;
+  const count = (n: unknown) => (typeof n === 'number' && n >= 0 ? n : 0);
+  return {
+    id: 'hands',
+    answered: count(saved?.answered),
+    correct: count(saved?.correct),
+    bestStreak: count(saved?.bestStreak),
+    kinds: saved?.kinds && typeof saved.kinds === 'object' ? saved.kinds : {},
+  };
 }
 
 export interface Answer {

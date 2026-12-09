@@ -22,12 +22,15 @@ import { Felt } from '../../ui/Felt';
  * next hand comes at once with the last one explained below it.
  */
 export default function Practice() {
-  const brand = useBrand();
+  // The deal is random, so the pre-rendered page shows an empty table.
+  return useHydrated() ? <Dealt /> : <Table round={undefined} onPick={undefined} />;
+}
+
+/** A round in play, dealt on the device. */
+function Dealt() {
   const ctrl = useController();
-  const hydrated = useHydrated();
   const { data } = useDLE(getSettings);
   const players = data?.players ?? DEFAULT_PLAYERS;
-  // The deal is random, so the pre-rendered page shows empty card slots.
   const [round, setRound] = useState(() => newRound());
 
   if (isOver(round)) {
@@ -36,7 +39,7 @@ export default function Practice() {
 
   const pick = (guess: Tier) => {
     const correct = categorize(handOfCards(...round.cards), players).tier;
-    const next = answer(round, guess, correct);
+    const next = answer(round, guess, correct, players);
     setRound(next);
     void ctrl.fetch(recordAnswer, {
       kind: kindOnTable(round),
@@ -45,18 +48,31 @@ export default function Practice() {
     });
   };
 
+  // Graded at the saved table size, so answers wait until it is read.
+  return <Table round={round} onPick={data ? pick : undefined} />;
+}
+
+interface TableProps {
+  /** The round, or nothing before the deal. */
+  readonly round: Round | undefined;
+  /** Takes an answer; leave out while answers can't be taken. */
+  readonly onPick: ((guess: Tier) => void) | undefined;
+}
+
+function Table({ round, onPick }: TableProps) {
+  const brand = useBrand();
   return (
     <>
       <View style={styles.status}>
         <Text role="bodySm" style={{ color: brand('muted') }}>
-          Hand {round.played + 1} of {ROUND_LENGTH}
+          Hand {(round?.played ?? 0) + 1} of {ROUND_LENGTH}
         </Text>
         <Text role="bodySm" style={{ color: brand('muted') }}>
-          {round.streak > 0 ? `${round.streak} right in a row` : ' '}
+          {round?.streak ? `${round.streak} right in a row` : ' '}
         </Text>
       </View>
-      <Progress value={round.played} max={ROUND_LENGTH} aria-label="Round progress" />
-      <FannedCards cards={hydrated ? round.cards : [undefined, undefined]} />
+      <Progress value={round?.played ?? 0} max={ROUND_LENGTH} aria-label="Round progress" />
+      <FannedCards cards={round?.cards ?? [undefined, undefined]} />
       <Text role="headingSm" style={[styles.ask, { color: brand('text') }]}>
         Play, Mid or Junk?
       </Text>
@@ -66,20 +82,21 @@ export default function Practice() {
             key={tier}
             role="button"
             aria-label={TIER_LABEL[tier]}
-            disabled={!hydrated}
-            onPress={() => pick(tier)}
+            disabled={!onPick}
+            onPress={() => onPick?.(tier)}
             style={styles.answer}
           >
             <TierChip tier={tier} size={92} />
           </Pressable>
         ))}
       </View>
-      {round.last && <LastHand last={round.last} players={players} />}
+      {round?.last && <LastHand last={round.last} />}
     </>
   );
 }
 
-function LastHand({ last, players }: { last: NonNullable<Round['last']>; players: PlayerCount }) {
+function LastHand({ last }: { last: NonNullable<Round['last']> }) {
+  const { players } = last;
   const verdict = categorize(handOfCards(...last.cards), players);
   const right = last.guess === last.answer;
   return (
@@ -105,7 +122,7 @@ function RoundOver({ round, players, onAgain }: RoundOverProps) {
   const missed = stats?.mostMissed.slice(0, 3) ?? [];
   return (
     <>
-      {round.last && <LastHand last={round.last} players={players} />}
+      {round.last && <LastHand last={round.last} />}
       <Felt>
         <Text role="heading" style={{ color: brand('text') }}>
           {round.right} of {ROUND_LENGTH} right

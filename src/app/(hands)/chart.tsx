@@ -6,21 +6,16 @@ import { StyleSheet, View } from 'react-native';
 import { CHART, handName, type Hand } from '../../hands/cards';
 import { categorize } from '../../hands/categorize';
 import { parsePick, pickCards, pickedHand } from '../../hands/pick';
-import { TIERS, type Tier } from '../../hands/tiers';
+import { TIERS } from '../../hands/tiers';
 import { FannedCards } from '../../hands/ui/FannedCards';
 import { TIER_LABEL, TierChip } from '../../hands/ui/TierChip';
 import { VerdictPanel } from '../../hands/ui/VerdictPanel';
 import { DEFAULT_PLAYERS, type PlayerCount } from '../../players/players';
 import { getSettings } from '../../resources/Settings';
-import { useBrand, type BrandName } from '../../theme/useBrand';
+import { useBrand } from '../../theme/useBrand';
+import { CHIP_COLORS } from '../../ui/Chip';
 import { useHydrated } from '../../theme/useHydrated';
 import { InfoIcon } from '../../ui/icons';
-
-const CELL: Record<Tier, readonly [BrandName, BrandName]> = {
-  play: ['chipPlay', 'inkOnPlay'],
-  mid: ['chipMid', 'inkOnMid'],
-  junk: ['chipJunk', 'inkOnJunk'],
-};
 
 /** Chart: all 169 starting hands coloured by tier; tap one to see why. */
 export default function Chart() {
@@ -93,7 +88,7 @@ interface CellProps {
 function Cell({ hand, players, chosen, onPress }: CellProps) {
   const brand = useBrand();
   const { tier } = categorize(hand, players);
-  const [fill, ink] = CELL[tier];
+  const [fill, ink] = CHIP_COLORS[tier];
   const name = handName(hand);
   return (
     <Pressable

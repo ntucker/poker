@@ -18,7 +18,14 @@ export function loadSaved(name: string): unknown {
   }
 }
 
-/** Save a JSON value on the device under `name`. */
+/**
+ * Save a JSON value on the device under `name`. A failed save (storage full
+ * or blocked) keeps the app working: the value lasts until the app closes.
+ */
 export function save(name: string, value: unknown): void {
-  globalThis.localStorage.setItem(storageKey(name), JSON.stringify(value));
+  try {
+    globalThis.localStorage.setItem(storageKey(name), JSON.stringify(value));
+  } catch {
+    // Nothing to do: the store already shows the value.
+  }
 }
