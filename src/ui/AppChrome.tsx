@@ -53,16 +53,30 @@ function BottomNav() {
           Hands
         </Text>
       </View>
-      <SoonTab label="Pre-flop" icon={<PreflopIcon color={brand('muted')} />} />
-      <SoonTab label="Outs" icon={<OutsIcon color={brand('muted')} />} />
+      <SoonTab
+        label="Pre-flop"
+        feature="the pre-flop advisor"
+        icon={<PreflopIcon color={brand('muted')} />}
+      />
+      <SoonTab
+        label="Outs"
+        feature="the outs and odds tool"
+        icon={<OutsIcon color={brand('muted')} />}
+      />
     </View>
   );
 }
 
-function SoonTab({ label, icon }: { label: string; icon: ReactNode }) {
+function SoonTab({ label, feature, icon }: { label: string; feature: string; icon: ReactNode }) {
   const brand = useBrand();
   return (
-    <ComingSoon label={label} role="tab" style={styles.navItemBox} pressStyle={styles.navItem}>
+    <ComingSoon
+      label={label}
+      feature={feature}
+      role="tab"
+      style={styles.navItemBox}
+      pressStyle={styles.navItem}
+    >
       <View style={styles.soon}>
         {icon}
         <Text role="caption" style={[styles.navLabel, { color: brand('muted') }]}>

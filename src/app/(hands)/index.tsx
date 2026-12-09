@@ -42,7 +42,8 @@ export default function Lookup() {
       {hand && (
         <VerdictPanel verdict={categorize(hand, players)} players={players}>
           <ComingSoon
-            label="the pre-flop advisor"
+            label="When do I play this?"
+            feature="the pre-flop advisor"
             style={styles.later}
             pressStyle={styles.laterButton}
           >

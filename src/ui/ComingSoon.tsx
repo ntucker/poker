@@ -3,8 +3,10 @@ import type { ReactNode } from 'react';
 import type { ViewStyle } from 'react-native';
 
 export interface ComingSoonProps {
-  /** What it will be, for screen readers and the tooltip. */
+  /** The control's name, as it reads on screen. */
   readonly label: string;
+  /** What is coming, for the tooltip: "the pre-flop advisor". */
+  readonly feature: string;
   readonly role?: 'button' | 'tab';
   readonly side?: 'top' | 'bottom';
   /** The box the tooltip opens from. */
@@ -17,6 +19,7 @@ export interface ComingSoonProps {
 /** A control for a tool that isn't built yet: shown disabled, a tap says so. */
 export function ComingSoon({
   label,
+  feature,
   role = 'button',
   side = 'top',
   style,
@@ -31,7 +34,7 @@ export function ComingSoon({
         </Pressable>
       </Tooltip.Trigger>
       <Tooltip.Content side={side} align="start">
-        Coming soon: {label}
+        Coming soon: {feature}
       </Tooltip.Content>
     </Tooltip.Root>
   );
