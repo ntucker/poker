@@ -2,6 +2,7 @@ import { Heading, Stack, Text } from '@reactive/silk-native';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { logoLayout } from '../brand/logo';
 import { Mark } from '../brand/Mark';
 import { useScheme } from '../theme/useScheme';
 
@@ -11,10 +12,10 @@ export default function Home() {
     <SafeAreaView style={styles.screen}>
       <View style={styles.center}>
         <Stack gap="6" align="center">
-          <Stack gap="4" align="center">
-            <Mark variant="logo" scheme={scheme} height={80} />
+          <Stack gap={logoLayout.gap} align="center">
+            <Mark variant="logo" scheme={scheme} height={logoLayout.markHeight} />
             <Heading level="1" size="xl">
-              outs
+              {logoLayout.wordmark}
             </Heading>
           </Stack>
           <Text role="body" tone="secondary" measure="prose" style={styles.purpose}>
