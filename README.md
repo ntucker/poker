@@ -1,4 +1,9 @@
-# Outs
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.png">
+    <img src="docs/brand/logo-light.png" alt="Outs" width="220">
+  </picture>
+</h1>
 
 A poker tutor: which starting hands to play before the flop, and the odds of hitting your draw
 after it. Mobile-first on the web, plus Android.
@@ -6,6 +11,31 @@ after it. Mobile-first on the web, plus Android.
 - Web: https://ntucker.github.io/poker/
 - Android: [download outs.apk](https://github.com/ntucker/poker/releases/download/android-latest/outs.apk),
   rebuilt from every merge to `main`. Allow installs from your browser when Android asks.
+
+## Look
+
+The logo is the "missing chip": poker chips seen edge-on in a row, then one empty slot, like a
+hand that is one card short of complete. The home-screen logo has four chips; the app icon keeps
+two, so it still reads at small sizes.
+
+<p align="center"><img src="assets/icon.png" alt="App icon: two chips and an empty slot" width="96"></p>
+
+The colors come from the owner's own chip set. Outs follows the phone's setting for dark or light
+mode:
+
+- **Dark**: black felt, with teal as the accent.
+- **Light**: cream, with mauve as the accent.
+
+Each chip color keeps its hue and chroma in both modes and changes only its lightness:
+
+<p align="center">
+  <img src="docs/brand/palette-dark.png" alt="Dark mode palette, in OKLCH" width="680">
+  <img src="docs/brand/palette-light.png" alt="Light mode palette, in OKLCH" width="680">
+</p>
+
+Colors are written in OKLCH, only in [`src/brand/palette.ts`](src/brand/palette.ts). The logo,
+the app icons and the images above are drawn from [`src/brand/mark.ts`](src/brand/mark.ts) and
+that palette: run `yarn icons` after changing either.
 
 ## Run it locally
 
