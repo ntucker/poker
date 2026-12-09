@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 
-import { Resvg } from '@resvg/resvg-js';
+import { Resvg, type ResvgRenderOptions } from '@resvg/resvg-js';
 
 import { logoLayout } from '../src/brand/logo';
 import { drawMark, type MarkShape } from '../src/brand/mark';
@@ -39,16 +39,16 @@ function canvas(
 
 // The weights the README images use. Files, not buffers: resvg-js ignores
 // fitTo when given fontBuffers.
-const require = createRequire(import.meta.url);
+const resolveFromRoot = createRequire(import.meta.url).resolve;
 const font = {
   fontFiles: ['400Regular/Inter_400Regular.ttf', '800ExtraBold/Inter_800ExtraBold.ttf'].map(
-    (file) => require.resolve(`@expo-google-fonts/inter/${file}`),
+    (file) => resolveFromRoot(`@expo-google-fonts/inter/${file}`),
   ),
   loadSystemFonts: false,
   defaultFontFamily: 'Inter',
 };
 
-type FitTo = { mode: 'width'; value: number } | { mode: 'zoom'; value: number };
+type FitTo = NonNullable<ResvgRenderOptions['fitTo']>;
 
 /** Renders `svg` to `path`, relative to the repository root. */
 function write(path: string, svg: string, fitTo: FitTo = { mode: 'width', value: SIZE }) {
@@ -105,11 +105,11 @@ function logo(scheme: Scheme) {
   const drawing = drawMark('logo', scheme);
   const scale = logoLayout.markHeight / drawing.height;
   const lineHeight = type.size * type.lineHeight;
-  const top = logoLayout.markHeight + gap;
+  const wordmarkTop = logoLayout.markHeight + gap;
   // Inter's baseline sits about 0.8 of a line down; close enough for an image.
-  const wordmark = `<text x="${LOGO_WIDTH / 2}" y="${top + lineHeight * 0.8}" text-anchor="middle" font-weight="${type.weight}" font-size="${type.size}" fill="${semantic.color.textPrimary}">${logoLayout.wordmark}</text>`;
+  const wordmark = `<text x="${LOGO_WIDTH / 2}" y="${wordmarkTop + lineHeight * 0.8}" text-anchor="middle" font-weight="${type.weight}" font-size="${type.size}" fill="${semantic.color.textPrimary}">${logoLayout.wordmark}</text>`;
   const markSvg = markToSvg(drawing, (LOGO_WIDTH - drawing.width * scale) / 2, 0, scale);
-  return svgDocument(LOGO_WIDTH, top + lineHeight, markSvg + wordmark);
+  return svgDocument(LOGO_WIDTH, wordmarkTop + lineHeight, markSvg + wordmark);
 }
 
 /**
@@ -119,8 +119,9 @@ function logo(scheme: Scheme) {
 function palette(scheme: Scheme) {
   const { color } = themes[scheme].semantic;
   const label = (name: BrandColor) => oklchLabel(scheme, name);
+  const value = (name: BrandColor) => brand[scheme][name].join(' ');
   const names = (Object.keys(brand[scheme]) as BrandColor[]).filter(
-    (name, i, all) => all.findIndex((other) => label(other) === label(name)) === i,
+    (name, i, all) => all.findIndex((other) => value(other) === value(name)) === i,
   );
   const cols = 3;
   const rows = Math.ceil(names.length / cols);
