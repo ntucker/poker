@@ -29,13 +29,13 @@ mode:
 Each chip color keeps its hue and chroma in both modes and changes only its lightness:
 
 <p align="center">
-  <img src="docs/brand/palette-dark.png" alt="Dark mode palette, in OKLCH" width="680">
-  <img src="docs/brand/palette-light.png" alt="Light mode palette, in OKLCH" width="680">
+  <img src="docs/brand/palette-dark.png" alt="Dark mode palette, in OKLCH" width="704">
+  <img src="docs/brand/palette-light.png" alt="Light mode palette, in OKLCH" width="704">
 </p>
 
 Colors are written in OKLCH, only in [`src/brand/palette.ts`](src/brand/palette.ts). The logo,
-the app icons and the images above are drawn from [`src/brand/mark.ts`](src/brand/mark.ts) and
-that palette: run `yarn icons` after changing either.
+the app icons and the images above are drawn from [`src/brand/`](src/brand/) and the theme in
+[`src/theme/theme.ts`](src/theme/theme.ts): run `yarn icons` after changing either.
 
 ## Run it locally
 

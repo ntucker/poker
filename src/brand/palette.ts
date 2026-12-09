@@ -52,7 +52,7 @@ export function brandColor(scheme: Scheme, name: BrandColor): string {
   return oklch(l, c, h);
 }
 
-/** A brand color in CSS OKLCH notation, for labels such as the README's palette image. */
+/** A brand color in CSS OKLCH notation, for labels. */
 export function oklchLabel(scheme: Scheme, name: BrandColor): string {
   const [l, c, h] = brand[scheme][name];
   return `oklch(${Math.round(l * 100)}% ${c.toFixed(2)} ${h})`;

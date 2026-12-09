@@ -45,7 +45,7 @@ with `PLAYWRIGHT_CHROMIUM_PATH`.
 - Colors: written in OKLCH, only in `src/brand/palette.ts`; everything else names a brand color
   or a Silk token. `brandColor()` turns one into the sRGB string React Native draws.
 - The logo and icons are drawn from `src/brand/mark.ts`. Change the mark or palette, then run
-  `yarn icons`; never edit the PNGs in `assets/` by hand.
+  `yarn icons`; never edit the PNGs in `assets/` or `docs/brand/` by hand.
 - UI rules: explanations live in tooltips (a tap on a phone), not text blocks; a control that does
   nothing right now is shown disabled; icons over text labels; each area of a screen has one way
   to change what it shows; motion is springs, and gestures run on the UI thread.
