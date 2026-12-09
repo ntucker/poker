@@ -8,4 +8,4 @@ export const logoLayout = {
   markHeight: 80,
   gap: '4',
   wordmark: 'outs',
-} as const satisfies { markHeight: number; gap: SpaceStep; wordmark: string };
+} as const satisfies { markHeight: number; gap: `${SpaceStep}`; wordmark: string };
