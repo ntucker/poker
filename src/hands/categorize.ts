@@ -7,9 +7,20 @@ export interface Verdict {
   readonly kind: HandKind;
 }
 
+/** Each of the 169 hands' kind, by name, worked out once. */
+const KIND_BY_HAND = new Map(
+  CHART.flat().map((hand) => [handName(hand), HAND_KINDS.find((kind) => kind.matches(hand))!]),
+);
+
+/** The strongest hand of each kind, by kind: what the kind means, as "A9o". */
+const EXAMPLE_BY_KIND = new Map<string, string>();
+for (const [name, kind] of KIND_BY_HAND) {
+  if (!EXAMPLE_BY_KIND.has(kind.id)) EXAMPLE_BY_KIND.set(kind.id, name);
+}
+
 /** The kind a starting hand belongs to; every hand has exactly one. */
 export function kindOf(hand: Hand): HandKind {
-  return HAND_KINDS.find((kind) => kind.matches(hand))!;
+  return KIND_BY_HAND.get(handName(hand))!;
 }
 
 /** Play, Mid or Junk for a starting hand at a table of this many players. */
@@ -18,8 +29,7 @@ export function categorize(hand: Hand, players: PlayerCount): Verdict {
   return { tier: kind.tier[bandOf(players)], kind };
 }
 
-/** A typical hand of a kind, its strongest, for showing what the kind means: "A9o". */
+/** A typical hand of a kind, its strongest: "A9o". */
 export function exampleOf(kindId: string): string | undefined {
-  const hand = CHART.flat().find((h) => kindOf(h).id === kindId);
-  return hand && handName(hand);
+  return EXAMPLE_BY_KIND.get(kindId);
 }

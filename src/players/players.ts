@@ -11,12 +11,6 @@ export const DEFAULT_PLAYERS: PlayerCount = 9;
  */
 export type Band = 'full' | 'short' | 'tiny';
 
-export const BAND_RANGE: Readonly<Record<Band, readonly [number, number]>> = {
-  full: [7, 9],
-  short: [4, 6],
-  tiny: [2, 3],
-};
-
 export function bandOf(players: PlayerCount): Band {
   if (players >= 7) return 'full';
   if (players >= 4) return 'short';

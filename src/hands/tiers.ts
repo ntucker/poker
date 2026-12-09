@@ -2,9 +2,8 @@ import { rankValue, type Hand } from './cards';
 import type { Band } from '../players/players';
 
 /** Play: raise. Mid: depends on the situation. Junk: fold. */
-export type Tier = 'play' | 'mid' | 'junk';
-
-export const TIERS: readonly Tier[] = ['play', 'mid', 'junk'];
+export const TIERS = ['play', 'mid', 'junk'] as const;
+export type Tier = (typeof TIERS)[number];
 
 /**
  * A kind of starting hand: the hands it covers, the tier it has at each table

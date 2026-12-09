@@ -96,6 +96,15 @@ export const accentOf = { dark: 'teal', light: 'mauve' } as const satisfies Reco
 
 /** A brand color as the sRGB string React Native draws, optionally see-through. */
 export function brandColor(scheme: Scheme, name: BrandColor, alpha?: number): string {
-  const [l, c, h] = brand[scheme][name];
-  return oklch(l, c, h, alpha);
+  const key = `${scheme} ${name} ${alpha}`;
+  let color = converted.get(key);
+  if (color === undefined) {
+    const [l, c, h] = brand[scheme][name];
+    color = oklch(l, c, h, alpha);
+    converted.set(key, color);
+  }
+  return color;
 }
+
+/** Colors already converted, since screens such as the chart ask for the same few hundreds of times. */
+const converted = new Map<string, string>();

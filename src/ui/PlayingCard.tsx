@@ -1,7 +1,7 @@
 import { Text } from '@reactive/silk-native';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 
-import type { Card, Suit } from '../hands/cards';
+import { rankText, type Card, type Suit } from '../hands/cards';
 import { useBrand } from '../theme/useBrand';
 
 /** Each suit's symbol, forced to text style so no phone draws it as an emoji. */
@@ -13,17 +13,16 @@ export const SUIT_GLYPH: Record<Suit, string> = {
 };
 
 const SUIT_NAME = { s: 'spades', h: 'hearts', d: 'diamonds', c: 'clubs' } as const;
-const RANK_NAME: Record<string, string> = {
+const FACE_NAME: Partial<Record<Card['rank'], string>> = {
   A: 'Ace',
   K: 'King',
   Q: 'Queen',
   J: 'Jack',
-  T: 'Ten',
 };
 
 /** How a screen reader says a card: "7 of spades", "King of hearts". */
 export function cardLabel(card: Card): string {
-  return `${RANK_NAME[card.rank] ?? card.rank} of ${SUIT_NAME[card.suit]}`;
+  return `${FACE_NAME[card.rank] ?? rankText(card.rank)} of ${SUIT_NAME[card.suit]}`;
 }
 
 export interface PlayingCardProps {
@@ -55,7 +54,7 @@ export function PlayingCard({ card, width, tilt = 0, style }: PlayingCardProps) 
     );
   }
   const ink = { color: brand(SUIT_NAME[card.suit]) };
-  const rank = card.rank === 'T' ? '10' : card.rank;
+  const rank = rankText(card.rank);
   const glyph = SUIT_GLYPH[card.suit];
   // Small cards, in a result panel, show rank over suit in the middle.
   const compact = width < 60;

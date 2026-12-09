@@ -1,9 +1,9 @@
 import { useDLE } from '@data-client/react';
-import { Pressable, Text, Tooltip } from '@reactive/silk-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Pressable, Text } from '@reactive/silk-native';
+import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { RANKS, type Rank } from '../../hands/cards';
+import { RANKS, rankText, type Rank } from '../../hands/cards';
 import { categorize } from '../../hands/categorize';
 import {
   formatPick,
@@ -15,11 +15,12 @@ import {
   type Pick,
 } from '../../hands/pick';
 import { FannedCards } from '../../hands/ui/FannedCards';
+import { useHandParam } from '../../hands/ui/useHandParam';
 import { VerdictPanel } from '../../hands/ui/VerdictPanel';
 import { DEFAULT_PLAYERS } from '../../players/players';
 import { getSettings } from '../../resources/Settings';
 import { useBrand } from '../../theme/useBrand';
-import { useHydrated } from '../../theme/useHydrated';
+import { ComingSoon } from '../../ui/ComingSoon';
 import { Segmented } from '../../ui/Segmented';
 
 /** The rank pad's two rows: A to 8, then 7 to 2. */
@@ -29,9 +30,7 @@ const PAD = [RANKS.slice(0, 7), RANKS.slice(7)];
 export default function Lookup() {
   const brand = useBrand();
   const router = useRouter();
-  const hydrated = useHydrated();
-  const params = useLocalSearchParams<{ hand?: string }>();
-  const pick = parsePick(hydrated ? params.hand : undefined);
+  const pick = parsePick(useHandParam());
   const { data } = useDLE(getSettings);
   const players = data?.players ?? DEFAULT_PLAYERS;
   const hand = pickedHand(pick);
@@ -42,18 +41,15 @@ export default function Lookup() {
       <FannedCards cards={pickCards(pick)} onRemove={(i) => set(withoutCard(pick, i))} />
       {hand && (
         <VerdictPanel verdict={categorize(hand, players)} players={players}>
-          <Tooltip.Root>
-            <Tooltip.Trigger style={styles.later}>
-              <Pressable disabled style={styles.laterButton}>
-                <Text role="label" style={{ color: brand('accent') }}>
-                  When do I play this?
-                </Text>
-              </Pressable>
-            </Tooltip.Trigger>
-            <Tooltip.Content side="top" align="start">
-              Coming soon: the pre-flop advisor
-            </Tooltip.Content>
-          </Tooltip.Root>
+          <ComingSoon
+            label="the pre-flop advisor"
+            style={styles.later}
+            pressStyle={styles.laterButton}
+          >
+            <Text role="label" style={{ color: brand('accent') }}>
+              When do I play this?
+            </Text>
+          </ComingSoon>
         </VerdictPanel>
       )}
       <Text role="caption" style={[styles.section, { color: brand('muted') }]}>
@@ -93,7 +89,7 @@ function RankKey({ rank, picked, onPress }: { rank: Rank; picked: boolean; onPre
   return (
     <Pressable
       role="button"
-      aria-label={rank === 'T' ? '10' : rank}
+      aria-label={rankText(rank)}
       aria-pressed={picked}
       onPress={onPress}
       style={[

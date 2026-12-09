@@ -1,4 +1,4 @@
-import { Heading, Pressable, Text, Tooltip } from '@reactive/silk-native';
+import { Heading, Text } from '@reactive/silk-native';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,6 +7,7 @@ import { Mark } from '../brand/Mark';
 import { useBrand } from '../theme/useBrand';
 import { useScheme } from '../theme/useScheme';
 import { Backdrop } from './Backdrop';
+import { ComingSoon } from './ComingSoon';
 import { HandsIcon, OutsIcon, PreflopIcon } from './icons';
 
 /** The widest the app column grows on a desktop screen. */
@@ -52,28 +53,23 @@ function BottomNav() {
           Hands
         </Text>
       </View>
-      <ComingSoon label="Pre-flop" icon={<PreflopIcon color={brand('muted')} />} />
-      <ComingSoon label="Outs" icon={<OutsIcon color={brand('muted')} />} />
+      <SoonTab label="Pre-flop" icon={<PreflopIcon color={brand('muted')} />} />
+      <SoonTab label="Outs" icon={<OutsIcon color={brand('muted')} />} />
     </View>
   );
 }
 
-function ComingSoon({ label, icon }: { label: string; icon: ReactNode }) {
+function SoonTab({ label, icon }: { label: string; icon: ReactNode }) {
   const brand = useBrand();
   return (
-    <Tooltip.Root>
-      <Tooltip.Trigger style={styles.navItemBox}>
-        <Pressable role="tab" disabled aria-label={`${label}, coming soon`} style={styles.navItem}>
-          <View style={styles.soon}>
-            {icon}
-            <Text role="caption" style={[styles.navLabel, { color: brand('muted') }]}>
-              {label}
-            </Text>
-          </View>
-        </Pressable>
-      </Tooltip.Trigger>
-      <Tooltip.Content side="top">Coming soon</Tooltip.Content>
-    </Tooltip.Root>
+    <ComingSoon label={label} role="tab" style={styles.navItemBox} pressStyle={styles.navItem}>
+      <View style={styles.soon}>
+        {icon}
+        <Text role="caption" style={[styles.navLabel, { color: brand('muted') }]}>
+          {label}
+        </Text>
+      </View>
+    </ComingSoon>
   );
 }
 

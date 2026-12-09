@@ -20,6 +20,11 @@ export interface Hand {
   readonly suited: boolean;
 }
 
+/** A rank as printed on a card: 10 for the ten. */
+export function rankText(rank: Rank): string {
+  return rank === 'T' ? '10' : rank;
+}
+
 /** A rank's strength: 14 for the ace down to 2. */
 export function rankValue(rank: Rank): number {
   return 14 - RANKS.indexOf(rank);

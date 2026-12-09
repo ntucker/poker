@@ -1,6 +1,6 @@
 import { useDLE } from '@data-client/react';
 import { Pressable, Text, Tooltip } from '@reactive/silk-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { CHART, handName, type Hand } from '../../hands/cards';
@@ -8,24 +8,23 @@ import { categorize } from '../../hands/categorize';
 import { parsePick, pickCards, pickedHand } from '../../hands/pick';
 import { TIERS } from '../../hands/tiers';
 import { FannedCards } from '../../hands/ui/FannedCards';
+import { useHandParam } from '../../hands/ui/useHandParam';
 import { TIER_LABEL, TierChip } from '../../hands/ui/TierChip';
 import { VerdictPanel } from '../../hands/ui/VerdictPanel';
 import { DEFAULT_PLAYERS, type PlayerCount } from '../../players/players';
 import { getSettings } from '../../resources/Settings';
 import { useBrand } from '../../theme/useBrand';
 import { CHIP_COLORS } from '../../ui/Chip';
-import { useHydrated } from '../../theme/useHydrated';
 import { InfoIcon } from '../../ui/icons';
 
 /** Chart: all 169 starting hands coloured by tier; tap one to see why. */
 export default function Chart() {
   const brand = useBrand();
   const router = useRouter();
-  const hydrated = useHydrated();
-  const params = useLocalSearchParams<{ hand?: string }>();
   const { data } = useDLE(getSettings);
   const players = data?.players ?? DEFAULT_PLAYERS;
-  const pick = parsePick(hydrated ? params.hand : undefined);
+  const pick = parsePick(useHandParam());
+  const select = (name: string) => router.setParams({ hand: name });
   const chosen = pickedHand(pick);
   const chosenName = chosen && handName(chosen);
 
@@ -59,7 +58,7 @@ export default function Chart() {
                 hand={hand}
                 players={players}
                 chosen={handName(hand) === chosenName}
-                onPress={() => router.setParams({ hand: handName(hand) })}
+                onSelect={select}
               />
             ))}
           </View>
@@ -82,10 +81,10 @@ interface CellProps {
   readonly hand: Hand;
   readonly players: PlayerCount;
   readonly chosen: boolean;
-  readonly onPress: () => void;
+  readonly onSelect: (name: string) => void;
 }
 
-function Cell({ hand, players, chosen, onPress }: CellProps) {
+function Cell({ hand, players, chosen, onSelect }: CellProps) {
   const brand = useBrand();
   const { tier } = categorize(hand, players);
   const [fill, ink] = CHIP_COLORS[tier];
@@ -95,7 +94,7 @@ function Cell({ hand, players, chosen, onPress }: CellProps) {
       role="button"
       aria-label={`${name}, ${TIER_LABEL[tier]}`}
       aria-pressed={chosen}
-      onPress={onPress}
+      onPress={() => onSelect(name)}
       style={[
         styles.cell,
         { backgroundColor: brand(fill) },

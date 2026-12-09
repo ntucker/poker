@@ -14,9 +14,11 @@ export class Settings extends Entity {
 
 const SAVED = 'settings';
 
-function current(): { id: 'device'; players: PlayerCount } {
+const settings = (players: PlayerCount) => ({ id: 'device' as const, players });
+
+function current() {
   const saved = loadSaved(SAVED) as { players?: unknown } | undefined;
-  return { id: 'device', players: isPlayerCount(saved?.players) ? saved.players : DEFAULT_PLAYERS };
+  return settings(isPlayerCount(saved?.players) ? saved.players : DEFAULT_PLAYERS);
 }
 
 /** The saved settings; read once, then kept in the store. */
@@ -29,16 +31,15 @@ export const getSettings = new Endpoint(async () => current(), {
 /** Set the player count, shown at once and saved on the device. */
 export const setPlayers = new Endpoint(
   async ({ players }: { players: PlayerCount }) => {
-    const next = { ...current(), players };
     save(SAVED, { players });
-    return next;
+    return settings(players);
   },
   {
     schema: Settings,
     name: 'setPlayers',
     sideEffect: true,
     getOptimisticResponse(_snap, { players }) {
-      return { id: 'device' as const, players };
+      return settings(players);
     },
   },
 );

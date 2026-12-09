@@ -1,6 +1,6 @@
-import { useLocalSearchParams, usePathname, useRouter, type Href } from 'expo-router';
+import { usePathname, useRouter, type Href } from 'expo-router';
 
-import { useHydrated } from '../../theme/useHydrated';
+import { useHandParam } from './useHandParam';
 import { Segmented } from '../../ui/Segmented';
 
 const VIEWS = [
@@ -15,8 +15,7 @@ type View = (typeof VIEWS)[number]['value'];
 export function HandsTabs() {
   const router = useRouter();
   const pathname = usePathname();
-  const hydrated = useHydrated();
-  const { hand } = useLocalSearchParams<{ hand?: string }>();
+  const hand = useHandParam();
   const current = VIEWS.find((view) => view.value === pathname)?.value;
   return (
     <Segmented<View>
@@ -25,7 +24,7 @@ export function HandsTabs() {
       segments={VIEWS}
       value={current}
       onChange={(value) => {
-        const params = hydrated && hand && value !== '/practice' ? { hand } : {};
+        const params = hand && value !== '/practice' ? { hand } : {};
         router.replace({ pathname: value, params } as Href);
       }}
     />
