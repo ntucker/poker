@@ -10,7 +10,8 @@ import { Resvg } from '@resvg/resvg-js';
 
 import { drawMark, type MarkShape } from '../src/brand/mark';
 import { markToSvg } from '../src/brand/markSvg';
-import { brand, brandColor, type BrandColor, type Scheme } from '../src/brand/palette';
+import { brand, brandColor, oklchLabel, type BrandColor, type Scheme } from '../src/brand/palette';
+import { themes } from '../src/theme/theme';
 
 const ROOT = join(import.meta.dirname, '..');
 const ASSETS = join(ROOT, 'assets');
@@ -19,6 +20,10 @@ const DOCS = join(ROOT, 'docs', 'brand');
 const SIZE = 1024;
 const ground = brandColor('dark', 'ground');
 const mark = drawMark('icon', 'dark');
+
+function svgDocument(width: number, height: number, body: string, attributes = '') {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"${attributes}>${body}</svg>`;
+}
 
 /** An SVG canvas of SIZE with the mark centred, taking `share` of the width. */
 function canvas(
@@ -30,7 +35,7 @@ function canvas(
   const x = (SIZE - mark.width * scale) / 2;
   const y = (SIZE - mark.height * scale) / 2;
   const bg = background ? `<rect width="${SIZE}" height="${SIZE}" fill="${background}"/>` : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}">${bg}${body(scale, x, y)}</svg>`;
+  return svgDocument(SIZE, SIZE, bg + body(scale, x, y));
 }
 
 const INTER = join(ROOT, 'node_modules', '@expo-google-fonts', 'inter');
@@ -83,52 +88,58 @@ write('favicon.png', canvas(0.72, ground, colored), 48);
 // README images: transparent, so they sit on GitHub's own dark or light page.
 mkdirSync(DOCS, { recursive: true });
 
-/** The logo as the home screen shows it: four chips, the empty slot, and "outs" under them. */
+/**
+ * The logo as the home screen shows it: the logo mark, then "outs" in the
+ * theme's headingXl type, the theme's space 4 below it.
+ */
 function logo(scheme: Scheme) {
   const drawing = drawMark('logo', scheme);
+  const { typography, space } = themes[scheme].semantic;
+  const type = typography.headingXl;
+  const gap = space['4'];
   const width = 220;
-  const x = (width - drawing.width) / 2;
-  const textY = drawing.height + 48;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${textY + 12}">${markToSvg(drawing, x, 0, 1)}<text x="${width / 2}" y="${textY}" text-anchor="middle" font-family="Inter" font-weight="800" font-size="48" letter-spacing="-1" fill="${brandColor(scheme, 'text')}">outs</text></svg>`;
-  return { svg, width };
+  const lineHeight = type.size * type.lineHeight;
+  const height = drawing.height + gap + lineHeight;
+  // Inter's baseline sits about 0.8 of a line down; close enough for an image.
+  const baseline = drawing.height + gap + lineHeight * 0.8;
+  const wordmark = `<text x="${width / 2}" y="${baseline}" text-anchor="middle" font-family="Inter" font-weight="${type.weight}" font-size="${type.size}" fill="${brandColor(scheme, 'text')}">outs</text>`;
+  return {
+    svg: svgDocument(
+      width,
+      height,
+      markToSvg(drawing, (width - drawing.width) / 2, 0, 1) + wordmark,
+    ),
+    width,
+  };
 }
 
-const SWATCHES: readonly BrandColor[] = [
-  'ground',
-  'surface',
-  'text',
-  'teal',
-  'mauve',
-  'coral',
-  'blue',
-  'plum',
-  'navy',
-];
-
-/** Each brand color as a swatch on the scheme's ground, labelled with its OKLCH value. */
+/** Every brand color, as a swatch on the scheme's ground labelled with its OKLCH value. */
 function palette(scheme: Scheme) {
+  const names = Object.keys(brand[scheme]) as BrandColor[];
   const cols = 3;
   const cell = { width: 224, height: 76 };
+  const swatch = 56;
   const pad = 24;
-  const width = cols * cell.width + pad * 2 - 16;
-  const height = Math.ceil(SWATCHES.length / cols) * cell.height + pad * 2 - 12;
-  const items = SWATCHES.map((name, i) => {
+  // The last column and row need no trailing gap, only the padding.
+  const width = cols * cell.width - (cell.width - 208) + pad * 2;
+  const height = Math.ceil(names.length / cols) * cell.height - (cell.height - swatch) + pad * 2;
+  const items = names.map((name, i) => {
     const x = pad + (i % cols) * cell.width;
     const y = pad + Math.floor(i / cols) * cell.height;
-    const [l, c, h] = brand[scheme][name];
-    const value = `oklch(${Math.round(l * 100)}% ${c.toFixed(2)} ${h})`;
-    return `<circle cx="${x + 28}" cy="${y + 28}" r="27.5" fill="${brandColor(scheme, name)}" stroke="${brandColor(scheme, 'navy')}" stroke-opacity="0.5"/><text x="${x + 66}" y="${y + 24}" font-weight="800" font-size="16" fill="${brandColor(scheme, 'text')}">${name}</text><text x="${x + 66}" y="${y + 44}" font-size="13" fill="${brandColor(scheme, 'textSecondary')}">${value}</text>`;
+    const r = swatch / 2;
+    return `<circle cx="${x + r}" cy="${y + r}" r="${r - 0.5}" fill="${brandColor(scheme, name)}" stroke="${brandColor(scheme, 'navy')}" stroke-opacity="0.5"/><text x="${x + swatch + 10}" y="${y + 24}" font-weight="800" font-size="16" fill="${brandColor(scheme, 'text')}">${name}</text><text x="${x + swatch + 10}" y="${y + 44}" font-size="13" fill="${brandColor(scheme, 'textSecondary')}">${oklchLabel(scheme, name)}</text>`;
   });
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" font-family="Inter"><rect width="${width}" height="${height}" rx="20" fill="${brandColor(scheme, 'ground')}"/>${items.join('')}</svg>`;
-  return { svg, width };
+  const ground = `<rect width="${width}" height="${height}" rx="20" fill="${brandColor(scheme, 'ground')}"/>`;
+  return {
+    svg: svgDocument(width, height, ground + items.join(''), ' font-family="Inter"'),
+    width,
+  };
 }
 
-for (const scheme of ['dark', 'light'] as const) {
-  // At twice their size, for sharp edges on high-density screens.
-  for (const [name, image] of [
-    ['logo', logo(scheme)],
-    ['palette', palette(scheme)],
-  ] as const) {
-    write(`${name}-${scheme}.png`, image.svg, 2 * image.width, DOCS);
-  }
-}
+// At twice their size, for sharp edges on high-density screens.
+const readme = (name: string, image: { svg: string; width: number }) =>
+  write(name, image.svg, 2 * image.width, DOCS);
+readme('logo-dark.png', logo('dark'));
+readme('logo-light.png', logo('light'));
+readme('palette-dark.png', palette('dark'));
+readme('palette-light.png', palette('light'));
