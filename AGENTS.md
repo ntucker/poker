@@ -12,10 +12,8 @@ yarn check                       # format:check, lint, typecheck, unit tests
 yarn export:web && yarn test:layout   # the exported site at phone and desktop sizes, dark and light
 ```
 
-`yarn format` fixes formatting. The layout check opens every exported page in Chromium and fails
-when a page is wider than the screen, or text runs off it, is clipped or overlaps other text. Where
-Playwright's own browser can't be downloaded, point it at a local Chromium with
-`PLAYWRIGHT_CHROMIUM_PATH`.
+Where Playwright's own browser can't be downloaded, point the layout check at a local Chromium
+with `PLAYWRIGHT_CHROMIUM_PATH`.
 
 ## Choices to keep
 
@@ -43,7 +41,7 @@ Playwright's own browser can't be downloaded, point it at a local Chromium with
   `@data-client/*` packages, run `yarn data-client-skills` and commit the skill links.
 - UI: Silk (`@reactive/silk-native`), from tarballs in `vendor/` until it is on npm; rebuild them
   with `scripts/vendor-silk.sh`. Use Silk's components and theme tokens rather than hand-styled
-  views. The themes live in `src/theme/theme.ts`, built from the brand palette.
+  views.
 - Colors: written in OKLCH, only in `src/brand/palette.ts`; everything else names a brand color
   or a Silk token. `brandColor()` turns one into the sRGB string React Native draws.
 - The logo and icons are drawn from `src/brand/mark.ts`. Change the mark or palette, then run
@@ -54,6 +52,9 @@ Playwright's own browser can't be downloaded, point it at a local Chromium with
 - Browser storage is shared with every site on the GitHub Pages origin: name every saved key with
   `storageKey()` from `src/storage/key.ts`, which adds the app's prefix and a PR preview's own.
 - Tests sit beside the code and import `describe`, `it` and `expect` from `@jest/globals`.
+
+When you work out a non-obvious procedure or trap, write it down briefly in the same task: in
+this file, or where its topic lives with a link from here.
 
 ## Multi-agent projects
 
