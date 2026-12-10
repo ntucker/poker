@@ -5,6 +5,9 @@ name: Android
 on:
   push:
     branches: [main]
+    # A docs-only push changes nothing in the app, and would cancel a build
+    # that does.
+    paths-ignore: ['**/*.md']
   workflow_dispatch:
 
 permissions:
@@ -35,10 +38,14 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      # Saves Gradle's caches between runs, so unchanged tasks are reused.
+      - uses: gradle/actions/setup-gradle@v6
       - run: npx expo prebuild --platform android --no-install
       - name: Build the release APK
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon
+        # Phones in use are 64-bit ARM; one architecture builds about 4x faster
+        # than all four.
+        run: ./gradlew assembleRelease --build-cache -PreactNativeArchitectures=arm64-v8a
       - name: Publish to the android-latest release
         env:
           GH_TOKEN: ${{ github.token }}
