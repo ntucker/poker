@@ -17,8 +17,7 @@ import {
 import { FannedCards } from '../../hands/ui/FannedCards';
 import { useHandParam } from '../../hands/ui/useHandParam';
 import { VerdictPanel } from '../../hands/ui/VerdictPanel';
-import { DEFAULT_PLAYERS } from '../../players/players';
-import { getSettings } from '../../resources/Settings';
+import { DEFAULT_SETTINGS, getSettings } from '../../resources/Settings';
 import { useBrand } from '../../theme/useBrand';
 import { ComingSoon } from '../../ui/ComingSoon';
 import { Segmented } from '../../ui/Segmented';
@@ -32,7 +31,7 @@ export default function Lookup() {
   const router = useRouter();
   const pick = parsePick(useHandParam());
   const { data } = useDLE(getSettings);
-  const players = data?.players ?? DEFAULT_PLAYERS;
+  const options = data ?? DEFAULT_SETTINGS;
   const hand = pickedHand(pick);
   const pair = hand !== undefined && hand.high === hand.low;
   const set = (next: Pick) => router.setParams({ hand: formatPick(next) || undefined });
@@ -41,7 +40,7 @@ export default function Lookup() {
     <>
       <FannedCards cards={pickCards(pick)} onRemove={(i) => set(withoutCard(pick, i))} />
       {hand && (
-        <VerdictPanel verdict={categorize(hand, players)} players={players}>
+        <VerdictPanel verdict={categorize(hand, options)} players={options.players}>
           <ComingSoon
             label="When do I play this?"
             feature="the pre-flop advisor"

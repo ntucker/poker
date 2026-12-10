@@ -6,13 +6,12 @@ import { StyleSheet, View } from 'react-native';
 import { CHART, handName, type Hand } from '../../hands/cards';
 import { categorize } from '../../hands/categorize';
 import { parsePick, pickCards, pickedHand } from '../../hands/pick';
-import { TIERS } from '../../hands/tiers';
+import { tierOf, TIERS, type Tier } from '../../hands/tiers';
 import { FannedCards } from '../../hands/ui/FannedCards';
 import { useHandParam } from '../../hands/ui/useHandParam';
 import { TIER_LABEL, TierChip } from '../../hands/ui/TierChip';
 import { VerdictPanel } from '../../hands/ui/VerdictPanel';
-import { DEFAULT_PLAYERS, type PlayerCount } from '../../players/players';
-import { getSettings } from '../../resources/Settings';
+import { DEFAULT_SETTINGS, getSettings } from '../../resources/Settings';
 import { useBrand } from '../../theme/useBrand';
 import { CHIP_COLORS } from '../../ui/Chip';
 import { InfoIcon } from '../../ui/icons';
@@ -22,7 +21,7 @@ export default function Chart() {
   const brand = useBrand();
   const router = useRouter();
   const { data } = useDLE(getSettings);
-  const players = data?.players ?? DEFAULT_PLAYERS;
+  const options = data ?? DEFAULT_SETTINGS;
   const pick = parsePick(useHandParam());
   const select = (name: string) => router.setParams({ hand: name });
   const chosen = pickedHand(pick);
@@ -56,7 +55,7 @@ export default function Chart() {
               <Cell
                 key={handName(hand)}
                 hand={hand}
-                players={players}
+                tier={tierOf(hand, options)}
                 chosen={handName(hand) === chosenName}
                 onSelect={select}
               />
@@ -66,8 +65,8 @@ export default function Chart() {
       </View>
       {chosen && (
         <VerdictPanel
-          verdict={categorize(chosen, players)}
-          players={players}
+          verdict={categorize(chosen, options)}
+          players={options.players}
           chip={44}
           title={chosenName}
           lead={<FannedCards cards={pickCards(pick)} width={44} />}
@@ -79,14 +78,13 @@ export default function Chart() {
 
 interface CellProps {
   readonly hand: Hand;
-  readonly players: PlayerCount;
+  readonly tier: Tier;
   readonly chosen: boolean;
   readonly onSelect: (name: string) => void;
 }
 
-function Cell({ hand, players, chosen, onSelect }: CellProps) {
+function Cell({ hand, tier, chosen, onSelect }: CellProps) {
   const brand = useBrand();
-  const { tier } = categorize(hand, players);
   const [fill, ink] = CHIP_COLORS[tier];
   const name = handName(hand);
   return (

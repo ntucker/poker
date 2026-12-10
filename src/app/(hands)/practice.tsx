@@ -3,16 +3,16 @@ import { Button, Pressable, Progress, Text } from '@reactive/silk-native';
 import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { handOfCards } from '../../hands/cards';
+import { handName, handOfCards } from '../../hands/cards';
 import { categorize, exampleOf } from '../../hands/categorize';
 import { answer, isOver, kindOnTable, newRound, ROUND_LENGTH, type Round } from '../../hands/round';
-import { HAND_KINDS, TIERS, type Tier } from '../../hands/tiers';
+import { HAND_KINDS } from '../../hands/kinds';
+import { TIERS, type Tier, type TierOptions } from '../../hands/tiers';
 import { FannedCards } from '../../hands/ui/FannedCards';
 import { TIER_LABEL, TierChip } from '../../hands/ui/TierChip';
 import { VerdictPanel } from '../../hands/ui/VerdictPanel';
-import { bandOf, DEFAULT_PLAYERS, type PlayerCount } from '../../players/players';
 import { getPracticeStats, recordAnswer } from '../../resources/PracticeStats';
-import { getSettings } from '../../resources/Settings';
+import { DEFAULT_SETTINGS, getSettings } from '../../resources/Settings';
 import { useBrand } from '../../theme/useBrand';
 import { useHydrated } from '../../theme/useHydrated';
 import { Felt } from '../../ui/Felt';
@@ -30,21 +30,21 @@ export default function Practice() {
 function Dealt() {
   const ctrl = useController();
   const { data } = useDLE(getSettings);
-  const players = data?.players ?? DEFAULT_PLAYERS;
+  const options = data ?? DEFAULT_SETTINGS;
   const [round, setRound] = useState(() => newRound());
   // The hand last answered: a second tap before the next render (two chips at
   // once) still sees this round, and must not grade or save it again.
   const answered = useRef<Round>(undefined);
 
   if (isOver(round)) {
-    return <RoundOver round={round} players={players} onAgain={() => setRound(newRound())} />;
+    return <RoundOver round={round} options={options} onAgain={() => setRound(newRound())} />;
   }
 
   const pick = (guess: Tier) => {
     if (answered.current === round) return;
     answered.current = round;
-    const correct = categorize(handOfCards(...round.cards), players).tier;
-    const next = answer(round, guess, correct, players);
+    const correct = categorize(handOfCards(...round.cards), options).tier;
+    const next = answer(round, guess, correct, options);
     setRound(next);
     void ctrl.fetch(recordAnswer, {
       kind: kindOnTable(round),
@@ -101,13 +101,13 @@ function Table({ round, onPick }: TableProps) {
 }
 
 function LastHand({ last }: { last: NonNullable<Round['last']> }) {
-  const { players } = last;
-  const verdict = categorize(handOfCards(...last.cards), players);
+  const { options } = last;
+  const verdict = categorize(handOfCards(...last.cards), options);
   const right = last.guess === last.answer;
   return (
     <VerdictPanel
       verdict={verdict}
-      players={players}
+      players={options.players}
       chip={44}
       title={right ? 'Correct' : `Not quite: ${TIER_LABEL[last.answer]}`}
       lead={<FannedCards cards={last.cards} width={36} />}
@@ -117,11 +117,11 @@ function LastHand({ last }: { last: NonNullable<Round['last']> }) {
 
 interface RoundOverProps {
   readonly round: Round;
-  readonly players: PlayerCount;
+  readonly options: TierOptions;
   readonly onAgain: () => void;
 }
 
-function RoundOver({ round, players, onAgain }: RoundOverProps) {
+function RoundOver({ round, options, onAgain }: RoundOverProps) {
   const brand = useBrand();
   const { data: stats } = useDLE(getPracticeStats);
   const missed = stats?.mostMissed.slice(0, 3) ?? [];
@@ -144,17 +144,16 @@ function RoundOver({ round, players, onAgain }: RoundOverProps) {
               const kind = HAND_KINDS.find((k) => k.id === id);
               if (!kind) return null;
               const example = exampleOf(id);
+              if (!example) return null;
               return (
                 <View key={id} style={styles.missedRow}>
-                  <TierChip tier={kind.tier[bandOf(players)]} size={22} />
+                  <TierChip tier={categorize(example, options).tier} size={22} />
                   <Text role="body" style={[styles.missedName, { color: brand('text') }]}>
                     {kind.label}
-                    {example && (
-                      <Text role="body" style={{ color: brand('muted') }}>
-                        {' '}
-                        ({example})
-                      </Text>
-                    )}
+                    <Text role="body" style={{ color: brand('muted') }}>
+                      {' '}
+                      ({handName(example)})
+                    </Text>
                   </Text>
                   <Text role="bodySm" style={{ color: brand('muted') }}>
                     {record.missed} of {record.seen}

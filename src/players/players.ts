@@ -5,18 +5,6 @@ export type PlayerCount = (typeof PLAYER_COUNTS)[number];
 /** The count assumed until the player picks one: a full table. */
 export const DEFAULT_PLAYERS: PlayerCount = 9;
 
-/**
- * Table sizes that share starting-hand advice: a full table (7 to 9 players),
- * a short table (4 to 6) and heads-up or three-handed play (2 to 3).
- */
-export type Band = 'full' | 'short' | 'tiny';
-
-export function bandOf(players: PlayerCount): Band {
-  if (players >= 7) return 'full';
-  if (players >= 4) return 'short';
-  return 'tiny';
-}
-
 export function isPlayerCount(value: unknown): value is PlayerCount {
   return PLAYER_COUNTS.includes(value as PlayerCount);
 }
