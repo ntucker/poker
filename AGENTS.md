@@ -1,4 +1,4 @@
-Read `GOALS.md` first: what Outs is for, who uses it, and which changes need a check on a phone.
+Read `GOALS.md` first: what Outs is for and who uses it.
 
 Outs is an Expo app (Expo Router, TypeScript) for web and Android, built mobile-first. The web
 build is a static export on GitHub Pages; there is no server.

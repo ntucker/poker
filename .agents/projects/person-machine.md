@@ -6,3 +6,16 @@ that can do the work.
 
 What a thread learns about one computer (its system, what is installed, a trap) goes below, under
 that computer's name.
+
+## GLaDOS (Windows)
+
+Android device checks run here, not in the cloud. Folder: `C:\Users\natma\src`. It has no `gh`,
+so a cloud thread posts the results to the PR.
+
+1. Clone to `C:\pk`: deeper paths hit Windows' 260-character limit during the native build.
+2. `local.properties`: `cmake.dir=C:/pk-cmake` (CMake 3.22.1 and ninja 1.13.2),
+   `sdk.dir=C:/Users/natma/AppData/Local/Android/Sdk`.
+3. `yarn install`, then `CI=1 npx expo prebuild android --no-install`, then
+   `git checkout package.json` (prebuild rewrites its scripts).
+4. `android\gradlew app:assembleRelease -PreactNativeArchitectures=x86_64`.
+5. `adb install` the APK on `emulator-5554` and drive it with `uiautomator`.
