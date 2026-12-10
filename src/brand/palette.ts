@@ -108,3 +108,9 @@ export function brandColor(scheme: Scheme, name: BrandColor, alpha?: number): st
 
 /** Colors already converted, since screens such as the chart ask for the same few hundreds of times. */
 const converted = new Map<string, string>();
+
+/** A brand color in CSS OKLCH notation, for labels. */
+export function oklchLabel(scheme: Scheme, name: BrandColor): string {
+  const [l, c, h] = brand[scheme][name];
+  return `oklch(${Math.round(l * 100)}% ${c.toFixed(2)} ${h})`;
+}
