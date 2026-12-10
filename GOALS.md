@@ -33,9 +33,3 @@ teal accent) and a light mode (cream, mauve accent). Colors are written in OKLCH
 
 Every calculation and lesson runs on the device, and progress stays on that device. Accounts or
 syncing between devices would need a server and are out of scope until the owner asks for them.
-
-## Device checks
-
-Check on an Android phone any change to native behavior: the app config, a package with native
-code, gestures, fonts, icons or the splash screen. Web-only and logic changes need no device
-check.
