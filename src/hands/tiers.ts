@@ -43,7 +43,7 @@ function dealsOf(hand: Hand): number {
 }
 
 /** How far a cutoff may move from its target share of deals to find a clear gap. */
-export const CUTOFF_SLACK = 0.02;
+export const CUTOFF_SLACK = 0.01;
 
 /** A hand placed in the ranking: its name, how many deals make it, and its strength. */
 export interface Ranked {

@@ -19,7 +19,7 @@ describe('win-share.json', () => {
   it('splits each pot exactly once: the average deal takes 1 / players', () => {
     // Every seat is dealt alike, so the deal-weighted average share is even
     // odds. This catches dealing and split-pot mistakes, not a wrong hand
-    // ranking (any ranking passes); evaluate.test.ts covers that. At 1,000,000
+    // ranking (any ranking passes); evaluate.test.ts covers that. At 10,000,000
     // trials a hand the noise is under 0.0001.
     PLAYER_COUNTS.forEach((players, i) => {
       const average =

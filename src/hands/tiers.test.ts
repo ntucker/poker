@@ -30,8 +30,8 @@ describe('tierOf', () => {
     'cuts tiers only where the simulation can tell the hands apart (weight %i)',
     (w) => {
       // The difference between the two hands either side of a cut is more
-      // than two standard errors of that difference (about 1.4 times the sum
-      // of their errors), so a new seed swaps them less than 1 time in 40.
+      // than three standard errors of that difference, so a new seed would
+      // swap them less than 1 time in 700.
       for (const n of PLAYER_COUNTS) {
         const ranked = rankHands(at(n, w));
         const [play, mid] = TIER_SHARES[n];
@@ -39,7 +39,7 @@ describe('tierOf', () => {
           const i = cutAt(ranked, target);
           const [above, below] = [ranked[i - 1]!, ranked[i]!];
           const spread = Math.hypot(above.error, below.error);
-          expect(above.strength - below.strength).toBeGreaterThan(2 * spread);
+          expect(above.strength - below.strength).toBeGreaterThan(3 * spread);
         }
       }
     },

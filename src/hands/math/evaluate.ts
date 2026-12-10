@@ -28,78 +28,113 @@ export function categoryOf(score: number): Category {
   return CATEGORIES[score >> 20]!;
 }
 
-/** The rank topping a five-in-a-row in `ranks` (a bit per rank), or -1. The wheel is five-high. */
-function straightTop(ranks: number): number {
-  const withLowAce = (ranks << 1) | ((ranks >> ACE) & 1);
+/*
+ * Ranks are kept as 13-bit masks, a bit per rank, so most of the work is a
+ * table lookup. Every 13-bit mask's answers are worked out once, at load.
+ */
+const MASKS = 1 << 13;
+/** The highest rank in a mask. */
+const TOP = new Int8Array(MASKS);
+/** How many ranks a mask holds. */
+const COUNT = new Int8Array(MASKS);
+/** The top rank of a five-in-a-row in a mask, the wheel being five-high, or -1. */
+const STRAIGHT = new Int8Array(MASKS);
+/** A mask's five highest ranks, packed 4 bits each, highest first, short masks padded with 0. */
+const TOP_FIVE = new Int32Array(MASKS);
+for (let mask = 1; mask < MASKS; mask++) {
+  TOP[mask] = 31 - Math.clz32(mask);
+  COUNT[mask] = COUNT[mask & (mask - 1)]! + 1;
+  let packed = 0;
+  let taken = 0;
+  for (let r = ACE; r >= 0 && taken < 5; r--) {
+    if ((mask >> r) & 1) {
+      packed = packed * 16 + r;
+      taken++;
+    }
+  }
+  TOP_FIVE[mask] = packed * 16 ** (5 - taken);
+  const withLowAce = (mask << 1) | ((mask >> ACE) & 1);
+  STRAIGHT[mask] = -1;
   for (let top = ACE + 1; top >= 4; top--) {
     const run = 0x1f << (top - 4);
-    if ((withLowAce & run) === run) return top - 1;
+    if ((withLowAce & run) === run) {
+      STRAIGHT[mask] = top - 1;
+      break;
+    }
   }
-  return -1;
 }
 
-/** Packs a category and up to five ranks, most important first, into one score. */
-function score(category: number, ranks: readonly number[]): number {
-  let value = 0;
-  for (let i = 0; i < 5; i++) value = value * 16 + (ranks[i] ?? 0);
-  return (category << 20) | value;
+/** The top `count` ranks of a mask, packed into `count` 4-bit digits. */
+const topOf = (mask: number, count: number) => TOP_FIVE[mask]! >> (4 * (5 - count));
+
+/**
+ * Cards dealt so far, as rank masks: ranks seen at least once, twice, three
+ * and four times, then one mask per suit. Fill it with `add`; copy a board's
+ * with `set` to score several players against one board.
+ */
+export type Dealt = Int32Array;
+
+export function dealt(): Dealt {
+  return new Int32Array(8);
 }
 
-/** The `count` highest ranks in `ranks` (a bit per rank), leaving out `skip`. */
-function highest(ranks: number, count: number, skip: readonly number[] = []): number[] {
-  const out: number[] = [];
-  for (let r = ACE; r >= 0 && out.length < count; r--) {
-    if ((ranks >> r) & 1 && !skip.includes(r)) out.push(r);
+export function add(hand: Dealt, card: number): void {
+  const rank = card % 13;
+  const bit = 1 << rank;
+  hand[3]! |= hand[2]! & bit;
+  hand[2]! |= hand[1]! & bit;
+  hand[1]! |= hand[0]! & bit;
+  hand[0]! |= bit;
+  hand[4 + (card - rank) / 13]! |= bit;
+}
+
+/** The score of the best five cards among those dealt (at most seven). */
+export function scoreOf(hand: Dealt): number {
+  for (let suit = 4; suit < 8; suit++) {
+    const ranks = hand[suit]!;
+    // A suit with five cards rules out four of a kind and a full house in seven cards.
+    if (COUNT[ranks]! >= 5) {
+      const top = STRAIGHT[ranks]!;
+      return top >= 0 ? (8 << 20) | (top << 16) : (5 << 20) | TOP_FIVE[ranks]!;
+    }
   }
-  return out;
+  const any = hand[0]!;
+  const twice = hand[1]!;
+  const thrice = hand[2]!;
+  const four = hand[3]!;
+  if (four) {
+    const quad = TOP[four]!;
+    return (7 << 20) | (quad << 16) | (topOf(any & ~(1 << quad), 1) << 12);
+  }
+  if (thrice) {
+    const trips = TOP[thrice]!;
+    const rest = twice & ~(1 << trips);
+    // A second three of a kind or a pair fills the house.
+    if (rest) return (6 << 20) | (trips << 16) | (TOP[rest]! << 12);
+  }
+  const top = STRAIGHT[any]!;
+  if (top >= 0) return (4 << 20) | (top << 16);
+  if (thrice) {
+    const trips = TOP[thrice]!;
+    return (3 << 20) | (trips << 16) | (topOf(any & ~(1 << trips), 2) << 8);
+  }
+  if (twice) {
+    const high = TOP[twice]!;
+    const rest = twice & ~(1 << high);
+    if (rest) {
+      const low = TOP[rest]!;
+      return (
+        (2 << 20) | (high << 16) | (low << 12) | (topOf(any & ~(1 << high) & ~(1 << low), 1) << 8)
+      );
+    }
+    return (1 << 20) | (high << 16) | (topOf(any & ~(1 << high), 3) << 4);
+  }
+  return TOP_FIVE[any]!;
 }
 
+/** Scores up to seven cards at once. */
 export function evaluate(cards: readonly number[]): number {
-  const counts = new Array<number>(13).fill(0);
-  const bySuit = [0, 0, 0, 0];
-  let ranks = 0;
-  for (const card of cards) {
-    const rank = card % 13;
-    counts[rank]!++;
-    bySuit[Math.floor(card / 13)]! |= 1 << rank;
-    ranks |= 1 << rank;
-  }
-
-  for (const suited of bySuit) {
-    if (popCount(suited) < 5) continue;
-    const top = straightTop(suited);
-    if (top >= 0) return score(8, [top]);
-    return score(5, highest(suited, 5));
-  }
-
-  const quads: number[] = [];
-  const trips: number[] = [];
-  const pairs: number[] = [];
-  for (let r = ACE; r >= 0; r--) {
-    if (counts[r] === 4) quads.push(r);
-    else if (counts[r] === 3) trips.push(r);
-    else if (counts[r] === 2) pairs.push(r);
-  }
-
-  if (quads.length) return score(7, [quads[0]!, ...highest(ranks, 1, quads)]);
-  if (trips.length && trips.length + pairs.length >= 2) {
-    // A second set of three counts as the pair, when it beats the best pair.
-    const pair = Math.max(trips[1] ?? -1, pairs[0] ?? -1);
-    return score(6, [trips[0]!, pair]);
-  }
-  const top = straightTop(ranks);
-  if (top >= 0) return score(4, [top]);
-  if (trips.length) return score(3, [trips[0]!, ...highest(ranks, 2, trips)]);
-  if (pairs.length >= 2) {
-    const two = pairs.slice(0, 2);
-    return score(2, [...two, ...highest(ranks, 1, two)]);
-  }
-  if (pairs.length) return score(1, [pairs[0]!, ...highest(ranks, 3, pairs)]);
-  return score(0, highest(ranks, 5));
-}
-
-function popCount(bits: number): number {
-  let n = 0;
-  for (let b = bits; b; b &= b - 1) n++;
-  return n;
+  const hand = dealt();
+  for (const card of cards) add(hand, card);
+  return scoreOf(hand);
 }

@@ -1,5 +1,5 @@
 import { rankValue, type Hand } from '../cards';
-import { cardOf, evaluate } from './evaluate';
+import { add, cardOf, dealt, scoreOf, type Dealt } from './evaluate';
 
 /** One of the hand's 4 to 12 deals: the high card in spades, the low card beside it. */
 function cardsOf(hand: Hand): [number, number] {
@@ -10,43 +10,60 @@ function cardsOf(hand: Hand): [number, number] {
 }
 
 /**
- * The share of the pot `hand` takes when everyone sees all five board cards:
- * dealt against `players - 1` random hands, played `trials` times, with a
- * split pot counted as a share. It is all-in equity: no betting, no folding.
+ * The share of the pot `hand` takes when everyone sees all five board cards,
+ * at tables of 2 up to `maxPlayers`: dealt against random hands `trials`
+ * times, with a split pot counted as a share. It is all-in equity: no
+ * betting, no folding. Entry i is for i + 2 players.
+ *
+ * Each deal has `maxPlayers - 1` opponents and serves every table size: the
+ * table of n players is the hero and the first n - 1 of them. That is as fair
+ * a deal for each size as dealing it alone, for a fifth of the work.
  */
-export function winShare(
+export function winShares(
   hand: Hand,
-  players: number,
+  maxPlayers: number,
   trials: number,
   random: () => number,
-): number {
+): number[] {
+  if (!Number.isInteger(trials) || trials < 1) {
+    throw new RangeError(`trials must be a whole number above 0, not ${trials}`);
+  }
   const mine = cardsOf(hand);
   const deck = Array.from({ length: 52 }, (_, i) => i).filter((c) => !mine.includes(c));
-  const needed = 5 + 2 * (players - 1);
-  const seven = [0, 0, 0, 0, 0, mine[0], mine[1]];
-  let won = 0;
+  const opponents = maxPlayers - 1;
+  const needed = 5 + 2 * opponents;
+  const board = dealt();
+  const seat = dealt();
+  const won = new Float64Array(opponents);
   for (let t = 0; t < trials; t++) {
     // Shuffle only the cards this deal needs to the front.
     for (let i = 0; i < needed; i++) {
       const j = i + Math.floor(random() * (deck.length - i));
-      [deck[i], deck[j]] = [deck[j]!, deck[i]!];
+      const card = deck[j]!;
+      deck[j] = deck[i]!;
+      deck[i] = card;
     }
-    for (let i = 0; i < 5; i++) seven[i] = deck[i]!;
-    seven[5] = mine[0];
-    seven[6] = mine[1];
-    const me = evaluate(seven);
+    board.fill(0);
+    for (let i = 0; i < 5; i++) add(board, deck[i]!);
+    const me = scoreWith(seat, board, mine[0], mine[1]);
+    // Walk the opponents in seat order; each prefix is one table size.
     let sharing = 1;
-    let lost = false;
-    for (let o = 0; o < players - 1 && !lost; o++) {
-      seven[5] = deck[5 + 2 * o]!;
-      seven[6] = deck[6 + 2 * o]!;
-      const theirs = evaluate(seven);
-      if (theirs > me) lost = true;
-      else if (theirs === me) sharing++;
+    for (let o = 0; o < opponents; o++) {
+      const theirs = scoreWith(seat, board, deck[5 + 2 * o]!, deck[6 + 2 * o]!);
+      if (theirs > me) break;
+      if (theirs === me) sharing++;
+      won[o]! += 1 / sharing;
     }
-    if (!lost) won += 1 / sharing;
   }
-  return won / trials;
+  return Array.from(won, (w) => w / trials);
+}
+
+/** The score of two hole cards on a board, using `seat` as scratch space. */
+function scoreWith(seat: Dealt, board: Dealt, a: number, b: number): number {
+  seat.set(board);
+  add(seat, a);
+  add(seat, b);
+  return scoreOf(seat);
 }
 
 /**

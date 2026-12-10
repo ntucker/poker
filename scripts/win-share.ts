@@ -5,8 +5,8 @@
  *
  *   npx tsx scripts/win-share.ts [trials]
  *
- * Each hand and table size draws from its own seeded stream, so the same trial
- * count writes the same file however the work is split across processes.
+ * Each hand draws from its own seeded stream, so the same trial count writes
+ * the same file however the work is split across processes.
  */
 import { spawn } from 'node:child_process';
 import { availableParallelism } from 'node:os';
@@ -14,19 +14,24 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { CHART, handName } from '../src/hands/cards';
-import { seededRandom, winShare } from '../src/hands/math/simulate';
+import { seededRandom, winShares } from '../src/hands/math/simulate';
 import { PLAYER_COUNTS } from '../src/players/players';
 
 const SEED = 20261210;
 const HANDS = CHART.flat();
+const MAX_PLAYERS = PLAYER_COUNTS.at(-1)!;
+// winShares returns tables of 2 up to MAX_PLAYERS, one entry each.
+if (PLAYER_COUNTS.some((n, i) => n !== i + 2))
+  throw new Error('PLAYER_COUNTS must run 2, 3, 4 and on');
 
 /** Worker: `--part i/n` simulates every n-th hand from i and prints one JSON line per hand. */
 function runPart(trials: number, part: number, parts: number) {
   HANDS.forEach((hand, index) => {
     if (index % parts !== part) return;
     const name = handName(hand);
-    const shares = PLAYER_COUNTS.map((players) =>
-      Number(winShare(hand, players, trials, seededRandom(SEED, `${name} ${players}`)).toFixed(4)),
+    // One stream and one set of deals per hand serves every table size.
+    const shares = winShares(hand, MAX_PLAYERS, trials, seededRandom(SEED, name)).map((share) =>
+      Number(share.toFixed(4)),
     );
     console.log(JSON.stringify([name, shares]));
   });
@@ -43,8 +48,9 @@ async function runAll(trials: number) {
       );
       let out = '';
       child.stdout.on('data', (chunk: Buffer) => (out += chunk));
+      // 'close' waits for the part's output to drain; 'exit' can come first.
       return new Promise<string>((resolve, reject) =>
-        child.on('exit', (code) =>
+        child.on('close', (code) =>
           code === 0 ? resolve(out) : reject(new Error(`part ${part} failed`)),
         ),
       );
@@ -72,7 +78,7 @@ async function runAll(trials: number) {
   console.log(`Wrote ${file}`);
 }
 
-const trials = Number(process.argv[2] ?? 1_000_000);
+const trials = Number(process.argv[2] ?? 10_000_000);
 if (!Number.isInteger(trials) || trials < 1) {
   console.error(`trials must be a whole number above 0, not ${process.argv[2]}`);
   process.exit(1);
