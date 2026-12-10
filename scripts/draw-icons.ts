@@ -1,6 +1,6 @@
 /**
  * Draws Outs' app icons, favicon and splash image from the mark's geometry
- * (src/brand/mark.ts), and the README's logo and palette images. Run
+ * (src/brand/mark.ts), and the README's logo. Run
  * `yarn icons` after changing the mark or palette; never edit the PNGs by hand.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
