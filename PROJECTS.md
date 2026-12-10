@@ -24,13 +24,13 @@ project on this repo. Plain agent sessions follow `AGENTS.md` alone.
   build (`GET /repos/ntucker/poker/pages/builds/latest`) is `built` from the tip of `gh-pages` (its
   `commit` is that branch's head).
 
+- Waits for the person, besides the paths [Autoland](.agents/projects/autoland.md) lists: `.github/`,
+  `scripts/publish-pages.sh`, `package.json` scripts, `playwright.config.ts`, `e2e/`, and `vendor/`.
+
 - Device checks: check on an Android phone any change the web build can't show working on Android:
   anything that goes into the native build (app config, config plugins, packages with native code,
   bundled fonts, icons, splash screen) and gestures. Web-only and logic changes need none. Run them on
   the person's machine ([Person's machine](.agents/projects/person-machine.md)).
-
-- Waits for the person, besides the paths [Autoland](.agents/projects/autoland.md) lists: `.github/`,
-  `scripts/publish-pages.sh`, `package.json` scripts, `playwright.config.ts`, `e2e/`, and `vendor/`.
 
 ## Roles and models
 
