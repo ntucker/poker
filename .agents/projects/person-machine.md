@@ -9,13 +9,14 @@ that computer's name.
 
 ## GLaDOS (Windows)
 
-Android device checks run here, not in the cloud. Folder: `C:\Users\natma\src`. It has no `gh`,
-so a cloud thread posts the results to the PR.
+Android device checks run here, not in the cloud. Start the session in `C:\Users\natma\src`. It has
+no `gh`, so a cloud thread posts the results to the PR.
 
-1. Clone to `C:\pk`: deeper paths hit Windows' 260-character limit during the native build.
+1. Clone to `C:\pk`, not under the session folder: deeper paths hit Windows' 260-character limit
+   during the native build.
 2. `local.properties`: `cmake.dir=C:/pk-cmake` (CMake 3.22.1 and ninja 1.13.2),
    `sdk.dir=C:/Users/natma/AppData/Local/Android/Sdk`.
 3. `yarn install`, then `CI=1 npx expo prebuild android --no-install`, then
    `git checkout package.json` (prebuild rewrites its scripts).
 4. `android\gradlew app:assembleRelease -PreactNativeArchitectures=x86_64`.
-5. `adb install` the APK on `emulator-5554` and drive it with `uiautomator`.
+5. `adb install` the APK on the running emulator (`adb devices`) and drive it with `uiautomator`.
