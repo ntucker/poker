@@ -1,6 +1,6 @@
 /**
  * Draws Outs' app icons, favicon and splash image from the mark's geometry
- * (src/brand/mark.ts), and the README's logo and palette images. Run
+ * (src/brand/mark.ts), and the README's logo. Run
  * `yarn icons` after changing the mark or palette; never edit the PNGs by hand.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -12,7 +12,7 @@ import { Resvg, type ResvgRenderOptions } from '@resvg/resvg-js';
 import { logoLayout } from '../src/brand/logo';
 import { drawMark, type MarkShape } from '../src/brand/mark';
 import { markToSvg } from '../src/brand/markSvg';
-import { brand, brandColor, oklchLabel, type BrandColor, type Scheme } from '../src/brand/palette';
+import { brandColor, type Scheme } from '../src/brand/palette';
 import { themes } from '../src/theme/theme';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -90,10 +90,10 @@ write('assets/android-icon-monochrome.png', canvas(0.42, null, monochrome));
 write('assets/splash-icon.png', canvas(0.6, null, colored));
 write('assets/favicon.png', canvas(0.72, ground, colored), { mode: 'width', value: 48 });
 
-// README images, in docs/brand/ so they stay out of the app bundle. They are
-// transparent, so they sit on GitHub's own dark or light page, and drawn at
-// twice their size for high-density screens. README.md shows each at its SVG
-// width: keep its <img width> in step with LOGO_WIDTH and the palette's width.
+// The README logo, in docs/brand/ so it stays out of the app bundle. It is
+// transparent, so it sits on GitHub's own dark or light page, and drawn at
+// twice its size for high-density screens. README.md shows it at its SVG
+// width: keep its <img width> in step with LOGO_WIDTH.
 const README_ZOOM: FitTo = { mode: 'zoom', value: 2 };
 const LOGO_WIDTH = 220;
 
@@ -112,38 +112,6 @@ function logo(scheme: Scheme) {
   return svgDocument(LOGO_WIDTH, wordmarkTop + lineHeight, markSvg + wordmark);
 }
 
-/**
- * Every distinct brand color, as a swatch on the scheme's ground labelled with
- * its OKLCH value. A color with the same value as an earlier one is left out.
- */
-function palette(scheme: Scheme) {
-  const { color } = themes[scheme].semantic;
-  const label = (name: BrandColor) => oklchLabel(scheme, name);
-  const value = (name: BrandColor) => brand[scheme][name].join(' ');
-  const names = (Object.keys(brand[scheme]) as BrandColor[]).filter(
-    (name, i, all) => all.findIndex((other) => value(other) === value(name)) === i,
-  );
-  const cols = 3;
-  const rows = Math.ceil(names.length / cols);
-  const cell = { width: 224, height: 76 };
-  const swatch = 56;
-  // The last column needs only its swatch and longest label, not a gap after it.
-  const lastColumn = 208;
-  const pad = 24;
-  const width = (cols - 1) * cell.width + lastColumn + pad * 2;
-  const height = (rows - 1) * cell.height + swatch + pad * 2;
-  const items = names.map((name, i) => {
-    const x = pad + (i % cols) * cell.width;
-    const y = pad + Math.floor(i / cols) * cell.height;
-    const r = swatch / 2;
-    const textX = x + swatch + 10;
-    return `<circle cx="${x + r}" cy="${y + r}" r="${r - 0.5}" fill="${brandColor(scheme, name)}" stroke="${brandColor(scheme, 'navy')}" stroke-opacity="0.5"/><text x="${textX}" y="${y + 24}" font-weight="800" font-size="16" fill="${color.textPrimary}">${name}</text><text x="${textX}" y="${y + 44}" font-size="13" fill="${color.textSecondary}">${label(name)}</text>`;
-  });
-  const background = `<rect width="${width}" height="${height}" rx="20" fill="${color.surface}"/>`;
-  return svgDocument(width, height, background + items.join(''));
-}
-
 for (const scheme of ['dark', 'light'] as const) {
   write(`docs/brand/logo-${scheme}.png`, logo(scheme), README_ZOOM);
-  write(`docs/brand/palette-${scheme}.png`, palette(scheme), README_ZOOM);
 }
