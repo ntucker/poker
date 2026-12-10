@@ -24,13 +24,13 @@ project on this repo. Plain agent sessions follow `AGENTS.md` alone.
   build (`GET /repos/ntucker/poker/pages/builds/latest`) is `built` from the tip of `gh-pages` (its
   `commit` is that branch's head).
 
+- Waits for the person, besides the paths [Autoland](.agents/projects/autoland.md) lists: `.github/`,
+  `scripts/publish-pages.sh`, `package.json` scripts, `playwright.config.ts`, `e2e/`, and `vendor/`.
+
 - Device checks: check on an Android phone any change the web build can't show working on Android:
   anything that goes into the native build (app config, config plugins, packages with native code,
   bundled fonts, icons, splash screen) and gestures. Web-only and logic changes need none. Run them on
   the person's machine ([Person's machine](.agents/projects/person-machine.md)).
-
-- Waits for the person, besides the paths [Autoland](.agents/projects/autoland.md) lists: `.github/`,
-  `scripts/publish-pages.sh`, `package.json` scripts, `playwright.config.ts`, `e2e/`, and `vendor/`.
 
 ## Roles and models
 
@@ -61,7 +61,7 @@ Every push restarts CI, step 6 and, once the PR is ready, Bugbot and the sign-of
 
 - A description states what landing the PR does. Its numbers (test counts, timings, match rates) come from one measurement of the PR's final head against its base. Never report or pool runs made while iterating. Say plainly when a case shows no difference.
 - Visible UI changes include screenshots of it built and served locally as the repository's README describes. Add light and dark versions only when the change looks different between the two (colors, theme tokens, images).
-- PRs that "This repository" says to check on a device are checked there and say what was checked. Other PRs say they did not need it.
+- PRs the "Device checks" value covers are checked on a device and say what was checked. Other PRs say they did not need it.
 
 ## Follow-ups
 
