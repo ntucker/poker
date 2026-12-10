@@ -1,6 +1,6 @@
 import { useController, useDLE } from '@data-client/react';
 import { Button, Pressable, Progress, Text } from '@reactive/silk-native';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { handOfCards } from '../../hands/cards';
@@ -32,12 +32,17 @@ function Dealt() {
   const { data } = useDLE(getSettings);
   const players = data?.players ?? DEFAULT_PLAYERS;
   const [round, setRound] = useState(() => newRound());
+  // The hand last answered: a second tap before the next render (two chips at
+  // once) still sees this round, and must not grade or save it again.
+  const answered = useRef<Round>(undefined);
 
   if (isOver(round)) {
     return <RoundOver round={round} players={players} onAgain={() => setRound(newRound())} />;
   }
 
   const pick = (guess: Tier) => {
+    if (answered.current === round) return;
+    answered.current = round;
     const correct = categorize(handOfCards(...round.cards), players).tier;
     const next = answer(round, guess, correct, players);
     setRound(next);

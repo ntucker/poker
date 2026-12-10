@@ -56,8 +56,10 @@ export function PlayerRow() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  icon: { padding: 4 },
+  icon: { padding: 2 },
+  // Slots shrink to fit a 360-wide phone; the circles keep their size.
   hit: {
+    flexShrink: 1,
     width: SIZE + 4,
     height: 44,
     alignItems: 'center',
