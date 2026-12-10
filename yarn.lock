@@ -4413,6 +4413,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"await-lock@npm:^2.2.2":
+  version: 2.2.2
+  resolution: "await-lock@npm:2.2.2"
+  checksum: 10c0/bedf00dad44c6325a655bf3bd523ab9e1ce41023da6a8c379990c76ac1d942ac7e5301627ab84ba37917ab5247506ba429b7f6e4bf77074093f255571b9ad5ee
+  languageName: node
+  linkType: hard
+
 "babel-jest@npm:30.5.2, babel-jest@npm:^30.0.0":
   version: 30.5.2
   resolution: "babel-jest@npm:30.5.2"
@@ -6422,6 +6429,19 @@ __metadata:
   peerDependencies:
     expo: "*"
   checksum: 10c0/a8bdc0fbc830d442ae258b440317f3151a1766100bead69f176b15439bdcb6fbe88344c1103beb2ff7f90ac4e32fbca1ac913243864e3db09f7b5ef1e9002950
+  languageName: node
+  linkType: hard
+
+"expo-sqlite@npm:~58.0.18":
+  version: 58.0.18
+  resolution: "expo-sqlite@npm:58.0.18"
+  dependencies:
+    await-lock: "npm:^2.2.2"
+  peerDependencies:
+    expo: "*"
+    react: "*"
+    react-native: "*"
+  checksum: 10c0/72eb09da293b6df562224fde8c2fcdbe4a8fcd4e3b3e2cedef3e8f15c0ab6b26458e18f1b10f0d402f593024c04a28553cae28cef1000bba99adb5878666770c
   languageName: node
   linkType: hard
 
@@ -9821,6 +9841,7 @@ __metadata:
     expo-linking: "npm:~58.0.17"
     expo-router: "npm:~58.0.34"
     expo-splash-screen: "npm:~58.0.15"
+    expo-sqlite: "npm:~58.0.18"
     expo-status-bar: "npm:~58.0.5"
     expo-system-ui: "npm:~58.0.7"
     jest: "npm:^30.5.2"

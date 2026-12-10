@@ -1,0 +1,81 @@
+/** Card ranks from highest to lowest; T is the ten. */
+export const RANKS = ['A', 'K', 'Q', 'J', 'T', '9', '8', '7', '6', '5', '4', '3', '2'] as const;
+export type Rank = (typeof RANKS)[number];
+
+export const SUITS = ['s', 'h', 'd', 'c'] as const;
+export type Suit = (typeof SUITS)[number];
+
+export interface Card {
+  readonly rank: Rank;
+  readonly suit: Suit;
+}
+
+/**
+ * One of the 169 distinct starting hands: two ranks, highest first, and whether
+ * the cards share a suit. A pair is never suited.
+ */
+export interface Hand {
+  readonly high: Rank;
+  readonly low: Rank;
+  readonly suited: boolean;
+}
+
+/** A rank as printed on a card: 10 for the ten. */
+export function rankText(rank: Rank): string {
+  return rank === 'T' ? '10' : rank;
+}
+
+/** A rank's strength: 14 for the ace down to 2. */
+export function rankValue(rank: Rank): number {
+  return 14 - RANKS.indexOf(rank);
+}
+
+/** The starting hand two ranks make, in either order. */
+export function handOf(a: Rank, b: Rank, suited: boolean): Hand {
+  const [high, low] = rankValue(a) >= rankValue(b) ? [a, b] : [b, a];
+  return { high, low, suited: suited && high !== low };
+}
+
+/** The starting hand two dealt cards make. */
+export function handOfCards(a: Card, b: Card): Hand {
+  return handOf(a.rank, b.rank, a.suit === b.suit);
+}
+
+/** The usual short name: "AKs", "AKo", "77". */
+export function handName(hand: Hand): string {
+  if (hand.high === hand.low) return hand.high + hand.low;
+  return hand.high + hand.low + (hand.suited ? 's' : 'o');
+}
+
+/**
+ * All 169 starting hands as the 13 by 13 chart lays them out: row and column
+ * follow RANKS, pairs sit on the diagonal, suited hands above it and offsuit
+ * hands below.
+ */
+export const CHART: readonly (readonly Hand[])[] = RANKS.map((rowRank, row) =>
+  RANKS.map((colRank, col) => handOf(rowRank, colRank, col > row)),
+);
+
+/** Two different cards drawn at random from a full deck. */
+export function dealTwo(random: () => number = Math.random): readonly [Card, Card] {
+  const pick = (n: number) => Math.floor(random() * n);
+  const first = pick(52);
+  let second = pick(51);
+  if (second >= first) second++;
+  const card = (i: number): Card => ({ rank: RANKS[i % 13]!, suit: SUITS[Math.floor(i / 13)]! });
+  return [card(first), card(second)];
+}
+
+/** All two-card deals from a 52-card deck. */
+export const TOTAL_DEALS = 1326;
+
+/** Two-card deals that make the hand: 6 for a pair, 4 suited, 12 offsuit. */
+export function dealsOf(hand: Hand): number {
+  if (hand.high === hand.low) return 6;
+  return hand.suited ? 4 : 12;
+}
+
+/** How far apart the two ranks are: 0 for a pair, 1 for connected cards. */
+export function rankGap(hand: Hand): number {
+  return rankValue(hand.high) - rankValue(hand.low);
+}

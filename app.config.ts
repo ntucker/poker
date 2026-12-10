@@ -4,6 +4,7 @@ import 'tsx/cjs';
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 import { brandColor } from './src/brand/palette';
+import { interDefinitions } from './src/theme/fonts';
 
 /**
  * The site's path on its host: `/poker` on GitHub Pages, and
@@ -44,7 +45,23 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   plugins: [
     ['expo-router', { asyncRoutes: false }],
-    'expo-font',
+    // Android links Inter into the app so it is there at launch. Loaded later,
+    // text keeps the width it measured in the fallback font, and clips.
+    [
+      'expo-font',
+      {
+        android: {
+          fonts: [
+            {
+              fontFamily: 'Inter',
+              fontDefinitions: interDefinitions(
+                (face) => `./node_modules/@expo-google-fonts/inter/${face}/Inter_${face}.ttf`,
+              ),
+            },
+          ],
+        },
+      },
+    ],
     [
       'expo-splash-screen',
       {

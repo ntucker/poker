@@ -97,7 +97,7 @@ write('assets/favicon.png', canvas(0.72, ground, colored), { mode: 'width', valu
 const README_ZOOM: FitTo = { mode: 'zoom', value: 2 };
 const LOGO_WIDTH = 220;
 
-/** The logo as the home screen lays it out (src/brand/logo.ts). */
+/** The logo as src/brand/logo.ts lays it out. */
 function logo(scheme: Scheme) {
   const { semantic } = themes[scheme];
   const type = semantic.typography.headingXl;
