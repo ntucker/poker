@@ -1,4 +1,4 @@
-import { rankValue, type Hand } from './cards';
+import { rankGap, rankValue, type Hand } from './cards';
 import { flopSetChance } from './math/odds';
 
 /**
@@ -18,7 +18,7 @@ export interface HandKind {
 
 const v = rankValue;
 const pair = (h: Hand) => h.high === h.low;
-const gap = (h: Hand) => v(h.high) - v(h.low);
+const gap = rankGap;
 /** Two ranks from the list, in either order. */
 const ranksIn = (h: Hand, names: readonly string[]) => names.includes(h.high + h.low);
 const FACE_PAIRS = ['KJ', 'KT', 'QJ', 'QT', 'JT'];

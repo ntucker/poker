@@ -1,13 +1,11 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { CHART, handName, handOf, type Rank } from '../cards';
+import { CHART, dealsOf, handName, handOf, TOTAL_DEALS, type Rank } from '../cards';
 import { PLAYER_COUNTS } from '../../players/players';
 import data from './win-share.json';
 import { winRate } from './winRate';
 
 const HANDS = CHART.flat();
-/** How many of the 1,326 two-card deals make the hand. */
-const deals = (name: string) => (name.length === 2 ? 6 : name.endsWith('s') ? 4 : 12);
 
 describe('win-share.json', () => {
   it('has every hand at every table size, and nothing else', () => {
@@ -23,7 +21,7 @@ describe('win-share.json', () => {
     // trials a hand the noise is under 0.0001.
     PLAYER_COUNTS.forEach((players, i) => {
       const average =
-        Object.entries(data.hands).reduce((sum, [name, s]) => sum + deals(name) * s[i]!, 0) / 1326;
+        HANDS.reduce((sum, hand) => sum + dealsOf(hand) * winRate(hand, players), 0) / TOTAL_DEALS;
       expect(Math.abs(average - 1 / players)).toBeLessThan(0.0004);
     });
   });

@@ -1,13 +1,12 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { rankValue, SUITS, type Rank, type Suit } from '../cards';
 import { cardOf, categoryOf, evaluate } from './evaluate';
 import { seededRandom } from './simulate';
 
-const RANKS = '23456789TJQKA';
-const SUITS = 'shdc';
 /** "As Kd ..." as card numbers. */
 const cards = (text: string) =>
-  text.split(' ').map((c) => cardOf(RANKS.indexOf(c[0]!), SUITS.indexOf(c[1]!)));
+  text.split(' ').map((c) => cardOf(rankValue(c[0] as Rank) - 2, SUITS.indexOf(c[1] as Suit)));
 const score = (text: string) => evaluate(cards(text));
 
 describe('evaluate', () => {

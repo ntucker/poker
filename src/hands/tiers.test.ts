@@ -1,23 +1,35 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { PLAYER_COUNTS, type PlayerCount } from '../players/players';
-import { CHART, handOf, type Hand, type Rank } from './cards';
+import { CHART, dealsOf, TOTAL_DEALS } from './cards';
 import { playability } from './math/playability';
 import { winRate } from './math/winRate';
-import { CUTOFF_SLACK, cutAt, rankHands, TIER_SHARES, tierOf, type Tier } from './tiers';
+import { parsePick, pickedHand } from './pick';
+import {
+  CUTOFF_SLACK,
+  DEFAULT_PLAYABILITY_WEIGHT,
+  separation,
+  TIER_SHARES,
+  tierCuts,
+  tierOf,
+  type Tier,
+} from './tiers';
 
 const HANDS = CHART.flat();
 const RANK: Record<Tier, number> = { junk: 0, mid: 1, play: 2 };
-const hand = (name: string) => handOf(name[0] as Rank, name[1] as Rank, name[2] === 's');
-const at = (players: PlayerCount, playabilityWeight = 1) => ({ players, playabilityWeight });
-const deals = (h: Hand) => (h.high === h.low ? 6 : h.suited ? 4 : 12);
+const hand = (name: string) => pickedHand(parsePick(name))!;
+const at = (players: PlayerCount, playabilityWeight = DEFAULT_PLAYABILITY_WEIGHT) => ({
+  players,
+  playabilityWeight,
+});
 
 describe('tierOf', () => {
   it.each(PLAYER_COUNTS)(
     'marks about the policy share of deals Play and Mid at %i players',
     (n) => {
       const share = (tier: Tier) =>
-        HANDS.filter((h) => tierOf(h, at(n)) === tier).reduce((sum, h) => sum + deals(h), 0) / 1326;
+        HANDS.filter((h) => tierOf(h, at(n)) === tier).reduce((sum, h) => sum + dealsOf(h), 0) /
+        TOTAL_DEALS;
       const [play, mid] = TIER_SHARES[n];
       expect(Math.abs(share('play') - play)).toBeLessThanOrEqual(CUTOFF_SLACK);
       expect(Math.abs(share('play') + share('mid') - (play + mid))).toBeLessThanOrEqual(
@@ -33,13 +45,9 @@ describe('tierOf', () => {
       // than three standard errors of that difference, so a new seed would
       // swap them less than 1 time in 700.
       for (const n of PLAYER_COUNTS) {
-        const ranked = rankHands(at(n, w));
-        const [play, mid] = TIER_SHARES[n];
-        for (const target of [play, play + mid]) {
-          const i = cutAt(ranked, target);
-          const [above, below] = [ranked[i - 1]!, ranked[i]!];
-          const spread = Math.hypot(above.error, below.error);
-          expect(above.strength - below.strength).toBeGreaterThan(3 * spread);
+        const { ranked, playEnd, midEnd } = tierCuts(at(n, w));
+        for (const i of [playEnd, midEnd]) {
+          expect(separation(ranked[i - 1]!, ranked[i]!)).toBeGreaterThan(3);
         }
       }
     },

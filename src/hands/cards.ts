@@ -65,3 +65,17 @@ export function dealTwo(random: () => number = Math.random): readonly [Card, Car
   const card = (i: number): Card => ({ rank: RANKS[i % 13]!, suit: SUITS[Math.floor(i / 13)]! });
   return [card(first), card(second)];
 }
+
+/** All two-card deals from a 52-card deck. */
+export const TOTAL_DEALS = 1326;
+
+/** Two-card deals that make the hand: 6 for a pair, 4 suited, 12 offsuit. */
+export function dealsOf(hand: Hand): number {
+  if (hand.high === hand.low) return 6;
+  return hand.suited ? 4 : 12;
+}
+
+/** How far apart the two ranks are: 0 for a pair, 1 for connected cards. */
+export function rankGap(hand: Hand): number {
+  return rankValue(hand.high) - rankValue(hand.low);
+}

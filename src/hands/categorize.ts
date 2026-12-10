@@ -1,3 +1,4 @@
+import type { PlayerCount } from '../players/players';
 import { CHART, handName, type Hand } from './cards';
 import { HAND_KINDS, type HandKind } from './kinds';
 import { playability } from './math/playability';
@@ -8,22 +9,21 @@ import { tierOf, type Tier, type TierOptions } from './tiers';
 export interface Verdict {
   readonly tier: Tier;
   readonly kind: HandKind;
-  /** The share of the pot the hand wins all-in; even odds are 1 / players. */
+  /** The table size it was worked out for. */
+  readonly players: PlayerCount;
+  /** The share of the pot the hand takes all-in; an even share is 1 / players. */
   readonly winRate: number;
   /** The extra its playability is worth, before the player's weighting. */
   readonly playability: number;
 }
 
-/** Each of the 169 hands' kind, by name, worked out once. */
-const KIND_BY_HAND = new Map(
-  CHART.flat().map((hand) => [handName(hand), HAND_KINDS.find((kind) => kind.matches(hand))!]),
-);
-
-/** Each kind's first hand in chart order, by kind id: what the kind means, as A9o. */
+/** Each of the 169 hands' kind, by name, and each kind's first hand in chart order. */
+const KIND_BY_HAND = new Map<string, HandKind>();
 const EXAMPLE_BY_KIND = new Map<string, Hand>();
 for (const hand of CHART.flat()) {
-  const { id } = KIND_BY_HAND.get(handName(hand))!;
-  if (!EXAMPLE_BY_KIND.has(id)) EXAMPLE_BY_KIND.set(id, hand);
+  const kind = HAND_KINDS.find((k) => k.matches(hand))!;
+  KIND_BY_HAND.set(handName(hand), kind);
+  if (!EXAMPLE_BY_KIND.has(kind.id)) EXAMPLE_BY_KIND.set(kind.id, hand);
 }
 
 /** The kind a starting hand belongs to; every hand has exactly one. */
@@ -36,6 +36,7 @@ export function categorize(hand: Hand, options: TierOptions): Verdict {
   return {
     tier: tierOf(hand, options),
     kind: kindOf(hand),
+    players: options.players,
     winRate: winRate(hand, options.players),
     playability: playability(hand),
   };

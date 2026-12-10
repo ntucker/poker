@@ -1,6 +1,6 @@
-import { CHART, handName, type Hand } from './cards';
+import { CHART, dealsOf, handName, TOTAL_DEALS, type Hand } from './cards';
 import { playability } from './math/playability';
-import { SIMULATED_DEALS, winRate } from './math/winRate';
+import { winRate, winRateError } from './math/winRate';
 import type { PlayerCount } from '../players/players';
 
 /** Play: raise. Mid: depends on the situation. Junk: fold. */
@@ -10,8 +10,15 @@ export type Tier = (typeof TIERS)[number];
 /** What a tier depends on besides the hand: the table, and how the player weighs the math. */
 export interface TierOptions {
   readonly players: PlayerCount;
-  /** How much playability counts next to win rate: 0 ignores it, 1 is the default. */
+  /** How much playability counts next to win rate, from 0 (not at all) to 2. */
   readonly playabilityWeight: number;
+}
+
+/** Playability counts in full until the player says otherwise. */
+export const DEFAULT_PLAYABILITY_WEIGHT = 1;
+
+export function isPlayabilityWeight(value: unknown): value is number {
+  return typeof value === 'number' && value >= 0 && value <= 2;
 }
 
 /**
@@ -31,75 +38,68 @@ export const TIER_SHARES = {
   9: [0.1, 0.12],
 } as const satisfies Record<PlayerCount, readonly [play: number, mid: number]>;
 
-/** How much the weighted playability scales a hand's win rate. */
-function scale(hand: Hand, { players, playabilityWeight }: TierOptions): number {
-  return players * (1 + playabilityWeight * playability(hand));
-}
-
-/** Two-card deals that make the hand: 6 for a pair, 4 suited, 12 offsuit. */
-function dealsOf(hand: Hand): number {
-  if (hand.high === hand.low) return 6;
-  return hand.suited ? 4 : 12;
-}
-
 /** How far a cutoff may move from its target share of deals to find a clear gap. */
 export const CUTOFF_SLACK = 0.01;
 
-/** A hand placed in the ranking: its name, how many deals make it, and its strength. */
+/** A hand placed in the ranking, with the sampling error of its strength. */
 export interface Ranked {
   readonly name: string;
   readonly deals: number;
   readonly strength: number;
-  /** The strength's standard error from sampling: a new seed moves it about this much. */
   readonly error: number;
 }
 
+/** How many standard errors of their difference separate two ranked hands. */
+export function separation(above: Ranked, below: Ranked): number {
+  return (above.strength - below.strength) / Math.hypot(above.error, below.error);
+}
+
+/** Every hand ranked by win rate raised by its weighted playability, strongest first. */
+function rankHands({ players, playabilityWeight }: TierOptions): Ranked[] {
+  return CHART.flat()
+    .map((hand) => {
+      const credit = 1 + playabilityWeight * playability(hand);
+      return {
+        name: handName(hand),
+        deals: dealsOf(hand),
+        strength: winRate(hand, players) * credit,
+        error: winRateError(hand, players) * credit,
+      };
+    })
+    .sort((a, b) => b.strength - a.strength);
+}
+
 /**
- * Where to cut a ranking (strongest first) near `target`, a share of all
- * deals: within CUTOFF_SLACK of it, at the gap widest against the two hands'
- * sampling error. Hands either side of a narrow gap are too close for the
- * simulation to order, so cutting there would make their tiers an accident
- * of the random seed.
+ * Where to cut a ranking near `target`, a share of all deals: within
+ * CUTOFF_SLACK of it, where the hands either side are most clearly apart.
+ * Cutting between hands closer than the simulation can measure would make
+ * their tiers an accident of the random seed.
  */
-export function cutAt(ranked: readonly Ranked[], target: number): number {
+function cutAt(ranked: readonly Ranked[], target: number): number {
   let best = -1;
   let widest = -Infinity;
   let dealt = 0;
   for (let i = 1; i < ranked.length; i++) {
     dealt += ranked[i - 1]!.deals;
-    if (Math.abs(dealt / 1326 - target) > CUTOFF_SLACK) continue;
-    const [above, below] = [ranked[i - 1]!, ranked[i]!];
-    const gap = (above.strength - below.strength) / (above.error + below.error);
-    if (gap > widest) {
-      widest = gap;
+    if (Math.abs(dealt / TOTAL_DEALS - target) > CUTOFF_SLACK) continue;
+    const apart = separation(ranked[i - 1]!, ranked[i]!);
+    if (apart > widest) {
+      widest = apart;
       best = i;
     }
   }
   return best;
 }
 
-/** Every hand ranked by strength for some options, strongest first. */
-export function rankHands(options: TierOptions): Ranked[] {
-  return CHART.flat()
-    .map((hand) => {
-      const rate = winRate(hand, options.players);
-      const k = scale(hand, options);
-      return {
-        name: handName(hand),
-        deals: dealsOf(hand),
-        strength: rate * k,
-        error: Math.sqrt((rate * (1 - rate)) / SIMULATED_DEALS) * k,
-      };
-    })
-    .sort((a, b) => b.strength - a.strength);
-}
-
-/** Every hand's tier for some options: Play down to the first cut, Mid to the second. */
-function tierTable(options: TierOptions): ReadonlyMap<string, Tier> {
+/** The ranking and where it is cut: Play above `playEnd`, Mid above `midEnd`, Junk below. */
+export function tierCuts(options: TierOptions) {
   const [play, mid] = TIER_SHARES[options.players];
   const ranked = rankHands(options);
-  const playEnd = cutAt(ranked, play);
-  const midEnd = cutAt(ranked, play + mid);
+  return { ranked, playEnd: cutAt(ranked, play), midEnd: cutAt(ranked, play + mid) };
+}
+
+function tierTable(options: TierOptions): ReadonlyMap<string, Tier> {
+  const { ranked, playEnd, midEnd } = tierCuts(options);
   return new Map(
     ranked.map(({ name }, i) => [name, i < playEnd ? 'play' : i < midEnd ? 'mid' : 'junk']),
   );

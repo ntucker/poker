@@ -1,8 +1,9 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { DEFAULT_SETTINGS } from '../resources/Settings';
 import { answer, isOver, newRound, ROUND_LENGTH } from './round';
 
-const at = (players: 5 | 9) => ({ players, playabilityWeight: 1 });
+const at = (players: 5 | 9) => ({ ...DEFAULT_SETTINGS, players });
 
 describe('practice round', () => {
   it('takes one answer per hand and ends after the last', () => {

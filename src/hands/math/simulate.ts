@@ -68,8 +68,8 @@ function scoreWith(seat: Dealt, board: Dealt, a: number, b: number): number {
 
 /**
  * A seeded random source (sfc32, 128 bits of state) for one stream named by
- * `key`, such as "AKs 9". Each hand and table size gets its own stream, so
- * cells don't share or repeat numbers and can run in any order.
+ * `key`, such as "AKs". Each hand gets its own stream, so hands don't share
+ * or repeat numbers and can run in any order.
  */
 export function seededRandom(seed: number, key = ''): () => number {
   // cyrb128: spreads the seed and key over four 32-bit words.

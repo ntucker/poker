@@ -40,7 +40,7 @@ export default function Lookup() {
     <>
       <FannedCards cards={pickCards(pick)} onRemove={(i) => set(withoutCard(pick, i))} />
       {hand && (
-        <VerdictPanel verdict={categorize(hand, options)} players={options.players}>
+        <VerdictPanel verdict={categorize(hand, options)}>
           <ComingSoon
             label="When do I play this?"
             feature="the pre-flop advisor"

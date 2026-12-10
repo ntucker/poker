@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { PLAYER_COUNTS } from '../players/players';
+import { DEFAULT_SETTINGS } from '../resources/Settings';
 import { CHART, handName } from './cards';
 import { categorize, exampleOf, kindOf } from './categorize';
 import { HAND_KINDS } from './kinds';
@@ -10,7 +11,7 @@ describe('categorize', () => {
     expect(new Set(CHART.flat().map(handName)).size).toBe(169);
     for (const hand of CHART.flat()) {
       for (const players of PLAYER_COUNTS) {
-        const verdict = categorize(hand, { players, playabilityWeight: 1 });
+        const verdict = categorize(hand, { ...DEFAULT_SETTINGS, players });
         expect(['play', 'mid', 'junk']).toContain(verdict.tier);
         expect(verdict.winRate).toBeGreaterThan(0);
         expect(verdict.winRate).toBeLessThan(1);

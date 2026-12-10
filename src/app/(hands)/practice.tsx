@@ -107,7 +107,6 @@ function LastHand({ last }: { last: NonNullable<Round['last']> }) {
   return (
     <VerdictPanel
       verdict={verdict}
-      players={options.players}
       chip={44}
       title={right ? 'Correct' : `Not quite: ${TIER_LABEL[last.answer]}`}
       lead={<FannedCards cards={last.cards} width={36} />}

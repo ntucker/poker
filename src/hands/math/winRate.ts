@@ -15,3 +15,9 @@ const shares: Readonly<Record<string, readonly number[]>> = data.hands;
 export function winRate(hand: Hand, players: PlayerCount): number {
   return shares[handName(hand)]![data.players.indexOf(players)]!;
 }
+
+/** The standard error of `winRate` from sampling: a new seed moves it about this much. */
+export function winRateError(hand: Hand, players: PlayerCount): number {
+  const rate = winRate(hand, players);
+  return Math.sqrt((rate * (1 - rate)) / data.trials);
+}
