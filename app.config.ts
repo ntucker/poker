@@ -4,20 +4,13 @@ import 'tsx/cjs';
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 import { brandColor } from './src/brand/palette';
+import { interDefinitions } from './src/theme/fonts';
 
 /**
  * The site's path on its host: `/poker` on GitHub Pages, and
  * `/poker/pr-preview/pr-<N>` for a pull request's preview. CI sets it.
  */
 const baseUrl = process.env.EXPO_BASE_URL ?? '';
-
-const INTER_WEIGHTS = [
-  [400, '400Regular'],
-  [500, '500Medium'],
-  [600, '600SemiBold'],
-  [700, '700Bold'],
-  [800, '800ExtraBold'],
-] as const;
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
@@ -53,8 +46,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: [
     ['expo-router', { asyncRoutes: false }],
     // Android links Inter into the app so it is there at launch. Loaded later,
-    // text keeps the width measured in the fallback font and clips (PR 2's
-    // device check: "Looku", "Char"). The weights match what the theme uses.
+    // text keeps the width it measured in the fallback font, and clips.
     [
       'expo-font',
       {
@@ -62,10 +54,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           fonts: [
             {
               fontFamily: 'Inter',
-              fontDefinitions: INTER_WEIGHTS.map(([weight, face]) => ({
-                weight,
-                path: `./node_modules/@expo-google-fonts/inter/${face}/Inter_${face}.ttf`,
-              })),
+              fontDefinitions: interDefinitions(
+                (face) => `./node_modules/@expo-google-fonts/inter/${face}/Inter_${face}.ttf`,
+              ),
             },
           ],
         },
