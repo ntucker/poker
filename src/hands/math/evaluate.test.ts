@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { cardOf, categoryOf, evaluate } from './evaluate';
+import { seededRandom } from './simulate';
 
 const RANKS = '23456789TJQKA';
 const SUITS = 'shdc';
@@ -56,4 +57,68 @@ describe('evaluate', () => {
     // A straight flush is in one suit, not a straight with a flush beside it.
     expect(categoryOf(score('5s 6s 7s 8s 9h Ts 2s'))).toBe('flush');
   });
+
+  it('orders hands on a shared board as scoring all 21 five-card hands would', () => {
+    // Two players' sevens on one board, as the simulation compares them; the
+    // slow way picks each player's best five by the textbook rules.
+    const random = seededRandom(3, 'evaluate');
+    for (let deal = 0; deal < 5000; deal++) {
+      const deck = Array.from({ length: 52 }, (_, i) => i);
+      for (let i = 0; i < 9; i++) {
+        const j = i + Math.floor(random() * (52 - i));
+        [deck[i], deck[j]] = [deck[j]!, deck[i]!];
+      }
+      const board = deck.slice(0, 5);
+      const mine = [...board, deck[5]!, deck[6]!];
+      const theirs = [...board, deck[7]!, deck[8]!];
+      expect(Math.sign(evaluate(mine) - evaluate(theirs))).toBe(
+        Math.sign(compareKeys(best(mine), best(theirs))),
+      );
+    }
+  });
 });
+
+/** The best five-card value among the 21 in seven cards. */
+function best(seven: readonly number[]): number[] {
+  let top: number[] = [];
+  for (let a = 0; a < 7; a++) {
+    for (let b = a + 1; b < 7; b++) {
+      const key = slowKey(seven.filter((_, i) => i !== a && i !== b));
+      if (compareKeys(key, top) > 0) top = key;
+    }
+  }
+  return top;
+}
+
+/** A five-card hand's value by the textbook rules: [category, ranks to compare in order]. */
+function slowKey(five: readonly number[]): number[] {
+  const ranks = five.map((c) => c % 13).sort((a, b) => b - a);
+  const flush = new Set(five.map((c) => Math.floor(c / 13))).size === 1;
+  const unique = [...new Set(ranks)];
+  const wheel = unique.join() === '12,3,2,1,0';
+  const straight = unique.length === 5 && (ranks[0]! - ranks[4]! === 4 || wheel);
+  const top = wheel ? 3 : ranks[0]!;
+  // Ranks grouped by how many of each: biggest group first, then highest rank.
+  const groups = unique
+    .map((r) => [ranks.filter((x) => x === r).length, r] as const)
+    .sort((a, b) => b[0] - a[0] || b[1] - a[1]);
+  const shape = groups.map(([n]) => n).join('');
+  const byGroup = groups.map(([, r]) => r);
+  if (straight && flush) return [8, top];
+  if (shape === '41') return [7, ...byGroup];
+  if (shape === '32') return [6, ...byGroup];
+  if (flush) return [5, ...ranks];
+  if (straight) return [4, top];
+  if (shape === '311') return [3, ...byGroup];
+  if (shape === '221') return [2, ...byGroup];
+  if (shape === '2111') return [1, ...byGroup];
+  return [0, ...ranks];
+}
+
+function compareKeys(a: readonly number[], b: readonly number[]): number {
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const d = (a[i] ?? -1) - (b[i] ?? -1);
+    if (d) return d;
+  }
+  return 0;
+}

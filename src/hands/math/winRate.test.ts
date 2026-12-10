@@ -16,13 +16,15 @@ describe('win-share.json', () => {
     for (const shares of Object.values(data.hands)) expect(shares).toHaveLength(8);
   });
 
-  it('splits each pot exactly once: the average deal wins 1 / players', () => {
-    // Every seat is dealt alike, so the deal-weighted average share is even odds.
-    // Sampling noise at 200,000 trials a hand keeps it within 0.001.
+  it('splits each pot exactly once: the average deal takes 1 / players', () => {
+    // Every seat is dealt alike, so the deal-weighted average share is even
+    // odds. This catches dealing and split-pot mistakes, not a wrong hand
+    // ranking (any ranking passes); evaluate.test.ts covers that. At 1,000,000
+    // trials a hand the noise is under 0.0001.
     PLAYER_COUNTS.forEach((players, i) => {
       const average =
         Object.entries(data.hands).reduce((sum, [name, s]) => sum + deals(name) * s[i]!, 0) / 1326;
-      expect(Math.abs(average - 1 / players)).toBeLessThan(0.001);
+      expect(Math.abs(average - 1 / players)).toBeLessThan(0.0004);
     });
   });
 
@@ -46,6 +48,21 @@ describe('win-share.json', () => {
     ];
     for (const [a, b, suited, share] of published) {
       expect(Math.abs(winRate(handOf(a, b, suited), 2) - share)).toBeLessThan(0.004);
+    }
+  });
+
+  it('matches an independent simulation at 6 and 9 players', () => {
+    // A separate C program with its own evaluator and random source, 4,000,000
+    // deals a cell: [hand, share at 6, share at 9].
+    const independent: [Rank, Rank, boolean, number, number][] = [
+      ['A', 'A', false, 0.4916, 0.3458],
+      ['T', '9', true, 0.2237, 0.1613],
+      ['2', '2', false, 0.1548, 0.1253],
+    ];
+    for (const [a, b, suited, six, nine] of independent) {
+      const h = handOf(a, b, suited);
+      expect(Math.abs(winRate(h, 6) - six)).toBeLessThan(0.002);
+      expect(Math.abs(winRate(h, 9) - nine)).toBeLessThan(0.002);
     }
   });
 });

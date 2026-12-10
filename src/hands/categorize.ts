@@ -19,7 +19,7 @@ const KIND_BY_HAND = new Map(
   CHART.flat().map((hand) => [handName(hand), HAND_KINDS.find((kind) => kind.matches(hand))!]),
 );
 
-/** The strongest hand of each kind, by kind id: what the kind means, as A9o. */
+/** Each kind's first hand in chart order, by kind id: what the kind means, as A9o. */
 const EXAMPLE_BY_KIND = new Map<string, Hand>();
 for (const hand of CHART.flat()) {
   const { id } = KIND_BY_HAND.get(handName(hand))!;
@@ -41,7 +41,7 @@ export function categorize(hand: Hand, options: TierOptions): Verdict {
   };
 }
 
-/** A typical hand of a kind: its strongest. */
+/** A typical hand of a kind: its first in chart order, so the one with the highest cards. */
 export function exampleOf(kindId: string): Hand | undefined {
   return EXAMPLE_BY_KIND.get(kindId);
 }

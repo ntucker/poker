@@ -55,17 +55,18 @@ export function VerdictPanel({
       </Text>
       <View style={styles.odds}>
         <Text role="bodySm" style={[styles.oddsText, { color: brand('muted') }]}>
-          Wins {percent(verdict.winRate)} of pots, against an even share of {percent(1 / players)}
+          Takes {percent(verdict.winRate)} of the pot on average, against an even share of{' '}
+          {percent(1 / players)}
         </Text>
         <Tooltip.Root>
-          <Tooltip.Trigger style={styles.info} aria-label="About the win rate">
+          <Tooltip.Trigger style={styles.info} aria-label="About the pot share">
             <InfoIcon color={brand('muted')} size={16} />
           </Tooltip.Trigger>
           <Tooltip.Content side="top" align="end">
-            How often this hand wins if every player stays to the end, from{' '}
-            {SIMULATED_DEALS.toLocaleString('en-US')} simulated deals. An average hand wins the even
-            share. The tier also counts how well the hand plays: pairs and suited cards win big pots
-            when they hit.
+            The share of the pot this hand takes if every player stays to the end, with a split pot
+            counted as a share, from {SIMULATED_DEALS.toLocaleString('en-US')} simulated deals. An
+            average hand takes the even share. The tier also counts how well the hand plays: pairs
+            and suited cards win big pots when they hit.
           </Tooltip.Content>
         </Tooltip.Root>
       </View>
@@ -74,9 +75,9 @@ export function VerdictPanel({
   );
 }
 
-/** 0.3483 as 34.8%. */
+/** 0.3483 as 35%: the simulation can't vouch for the tenths. */
 function percent(share: number): string {
-  return `${(share * 100).toFixed(1)}%`;
+  return `${Math.round(share * 100)}%`;
 }
 
 const styles = StyleSheet.create({
