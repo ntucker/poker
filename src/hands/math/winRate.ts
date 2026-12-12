@@ -1,4 +1,4 @@
-import { handName, type Hand } from '../cards';
+import { handKey, type Hand } from '../cards';
 import type { PlayerCount } from '../../players/players';
 import data from './win-share.json';
 
@@ -13,7 +13,7 @@ const shares: Readonly<Record<string, readonly number[]>> = data.hands;
  * odds are 1 / players.
  */
 export function winRate(hand: Hand, players: PlayerCount): number {
-  return shares[handName(hand)]![data.players.indexOf(players)]!;
+  return shares[handKey(hand)]![data.players.indexOf(players)]!;
 }
 
 /** The standard error of `winRate` from sampling: a new seed moves it about this much. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { CHART, dealsOf, handName, handOf, TOTAL_DEALS, type Rank } from '../cards';
+import { CHART, dealsOf, handKey, handOf, TOTAL_DEALS, type Rank } from '../cards';
 import { PLAYER_COUNTS } from '../../players/players';
 import data from './win-share.json';
 import { winRate } from './winRate';
@@ -10,7 +10,7 @@ const HANDS = CHART.flat();
 describe('win-share.json', () => {
   it('has every hand at every table size, and nothing else', () => {
     expect(data.players).toEqual([...PLAYER_COUNTS]);
-    expect(Object.keys(data.hands).sort()).toEqual(HANDS.map(handName).sort());
+    expect(Object.keys(data.hands).sort()).toEqual(HANDS.map(handKey).sort());
     for (const shares of Object.values(data.hands)) expect(shares).toHaveLength(8);
   });
 

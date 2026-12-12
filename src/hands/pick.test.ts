@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { handName } from './cards';
+import { handKey } from './cards';
 import {
   EMPTY_PICK,
   formatPick,
@@ -23,7 +23,7 @@ describe('pick', () => {
   it('fills two cards, then starts over', () => {
     let pick = withRank(EMPTY_PICK, '7');
     pick = withRank(pick, '6');
-    expect(handName(pickedHand(pick)!)).toBe('76s');
+    expect(handKey(pickedHand(pick)!)).toBe('76s');
     expect(withRank(pick, 'A').ranks).toEqual(['A']);
     expect(withoutCard(pick, 0).ranks).toEqual(['6']);
   });

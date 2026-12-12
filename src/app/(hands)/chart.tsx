@@ -1,19 +1,19 @@
 import { useDLE } from '@data-client/react';
-import { Pressable, Text, Tooltip } from '@reactive/silk-native';
+import { Text, Tooltip } from '@reactive/silk-native';
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { CHART, handName, type Hand } from '../../hands/cards';
+import type { Hand } from '../../hands/cards';
 import { categorize } from '../../hands/categorize';
-import { parsePick, pickCards, pickedHand } from '../../hands/pick';
-import { tierOf, TIERS, type Tier } from '../../hands/tiers';
-import { FannedCards } from '../../hands/ui/FannedCards';
+import { handParam, parsePick, pickedHand } from '../../hands/pick';
+import { TIERS } from '../../hands/tiers';
+import { ChartGrid } from '../../hands/ui/ChartGrid';
+import { HandCards } from '../../hands/ui/HandCards';
 import { useHandParam } from '../../hands/ui/useHandParam';
 import { TIER_LABEL, TierChip } from '../../hands/ui/TierChip';
 import { VerdictPanel } from '../../hands/ui/VerdictPanel';
 import { DEFAULT_SETTINGS, getSettings } from '../../resources/Settings';
 import { useBrand } from '../../theme/useBrand';
-import { CHIP_COLORS } from '../../ui/Chip';
 import { InfoIcon } from '../../ui/icons';
 
 /** Chart: all 169 starting hands coloured by tier; tap one to see why. */
@@ -23,9 +23,8 @@ export default function Chart() {
   const { data } = useDLE(getSettings);
   const options = data ?? DEFAULT_SETTINGS;
   const pick = parsePick(useHandParam());
-  const select = (name: string) => router.setParams({ hand: name });
+  const select = (hand: Hand) => router.setParams({ hand: handParam(hand) });
   const chosen = pickedHand(pick);
-  const chosenName = chosen && handName(chosen);
 
   return (
     <>
@@ -48,57 +47,15 @@ export default function Chart() {
           </Tooltip.Content>
         </Tooltip.Root>
       </View>
-      <View aria-label="All 169 starting hands" style={styles.grid}>
-        {CHART.map((row, r) => (
-          <View key={r} style={styles.row}>
-            {row.map((hand) => (
-              <Cell
-                key={handName(hand)}
-                hand={hand}
-                tier={tierOf(hand, options)}
-                chosen={handName(hand) === chosenName}
-                onSelect={select}
-              />
-            ))}
-          </View>
-        ))}
-      </View>
+      <ChartGrid options={options} chosen={chosen} onSelect={select} />
       {chosen && (
         <VerdictPanel
           verdict={categorize(chosen, options)}
           chip={44}
-          lead={<FannedCards cards={pickCards(pick)} width={44} />}
+          lead={<HandCards hand={chosen} size="panel" />}
         />
       )}
     </>
-  );
-}
-
-interface CellProps {
-  readonly hand: Hand;
-  readonly tier: Tier;
-  readonly chosen: boolean;
-  readonly onSelect: (name: string) => void;
-}
-
-function Cell({ hand, tier, chosen, onSelect }: CellProps) {
-  const brand = useBrand();
-  const [fill, ink] = CHIP_COLORS[tier];
-  const name = handName(hand);
-  return (
-    <Pressable
-      role="button"
-      aria-label={`${name}, ${TIER_LABEL[tier]}`}
-      aria-pressed={chosen}
-      onPress={() => onSelect(name)}
-      style={[
-        styles.cell,
-        { backgroundColor: brand(fill) },
-        chosen && { outlineColor: brand('text'), outlineWidth: 2, outlineStyle: 'solid' },
-      ]}
-    >
-      <Text style={[styles.cellText, { color: brand(ink) }]}>{name}</Text>
-    </Pressable>
   );
 }
 
@@ -106,14 +63,4 @@ const styles = StyleSheet.create({
   legend: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   info: { marginLeft: 'auto', padding: 6 },
-  grid: { gap: 2 },
-  row: { flexDirection: 'row', gap: 2 },
-  cell: {
-    flex: 1,
-    height: 25,
-    borderRadius: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cellText: { fontSize: 9, fontWeight: '600' },
 });

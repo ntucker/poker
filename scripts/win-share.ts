@@ -13,7 +13,7 @@ import { availableParallelism } from 'node:os';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { CHART, handName } from '../src/hands/cards';
+import { CHART, handKey } from '../src/hands/cards';
 import { seededRandom, winShares } from '../src/hands/math/simulate';
 import { PLAYER_COUNTS } from '../src/players/players';
 
@@ -28,7 +28,7 @@ if (PLAYER_COUNTS.some((n, i) => n !== i + 2))
 function runPart(trials: number, part: number, parts: number) {
   HANDS.forEach((hand, index) => {
     if (index % parts !== part) return;
-    const name = handName(hand);
+    const name = handKey(hand);
     // One stream and one set of deals per hand serves every table size.
     const shares = winShares(hand, MAX_PLAYERS, trials, seededRandom(SEED, name)).map((share) =>
       Number(share.toFixed(4)),
@@ -66,7 +66,7 @@ async function runAll(trials: number) {
   );
   // One line per hand, in chart order, so a diff shows which hands moved.
   const rows = HANDS.map((hand) => {
-    const name = handName(hand);
+    const name = handKey(hand);
     return `    "${name}": [${byName.get(name)!.join(', ')}]`;
   });
   const file = join(__dirname, '../src/hands/math/win-share.json');
