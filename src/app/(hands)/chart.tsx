@@ -67,7 +67,6 @@ export default function Chart() {
         <VerdictPanel
           verdict={categorize(chosen, options)}
           chip={44}
-          title={chosenName}
           lead={<FannedCards cards={pickCards(pick)} width={44} />}
         />
       )}

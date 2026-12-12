@@ -48,6 +48,17 @@ export function handName(hand: Hand): string {
 }
 
 /**
+ * Two cards that make the hand, with suits that show suited or not: spades
+ * for both when suited, spades and hearts when not.
+ */
+export function cardsOf(hand: Hand): readonly [Card, Card] {
+  return [
+    { rank: hand.high, suit: 's' },
+    { rank: hand.low, suit: hand.suited ? 's' : 'h' },
+  ];
+}
+
+/**
  * All 169 starting hands as the 13 by 13 chart lays them out: row and column
  * follow RANKS, pairs sit on the diagonal, suited hands above it and offsuit
  * hands below.

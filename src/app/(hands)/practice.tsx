@@ -3,7 +3,7 @@ import { Button, Pressable, Progress, Text } from '@reactive/silk-native';
 import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { handName, handOfCards } from '../../hands/cards';
+import { cardsOf, handOfCards } from '../../hands/cards';
 import { categorize, exampleOf } from '../../hands/categorize';
 import { answer, isOver, kindOnTable, newRound, ROUND_LENGTH, type Round } from '../../hands/round';
 import { HAND_KINDS } from '../../hands/kinds';
@@ -147,12 +147,9 @@ function RoundOver({ round, options, onAgain }: RoundOverProps) {
               return (
                 <View key={id} style={styles.missedRow}>
                   <TierChip tier={categorize(example, options).tier} size={22} />
+                  <FannedCards cards={cardsOf(example)} width={28} />
                   <Text role="body" style={[styles.missedName, { color: brand('text') }]}>
                     {kind.label}
-                    <Text role="body" style={{ color: brand('muted') }}>
-                      {' '}
-                      ({handName(example)})
-                    </Text>
                   </Text>
                   <Text role="bodySm" style={{ color: brand('muted') }}>
                     {record.missed} of {record.seen}

@@ -1,8 +1,15 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { CHART, dealTwo, handName, handOf, handOfCards } from './cards';
+import { cardsOf, CHART, dealTwo, handName, handOf, handOfCards } from './cards';
 
 describe('cards', () => {
+  it('draws a hand as two cards that keep its suitedness', () => {
+    for (const name of ['T9s', 'J8o', '77']) {
+      const hand = CHART.flat().find((h) => handName(h) === name)!;
+      expect(handName(handOfCards(...cardsOf(hand)))).toBe(name);
+    }
+  });
+
   it('names hands with the higher rank first', () => {
     expect(handName(handOf('6', '7', true))).toBe('76s');
     expect(handName(handOf('K', 'A', false))).toBe('AKo');
