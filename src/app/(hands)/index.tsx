@@ -14,7 +14,7 @@ import {
   withRank,
   type Pick,
 } from '../../hands/pick';
-import { FannedCards } from '../../hands/ui/FannedCards';
+import { HandCards } from '../../hands/ui/HandCards';
 import { useHandParam } from '../../hands/ui/useHandParam';
 import { VerdictPanel } from '../../hands/ui/VerdictPanel';
 import { DEFAULT_SETTINGS, getSettings } from '../../resources/Settings';
@@ -38,7 +38,7 @@ export default function Lookup() {
 
   return (
     <>
-      <FannedCards cards={pickCards(pick)} onRemove={(i) => set(withoutCard(pick, i))} />
+      <HandCards cards={pickCards(pick)} size="deal" onRemove={(i) => set(withoutCard(pick, i))} />
       {hand && (
         <VerdictPanel verdict={categorize(hand, options)}>
           <ComingSoon

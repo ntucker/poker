@@ -41,10 +41,24 @@ export function handOfCards(a: Card, b: Card): Hand {
   return handOf(a.rank, b.rank, a.suit === b.suit);
 }
 
-/** The usual short name: "AKs", "AKo", "77". */
-export function handName(hand: Hand): string {
+/**
+ * The hand's short code, "AKs", "AKo" or "77": a key for lookups and links.
+ * Screens show a hand as cards with `HandCards`; lint keeps this out of them.
+ */
+export function handKey(hand: Hand): string {
   if (hand.high === hand.low) return hand.high + hand.low;
   return hand.high + hand.low + (hand.suited ? 's' : 'o');
+}
+
+/**
+ * Two cards that make the hand, with suits that show suited or not: spades
+ * for both when suited, spades and hearts when not.
+ */
+export function cardsOf(hand: Hand): readonly [Card, Card] {
+  return [
+    { rank: hand.high, suit: 's' },
+    { rank: hand.low, suit: hand.suited ? 's' : 'h' },
+  ];
 }
 
 /**

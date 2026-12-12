@@ -3,12 +3,12 @@ import { Button, Pressable, Progress, Text } from '@reactive/silk-native';
 import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { handName, handOfCards } from '../../hands/cards';
+import { handOfCards } from '../../hands/cards';
 import { categorize, exampleOf } from '../../hands/categorize';
 import { answer, isOver, kindOnTable, newRound, ROUND_LENGTH, type Round } from '../../hands/round';
 import { HAND_KINDS } from '../../hands/kinds';
 import { TIERS, type Tier, type TierOptions } from '../../hands/tiers';
-import { FannedCards } from '../../hands/ui/FannedCards';
+import { HandCards } from '../../hands/ui/HandCards';
 import { TIER_LABEL, TierChip } from '../../hands/ui/TierChip';
 import { VerdictPanel } from '../../hands/ui/VerdictPanel';
 import { getPracticeStats, recordAnswer } from '../../resources/PracticeStats';
@@ -77,7 +77,7 @@ function Table({ round, onPick }: TableProps) {
         </Text>
       </View>
       <Progress value={round?.played ?? 0} max={ROUND_LENGTH} aria-label="Round progress" />
-      <FannedCards cards={round?.cards ?? [undefined, undefined]} />
+      <HandCards cards={round?.cards ?? [undefined, undefined]} size="deal" />
       <Text role="headingSm" style={[styles.ask, { color: brand('text') }]}>
         Play, Mid or Junk?
       </Text>
@@ -109,7 +109,7 @@ function LastHand({ last }: { last: NonNullable<Round['last']> }) {
       verdict={verdict}
       chip={44}
       title={right ? 'Correct' : `Not quite: ${TIER_LABEL[last.answer]}`}
-      lead={<FannedCards cards={last.cards} width={36} />}
+      lead={<HandCards cards={last.cards} size="panel" />}
     />
   );
 }
@@ -147,12 +147,9 @@ function RoundOver({ round, options, onAgain }: RoundOverProps) {
               return (
                 <View key={id} style={styles.missedRow}>
                   <TierChip tier={categorize(example, options).tier} size={22} />
+                  <HandCards hand={example} size="inline" />
                   <Text role="body" style={[styles.missedName, { color: brand('text') }]}>
                     {kind.label}
-                    <Text role="body" style={{ color: brand('muted') }}>
-                      {' '}
-                      ({handName(example)})
-                    </Text>
                   </Text>
                   <Text role="bodySm" style={{ color: brand('muted') }}>
                     {record.missed} of {record.seen}

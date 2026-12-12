@@ -1,4 +1,4 @@
-import { handName, handOf, type Card, type Hand, type Rank } from './cards';
+import { handKey, handOf, type Card, type Hand, type Rank } from './cards';
 
 /**
  * The cards picked so far on the lookup screen: none, one rank, or a whole
@@ -22,8 +22,13 @@ export function parsePick(param: unknown): Pick {
 
 export function formatPick(pick: Pick): string {
   const hand = pickedHand(pick);
-  if (hand) return handName(hand);
+  if (hand) return handKey(hand);
   return pick.ranks.join('') + (pick.suited ? '' : 'o');
+}
+
+/** The `hand` search param that opens a page on this hand. */
+export function handParam(hand: Hand): string {
+  return handKey(hand);
 }
 
 /** The starting hand once both ranks are picked. */

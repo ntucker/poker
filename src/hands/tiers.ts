@@ -1,4 +1,4 @@
-import { CHART, dealsOf, handName, TOTAL_DEALS, type Hand } from './cards';
+import { CHART, dealsOf, handKey, TOTAL_DEALS, type Hand } from './cards';
 import { playability } from './math/playability';
 import { winRate, winRateError } from './math/winRate';
 import type { PlayerCount } from '../players/players';
@@ -60,7 +60,7 @@ function rankHands({ players, playabilityWeight }: TierOptions): Ranked[] {
     .map((hand) => {
       const credit = 1 + playabilityWeight * playability(hand);
       return {
-        name: handName(hand),
+        name: handKey(hand),
         deals: dealsOf(hand),
         strength: winRate(hand, players) * credit,
         error: winRateError(hand, players) * credit,
@@ -116,5 +116,5 @@ export function tierOf(hand: Hand, options: TierOptions): Tier {
     table = tierTable(options);
     tables.set(key, table);
   }
-  return table.get(handName(hand))!;
+  return table.get(handKey(hand))!;
 }
