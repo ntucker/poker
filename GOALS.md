@@ -42,7 +42,8 @@ browser.
 ## Look
 
 Themed from the owner's own chip set: calm, with both a dark mode (black felt, teal accent) and
-a light mode (cream, mauve accent). Colors are written in OKLCH. The logo is the "missing chip": chips seen edge-on in a row with one empty slot.
+a light mode (cream, mauve accent). Colors are written in OKLCH. The logo is the "missing chip":
+chips seen edge-on in a row with one empty slot.
 
 ## No server
 
