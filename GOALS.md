@@ -20,15 +20,13 @@ noise.
 
 - **Lead with the boundary, not the raw number.** "Call a bet up to a third of the pot" comes
   before "you win 19%". The full numbers stay one tap away.
-- **Ask only when the answer can flip the choice.** If every read of a player gives the same
-  answer, say so and don't ask. If it flips, say which way ("fold if they are tight").
+- **Ask only when the answer can flip the choice.** If every guess about how a player plays
+  gives the same answer, say so and don't ask. If it flips, say which way ("fold if they are
+  tight").
 - **Make inputs only as fine as the boundaries.** One choice (over or under two thirds of the
   pot) beats a five-step size picker when that one line decides it.
-- **Labels follow the boundaries.** Play and Junk clear or miss the needed win rate by more than
-  the estimate's error; Mid is the band inside the error, where either choice costs little.
 - **Say where a setting starts to matter**, such as "Mid at 7 or more players, Play at 6 or
   fewer".
-- **Practice deals hands near the boundaries.** Obvious ones teach nothing.
 
 ## Who it is for
 
