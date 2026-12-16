@@ -46,9 +46,10 @@ with `PLAYWRIGHT_CHROMIUM_PATH`.
   or a Silk token. `brandColor()` turns one into the sRGB string React Native draws.
 - The logo and icons are drawn from `src/brand/mark.ts`. Change the mark or palette, then run
   `yarn icons`; never edit the PNGs in `assets/` by hand.
-- Before adding or changing what a screen shows or asks about a hand or the table, name the
-  choice it changes (`GOALS.md`, "Show only what changes the decision"). If none, a number or
-  label goes behind a tap or out; an input stays, disabled, as the UI rules below say.
+- When a task adds to or changes a screen, check everything on that screen about a hand or the
+  table, existing parts included: name the choice each one changes (`GOALS.md`, "Show only what
+  changes the decision"). A number or label that changes none goes behind a tap or out. An input
+  that can't change the choice right now is shown disabled; one that never can is removed.
 - UI rules: explanations live in tooltips (a tap on a phone), not text blocks; a control that does
   nothing right now is shown disabled; icons over text labels; each area of a screen has one way
   to change what it shows; motion is springs, and gestures run on the UI thread.
