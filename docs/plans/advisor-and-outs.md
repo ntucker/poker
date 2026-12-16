@@ -100,8 +100,9 @@ export function decisionOf<Input>(
 
 - `decide` is pure, returns a `Verdict`, and reads each factor through
   `factor.get(input) ?? factor.fallback`. `decisionOf` owns the search: for each factor it
-  sets each other value and calls `decide`. For an ordered factor it keeps only the nearest value on each side where the
-  verdict changes. For an unordered factor it keeps every value that changes it.
+  sets each other value and calls `decide`. For an ordered factor it keeps only the nearest
+  value on each side where the verdict changes. For an unordered factor it keeps every value
+  that changes it.
 - It changes one factor at a time. A verdict that changes only when two factors change together
   is not found; this is accepted.
 - There is no separate "condition" field. A condition the screen does not ask about is a factor
