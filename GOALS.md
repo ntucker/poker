@@ -12,6 +12,22 @@ An "out" is a card that completes your hand.
 2. **How to ballpark the odds of hitting a straight or flush after the flop**, when you are one
    card short, both for your own draws and for reading an opponent's.
 
+## Show only what changes the decision
+
+This is the defining rule for everything a screen shows or asks about a hand or the table.
+Show and ask for only what can change what the player does next or how much they bet; anything
+else is noise. Practice scores and progress are outside it.
+
+- **Lead with the action and the line that would change it; the numbers behind it stay one tap
+  away.** "Call when the pot is at least 4 times your call" comes before "you win 19%".
+- **Ask only when the answer can flip the choice.** If every guess about how an opponent plays
+  gives the same answer, say so and don't ask. If it flips, say which way ("fold if they are
+  tight").
+- **Make inputs only as fine as the boundaries.** When one line decides the choice, ask which
+  side of it you are on rather than offering a five-step picker.
+- **Say where a setting starts to matter**, such as "Mid at 7 or more players, Play at 6 or
+  fewer".
+
 ## Who it is for
 
 One player learning at the table or between sessions: mostly on a phone, sometimes on a desktop
@@ -25,9 +41,9 @@ browser.
 
 ## Look
 
-Themed from the owner's own chip set: numbers first, calm, with both a dark mode (black felt,
-teal accent) and a light mode (cream, mauve accent). Colors are written in OKLCH. The logo is the
-"missing chip": chips seen edge-on in a row with one empty slot.
+Themed from the owner's own chip set: calm, with both a dark mode (black felt, teal accent) and
+a light mode (cream, mauve accent). Colors are written in OKLCH. The logo is the "missing chip":
+chips seen edge-on in a row with one empty slot.
 
 ## No server
 
