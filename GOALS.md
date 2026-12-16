@@ -14,17 +14,17 @@ An "out" is a card that completes your hand.
 
 ## Show only what changes the decision
 
-This is the defining rule of every screen. The player's choice is discrete: fold, call or raise,
-and how much to bet. Outs shows and asks for only what can change that choice; anything else is
-noise.
+This is the defining rule for everything a screen shows or asks about a hand or the table.
+Show and ask for only what can change what the player does next or how much they bet; anything
+else is noise. Practice scores and progress are outside it.
 
-- **Lead with the boundary, not the raw number.** "Call a bet up to a third of the pot" comes
-  before "you win 19%". The full numbers stay one tap away.
-- **Ask only when the answer can flip the choice.** If every guess about how a player plays
+- **Lead with the boundary; the win rate behind it stays one tap away.** "Call when the pot is
+  at least 4 times your call" comes before "you win 19%".
+- **Ask only when the answer can flip the choice.** If every guess about how an opponent plays
   gives the same answer, say so and don't ask. If it flips, say which way ("fold if they are
   tight").
-- **Make inputs only as fine as the boundaries.** One choice (over or under two thirds of the
-  pot) beats a five-step size picker when that one line decides it.
+- **Make inputs only as fine as the boundaries.** When one line decides the choice, ask which
+  side of it you are on rather than offering a five-step picker.
 - **Say where a setting starts to matter**, such as "Mid at 7 or more players, Play at 6 or
   fewer".
 
