@@ -18,8 +18,8 @@ This is the defining rule for everything a screen shows or asks about a hand or 
 Show and ask for only what can change what the player does next or how much they bet; anything
 else is noise. Practice scores and progress are outside it.
 
-- **Lead with the boundary; the win rate behind it stays one tap away.** "Call when the pot is
-  at least 4 times your call" comes before "you win 19%".
+- **Lead with the action and the line that would change it; the numbers behind it stay one tap
+  away.** "Call when the pot is at least 4 times your call" comes before "you win 19%".
 - **Ask only when the answer can flip the choice.** If every guess about how an opponent plays
   gives the same answer, say so and don't ask. If it flips, say which way ("fold if they are
   tight").
