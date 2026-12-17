@@ -1,0 +1,76 @@
+/**
+ * After-flop policies (part 3 of `docs/plans/opponent-model.md`): for each street, each strength
+ * of a player's own hand and each betting situation, the chance of each action. A policy sees
+ * only its own cards and the bets, never another player's cards.
+ */
+import { classOf, DRAW_CLASS, drawsOf, STRENGTHS, type Strength } from './strength';
+
+export const STREETS = ['flop', 'turn', 'river'] as const;
+export type Street = (typeof STREETS)[number];
+
+/**
+ * The betting so far on this street, as the player about to act sees it. First to act and
+ * facing a check choose between check and bet; facing a bet, between fold, call and raise;
+ * facing a raise, between fold and call (one raise per street).
+ */
+export const SITUATIONS = ['first', 'facingCheck', 'facingBet', 'facingRaise'] as const;
+export type Situation = (typeof SITUATIONS)[number];
+
+/** The actions open in each situation, in the order a policy lists their chances. */
+export const ACTIONS = {
+  first: ['check', 'bet'],
+  facingCheck: ['check', 'bet'],
+  facingBet: ['fold', 'call', 'raise'],
+  facingRaise: ['fold', 'call'],
+} as const satisfies Record<Situation, readonly string[]>;
+/** The most actions any situation offers. */
+export const MAX_ACTIONS = 3;
+
+/**
+ * A policy as a flat table of chances, indexed by `policyIndex`. Entries for actions a situation
+ * does not offer stay 0.
+ */
+export type Policy = Float64Array;
+
+export const POLICY_SIZE = STREETS.length * STRENGTHS * SITUATIONS.length * MAX_ACTIONS;
+
+/** Where the chances of a street, strength and situation start in a `Policy`. */
+export function policyIndex(street: number, strength: Strength, situation: number): number {
+  return ((street * STRENGTHS + strength) * SITUATIONS.length + situation) * MAX_ACTIONS;
+}
+
+/**
+ * The chances one player acts with on one street, by situation: [check, bet] when first or
+ * facing a check, [fold, call, raise] facing a bet, [fold, call] facing a raise.
+ */
+export interface Habits {
+  readonly first: readonly [number, number];
+  readonly facingCheck: readonly [number, number];
+  readonly facingBet: readonly [number, number, number];
+  readonly facingRaise: readonly [number, number];
+}
+
+/**
+ * Builds a policy from habits by strength: `habits(cls, draws, street)` for every class, draw
+ * flag and street. It asks for `draws` true only where a hand can draw: classes below
+ * `DRAW_CLASS`, before the river.
+ */
+export function policyOf(habits: (cls: number, draws: boolean, street: Street) => Habits): Policy {
+  const policy = new Float64Array(POLICY_SIZE);
+  STREETS.forEach((street, s) => {
+    for (let strength = 0; strength < STRENGTHS; strength++) {
+      // A river hand has missed its draw and plays as its class; strong classes never draw.
+      const draws = drawsOf(strength) && street !== 'river' && classOf(strength) > DRAW_CLASS;
+      const chances = habits(classOf(strength), draws, street);
+      SITUATIONS.forEach((situation, i) => {
+        const row = chances[situation];
+        const total = row.reduce((sum, p) => sum + p, 0);
+        if (Math.abs(total - 1) > 1e-9) {
+          throw new RangeError(`${street} ${situation}: chances add to ${total}, not 1`);
+        }
+        policy.set(row, policyIndex(s, strength, i));
+      });
+    }
+  });
+  return policy;
+}

@@ -149,6 +149,14 @@ export function scoreOf(hand: Dealt): number {
   return TOP_FIVE[any]!;
 }
 
+/** The score of two hole cards on a board, using `scratch` as working space. */
+export function scoreWith(scratch: Dealt, board: Dealt, a: number, b: number): number {
+  scratch.set(board);
+  add(scratch, a);
+  add(scratch, b);
+  return scoreOf(scratch);
+}
+
 /** Scores up to seven cards at once. */
 export function evaluate(cards: readonly number[]): number {
   const hand = dealt();

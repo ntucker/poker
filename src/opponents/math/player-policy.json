@@ -1,0 +1,5405 @@
+{
+  "fingerprint": "1985e1948723d2",
+  "policies": {
+    "unraised/1/inPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "unraised/1/outOfPosition": {
+      "sweeps": 4,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2draw": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3draw": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "unraised/2/inPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "unraised/2/outOfPosition": {
+      "sweeps": 5,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "check",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "unraised/4/inPosition": {
+      "sweeps": 4,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "unraised/4/outOfPosition": {
+      "sweeps": 4,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "unraised/8/inPosition": {
+      "sweeps": 4,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "unraised/8/outOfPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "unraised/16/inPosition": {
+      "sweeps": 4,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "unraised/16/outOfPosition": {
+      "sweeps": 4,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "unraised/32/inPosition": {
+      "sweeps": 4,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "unraised/32/outOfPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "raisedAndCalled/1/inPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "raisedAndCalled/1/outOfPosition": {
+      "sweeps": 5,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2draw": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3draw": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "raisedAndCalled/2/inPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "raisedAndCalled/2/outOfPosition": {
+      "sweeps": 5,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "check",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "raisedAndCalled/4/inPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "raisedAndCalled/4/outOfPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "raisedAndCalled/8/inPosition": {
+      "sweeps": 4,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "raisedAndCalled/8/outOfPosition": {
+      "sweeps": 4,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "raisedAndCalled/16/inPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "raisedAndCalled/16/outOfPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "raisedAndCalled/32/inPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "raisedAndCalled/32/outOfPosition": {
+      "sweeps": 4,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "calledRaise/1/inPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "call"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "calledRaise/1/outOfPosition": {
+      "sweeps": 4,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "call"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "calledRaise/2/inPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "calledRaise/2/outOfPosition": {
+      "sweeps": 4,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "calledRaise/4/inPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "calledRaise/4/outOfPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "calledRaise/8/inPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "calledRaise/8/outOfPosition": {
+      "sweeps": 5,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "calledRaise/16/inPosition": {
+      "sweeps": 4,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "calledRaise/16/outOfPosition": {
+      "sweeps": 4,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "call",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "calledRaise/32/inPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "calledRaise/32/outOfPosition": {
+      "sweeps": 4,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "call",
+          "facingRaise": "call"
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "reraised/1/inPosition": {
+      "sweeps": 4,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": [0.65, 0.35],
+          "facingBet": [0.45, 0.55, 0],
+          "facingRaise": [0.75, 0.25]
+        },
+        "c2draw": {
+          "facingCheck": [0.55, 0.45],
+          "facingBet": [0.15, 0.8, 0.05],
+          "facingRaise": [0.5, 0.5]
+        },
+        "c3": {
+          "facingCheck": [0.8, 0.2],
+          "facingBet": [0.9, 0.1, 0],
+          "facingRaise": [0.97, 0.03]
+        },
+        "c3draw": {
+          "facingCheck": [0.6, 0.4],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": [0.6, 0.4],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "reraised/1/outOfPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": [0.75, 0.25],
+          "facingBet": [0.45, 0.55, 0],
+          "facingRaise": [0.75, 0.25]
+        },
+        "c2draw": {
+          "first": [0.65, 0.35],
+          "facingBet": [0.15, 0.8, 0.05],
+          "facingRaise": [0.5, 0.5]
+        },
+        "c3": {
+          "first": [0.9, 0.1],
+          "facingBet": [0.9, 0.1, 0],
+          "facingRaise": [0.97, 0.03]
+        },
+        "c3draw": {
+          "first": [0.7, 0.3],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": [0.7, 0.3],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "reraised/2/inPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": [0.65, 0.35],
+          "facingBet": [0.45, 0.55, 0],
+          "facingRaise": [0.75, 0.25]
+        },
+        "c2draw": {
+          "facingCheck": [0.55, 0.45],
+          "facingBet": [0.15, 0.8, 0.05],
+          "facingRaise": [0.5, 0.5]
+        },
+        "c3": {
+          "facingCheck": [0.8, 0.2],
+          "facingBet": [0.9, 0.1, 0],
+          "facingRaise": [0.97, 0.03]
+        },
+        "c3draw": {
+          "facingCheck": [0.6, 0.4],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": [0.6, 0.4],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "reraised/2/outOfPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": [0.75, 0.25],
+          "facingBet": [0.45, 0.55, 0],
+          "facingRaise": [0.75, 0.25]
+        },
+        "c2draw": {
+          "first": [0.65, 0.35],
+          "facingBet": [0.15, 0.8, 0.05],
+          "facingRaise": [0.5, 0.5]
+        },
+        "c3": {
+          "first": [0.9, 0.1],
+          "facingBet": [0.9, 0.1, 0],
+          "facingRaise": [0.97, 0.03]
+        },
+        "c3draw": {
+          "first": [0.7, 0.3],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "check",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": [0.7, 0.3],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "reraised/4/inPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": [0.65, 0.35],
+          "facingBet": [0.45, 0.55, 0],
+          "facingRaise": [0.75, 0.25]
+        },
+        "c2draw": {
+          "facingCheck": [0.55, 0.45],
+          "facingBet": [0.15, 0.8, 0.05],
+          "facingRaise": [0.5, 0.5]
+        },
+        "c3": {
+          "facingCheck": [0.8, 0.2],
+          "facingBet": [0.9, 0.1, 0],
+          "facingRaise": [0.97, 0.03]
+        },
+        "c3draw": {
+          "facingCheck": [0.6, 0.4],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": [0.6, 0.4],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "reraised/4/outOfPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": [0.75, 0.25],
+          "facingBet": [0.45, 0.55, 0],
+          "facingRaise": [0.75, 0.25]
+        },
+        "c2draw": {
+          "first": [0.65, 0.35],
+          "facingBet": [0.15, 0.8, 0.05],
+          "facingRaise": [0.5, 0.5]
+        },
+        "c3": {
+          "first": [0.9, 0.1],
+          "facingBet": [0.9, 0.1, 0],
+          "facingRaise": [0.97, 0.03]
+        },
+        "c3draw": {
+          "first": [0.7, 0.3],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": [0.7, 0.3],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "bet",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "reraised/8/inPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": [0.65, 0.35],
+          "facingBet": [0.45, 0.55, 0],
+          "facingRaise": [0.75, 0.25]
+        },
+        "c2draw": {
+          "facingCheck": [0.55, 0.45],
+          "facingBet": [0.15, 0.8, 0.05],
+          "facingRaise": [0.5, 0.5]
+        },
+        "c3": {
+          "facingCheck": [0.8, 0.2],
+          "facingBet": [0.9, 0.1, 0],
+          "facingRaise": [0.97, 0.03]
+        },
+        "c3draw": {
+          "facingCheck": [0.6, 0.4],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": [0.6, 0.4],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "reraised/8/outOfPosition": {
+      "sweeps": 2,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": [0.75, 0.25],
+          "facingBet": [0.45, 0.55, 0],
+          "facingRaise": [0.75, 0.25]
+        },
+        "c2draw": {
+          "first": [0.65, 0.35],
+          "facingBet": [0.15, 0.8, 0.05],
+          "facingRaise": [0.5, 0.5]
+        },
+        "c3": {
+          "first": [0.9, 0.1],
+          "facingBet": [0.9, 0.1, 0],
+          "facingRaise": [0.97, 0.03]
+        },
+        "c3draw": {
+          "first": [0.7, 0.3],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": [0.7, 0.3],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "reraised/16/inPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": [0.65, 0.35],
+          "facingBet": [0.45, 0.55, 0],
+          "facingRaise": [0.75, 0.25]
+        },
+        "c2draw": {
+          "facingCheck": [0.55, 0.45],
+          "facingBet": [0.15, 0.8, 0.05],
+          "facingRaise": [0.5, 0.5]
+        },
+        "c3": {
+          "facingCheck": [0.8, 0.2],
+          "facingBet": [0.9, 0.1, 0],
+          "facingRaise": [0.97, 0.03]
+        },
+        "c3draw": {
+          "facingCheck": [0.6, 0.4],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": [0.6, 0.4],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "reraised/16/outOfPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": [0.75, 0.25],
+          "facingBet": [0.45, 0.55, 0],
+          "facingRaise": [0.75, 0.25]
+        },
+        "c2draw": {
+          "first": [0.65, 0.35],
+          "facingBet": [0.15, 0.8, 0.05],
+          "facingRaise": [0.5, 0.5]
+        },
+        "c3": {
+          "first": [0.9, 0.1],
+          "facingBet": [0.9, 0.1, 0],
+          "facingRaise": [0.97, 0.03]
+        },
+        "c3draw": {
+          "first": [0.7, 0.3],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": [0.7, 0.3],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "reraised/32/inPosition": {
+      "sweeps": 2,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": [0.65, 0.35],
+          "facingBet": [0.45, 0.55, 0],
+          "facingRaise": [0.75, 0.25]
+        },
+        "c2draw": {
+          "facingCheck": [0.55, 0.45],
+          "facingBet": [0.15, 0.8, 0.05],
+          "facingRaise": [0.5, 0.5]
+        },
+        "c3": {
+          "facingCheck": [0.8, 0.2],
+          "facingBet": [0.9, 0.1, 0],
+          "facingRaise": [0.97, 0.03]
+        },
+        "c3draw": {
+          "facingCheck": [0.6, 0.4],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": [0.6, 0.4],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "reraised/32/outOfPosition": {
+      "sweeps": 4,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": [0.75, 0.25],
+          "facingBet": [0.45, 0.55, 0],
+          "facingRaise": [0.75, 0.25]
+        },
+        "c2draw": {
+          "first": [0.65, 0.35],
+          "facingBet": [0.15, 0.8, 0.05],
+          "facingRaise": [0.5, 0.5]
+        },
+        "c3": {
+          "first": [0.9, 0.1],
+          "facingBet": [0.9, 0.1, 0],
+          "facingRaise": [0.97, 0.03]
+        },
+        "c3draw": {
+          "first": [0.7, 0.3],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": [0.7, 0.3],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "bet",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "calledReraise/1/inPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "facingCheck": [0.8, 0.2],
+          "facingBet": [0.9, 0.1, 0],
+          "facingRaise": [0.97, 0.03]
+        },
+        "c3draw": {
+          "facingCheck": [0.6, 0.4],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "call"
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "calledReraise/1/outOfPosition": {
+      "sweeps": 4,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "first": [0.9, 0.1],
+          "facingBet": [0.9, 0.1, 0],
+          "facingRaise": [0.97, 0.03]
+        },
+        "c3draw": {
+          "first": [0.7, 0.3],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "call"
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "calledReraise/2/inPosition": {
+      "sweeps": 2,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "facingCheck": [0.8, 0.2],
+          "facingBet": [0.9, 0.1, 0],
+          "facingRaise": [0.97, 0.03]
+        },
+        "c3draw": {
+          "facingCheck": [0.6, 0.4],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "calledReraise/2/outOfPosition": {
+      "sweeps": 2,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "check",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "first": [0.9, 0.1],
+          "facingBet": [0.9, 0.1, 0],
+          "facingRaise": [0.97, 0.03]
+        },
+        "c3draw": {
+          "first": [0.7, 0.3],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "calledReraise/4/inPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": [0.8, 0.2],
+          "facingBet": [0.9, 0.1, 0],
+          "facingRaise": [0.97, 0.03]
+        },
+        "c3draw": {
+          "facingCheck": [0.6, 0.4],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "call"
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "calledReraise/4/outOfPosition": {
+      "sweeps": 4,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "check",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": [0.9, 0.1],
+          "facingBet": [0.9, 0.1, 0],
+          "facingRaise": [0.97, 0.03]
+        },
+        "c3draw": {
+          "first": [0.7, 0.3],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "call"
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "calledReraise/8/inPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "facingCheck": [0.8, 0.2],
+          "facingBet": [0.9, 0.1, 0],
+          "facingRaise": [0.97, 0.03]
+        },
+        "c3draw": {
+          "facingCheck": [0.6, 0.4],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "calledReraise/8/outOfPosition": {
+      "sweeps": 4,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "check",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "first": [0.9, 0.1],
+          "facingBet": [0.9, 0.1, 0],
+          "facingRaise": [0.97, 0.03]
+        },
+        "c3draw": {
+          "first": [0.7, 0.3],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "calledReraise/16/inPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "facingCheck": [0.8, 0.2],
+          "facingBet": [0.9, 0.1, 0],
+          "facingRaise": [0.97, 0.03]
+        },
+        "c3draw": {
+          "facingCheck": [0.6, 0.4],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "calledReraise/16/outOfPosition": {
+      "sweeps": 4,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "call",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "first": [0.9, 0.1],
+          "facingBet": [0.9, 0.1, 0],
+          "facingRaise": [0.97, 0.03]
+        },
+        "c3draw": {
+          "first": [0.7, 0.3],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "calledReraise/32/inPosition": {
+      "sweeps": 3,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "facingCheck": [0.8, 0.2],
+          "facingBet": [0.9, 0.1, 0],
+          "facingRaise": [0.97, 0.03]
+        },
+        "c3draw": {
+          "facingCheck": [0.6, 0.4],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "turn": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "facingCheck": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        }
+      },
+      "river": {
+        "c0": {
+          "facingCheck": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "facingCheck": "check",
+          "facingBet": "call",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "facingCheck": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    },
+    "calledReraise/32/outOfPosition": {
+      "sweeps": 5,
+      "converged": true,
+      "flop": {
+        "c0": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c3": {
+          "first": [0.9, 0.1],
+          "facingBet": [0.9, 0.1, 0],
+          "facingRaise": [0.97, 0.03]
+        },
+        "c3draw": {
+          "first": [0.7, 0.3],
+          "facingBet": [0.35, 0.6, 0.05],
+          "facingRaise": [0.7, 0.3]
+        }
+      },
+      "turn": {
+        "c0": {
+          "first": "bet",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c2draw": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3draw": {
+          "first": "check",
+          "facingBet": "call",
+          "facingRaise": "call"
+        }
+      },
+      "river": {
+        "c0": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c1": {
+          "first": "check",
+          "facingBet": "raise",
+          "facingRaise": "call"
+        },
+        "c2": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        },
+        "c3": {
+          "first": "check",
+          "facingBet": "fold",
+          "facingRaise": "fold"
+        }
+      }
+    }
+  }
+}

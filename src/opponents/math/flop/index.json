@@ -1,0 +1,12 @@
+{
+  "fingerprint": "1985e1948723d2",
+  "dealsPerPair": {
+    "fewest": 2844,
+    "most": 17523
+  },
+  "checkDown": {
+    "sumOfSquaredScores": 117.7,
+    "hands": 169,
+    "limit": 243
+  }
+}

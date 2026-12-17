@@ -364,7 +364,11 @@ shares them.
 - **Opponents** use one of three policies set by `afterFlop`: folds a lot, default, pays off a
   lot. Each is a table of chances by class and situation. "Pays off a lot" calls more bets with
   the top 20% and the middle 30%. The three tables are written in `afterFlop.ts`, listed in the
-  piece's PR, and are assumptions (below).
+  piece's PR, and are assumptions (below). The tables' fold chances are for bets and raises at full
+  size; facing one the stack capped, an opponent folds that chance times the price ratio (the
+  call over the pot after it, against the same at full size) and calls the rest. Without this,
+  piece B found opponents folding as often to a tiny all-in as to a full raise, which made every
+  hand worth about 0.9 pots at 1 pot behind.
 - **The player** uses the app's own policy: the best response to the default opponent policy,
   computed once by the script and then frozen before any hand-against-hand value is computed.
   Its decisions depend only on an **information key**: the street, the player's own class and
@@ -719,6 +723,13 @@ and 40 pots behind, the three opponent policy tables, the player's policy by inf
 and the in-position diagnostic. Spikes: run time (target under one core-hour), file sizes, the
 multiway band error gate, and bet sizes of 1/2 and 1 pot.
 
+### Piece B2: multiway after-flop tables
+
+Split from piece B by the owner (2026-12-17): piece B ships the heads-up tables, the hand orders
+and the working table; piece B2 adds the multiway values of part 3 ("More than one opponent") to
+each hand's file, with the player's policy trained per number of opponents, and the multiway
+band error gate. Piece C does not need it; piece D does.
+
 ### Piece C: profiles and responses
 
 Needs B. `src/opponents/profile.ts`: the settings, their levels and defaults, the situational
@@ -753,7 +764,7 @@ Android device check.
 Needs D, which records raise amounts. Per-seat counts recomputed from the session's recorded
 hands, and the estimates above. The seat sheet shows an estimate beside the level set.
 
-Order: A, B, C, D, then E.
+Order: A, B, C, D, then E; B2 after B and before D.
 
 ## Open points for the owner
 
