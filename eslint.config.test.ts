@@ -18,8 +18,9 @@ function bansIn(filePath: string): string[] {
     [eslint, '--stdin', '--stdin-filename', filePath, '--format', 'json'],
     { cwd: __dirname, input: banned, encoding: 'utf8' },
   );
-  const [result] = JSON.parse(stdout) as { messages: { ruleId: string | null }[] }[];
-  return result.messages
+  const results = JSON.parse(stdout) as { messages: { ruleId: string | null }[] }[];
+  return results
+    .flatMap((result) => result.messages)
     .map((message) => message.ruleId ?? '')
     .filter((ruleId) => ruleId.startsWith('ban/'))
     .sort();
