@@ -307,7 +307,9 @@ branches:
 `PreflopInput` carries each seat's last acted price and the last full raise, which the walk
 derives from the history. The one-tap entry has no all-in-for-less input, so it treats the raise
 faced as a full raise. Tests pin each case above. Sizes below the minimum raise are dropped from
-the list below, and when raising is not legal no raise is scored or named.
+the list below, except all-in, which stays whenever the player may raise even when it is below
+the minimum (a short stack's only raise may be its all-in); when raising is not legal no raise
+is scored or named.
 
 **The best size.** The answer tries each size in a short list (opens: 2.5, 3, 4, 5, 6, 8, 10, 15
 blinds and all-in; over a raise: 2.5, 3, 3.5, 4, 5 times and all-in) and finds the largest value.
