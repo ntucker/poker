@@ -40,14 +40,14 @@ export interface DrawQuery {
 const MULTIPLES = Array.from({ length: 291 }, (_, i) => (10 + i) / 10);
 
 /**
- * The pot as a multiple of the call. Unset, it is the largest value, where any draw calls, so
- * the flip is the largest pot that folds. A price the player entered joins the values as it is,
- * so the verdict uses it exactly.
+ * The pot as a multiple of the call. Unset, it is the largest value, where any hand worth a call
+ * calls, so the flip is the largest pot that folds. A price the player entered joins the values
+ * as it is, so the verdict uses it exactly.
  */
-function potMultiple(
+export function potMultiple<Input extends { readonly multiple?: number }>(
   entered: number | undefined,
   steps: readonly number[],
-): Factor<DrawInput, number> {
+): Factor<Input, number> {
   return {
     id: 'potMultiple',
     values:
@@ -96,7 +96,7 @@ export function decideDraw({
   potSteps = MULTIPLES,
   winningSteps = [],
 }: DrawQuery): Decision<DrawInput> {
-  const pot = potMultiple(multiple, potSteps);
+  const pot = potMultiple<DrawInput>(multiple, potSteps);
   const winning = winningOuts(winningSteps.length > 0 ? winningSteps : [outs]);
   const decide = (input: DrawInput): Verdict => ({
     action:

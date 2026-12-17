@@ -1,25 +1,27 @@
 import { Button, Text } from '@reactive/silk-native';
 import { StyleSheet, View } from 'react-native';
 
-import { seatName } from '../../table/ui/seatName';
+import { seatName } from './seatName';
 import { useBrand } from '../../theme/useBrand';
 
 export interface WhichSeatProps {
-  /** The seats that act before the player: one of them raised. */
+  /** What the seat did, as asked: "Which seat raised?". */
+  readonly question: string;
+  /** The seats that could have done it. */
   readonly seats: readonly number[];
   readonly chosen?: number;
   readonly onChange: (seat: number) => void;
 }
 
-/** "Which seat raised?" after a one-tap raise, so the answer reads how that player plays. */
-export function WhichSeat({ seats, chosen, onChange }: WhichSeatProps) {
+/** Which seat raised or bet, asked so the answer reads how that player plays. */
+export function WhichSeat({ question, seats, chosen, onChange }: WhichSeatProps) {
   const brand = useBrand();
   return (
     <View style={[styles.ask, { borderTopColor: brand('line') }]}>
       <Text role="bodySm" style={{ color: brand('text') }}>
-        Which seat raised?
+        {question}
       </Text>
-      <View role="radiogroup" aria-label="Which seat raised" style={styles.seats}>
+      <View role="radiogroup" aria-label={question} style={styles.seats}>
         {seats.map((seat) => (
           <Button
             key={seat}

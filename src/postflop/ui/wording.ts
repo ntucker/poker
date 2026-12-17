@@ -1,0 +1,89 @@
+import type { Decision, Wording } from '../../decision/decision';
+import { ACTION_LABEL } from '../../decision/ui/actionLabel';
+import type { BluffsBigLevel } from '../../opponents/traits';
+import { BLUFFS_BIG_WORDS } from '../../opponents/ui/traitWords';
+import { POT_MEANS } from '../../outs/ui/quickWording';
+import { multipleText } from '../../outs/ui/handWording';
+import { seatName } from '../../table/ui/seatName';
+import type { FacingBetInput } from '../decide';
+import { BLUFF_POOL, BLUFF_SHARE, MAX_MULTIPLE, VALUE_SHARE } from '../range';
+
+/**
+ * The pot multiple needed, as words read: whole calls, half rounding up. The 1e-9 keeps float
+ * error from moving a value that sits on a half, so a 40% win chance (exactly 1.5) reads 2.
+ */
+export function roundedMultiple(needed: number): number {
+  return Math.floor(needed + 0.5 + 1e-9);
+}
+
+/**
+ * Where the answer lands before the player enters the pot: the pot that calls, worded as an
+ * estimate, or that no pot does.
+ */
+export function neededWords(needed: number): string {
+  if (needed === Infinity) return `Fold: no pot up to ${MAX_MULTIPLE}× your call pays for it.`;
+  // A pot holds at least the call, so a call that needs no more always pays.
+  return needed <= 1
+    ? 'Call: any pot pays for it.'
+    : `Call when the pot is about ${roundedMultiple(needed)}× your call or more.`;
+}
+
+const percent = (share: number) => `${Math.round(share * 100)}%`;
+
+/** The bettor by seat once known, else "the bettor". */
+function bettorName(bettor: number | undefined): string {
+  return bettor === undefined ? 'the bettor' : seatName(bettor).toLowerCase();
+}
+
+/**
+ * The words for a bet on the river. The bettor's habit leads: rows say how often they are
+ * assumed to bluff and the pot the player entered; lines say which of those flips the answer.
+ */
+export function facingBetWording(bettor: number | undefined): Wording<FacingBetInput> {
+  const who = bettorName(bettor);
+  const habit = (level: BluffsBigLevel) => `${who} ${BLUFFS_BIG_WORDS.phrase[level]}`;
+  return {
+    verdict(decision) {
+      return ACTION_LABEL[decision.verdict.action];
+    },
+    factor(result) {
+      if (result.factor.id === 'potMultiple') {
+        return `Pot ${multipleText(result.value as number)}× your call`;
+      }
+      const words = habit(result.value as BluffsBigLevel);
+      return result.assumed ? `Assumed: ${words}` : words.charAt(0).toUpperCase() + words.slice(1);
+    },
+    flip(result, flip) {
+      const action = ACTION_LABEL[flip.verdict.action];
+      if (result.factor.id === 'bluffsBig') {
+        return `${action} if ${habit(flip.value as BluffsBigLevel)}`;
+      }
+      const pot = multipleText(flip.value as number);
+      return flip.verdict.action === 'call'
+        ? `Call when the pot is ${pot}× your call or more`
+        : `Fold when the pot is ${pot}× your call or less`;
+    },
+    detail(decision) {
+      return `${winWords(decision)} ${rangeWords(decision)} ${POT_MEANS}`;
+    },
+  };
+}
+
+function winWords(decision: Decision<FacingBetInput>): string {
+  const fact = (id: string) => decision.detail.find((f) => f.id === id)!.value;
+  const needed = fact('needed');
+  const breakEven =
+    needed > MAX_MULTIPLE
+      ? `It would take a pot of ${needed.toFixed(1)}× your call; past ${MAX_MULTIPLE}× the answer is fold.`
+      : `A call breaks even when the pot is ${needed.toFixed(2)}× your call.`;
+  return `You win ${percent(fact('winChance'))} against their bets. ${breakEven}`;
+}
+
+/** How the range behind a big bet is built, at the level the answer used. */
+function rangeWords(decision: Decision<FacingBetInput>): string {
+  const level = decision.factors.find((r) => r.factor.id === 'bluffsBig')!.value as BluffsBigLevel;
+  return (
+    `Their bets are the strongest ${percent(VALUE_SHARE)} of the hands they could hold, plus ` +
+    `bluffs from the weakest ${percent(BLUFF_POOL)} making ${percent(BLUFF_SHARE[level])} of bets.`
+  );
+}

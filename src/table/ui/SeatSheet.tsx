@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 
 import type { SeatTraits, TableTraits } from '../../opponents/traits';
 import { TraitPicker } from '../../opponents/ui/TraitPicker';
-import { RAISES_WORDS } from '../../opponents/ui/traitWords';
+import { BLUFFS_BIG_WORDS, RAISES_WORDS } from '../../opponents/ui/traitWords';
 import { HERO } from '../table';
 import { seatName } from './seatName';
 
@@ -55,11 +55,18 @@ export function SeatSheet({
               {shown === dealer ? 'Has the dealer button' : 'Dealer button here'}
             </Button>
             {shown !== HERO && (
-              <TraitPicker
-                words={RAISES_WORDS}
-                value={traits[shown]?.raises}
-                onChange={(raises) => onTraits(shown, { raises })}
-              />
+              <>
+                <TraitPicker
+                  words={RAISES_WORDS}
+                  value={traits[shown]?.raises}
+                  onChange={(raises) => onTraits(shown, { raises })}
+                />
+                <TraitPicker
+                  words={BLUFFS_BIG_WORDS}
+                  value={traits[shown]?.bluffsBig}
+                  onChange={(bluffsBig) => onTraits(shown, { bluffsBig })}
+                />
+              </>
             )}
             <Button variant="ghost" onPress={onClose}>
               Close

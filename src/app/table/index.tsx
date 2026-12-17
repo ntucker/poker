@@ -14,7 +14,7 @@ import { canTap, chosenTap, type OneTap, type PageParams } from '../../preflop/t
 import { SeatWalk } from '../../preflop/ui/SeatWalk';
 import { SituationButtons } from '../../preflop/ui/SituationButtons';
 import { preflopWording } from '../../preflop/ui/wording';
-import { WhichSeat } from '../../preflop/ui/WhichSeat';
+import { WhichSeat } from '../../table/ui/WhichSeat';
 import {
   foldRest,
   newHand,
@@ -22,25 +22,83 @@ import {
   setTraits,
   undoAction,
 } from '../../resources/TableSession';
+import { RIVER_PARAMS } from '../../postflop/river';
+import { RiverBet } from '../../postflop/ui/RiverBet';
 import { SeatedTable } from '../../table/ui/SeatedTable';
-import { useTable } from '../../table/ui/useTable';
+import { useTable, type TableState } from '../../table/ui/useTable';
+import { Segmented } from '../../ui/Segmented';
 import { SectionLabel } from '../../ui/SectionLabel';
 
+/** The two points of a hand the table answers: before the flop, and facing a bet on the river. */
+type Street = 'preflop' | 'river';
+const STREETS = [
+  { value: 'preflop', label: 'Before the flop' },
+  { value: 'river', label: 'River bet' },
+] as const;
+
+/** Every river param, cleared. */
+const NO_RIVER = Object.fromEntries(RIVER_PARAMS.map((name) => [name, undefined]));
+
 /**
- * The hand being played: the table with the dealer button, the player's two cards, what
- * happened before them (one tap, or seat by seat as the hand is played), and what to do.
+ * The hand being played: the table with the dealer button, and what to do before the flop or
+ * facing a bet on the river.
  */
 export default function TableScreen() {
   const ctrl = useController();
   const router = useRouter();
-  const { table, ready } = useTable();
+  const tableState = useTable();
+  const { table, ready } = tableState;
+  const street: Street = useSearchParam('street') === 'river' ? 'river' : 'preflop';
+  const [pick, setPick] = usePickParam();
+  const stack = useSearchParam('stack');
+  // The one place the cards are cleared, once the button has moved on. Moving the button by
+  // hand clears only the actions, since the cards were dealt all the same. The next hand starts
+  // before the flop; the stacks carry over, and so does how the player judges each seat.
+  const startNewHand = async () => {
+    await ctrl.fetch(newHand);
+    setPick(EMPTY_PICK);
+    router.setParams({ ...clearedParams(), ...NO_RIVER, street: undefined, stack });
+  };
+  return (
+    <>
+      <SeatedTable {...tableState}>
+        {street === 'preflop' && (
+          <HandCards
+            cards={pickCards(pick)}
+            size="panel"
+            onRemove={(i) => setPick(withoutCard(pick, i))}
+          />
+        )}
+      </SeatedTable>
+      <Button variant="soft" disabled={!ready} onPress={startNewHand} style={styles.newHand}>
+        New hand
+      </Button>
+      <Segmented
+        role="tab"
+        label="Where the hand is"
+        value={street}
+        onChange={(next) => router.setParams({ street: next === 'river' ? next : undefined })}
+        segments={STREETS}
+      />
+      {street === 'river' ? <RiverBet table={table} /> : <BeforeTheFlop {...tableState} />}
+    </>
+  );
+}
+
+/**
+ * Before the flop: what happened before the player (one tap, or seat by seat as the hand is
+ * played), their two cards, and what to do.
+ */
+function BeforeTheFlop({ table, ready }: TableState) {
+  const ctrl = useController();
+  const router = useRouter();
   const { hand } = table;
   const [pick, setPick] = usePickParam();
   const params = useTapParams();
   const answer = ready ? preflopAnswer(params, pickedHand(pick), table) : undefined;
   const can = (tap: OneTap) => ready && canTap(tap, table);
-  // A new tap or a new hand starts over: the counts, the size and the raiser belong to the last
-  // one. The stacks carry over, and so does how the player judges each seat.
+  // A new tap starts over: the counts, the size and the raiser belong to the last one. The stacks
+  // carry over, and so does how the player judges each seat.
   const restartTap = (before?: OneTap) =>
     router.setParams({ ...clearedParams(), before, stack: params.stack });
   // A seat entered or taken back replaces the tap, once the session has saved it.
@@ -48,25 +106,8 @@ export default function TableScreen() {
     await change;
     router.setParams(PARAMS_AFTER_WALK);
   };
-  // The one place the cards are cleared, once the button has moved on. Moving the button by
-  // hand clears only the actions, since the cards were dealt all the same.
-  const startNewHand = async () => {
-    await ctrl.fetch(newHand);
-    setPick(EMPTY_PICK);
-    restartTap();
-  };
   return (
     <>
-      <SeatedTable table={table} ready={ready}>
-        <HandCards
-          cards={pickCards(pick)}
-          size="panel"
-          onRemove={(i) => setPick(withoutCard(pick, i))}
-        />
-      </SeatedTable>
-      <Button variant="soft" disabled={!ready} onPress={startNewHand} style={styles.newHand}>
-        New hand
-      </Button>
       <SectionLabel>What happened before you?</SectionLabel>
       {hand.stages.preflop.length === 0 && (
         <SituationButtons
@@ -95,6 +136,7 @@ export default function TableScreen() {
         >
           {answer.whichSeat && (
             <WhichSeat
+              question="Which seat raised?"
               {...answer.whichSeat}
               onChange={(raiser) => router.setParams({ raiser: String(raiser) })}
             />
