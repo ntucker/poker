@@ -249,10 +249,13 @@ player adds:
   player's chips behind, capped by the largest stack behind among the opponents left. An
   opponent with fewer chips behind than that could go all-in and leave a side pot, which this
   prices as if they had the full depth. The answer then still shows its action, and its line adds
-  "Rough: side pots not counted" whenever an opponent left has fewer chips behind than the depth
-  used, by more than a margin piece D measures: on its reference spots it simulates the side pots
-  directly and finds the shortfall below which no action changes. Every stack is entered per seat,
-  the player's included. Open point 6.
+  "Rough: side pots not counted" in two cases. Always, when a side pot already exists: players
+  left have put in different amounts and one of them is all-in (all-in for 100, 100 and 20 leaves
+  60 that all three can win and 160 that only the two deep stacks can win; a test pins this
+  spot). And when one could form: an opponent left has fewer chips behind than the depth used, by
+  more than a margin piece D measures by simulating the side pots directly on its reference spots
+  and finding the shortfall below which no action changes. Every stack and every amount put in is
+  entered per seat, the player's included. Open point 6.
 - The big blind facing no raise can check: checking is valued as seeing the flop with the
   players already in, and replaces fold.
 
@@ -372,6 +375,14 @@ opponents' side, `calls.json`, is needed for every hand an opponent might hold, 
 the few presented ranges, so it stays small. Piece B reports the real sizes; the target is under
 80 KB per hand file and 300 KB for `calls.json`, compressed, both loaded lazily.
 
+Every table stores value per pot, never chips. The app applies the real pot and the real price
+when it answers: a caller's value is (the pot after its call, counting every earlier caller's
+chips) × the stored value − the chips it owes. So two spots that share a key but differ in dead
+money (a raise to 12 with and without earlier callers) get different call values from the same
+stored number. The key holds only what changes the stored number: the hand, the presented range
+(seat, action, size), the depth in pots and position, and the caller's policy. A test pins this
+pair of spots.
+
 **Which piece makes which table.** Piece B's tables do not depend on any profile: each hand
 against each hand. Besides the player's tables, piece B's script writes a working table that is
 not shipped: each hand against each hand with both sides on opponent policies, the caller on
@@ -425,7 +436,9 @@ answer: AA never folds; 72 offsuit never puts in more chips than it must; a hand
 k players behind also opens with fewer. Where one fails, the PR shows the hand and the numbers
 behind it, and the owner decides whether the test or the model is wrong.
 
-**Time per answer.** One verdict is arithmetic over at most 9 seats and 9 sizes: under 5 ms on
+**Time per answer.** The worst case is 8 opponents who can all answer: per size, 256 sets of
+callers without a re-raise, plus 255 sets of earlier callers across the possible first
+re-raisers, each a table lookup; about 4,600 lookups for 9 sizes. One verdict under 5 ms on
 Android is the target. Flips multiply that. To bound them, the answer tries flips only for the
 seats its situation depends on: the raiser's settings, and for players behind one shared level
 of `gives` and `raises`, not each seat's own. That is at most about 20 extra verdicts, under
@@ -461,17 +474,19 @@ behind it (k), with m from part 1 at the seat's current `positional`.
   rule the model uses, plus the prior:
   Σ over counted hands of log q(k) if it raised, log(1 − q(k)) if not, with
   q(k) = min(`plays`, x × m(k)); plus 20 × (prior × log x + (1 − prior) × log(1 − x)), the prior
-  as 20 hands at m = 1. A one-dimensional search over x finds it. When no hand's q reaches the
-  cap, the answer is close to the closed form (prior × 20 + raised) / (20 + Σ m(k)). A hand
-  whose q is capped for some x still counts: it says x is high enough to reach the cap only if
-  it raised about as often as `plays`. Tests: only capped hands, raising often and rarely; capped
-  and uncapped mixed; a check that the search and the closed form agree when nothing is capped.
+  as 20 hands at m = 1. A one-dimensional search over x finds it. When every counted hand has
+  m = 1 and none is capped, this is exactly (prior × 20 + raised) / (20 + hands seen); otherwise
+  there is no closed form (a prior of 8% and 6 raises in 10 hands at m = 2 gives 20.6%, not the
+  19% of dividing by Σ m(k)). A hand whose q is capped for some x still counts: it says x is high
+  enough to reach the cap only if it raised about as often as `plays`. Tests: the m = 1 case
+  against the formula; that m = 2 case at 20.6%; only capped hands, raising often and rarely;
+  capped and uncapped mixed.
 
 Dividing by Σ m(k) rather than by the hands seen takes out the effect of position, so a seat seen
 mostly on the button is not read as raising more. Example: a seat set to "raises sometimes"
 (the calibrated default; say 8%) that raised 6 of 10 hands from early seats (m = 1) is
-estimated at (0.08 × 20 + 6) / (20 + 10) = 25%, past "a lot" (12%). `opensTo` is the average of its raise amounts,
-weighted the same way. The sheet says so only when the estimate moves an answer.
+estimated at (0.08 × 20 + 6) / (20 + 10) = 25%, past "a lot" (12%). `opensTo` is the average of the amounts it opens to (first raises
+only; re-raise amounts do not count). The sheet says so only when the estimate moves an answer.
 
 ## Show only what changes the decision
 
@@ -523,7 +538,8 @@ Needs C. `decidePreflop` computes the value of each action; `rules.ts`'s table a
 changes above. **This PR waits for the owner**, because it changes the app's answers. Its
 description lists every hand and situation where the new answer differs from the published
 rules, with the number that decides each. Spikes: the three-step tree and the independence
-error on 50 reference spots; answer time on Android. Android device check.
+error on 50 reference spots; answer time on Android, measured on the worst case above with all
+its flips, not on a heads-up spot. Android device check.
 
 ### Piece E: learning from the seat walk
 
