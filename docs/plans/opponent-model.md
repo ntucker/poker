@@ -55,8 +55,8 @@ average. Call: +0.3. Fold: 0." A seat setting is asked for only when it flips th
 - After-flop advice. The model plays the rest of the hand to value a pre-flop choice (part 3),
   but the app does not yet answer flop, turn and river decisions from it. The river range of
   PR 19 keeps its own model until an after-flop plan joins the two. That plan follows
-  `after-flop.md`, which builds the seat walk after the flop it needs, and starts once piece B
-  merges.
+  `after-flop.md`, which builds the seat walk after the flop it needs, and starts once this plan's
+  piece B (PR 27) merges.
 - How often a bettor bluffs as a function of what the bet risks (`player-model.md`, additions of
   2026-12-16). It belongs to after-flop betting, so to the after-flop plan.
 - Saved named players. Seats stay anonymous for one session, as `player-model.md` decided.

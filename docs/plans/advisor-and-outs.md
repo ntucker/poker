@@ -33,8 +33,8 @@ https://claude.ai/artifact/SD9LfNTgFih5Pam21rX4u7 (screens titled "New" and "Cho
 ### Not in this plan
 
 - The defend screen, the bet sizer, practice drills for these features, saved named players,
-  after-hand replay. A single hand-following screen: `after-flop.md` makes the Table tab follow
-  the hand.
+  after-hand replay. A single hand-following screen (`after-flop.md` makes the Table tab follow one
+  hand through the river; one screen in place of the tabs stays open).
 - The seat walk after the flop. The walk and `HandState` are pre-flop only here (K4); the walk
   after the flop is `after-flop.md`, which this cut contradicted (`player-model.md` records every
   stage).

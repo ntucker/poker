@@ -49,7 +49,7 @@ Engineering
 
 ## Additions 2026-12-16: adversarial play ("keep them honest")
 
-From Nathaniel in the planning thread. Not yet reviewed or approved as a build plan; the first list is his intent, the second is the planner's proposed way to compute it. Since then `opponent-model.md` (approved 2026-12-17) turned per-action trust and the current read into numbers, and sent risk-sensitive bluffing to the after-flop advice that follows `after-flop.md`.
+From Nathaniel in the planning thread. Not yet reviewed or approved as a build plan, and merging this file does not approve this section: the first list is his intent, the second is the planner's proposed way to compute it. Since then `opponent-model.md` (approved 2026-12-17) turned per-action trust and the current read into numbers, and sent risk-sensitive bluffing to the after-flop advice that follows `after-flop.md`.
 
 Nathaniel's intent
 

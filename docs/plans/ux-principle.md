@@ -23,7 +23,7 @@ A review question for any PR: for each thing on the screen, what decision does i
 2. **One chip, one line.** The answer chip shows an action (Fold, Check, Call, Bet, Raise). One line beside it states what would change the action. Numbers and reasons sit one tap behind. This supersedes the earlier "Play/Mid/Junk label plus both numbers" headline on answer screens. Play/Mid/Junk stays on the Hands screens.
 3. **Outs as pot multiples.** Count the pot (everything you would win) in units of your call. Call when the pot is at least: flush draw 4, open-ended straight 5, inside straight 11, two high cards 7, 12 outs 3, 15 outs 2. Pre-flop sizes are in blinds. No percentages or pot fractions in headlines.
 
-Still open then: whether the full table and player model move to an after-hand replay, named friends versus anonymous seats, a single hand-following screen, and the defend screen. Since settled: live entry, not replay (below); anonymous seats for now (`player-model.md`); the Table tab follows the hand through the river (`after-flop.md`). The defend screen is still open.
+Still open then: whether the full table and player model move to an after-hand replay, named friends versus anonymous seats, a single hand-following screen, and the defend screen. Since settled: live entry, not replay (below); anonymous seats for now (`player-model.md`); the Table tab follows one hand through the river (`after-flop.md`). Still open: one screen that replaces the tabs (idea 10 of the UX ideas), and the defend screen.
 
 ## Decided 2026-12-16 (later): the table is entered live
 
