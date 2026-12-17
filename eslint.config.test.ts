@@ -4,20 +4,22 @@ import path from 'node:path';
 
 // Each ban must fire wherever it applies, alongside the others: bans sharing one rule id would
 // replace each other's options in the folders where more than one applies.
-const banned = `
+const bannedImportsSource = `
 import { StatusBar } from 'react-native';
 import { handKey } from '../hands/cards';
-export const used = [StatusBar, handKey];
+import { PlayingCard } from '../ui/PlayingCard';
+export const used = [StatusBar, handKey, PlayingCard];
 `;
 
 // ESLint runs in its own process: the Expo test environment breaks ESLint's module loading.
 function bansIn(filePath: string): string[] {
   const eslint = path.join(path.dirname(require.resolve('eslint/package.json')), 'bin/eslint.js');
-  const { stdout } = spawnSync(
+  const { stdout, stderr } = spawnSync(
     process.execPath,
     [eslint, '--stdin', '--stdin-filename', filePath, '--format', 'json'],
-    { cwd: __dirname, input: banned, encoding: 'utf8' },
+    { cwd: __dirname, input: bannedImportsSource, encoding: 'utf8' },
   );
+  if (!stdout) throw new Error(stderr);
   const results = JSON.parse(stdout) as { messages: { ruleId: string | null }[] }[];
   return results
     .flatMap((result) => result.messages)
@@ -27,8 +29,11 @@ function bansIn(filePath: string): string[] {
 }
 
 describe('eslint import bans', () => {
-  it('applies every ban to a screen', () => {
-    expect(bansIn('src/app/probe.tsx')).toEqual(['ban/hand-codes', 'ban/status-bar']);
+  it('applies every ban to screens and ui folders', () => {
+    // handKey and PlayingCard trip the hand-code ban; StatusBar trips the status-bar ban.
+    const all = ['ban/hand-codes', 'ban/hand-codes', 'ban/status-bar'];
+    expect(bansIn('src/app/probe.tsx')).toEqual(all);
+    expect(bansIn('src/table/ui/probe.tsx')).toEqual(all);
   }, 60_000);
 
   it('applies the status-bar ban outside screens and where the hand-code ban is lifted', () => {

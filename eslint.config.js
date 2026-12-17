@@ -51,7 +51,7 @@ const bans = {
 };
 
 // ESLint exports its built-in rules only from `use-at-your-own-risk`; if an upgrade moves them,
-// the config fails to load rather than dropping the bans.
+// linting fails on the missing `ban/*` rules rather than skipping the bans.
 const restrictedImports = builtinRules.get('no-restricted-imports');
 
 module.exports = defineConfig([
