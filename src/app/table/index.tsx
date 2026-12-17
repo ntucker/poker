@@ -43,10 +43,10 @@ export default function TableScreen() {
   // one. The stacks carry over, and so does how the player judges each seat.
   const restartTap = (before?: OneTap) =>
     router.setParams({ ...clearedParams(), before, stack: params.stack });
-  // A seat entered or taken back replaces the tap.
-  const changeWalk = (change: Promise<unknown>) => {
+  // A seat entered or taken back replaces the tap, once the session has saved it.
+  const changeWalk = async (change: Promise<unknown>) => {
+    await change;
     router.setParams(PARAMS_AFTER_WALK);
-    return change;
   };
   // The one place the cards are cleared, once the button has moved on. Moving the button by
   // hand clears only the actions, since the cards were dealt all the same.

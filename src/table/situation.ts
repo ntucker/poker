@@ -38,6 +38,11 @@ export function callersIn(situation: Situation): number | undefined {
   return isRaised(situation) ? situation.callers : undefined;
 }
 
+/** The seat of the raise the player faces, when it is known. */
+export function raiserIn(situation: Situation): number | undefined {
+  return isRaised(situation) ? situation.raiser : undefined;
+}
+
 /** The situation with `callers` players calling before the player; unopened stays as it is. */
 export function withCallers(situation: Situation, callers: number): Situation {
   if (situation.kind === 'callers') return { ...situation, count: callers };

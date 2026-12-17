@@ -55,6 +55,7 @@ describe('the raiser’s habit', () => {
     // 72 offsuit folds to any raise, whoever made it.
     expect(tapped(handFromCode('72o')).whichSeat).toBeUndefined();
     expect(tapped(QQ, '5').whichSeat).toMatchObject({ chosen: 5 });
+    expect(tapped(handFromCode('72o'), '5').whichSeat).toBeUndefined();
     expect(
       preflopAnswer({ before: 'callers' }, QQ, { ...button, hand: NEW_HAND })!.whichSeat,
     ).toBeUndefined();

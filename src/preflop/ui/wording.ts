@@ -1,12 +1,12 @@
 import type { Verdict, Wording } from '../../decision/decision';
 import { ACTION_LABEL } from '../../decision/ui/actionLabel';
 import { kindOf } from '../../hands/categorize';
-import { isRaised } from '../../table/situation';
+import { isRaised, raiserIn } from '../../table/situation';
 import type { RaiseSize } from '../../table/size';
 import type { RaisesLevel } from '../../opponents/traits';
 import { RAISES_WORDS } from '../../opponents/ui/traitWords';
 import { seatName } from '../../table/ui/seatName';
-import { raiserOf, type PreflopFactorId, type PreflopInput } from '../decide';
+import type { PreflopFactorId, PreflopInput } from '../decide';
 import {
   DEEP_STACK_BLINDS,
   OPEN_BLINDS,
@@ -47,7 +47,7 @@ function valueWords(factor: string, value: unknown, input: PreflopInput): string
 
 /** The raiser by seat once it is known: "seat 4", else "the raiser". */
 function raiserName(input: PreflopInput): string {
-  const raiser = raiserOf(input);
+  const raiser = raiserIn(input.situation);
   return raiser === undefined ? 'the raiser' : seatName(raiser).toLowerCase();
 }
 

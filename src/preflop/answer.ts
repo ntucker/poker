@@ -1,16 +1,10 @@
 import type { Decision, FactorResult } from '../decision/decision';
 import type { Hand } from '../hands/cards';
 import type { JudgedTable, SeatTraits } from '../opponents/traits';
+import { raiserIn } from '../table/situation';
 import type { PlayedTable } from '../table/hand';
 import { seatsBefore } from '../table/position';
-import {
-  canSetFactor,
-  decidePreflop,
-  isRaiserTrait,
-  raiserOf,
-  raiserTraits,
-  type PreflopInput,
-} from './decide';
+import { canSetFactor, decidePreflop, isRaiserTrait, type PreflopInput } from './decide';
 import { walkInput } from './input';
 import { TAP_PARAMS, tapInput, tapParams, type PageParams, type TapParams } from './tap';
 
@@ -26,7 +20,7 @@ export interface PreflopAnswer {
   readonly decision: Decision<PreflopInput>;
   /**
    * The seats that may have made a one-tap raise, asked only while the raiser's habit could
-   * change the answer or a seat is already chosen. `undefined` when not asked.
+   * change the answer. `undefined` when not asked.
    */
   readonly whichSeat?: { readonly seats: readonly number[]; readonly chosen?: number };
   readonly canFlip: (result: FactorResult<PreflopInput, unknown>) => boolean;
@@ -61,12 +55,12 @@ function answerOf(input: PreflopInput, from: 'tap' | 'walk'): PreflopAnswer {
     decision: decidePreflop(input),
     canFlip: canSetFactor(input, from),
     saveFor(flipped) {
-      const raiser = raiserOf(flipped);
-      const changed = raiserTraits(flipped);
-      const same = Object.entries(changed).every(
-        ([id, level]) => raiserTraits(input)[id as keyof SeatTraits] === level,
-      );
-      const traits = raiser === undefined || same ? undefined : { seat: raiser, traits: changed };
+      // A flip changes one factor; the raiser's habit is saved on their seat.
+      const raiser = raiserIn(flipped.situation);
+      const traits =
+        raiser !== undefined && flipped.raises !== input.raises
+          ? { seat: raiser, traits: { raises: flipped.raises } }
+          : undefined;
       const params = from === 'tap' ? tapParams(flipped) : { stack: flipped.stack };
       return { params, traits };
     },
@@ -77,14 +71,16 @@ function whichSeat(
   { input, decision }: PreflopAnswer,
   table: JudgedTable,
 ): PreflopAnswer['whichSeat'] {
-  const chosen = raiserOf(input);
+  const chosen = raiserIn(input.situation);
   const matters = decision.factors.some((r) => isRaiserTrait(r) && r.flips.length > 0);
-  if (chosen === undefined && !matters) return undefined;
+  if (!matters) return undefined;
   return { seats: seatsBefore(table), chosen };
 }
 
 /** The params to clear once a seat is entered: the walk replaces the tap; the stacks stay. */
-export const PARAMS_AFTER_WALK: Partial<PageParams> = (({ stack, ...tap }) => tap)(clearedParams());
+export const PARAMS_AFTER_WALK: Partial<PageParams> = Object.fromEntries(
+  TAP_PARAMS.filter((name) => name !== 'stack').map((name) => [name, undefined]),
+);
 
 /** Every param, cleared. */
 export function clearedParams(): PageParams {

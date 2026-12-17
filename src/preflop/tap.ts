@@ -1,9 +1,9 @@
 import type { Hand } from '../hands/cards';
 import { seatsBefore, seatsBehind } from '../table/position';
-import { callersIn, heroInAtStart, isRaised, type Situation } from '../table/situation';
+import { callersIn, heroInAtStart, isRaised, raiserIn, type Situation } from '../table/situation';
 import { isRaiseSize } from '../table/size';
 import type { Table } from '../table/table';
-import { hasDecision, possibleCallers, raiserOf, type PreflopInput } from './decide';
+import { hasDecision, possibleCallers, type PreflopInput } from './decide';
 import { preflopInput } from './input';
 import type { JudgedTable } from '../opponents/traits';
 
@@ -88,7 +88,7 @@ export function tapParams(input: PreflopInput): PageParams {
     callers: optional(callers),
     size: isRaised(situation) ? situation.size : undefined,
     stack: input.stack,
-    raiser: optional(raiserOf(input)),
+    raiser: optional(raiserIn(situation)),
   };
 }
 

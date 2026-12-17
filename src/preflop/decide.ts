@@ -8,15 +8,16 @@ import {
 } from '../decision/decision';
 import type { Hand } from '../hands/cards';
 import type { PlayerCount } from '../players/players';
-import { callersIn, isRaised, withCallers, type HeroIn, type Situation } from '../table/situation';
-import { RAISE_SIZES, type RaiseSize } from '../table/size';
 import {
-  RAISES,
-  RAISES_LEVELS,
-  traitFactor,
-  type RaisesLevel,
-  type SeatTraits,
-} from '../opponents/traits';
+  callersIn,
+  isRaised,
+  raiserIn,
+  withCallers,
+  type HeroIn,
+  type Situation,
+} from '../table/situation';
+import { RAISE_SIZES, type RaiseSize } from '../table/size';
+import { RAISES, RAISES_LEVELS, traitFactor, type RaisesLevel } from '../opponents/traits';
 import { DEFAULT_STACK, openTo, reraiseTo, STACK_DEPTHS, type StackDepth } from './policy';
 import { covers, handStrength, rulesFor, type HandStrength, type Rule } from './rules';
 
@@ -39,7 +40,7 @@ export interface PreflopInput {
 export type PreflopFactorId = 'size' | 'stack' | 'raises' | 'callers' | 'behind';
 
 /**
- * Whether a tap on a line of the answer to `input` can set its factor. From the one tap: all but
+ * The check of whether a tap on a line of the answer to `input` can set its factor. From the one tap: all but
  * the players behind, which come from the table. From the seat walk: only what the walk doesn't
  * say, the stacks and the raiser's habit; the callers, the raise size and the players behind come
  * from the seats entered. Either way the raiser's habit is set on the raiser's seat, so only
@@ -50,7 +51,7 @@ export function canSetFactor(
   from: 'tap' | 'walk',
 ): (result: FactorResult<PreflopInput, unknown>) => boolean {
   return (result) => {
-    if (isRaiserTrait(result)) return raiserOf(input) !== undefined;
+    if (isRaiserTrait(result)) return raiserIn(input.situation) !== undefined;
     const id = result.factor.id as PreflopFactorId;
     return from === 'tap' ? id !== 'behind' : id === 'stack';
   };
@@ -59,16 +60,6 @@ export function canSetFactor(
 /** Whether a factor is a trait of the raiser's seat, saved on that seat rather than the page. */
 export function isRaiserTrait({ factor }: FactorResult<PreflopInput, unknown>): boolean {
   return factor.id === RAISES.id;
-}
-
-/** The raiser's traits as the answer read them, to save on the raiser's seat. */
-export function raiserTraits(input: PreflopInput): SeatTraits {
-  return { raises: input.raises };
-}
-
-/** The seat of the raise the player faces, when it is known. */
-export function raiserOf({ situation }: { situation: Situation }): number | undefined {
-  return isRaised(situation) ? situation.raiser : undefined;
 }
 
 /** The answer: what to do, and each input that changes it. */

@@ -2,8 +2,8 @@ import type { Hand } from '../hands/cards';
 import type { JudgedTable } from '../opponents/traits';
 import type { PlayedTable } from '../table/hand';
 import { seatsBehind } from '../table/position';
-import { situationOf, type Situation } from '../table/situation';
-import { hasDecision, raiserOf, type PreflopInput } from './decide';
+import { raiserIn, situationOf, type Situation } from '../table/situation';
+import { hasDecision, type PreflopInput } from './decide';
 import { isStackDepth } from './policy';
 
 /**
@@ -26,7 +26,7 @@ export function preflopInput(
   reads: SetReads,
 ): PreflopInput | undefined {
   if (!hasDecision(situation, table.players)) return undefined;
-  const raiser = raiserOf({ situation });
+  const raiser = raiserIn(situation);
   return {
     hand,
     players: table.players,
