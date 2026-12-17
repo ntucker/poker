@@ -112,6 +112,15 @@ at or above the online numbers (8.5% raised, about three times the live re-raise
 published data was found for how often players fold to each raise size, so `gives` and `sticky`
 stay the planner's estimates (see the assumptions).
 
+The article's 37% and 6% are tracking-software totals, not this plan's settings. Its 37% (VPIP)
+counts every hand a player put chips in, including calls of a raise; `plays` counts only hands
+where nobody raised first. Its 6% (PFR) counts every pre-flop raise, re-raises included, averaged
+over all seats; `raises` counts only the first raise. So 37% and 6% are starting values, not the
+defaults themselves. Piece C deals a 9-player table many times with the default profile at every
+seat, counts the same two totals, and sets `plays` and `raises` so the totals come out at 37% and
+6%. Because a player continues against a raise only with hands inside `plays`, `plays` comes out
+at or above 37%, and `raises` a little below 6%.
+
 The ranges in each situation follow from these settings, never from a list of hands:
 
 - **Opens.** With k players behind, a player raises the top `min(raises × m(k), plays)` of
@@ -170,14 +179,16 @@ the two stacks; a player all-in for less gets the rest of a bet back.
 
 **The chance of continuing.** The opponent continues with
 
-> P(continue | h, s) = 1 for h in the top `sticky` share of all hands
+> P(continue | h, s) = 1 for h in the top min(`sticky`, `plays`) share of all hands
 > P(continue | h, s) = logistic((EV_call(h, s) + gives) / 1 blind) for every other h in their top
 > `plays` share
 > P(continue | h, s) = 0 for the hands outside their top `plays` share
 
 `gives` is in blinds: the default player still calls when calling loses them up to about a
 blind on average. Because a bad call loses more blinds as the raise grows, fewer hands continue
-at larger sizes. `sticky` holds the hands that call whatever the size. A hand they would not
+at larger sizes. `sticky` holds the hands that call whatever the size; it never reaches past
+`plays`, so a seat set to play 25% and call any size with 30% calls any size with its 25%, and a
+learned `plays` below `sticky` shrinks the sticky hands with it. A hand they would not
 play even when nobody raised does not call a raise: without that bound, a check with all-in
 shares in place of part 3 had the default player continue with 46% of all hands against a
 4-blind raise, more than the 37% they play unraised. The logistic makes the edge soft: a hand 1
@@ -449,7 +460,8 @@ core-hour), file sizes, the multiway average-band error, and bet sizes of 1/2 an
 Needs B. `src/opponents/profile.ts`: the settings, their levels and defaults, the situational
 ranges of part 1, presented ranges, the continue chance of part 2, and the likelihood table per
 holding. The trait `raises` maps onto the `raises` setting. No screen change. The PR prints the
-default player's continue shares at each size, and the folded-cards spike.
+default player's continue shares at each size, the folded-cards spike, and the calibration of
+`plays` and `raises` to the published 37% and 6% (part 1).
 
 ### Piece D: the pre-flop answer from the model
 
