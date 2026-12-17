@@ -92,7 +92,7 @@ export function lastRaise(hand: HandState): SeatAction | undefined {
 
 /**
  * Whether the seat whose turn it is owes nothing to stay in: the big blind when nobody has
- * raised, whose call is a check.
+ * raised, whose call is a check. False once no seat has a turn.
  */
 export function canCheck(hand: HandState, table: Table): boolean {
   const seat = nextToAct(hand, table);

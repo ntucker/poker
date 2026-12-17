@@ -88,17 +88,14 @@ describe('a hand before the flop', () => {
     const hand = restFold(play(table, RAISE), table);
     expect(seatsIn(hand, table)).toEqual([0]);
     expect(nextToAct(hand, table)).toBeUndefined();
+    // No seat has a turn, so none can check.
+    expect(canCheck(hand, table)).toBe(false);
   });
 
   it('makes the big blind’s call a check only while nobody has raised', () => {
     const big = blindsOf(nine).big;
     expect(checkSeat(play(nine, CALL), nine)).toBe(big);
     expect(checkSeat(play(nine, RAISE), nine)).toBeUndefined();
-    // Once a raised round is over no seat has a turn, so none can check.
-    const table: Table = { players: 9, dealer: 6 }; // the player acts first
-    const over = restFold(play(table, RAISE), table);
-    expect(nextToAct(over, table)).toBeUndefined();
-    expect(canCheck(over, table)).toBe(false);
   });
 
   it('checks for a big blind that owes nothing once the player has acted', () => {
