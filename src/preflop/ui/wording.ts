@@ -26,8 +26,8 @@ export function verdictWords(verdict: Verdict): string {
 }
 
 /** One value of a factor, as a condition: "the raise is bigger", "2 players called". */
-function valueWords(factor: string, value: unknown, input: PreflopInput): string {
-  switch (factor as PreflopFactorId) {
+function valueWords(factor: PreflopFactorId, value: unknown, input: PreflopInput): string {
+  switch (factor) {
     case 'size':
       return sizeWords(value as RaiseSize, input);
     case 'stack':
@@ -40,8 +40,6 @@ function valueWords(factor: string, value: unknown, input: PreflopInput): string
       return callersWords(value as number, input);
     case 'behind':
       return `${value as number} ${(value as number) === 1 ? 'player' : 'players'} behind you`;
-    default:
-      throw new Error(`No words for the factor "${factor}"`);
   }
 }
 
@@ -75,7 +73,7 @@ function callersWords(count: number, input: PreflopInput): string {
  * player didn't enter it; lines name the value that changes the answer. The hand's kind and the
  * sizing rules sit behind the info button.
  */
-export function preflopWording(input: PreflopInput): Wording<PreflopInput> {
+export function preflopWording(input: PreflopInput): Wording<PreflopInput, PreflopFactorId> {
   const kind = kindOf(input.hand);
   return {
     verdict(decision) {

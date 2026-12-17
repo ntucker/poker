@@ -1,10 +1,17 @@
-import type { Decision, FactorResult } from '../decision/decision';
+import type { Decision } from '../decision/decision';
 import type { Hand } from '../hands/cards';
 import type { JudgedTable, SeatTraits } from '../opponents/traits';
 import type { PlayedTable } from '../table/hand';
 import { raiserIn } from '../table/situation';
 import { seatsBefore } from '../table/position';
-import { canSetFactor, decidePreflop, isRaiserTrait, type PreflopInput } from './decide';
+import {
+  canSetFactor,
+  decidePreflop,
+  isRaiserTrait,
+  type PreflopFactorId,
+  type PreflopFactorResult,
+  type PreflopInput,
+} from './decide';
 import { walkInput } from './input';
 import { TAP_PARAMS, tapInput, tapParams, type PageParams, type TapParams } from './tap';
 
@@ -17,13 +24,13 @@ export interface FlipSave {
 /** The answer on the table screen, and what a tap on one of its lines may set. */
 export interface PreflopAnswer {
   readonly input: PreflopInput;
-  readonly decision: Decision<PreflopInput>;
+  readonly decision: Decision<PreflopInput, PreflopFactorId>;
   /**
    * The seats that may have made a one-tap raise, asked only while the raiser's habit could
    * change the answer. `undefined` when not asked.
    */
   readonly whichSeat?: { readonly seats: readonly number[]; readonly chosen?: number };
-  readonly canFlip: (result: FactorResult<PreflopInput, unknown>) => boolean;
+  readonly canFlip: (result: PreflopFactorResult) => boolean;
   /** What to save so the page opens on a flip's input. */
   readonly saveFor: (flipped: PreflopInput) => FlipSave;
 }

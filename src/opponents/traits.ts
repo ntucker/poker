@@ -6,8 +6,8 @@ import { HERO, isSeat, type Table } from '../table/table';
  * the level assumed until the player sets one. Traits stand in for the profiles of
  * `player-model.md`; a feature reads only the trait of the seat its situation depends on.
  */
-export interface Trait<Level extends string> {
-  readonly id: string;
+export interface Trait<Level extends string, Id extends string = string> {
+  readonly id: Id;
   readonly levels: readonly [Level, Level, Level];
   readonly fallback: Level;
 }
@@ -15,7 +15,7 @@ export interface Trait<Level extends string> {
 /** How often a player raises before the flop. The pre-flop rules read the raiser's. */
 export const RAISES_LEVELS = ['rarely', 'sometimes', 'aLot'] as const;
 export type RaisesLevel = (typeof RAISES_LEVELS)[number];
-export const RAISES: Trait<RaisesLevel> = {
+export const RAISES: Trait<RaisesLevel, 'raises'> = {
   id: 'raises',
   levels: RAISES_LEVELS,
   fallback: 'sometimes',
@@ -24,7 +24,7 @@ export const RAISES: Trait<RaisesLevel> = {
 /** How often a big bet is a bluff. The answer facing a bet on the last card reads the bettor's. */
 export const BLUFFS_BIG_LEVELS = ['rarely', 'sometimes', 'often'] as const;
 export type BluffsBigLevel = (typeof BLUFFS_BIG_LEVELS)[number];
-export const BLUFFS_BIG: Trait<BluffsBigLevel> = {
+export const BLUFFS_BIG: Trait<BluffsBigLevel, 'bluffsBig'> = {
   id: 'bluffsBig',
   levels: BLUFFS_BIG_LEVELS,
   fallback: 'rarely',
@@ -37,7 +37,7 @@ export interface SeatTraits {
 }
 export type TraitId = keyof SeatTraits;
 
-const TRAITS: { readonly [Id in TraitId]-?: Trait<NonNullable<SeatTraits[Id]>> } = {
+const TRAITS: { readonly [Id in TraitId]-?: Trait<NonNullable<SeatTraits[Id]>, Id> } = {
   raises: RAISES,
   bluffsBig: BLUFFS_BIG,
 };
@@ -55,11 +55,11 @@ function isLevel<Level extends string>(trait: Trait<Level>, value: unknown): val
 }
 
 /** A trait as a factor of a decision whose input keeps the level at `get`. */
-export function traitFactor<Input, Level extends string>(
-  trait: Trait<Level>,
+export function traitFactor<Input, Level extends string, Id extends string = string>(
+  trait: Trait<Level, Id>,
   get: (input: Input) => Level | undefined,
   set: (input: Input, level: Level) => Input,
-): Factor<Input, Level> {
+): Factor<Input, Level, Id> {
   return { id: trait.id, values: trait.levels, ordered: true, fallback: trait.fallback, get, set };
 }
 
