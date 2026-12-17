@@ -4,12 +4,15 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Ellipse } from 'react-native-svg';
 
 import { useBrand } from '../../theme/useBrand';
+import { latestActions, nextToAct, type HandState, type SeatAction } from '../hand';
 import { HERO, type Table } from '../table';
 import { seatName } from './seatName';
 import { OVAL, placed, rimEllipse, seatPoint, type RimPoint } from './oval';
 
 export interface PokerTableProps {
   readonly table: Table;
+  /** What each seat has done this hand: folded seats fade, and the seat to act is ringed. */
+  readonly hand: HandState;
   /** Called with the seat tapped; the seats are disabled while there is none. */
   readonly onSeat: ((seat: number) => void) | undefined;
   /** Laid in the middle of the felt: the player's cards. */
@@ -17,8 +20,10 @@ export interface PokerTableProps {
 }
 
 /** The table seen from above: the player at the bottom, each seat a button, and the dealer button. */
-export function PokerTable({ table, onSeat, children }: PokerTableProps) {
+export function PokerTable({ table, hand, onSeat, children }: PokerTableProps) {
   const seats = Array.from({ length: table.players }, (_, seat) => seat);
+  const acted = latestActions(hand);
+  const next = nextToAct(hand, table);
   return (
     <View style={styles.area}>
       <Rim />
@@ -30,6 +35,8 @@ export function PokerTable({ table, onSeat, children }: PokerTableProps) {
           key={seat}
           seat={seat}
           dealer={seat === table.dealer}
+          acted={acted.get(seat)}
+          next={seat === next}
           at={seatPoint(seat, table.players)}
           onPress={onSeat && (() => onSeat(seat))}
         />
@@ -58,17 +65,25 @@ function Rim() {
 interface SeatProps {
   readonly seat: number;
   readonly dealer: boolean;
+  /** The seat's latest action this hand. */
+  readonly acted: SeatAction | undefined;
+  /** Whether it is this seat's turn. */
+  readonly next: boolean;
   readonly at: RimPoint;
   readonly onPress: (() => void) | undefined;
 }
 
-function Seat({ seat, dealer, at, onPress }: SeatProps) {
+function Seat({ seat, dealer, acted, next, at, onPress }: SeatProps) {
   const brand = useBrand();
   const hero = seat === HERO;
+  const raised = acted?.kind === 'raise';
+  const folded = acted?.kind === 'fold';
   return (
     <Pressable
       role="button"
-      aria-label={`${seatName(seat)}${dealer ? ', dealer' : ''}`}
+      aria-label={[seatName(seat), dealer && 'dealer', actedWords(acted), next && 'to act']
+        .filter(Boolean)
+        .join(', ')}
       disabled={!onPress}
       onPress={onPress}
       style={[styles.seat, placed(at, 1, OVAL.seat), !onPress && styles.disabled]}
@@ -79,14 +94,38 @@ function Seat({ seat, dealer, at, onPress }: SeatProps) {
           hero
             ? { backgroundColor: brand('accent') }
             : { backgroundColor: brand('felt'), borderColor: brand('line'), borderWidth: 1.5 },
+          raised && { backgroundColor: brand('chipRaise'), borderColor: brand('chipRaise') },
+          acted?.kind === 'call' && { borderColor: brand('chipPlay'), borderWidth: 2.5 },
+          folded && styles.folded,
+          next && {
+            borderColor: brand('chipRaise'),
+            borderWidth: 3,
+            boxShadow: `0 0 0 4px ${brand('chipRaise', 0.3)}`,
+          },
         ]}
       >
-        <Text style={[styles.seatText, { color: brand(hero ? 'onAccent' : 'muted') }]}>
+        <Text
+          style={[
+            styles.seatText,
+            { color: brand(raised ? 'inkOnRaise' : hero ? 'onAccent' : 'muted') },
+          ]}
+        >
           {hero ? 'You' : seat + 1}
         </Text>
       </View>
     </Pressable>
   );
+}
+
+const ACTED_WORDS: Record<SeatAction['kind'], string> = {
+  fold: 'folded',
+  call: 'called',
+  raise: 'raised',
+};
+
+function actedWords(acted: SeatAction | undefined): string | undefined {
+  if (!acted) return undefined;
+  return acted.size === 'allIn' ? 'all in' : ACTED_WORDS[acted.kind];
 }
 
 /** The dealer button, on the felt in front of the dealer's seat. Its seat's label names it. */
@@ -134,6 +173,7 @@ const styles = StyleSheet.create({
   },
   seatText: { fontWeight: '700', fontSize: 13 },
   disabled: { opacity: 0.35 },
+  folded: { borderStyle: 'dashed', opacity: 0.45 },
   button: {
     position: 'absolute',
     width: BUTTON,

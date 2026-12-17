@@ -3,10 +3,13 @@ import { useDLE, useQuery } from '@data-client/react';
 import { DEFAULT_PLAYERS } from '../../players/players';
 import { getSettings } from '../../resources/Settings';
 import { fitToPlayers, getTableSession, TableSession } from '../../resources/TableSession';
+import type { HandState } from '../hand';
 import type { Table } from '../table';
 
 export interface TableState {
   readonly table: Table;
+  /** What each seat has done this hand. */
+  readonly hand: HandState;
   /**
    * Whether `table` is the saved one. Until it is, it is a stand-in to draw, and nothing may
    * change it: a change would be made to a table the player doesn't have.
@@ -23,7 +26,7 @@ export function useTable(): TableState {
   // shows the stand-in while that read runs.
   useDLE(getTableSession, settings ? { players } : null);
   const session = useQuery(TableSession, { id: 'table' });
-  return session && settings
-    ? { table: session, ready: true }
-    : { table: fitToPlayers(undefined, players), ready: false };
+  if (session && settings) return { table: session, hand: session.hand, ready: true };
+  const standIn = fitToPlayers(undefined, players);
+  return { table: standIn, hand: standIn.hand, ready: false };
 }

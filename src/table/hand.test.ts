@@ -1,6 +1,17 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { act, handFrom, NEW_HAND, nextToAct, restFold, seatsIn, undo, type Move } from './hand';
+import {
+  act,
+  canCheck,
+  handFrom,
+  latestActions,
+  NEW_HAND,
+  nextToAct,
+  restFold,
+  seatsIn,
+  undo,
+  type Move,
+} from './hand';
 import type { Table } from './table';
 
 const FOLD: Move = { kind: 'fold' };
@@ -96,5 +107,26 @@ describe('a hand before the flop', () => {
     const badSize = { stages: { preflop: [{ seat: 3, kind: 'raise', size: 'huge' }] } };
     expect(handFrom(badSize, nine)).toEqual(NEW_HAND);
     expect(handFrom('junk', nine)).toEqual(NEW_HAND);
+  });
+
+  it('keeps each seat’s latest action', () => {
+    const hand = play(nine, CALL, RAISE, ...Array<Move>(7).fill(FOLD), CALL);
+    const latest = latestActions(hand);
+    expect([latest.get(3)?.kind, latest.get(4)?.kind, latest.get(5)?.kind]).toEqual([
+      'call',
+      'raise',
+      'fold',
+    ]);
+    expect(latestActions(NEW_HAND).size).toBe(0);
+  });
+
+  it('lets only the big blind check, and only while nobody has raised', () => {
+    const limped = play(nine, ...Array<Move>(8).fill(CALL));
+    expect(nextToAct(limped, nine)).toBe(2);
+    expect(canCheck(limped, nine)).toBe(true);
+    expect(canCheck(NEW_HAND, nine)).toBe(false);
+    const raised = play(nine, RAISE, ...Array<Move>(7).fill(FOLD));
+    expect(nextToAct(raised, nine)).toBe(2);
+    expect(canCheck(raised, nine)).toBe(false);
   });
 });

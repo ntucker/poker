@@ -1,4 +1,4 @@
-import { firstToAct } from './order';
+import { blindsOf, firstToAct } from './order';
 import { isRaiseSize, type RaiseSize } from './size';
 import { HERO, isSeat, seatAfter, type Table } from './table';
 
@@ -75,6 +75,22 @@ export function nextToAct(hand: HandState, table: Table): number | undefined {
 export function seatsIn(hand: HandState, table: Table): readonly number[] {
   const { folded } = replay(hand.stages.preflop, table);
   return Array.from({ length: table.players }, (_, seat) => seat).filter((s) => !folded.has(s));
+}
+
+/** Each seat's latest action this round; a seat that hasn't acted is missing. */
+export function latestActions(hand: HandState): ReadonlyMap<number, SeatAction> {
+  return new Map(hand.stages.preflop.map((action) => [action.seat, action]));
+}
+
+/**
+ * Whether the seat whose turn it is owes nothing to stay in: the big blind when nobody has
+ * raised, whose call is a check.
+ */
+export function canCheck(hand: HandState, table: Table): boolean {
+  return (
+    nextToAct(hand, table) === blindsOf(table).big &&
+    !hand.stages.preflop.some((action) => action.kind === 'raise')
+  );
 }
 
 /** The hand with `move` made by the seat whose turn it is. */

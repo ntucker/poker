@@ -4,7 +4,7 @@ import { callersIn, heroInAtStart, isRaised, type Situation } from '../table/sit
 import { isRaiseSize } from '../table/size';
 import type { Table } from '../table/table';
 import { hasDecision, possibleCallers, type PreflopInput } from './decide';
-import { isRaisesLevel, isStackDepth } from './policy';
+import { preflopInput } from './input';
 
 /** The three one-tap answers to "What happened before you?". */
 export const ONE_TAPS = ['unopened', 'callers', 'raise'] as const;
@@ -39,18 +39,10 @@ export function tapInput(
   table: Table,
 ): PreflopInput | undefined {
   const tap = chosenTap(params, table);
-  if (!hand || !tap) return undefined;
-  return {
-    hand,
-    players: table.players,
-    situation: situationOf(tap, params, table),
-    seatsBehind: seatsBehind(table),
-    stack: isStackDepth(params.stack) ? params.stack : undefined,
-    raises: isRaisesLevel(params.raises) ? params.raises : undefined,
-  };
+  return hand && tap && preflopInput(hand, table, tapSituation(tap, params, table), params);
 }
 
-function situationOf(tap: OneTap, params: TapParams, table: Table): Situation {
+function tapSituation(tap: OneTap, params: TapParams, table: Table): Situation {
   const heroIn = heroInAtStart(table);
   const callers = countOf(
     params.callers,
