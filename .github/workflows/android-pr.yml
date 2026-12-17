@@ -11,6 +11,8 @@ on:
       - 'app.config.ts'
       - 'package.json'
       - 'yarn.lock'
+      - 'scripts/check-native.ts'
+      - '.github/actions/android/**'
       - '.github/workflows/android-pr.yml'
 
 concurrency:
@@ -33,15 +35,7 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
       - uses: ./.github/actions/setup
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 17
-      # Reads the Gradle caches that main's APK builds save.
-      - uses: gradle/actions/setup-gradle@v6
-      - run: npx expo prebuild --platform android --no-install
-        env:
-          EXPO_OFFLINE: 1
+      - uses: ./.github/actions/android
       - name: Compile the app's Kotlin
         working-directory: android
         # Compiles the app module and the libraries it depends on, without the JS

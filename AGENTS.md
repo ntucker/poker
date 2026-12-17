@@ -10,6 +10,7 @@ Run all of these before calling any task done. CI runs the same ones.
 ```sh
 yarn check                       # format:check, lint, typecheck, unit tests
 yarn export:web && yarn test:layout   # the exported site at phone and desktop sizes, dark and light
+yarn check:native                # config plugins against Expo's Android template (expo prebuild)
 ```
 
 Where Playwright's own browser can't be downloaded, point the layout check at a local Chromium
