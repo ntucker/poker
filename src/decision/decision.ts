@@ -1,0 +1,146 @@
+/**
+ * One shape for every answer the app gives: what to do, which inputs it assumed, and the value
+ * of each input that would change it. Each feature supplies a pure `decide` and its factors;
+ * `decisionOf` finds the flips, and `AnswerPanel` draws the result in the feature's words.
+ */
+
+export type Action = 'fold' | 'check' | 'call' | 'bet' | 'raise';
+
+/**
+ * What to do. `size` is set for a raise. An open is a total in blinds; a raise over someone
+ * else's raise is a multiple of their raise-to, so it is legal whatever that raise was (a
+ * bucket such as "small" can hold raises with different minimum re-raises).
+ */
+export type RaiseTo = { readonly blinds: number } | { readonly timesTheirRaise: number };
+export interface Verdict {
+  readonly action: Action;
+  readonly size?: RaiseTo;
+}
+
+/**
+ * One input of a decision that the screen may not have asked for. `values` is every value
+ * tried; `ordered` says they run low to high (stack depth, pot multiple, trait levels).
+ */
+export interface Factor<Input, Value> {
+  readonly id: string;
+  readonly values: readonly Value[];
+  readonly ordered: boolean;
+  readonly fallback: Value; // used when the input leaves it unset
+  get(input: Input): Value | undefined;
+  set(input: Input, value: Value): Input;
+}
+
+/**
+ * The first value of a factor, moving away from the current value, where the verdict changes;
+ * the verdict there, and the input with that value set (a tap on the flip saves `input`).
+ */
+export interface Flip<Input, Value> {
+  readonly value: Value;
+  readonly verdict: Verdict;
+  readonly input: Input;
+}
+
+export interface FactorResult<Input, Value> {
+  readonly factor: Factor<Input, Value>;
+  readonly value: Value; // the value the verdict used
+  readonly assumed: boolean; // true when the input left it unset
+  readonly flips: readonly Flip<Input, Value>[]; // empty: this factor changes nothing here
+}
+
+export interface Decision<Input> {
+  readonly verdict: Verdict;
+  readonly factors: readonly FactorResult<Input, unknown>[];
+  /** Numbers behind the verdict, shown one tap behind. Worded by the feature. */
+  readonly detail: readonly Fact[];
+}
+export interface Fact {
+  readonly id: string;
+  readonly value: number;
+}
+
+/** The words for one decision. Each feature supplies its own; the panel only lays them out. */
+export interface Wording<Input> {
+  verdict(decision: Decision<Input>): string; // e.g. "Raise to 4"
+  factor(result: FactorResult<Input, unknown>): string; // row label with the value used
+  flip(result: FactorResult<Input, unknown>, flip: Flip<Input, unknown>): string; // the line
+  detail(decision: Decision<Input>): string; // the numbers behind it, one tap away
+}
+
+/** A factor's value as `decide` reads it: the input's, else the fallback. */
+export function valueOf<Input, Value>(factor: Factor<Input, Value>, input: Input): Value {
+  return factor.get(input) ?? factor.fallback;
+}
+
+/** Two verdicts are the same when they say the same action at the same size. */
+export function sameVerdict(a: Verdict, b: Verdict): boolean {
+  return a.action === b.action && sameSize(a.size, b.size);
+}
+
+function sameSize(a: RaiseTo | undefined, b: RaiseTo | undefined): boolean {
+  if (a === undefined || b === undefined) return a === b;
+  if ('blinds' in a) return 'blinds' in b && a.blinds === b.blinds;
+  return 'timesTheirRaise' in b && a.timesTheirRaise === b.timesTheirRaise;
+}
+
+/**
+ * The verdict for `input`, and for each factor the values that would change it: for an ordered
+ * factor the nearest such value on each side of the current one, for an unordered factor every
+ * such value. One factor changes at a time.
+ */
+export function decisionOf<Input>(
+  decide: (input: Input) => Verdict,
+  input: Input,
+  factors: readonly Factor<Input, unknown>[],
+  detail: readonly Fact[] = [],
+): Decision<Input> {
+  const verdict = decide(input);
+  return {
+    verdict,
+    factors: factors.map((factor) => resultOf(decide, input, verdict, factor)),
+    detail,
+  };
+}
+
+function resultOf<Input, Value>(
+  decide: (input: Input) => Verdict,
+  input: Input,
+  verdict: Verdict,
+  factor: Factor<Input, Value>,
+): FactorResult<Input, Value> {
+  const value = valueOf(factor, input);
+  const at = factor.values.indexOf(value);
+  if (at === -1) {
+    throw new Error(`Factor "${factor.id}" has no value ${String(value)} among its values`);
+  }
+  const flipAt = (candidate: Value): Flip<Input, Value> | undefined => {
+    const changed = factor.set(input, candidate);
+    const there = decide(changed);
+    return sameVerdict(there, verdict)
+      ? undefined
+      : { value: candidate, verdict: there, input: changed };
+  };
+  const flips = factor.ordered
+    ? [
+        firstFlip(factor.values.slice(0, at).reverse(), flipAt),
+        firstFlip(factor.values.slice(at + 1), flipAt),
+      ]
+    : factor.values.filter((_, i) => i !== at).map(flipAt);
+  return {
+    factor,
+    value,
+    assumed: factor.get(input) === undefined,
+    flips: flips.filter((flip) => flip !== undefined),
+  };
+}
+
+/** The first of `values`, in order, where the verdict changes. */
+function firstFlip<Value, F>(
+  values: readonly Value[],
+  flipAt: (value: Value) => F | undefined,
+): F | undefined {
+  for (const value of values) {
+    const flip = flipAt(value);
+    if (flip) return flip;
+  }
+  return undefined;
+}

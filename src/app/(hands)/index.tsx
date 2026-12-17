@@ -15,7 +15,7 @@ import {
   type Pick,
 } from '../../hands/pick';
 import { HandCards } from '../../hands/ui/HandCards';
-import { useHandParam } from '../../hands/ui/useHandParam';
+import { useSearchParam } from '../../navigation/useSearchParam';
 import { VerdictPanel } from '../../hands/ui/VerdictPanel';
 import { DEFAULT_SETTINGS, getSettings } from '../../resources/Settings';
 import { useBrand } from '../../theme/useBrand';
@@ -29,7 +29,7 @@ const PAD = [RANKS.slice(0, 7), RANKS.slice(7)];
 export default function Lookup() {
   const brand = useBrand();
   const router = useRouter();
-  const pick = parsePick(useHandParam());
+  const pick = parsePick(useSearchParam('hand'));
   const { data } = useDLE(getSettings);
   const options = data ?? DEFAULT_SETTINGS;
   const hand = pickedHand(pick);

@@ -1,5 +1,6 @@
-import { Heading, Text } from '@reactive/silk-native';
-import type { ReactNode } from 'react';
+import { Heading, Pressable, Text } from '@reactive/silk-native';
+import { Link, usePathname, type Href } from 'expo-router';
+import type { ComponentType, ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -38,32 +39,47 @@ export function AppChrome({ area, children }: { area: string; children: ReactNod
   );
 }
 
-/** The three tools. Only Hands is built; the others show what is coming. */
+/** The three tools; the table isn't built yet, so it shows what is coming. */
 function BottomNav() {
   const brand = useBrand();
+  const current = usePathname().startsWith('/outs') ? 'Outs' : 'Hands';
   return (
     <View
       role="tablist"
       aria-label="Tools"
       style={[styles.nav, { borderTopColor: brand('line'), backgroundColor: brand('felt') }]}
     >
-      <View role="tab" aria-selected style={styles.navItem}>
-        <HandsIcon color={brand('accent')} />
-        <Text role="caption" style={[styles.navLabel, { color: brand('accent') }]}>
-          Hands
-        </Text>
-      </View>
+      <Tab label="Hands" href="/" Icon={HandsIcon} current={current === 'Hands'} />
       <SoonTab
-        label="Pre-flop"
-        feature="the pre-flop advisor"
+        label="Table"
+        feature="the table advisor"
         icon={<PreflopIcon color={brand('muted')} />}
       />
-      <SoonTab
-        label="Outs"
-        feature="the outs and odds tool"
-        icon={<OutsIcon color={brand('muted')} />}
-      />
+      <Tab label="Outs" href="/outs" Icon={OutsIcon} current={current === 'Outs'} />
     </View>
+  );
+}
+
+interface TabProps {
+  readonly label: string;
+  readonly href: Href;
+  readonly Icon: ComponentType<{ color: string }>;
+  readonly current: boolean;
+}
+
+/** A tool's tab: a link to it, in the accent while it is the one showing. */
+function Tab({ label, href, Icon, current }: TabProps) {
+  const brand = useBrand();
+  const color = brand(current ? 'accent' : 'muted');
+  return (
+    <Link href={href} replace asChild>
+      <Pressable role="tab" aria-selected={current} style={styles.navItem}>
+        <Icon color={color} />
+        <Text role="caption" style={[styles.navLabel, { color }]}>
+          {label}
+        </Text>
+      </Pressable>
+    </Link>
   );
 }
 

@@ -7,7 +7,8 @@ export type Scheme = 'light' | 'dark';
 
 /**
  * The table the screens are laid on: a glow where the light falls at the top,
- * felt panels with an inset line, and the text that reads on them.
+ * felt panels with an inset line, and the text that reads on them. The raise
+ * chip is the scheme's coral, so unlike the other chips it changes with it.
  */
 const TABLE = {
   dark: {
@@ -16,6 +17,8 @@ const TABLE = {
     line: [0.4, 0.03, 263],
     muted: [0.76, 0.02, 263],
     onAccent: [0.2, 0, 286],
+    chipRaise: [0.73, 0.13, 25],
+    inkOnRaise: [0.2, 0, 286],
   },
   light: {
     glow: [0.89, 0.02, 83],
@@ -23,6 +26,8 @@ const TABLE = {
     line: [0.8, 0.02, 83],
     muted: [0.45, 0.04, 324],
     onAccent: [0.96, 0.02, 83],
+    chipRaise: [0.56, 0.13, 25],
+    inkOnRaise: [0.96, 0.02, 83],
   },
 } as const satisfies Record<Scheme, Record<string, Lch>>;
 

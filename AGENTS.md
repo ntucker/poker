@@ -33,6 +33,9 @@ with `PLAYWRIGHT_CHROMIUM_PATH`.
   suspended data. Read those after hydration, as `src/theme/useScheme.ts` does.
 - The export builds only paths known at build time. A page for anything the user types or makes
   (a hand, a board) takes it as a search param, read after the first render.
+  A route with pages below it exports as a folder (`outs/index.html`), and `expo serve`
+  redirects `/outs?draw=flush` to `/outs/` without the param: write such URLs with the slash
+  (`/outs/?draw=flush`) in `src/testing/layoutUrls.ts` and anywhere else they are opened cold.
 - A library that needs the DOM (a chart, a board) runs in an Expo DOM component, so Android keeps
   the feature.
 - State: Reactive Data Client, on-device work included (`@data-client/endpoint` wraps local async

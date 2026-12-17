@@ -9,7 +9,7 @@ import { handParam, parsePick, pickedHand } from '../../hands/pick';
 import { TIERS } from '../../hands/tiers';
 import { ChartGrid } from '../../hands/ui/ChartGrid';
 import { HandCards } from '../../hands/ui/HandCards';
-import { useHandParam } from '../../hands/ui/useHandParam';
+import { useSearchParam } from '../../navigation/useSearchParam';
 import { TIER_LABEL, TierChip } from '../../hands/ui/TierChip';
 import { VerdictPanel } from '../../hands/ui/VerdictPanel';
 import { DEFAULT_SETTINGS, getSettings } from '../../resources/Settings';
@@ -22,7 +22,7 @@ export default function Chart() {
   const router = useRouter();
   const { data } = useDLE(getSettings);
   const options = data ?? DEFAULT_SETTINGS;
-  const pick = parsePick(useHandParam());
+  const pick = parsePick(useSearchParam('hand'));
   const select = (hand: Hand) => router.setParams({ hand: handParam(hand) });
   const chosen = pickedHand(pick);
 

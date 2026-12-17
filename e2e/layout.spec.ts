@@ -2,11 +2,14 @@ import { readdirSync } from 'node:fs';
 
 import { expect, test, type Page } from '@playwright/test';
 
-/** Every page the export built, by its path. */
+import { LAYOUT_URLS } from '../src/testing/layoutUrls';
+
+/** Every page the export built, by its path, and the answer states listed beside the code. */
 const pages = readdirSync('dist', { recursive: true })
   .map(String)
   .filter((file) => file.endsWith('.html') && !file.startsWith('_') && !file.includes('+not-found'))
-  .map((file) => '/' + file.replace(/(^|\/)index\.html$/, '').replace(/\.html$/, ''));
+  .map((file) => '/' + file.replace(/(^|\/)index\.html$/, '').replace(/\.html$/, ''))
+  .concat(LAYOUT_URLS);
 
 interface Box {
   readonly text: string;
