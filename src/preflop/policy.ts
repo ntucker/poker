@@ -3,7 +3,8 @@ import type { RaiseTo } from '../decision/decision';
 /**
  * Pre-flop policy numbers: every size the app tells the player and every line it draws in
  * blinds lives here or in `rules.ts`. Sources are cited per value; where sources differ, the
- * tighter value was taken.
+ * tighter value was taken. The sizes are published opinions, not computed, until a computed
+ * opponent model generates them. `DEEP_STACK_BLINDS` alone follows from the set odds.
  */
 
 /**

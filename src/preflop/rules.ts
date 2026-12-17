@@ -103,7 +103,8 @@ const FACING_RERAISE: readonly Rule[] = [
  * rule whose hands and limits match gives the action, so stronger actions come first. A hand no
  * rule matches folds, or checks when it owes nothing.
  *
- * Values: standard full-ring ranges, taken tight where sources differ. Sources:
+ * Values: published opinions, not computed. They are standard full-ring ranges, taken tight
+ * where sources differ, and stand until a computed opponent model generates them. Sources:
  * - PS: PokerStrategy, "How to Play Before the Flop, Poker Starting Hands" (10-handed chart).
  * - PL: PokerListings, "How to Play Hold'em Before the Flop: Beginners Guide".
  * - PN: PokerNews, "Preflop Raising in Live $1/$2 No-Limit Hold'em Cash Games".
