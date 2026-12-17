@@ -2,14 +2,15 @@ import { describe, expect, it } from '@jest/globals';
 
 import { potSteps } from '../../outs/price';
 import { decideFacingBet } from '../decide';
-import { neededWords, roundedMultiple } from './wording';
-import { facingBetWording } from './wording';
+import { facingBetWording, neededWords, roundedMultiple } from './wording';
 
 describe('the words facing a river bet', () => {
   it('rounds the pot needed half up, so 40% reads 2', () => {
     expect(roundedMultiple((1 - 0.4) / 0.4)).toBe(2);
     expect(neededWords((1 - 0.4) / 0.4)).toBe('Call when the pot is about 2× your call or more.');
     expect(neededWords(0.8)).toBe('Call: any pot pays for it.');
+    // Never below the break-even, where a pot of 1 would still fold.
+    expect(neededWords(1.2)).toBe('Call when the pot is about 1.5× your call or more.');
     expect(neededWords(Infinity)).toMatch(/^Fold/);
   });
 

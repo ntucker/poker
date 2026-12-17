@@ -1,39 +1,63 @@
-import { dealOf, parseCards } from '../hands/exactCards';
-import type { JudgedTable } from '../opponents/traits';
-import { potOf } from '../outs/price';
+import type { Decision, FactorResult } from '../decision/decision';
+import { BLUFFS_BIG, type JudgedTable, type SeatTraits } from '../opponents/traits';
+import { potOf, potSteps } from '../outs/price';
 import { seatsIn, type PlayedTable } from '../table/hand';
 import { HERO } from '../table/table';
-import type { FacingBetInput } from './decide';
-import { showdownOf } from './range';
+import { decideFacingBet, neededAgainst, type FacingBetInput } from './decide';
+import type { Showdown } from './range';
+
+/** The board length the river answers on. */
+export const RIVER_BOARD = 5;
 
 /**
  * The page's search params on the river: the exact cards, whether only the player and the
  * bettor are left, which seat bet, and the pot in calls.
  */
 export const RIVER_PARAMS = ['hole', 'board', 'twoLeft', 'bettor', 'pot'] as const;
-export type RiverParams = Readonly<Partial<Record<(typeof RIVER_PARAMS)[number], string>>>;
+type BetParams = Readonly<Partial<Record<'twoLeft' | 'bettor' | 'pot', string>>>;
 
 /**
  * Whether the bet comes from the one other player still in: `known` when the walk leaves only
  * one, else what the player said, or `unasked`. Folds after the flop aren't entered, so more
  * than one other player left before the flop needs the player's word.
  */
-export type TwoLeft = 'known' | 'yes' | 'no' | 'unasked';
+type TwoLeft = 'known' | 'yes' | 'no' | 'unasked';
 
-export interface RiverState {
-  /** Whether the cards make a deal on the river: two hole cards and five on the board. */
-  readonly dealt: boolean;
-  readonly twoLeft: TwoLeft;
-  /** The other players the walk leaves in, any of whom may have bet. */
-  readonly others: readonly number[];
-  /** The seat that bet, once known. */
-  readonly bettor?: number;
-  /** The answer's input, once the cards are in and only two players are left. */
-  readonly input?: FacingBetInput;
+/** What a tap on a line of the answer saves: the pot as a page param, or the bettor's habit. */
+type FlipSave =
+  | { readonly pot: string }
+  | { readonly traits: { readonly seat: number; readonly traits: SeatTraits } };
+
+export interface BetAnswer {
+  readonly input: FacingBetInput;
+  readonly decision: Decision<FacingBetInput>;
+  /** The pots the slider offers, in calls. */
+  readonly steps: readonly number[];
+  /** The exact pot that pays a call at the habit used; none when no pot does. */
+  readonly needed?: number;
+  /** The seats to ask "Which seat bet?" about; none when not asked. */
+  readonly whichSeat?: readonly number[];
+  readonly canFlip: (result: FactorResult<FacingBetInput, unknown>) => boolean;
+  readonly saveFor: (flipped: FacingBetInput) => FlipSave;
 }
 
-/** Where a bet on the river stands, from the page's params and the table. */
-export function riverState(params: RiverParams, table: PlayedTable & JudgedTable): RiverState {
+export interface RiverState {
+  readonly twoLeft: TwoLeft;
+  /** The seat that bet, once known. */
+  readonly bettor?: number;
+  /** The answer, once the cards are in and only two players are left. */
+  readonly answer?: BetAnswer;
+}
+
+/**
+ * Where a bet on the river stands: from the page's params, the table, and the player's showdown
+ * against the bettor's range once the cards make a deal.
+ */
+export function riverState(
+  params: BetParams,
+  showdown: Showdown | undefined,
+  table: PlayedTable & JudgedTable,
+): RiverState {
   const others = seatsIn(table.hand, table).filter((seat) => seat !== HERO);
   const twoLeft: TwoLeft =
     others.length === 1
@@ -44,20 +68,51 @@ export function riverState(params: RiverParams, table: PlayedTable & JudgedTable
   const named = Number(params.bettor);
   const bettor =
     params.bettor && others.includes(named) ? named : others.length === 1 ? others[0] : undefined;
-  const deal = dealOf(parseCards(params.hole), parseCards(params.board), [5]);
   const headsUp = twoLeft === 'known' || twoLeft === 'yes';
   return {
-    dealt: deal !== undefined,
     twoLeft,
-    others,
     bettor,
-    input:
-      deal && headsUp
-        ? {
-            showdown: showdownOf(deal),
-            multiple: potOf(params.pot),
-            bluffsBig: bettor === undefined ? undefined : table.traits[bettor]?.bluffsBig,
-          }
+    answer:
+      showdown && headsUp
+        ? betAnswer(
+            {
+              showdown,
+              multiple: potOf(params.pot),
+              bluffsBig: bettor === undefined ? undefined : table.traits[bettor]?.bluffsBig,
+            },
+            bettor,
+            others,
+          )
         : undefined,
+  };
+}
+
+function betAnswer(
+  input: FacingBetInput,
+  bettor: number | undefined,
+  others: readonly number[],
+): BetAnswer {
+  const exact = neededAgainst(input.showdown, input.bluffsBig ?? BLUFFS_BIG.fallback);
+  const needed = Number.isFinite(exact) ? exact : undefined;
+  const steps = potSteps(Math.max(needed ?? 0, input.multiple ?? 0));
+  const decision = decideFacingBet(input, steps);
+  const isHabit = (result: FactorResult<FacingBetInput, unknown>) =>
+    result.factor.id === BLUFFS_BIG.id;
+  const habitFlips = decision.factors.some((result) => isHabit(result) && result.flips.length > 0);
+  return {
+    input,
+    decision,
+    steps,
+    needed,
+    // Asked only while the habit flips the answer and the walk leaves a choice of seat.
+    whichSeat: habitFlips && others.length > 1 ? others : undefined,
+    // The habit is saved on the bettor's seat, so it waits for the seat.
+    canFlip: (result) => !isHabit(result) || bettor !== undefined,
+    saveFor(flipped) {
+      // A flip changes one factor: the habit, saved on the bettor's seat, or the pot.
+      return flipped.bluffsBig !== input.bluffsBig && bettor !== undefined
+        ? { traits: { seat: bettor, traits: { bluffsBig: flipped.bluffsBig } } }
+        : { pot: String(flipped.multiple) };
+    },
   };
 }

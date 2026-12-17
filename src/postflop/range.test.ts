@@ -3,14 +3,14 @@ import { describe, expect, it } from '@jest/globals';
 import { DECK } from '../hands/cards';
 import { holds, parseCards } from '../hands/exactCards';
 import { cardNumber, evaluate } from '../hands/math/evaluate';
-import { holdingScores, showdownAgainst, showdownOf, winChanceAgainst } from './range';
+import { holdingScores, scorer, showdownAgainst, showdownOf, winChanceAgainst } from './range';
 
 const board = parseCards('Kh7h2c4d9s');
 const deal = (hole: string) => ({ hole: parseCards(hole) as never, board });
 
 describe('the bettor’s range on the river', () => {
   it('holds every two cards the seven seen cards leave', () => {
-    expect(holdingScores(board, [...parseCards('AsAd'), ...board])).toHaveLength(990);
+    expect(holdingScores(scorer(board), [...parseCards('AsAd'), ...board])).toHaveLength(990);
   });
 
   it('beats the nuts never and the worst hand always', () => {
@@ -33,7 +33,7 @@ describe('the bettor’s range on the river', () => {
   it('against one range, gives a stronger hand at least as much', () => {
     // With the player's own cards left in the range, a blocker can move a hand slightly (A♠K♠
     // beats A♠A♥ here because it holds a king the bettor can't); the claim holds for one range.
-    const range = holdingScores(board, board);
+    const range = holdingScores(scorer(board), board);
     const scores = DECK.filter((card) => !holds(board, card))
       .flatMap((a, i, rest) => rest.slice(i + 1).map((b) => [a, b] as const))
       .map(([a, b]) => evaluate([...board, a, b].map(cardNumber)))

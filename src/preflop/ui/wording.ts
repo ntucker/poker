@@ -1,5 +1,6 @@
 import type { Verdict, Wording } from '../../decision/decision';
 import { ACTION_LABEL } from '../../decision/ui/actionLabel';
+import { rowWords } from '../../decision/ui/rowWords';
 import { kindOf } from '../../hands/categorize';
 import { isRaised, raiserIn } from '../../table/situation';
 import type { RaiseSize } from '../../table/size';
@@ -83,7 +84,7 @@ export function preflopWording(input: PreflopInput): Wording<PreflopInput> {
     },
     factor(result) {
       const words = valueWords(result.factor.id, result.value, input);
-      return result.assumed ? `Assumed: ${words}` : words.charAt(0).toUpperCase() + words.slice(1);
+      return rowWords(words, result.assumed);
     },
     flip(result, flip) {
       const then = verdictWords(flip.verdict).toLowerCase();

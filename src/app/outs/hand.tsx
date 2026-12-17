@@ -17,7 +17,8 @@ import { Felt } from '../../ui/Felt';
 import { Note } from '../../ui/Note';
 
 /** The flop or the turn: the street's next card is the one priced. */
-const BOARD_LENGTHS = [3, 4];
+const TURN = 4;
+const BOARD_LENGTHS = [3, TURN];
 
 /** My hand: pick the cards, enter the price, and see the outs and whether to call. */
 export default function MyHand() {
@@ -25,7 +26,7 @@ export default function MyHand() {
   const deal = dealOf(cards.hole, cards.board, BOARD_LENGTHS);
   return (
     <>
-      <DealPicker {...cards} boardCards={4} />
+      <DealPicker {...cards} boardCards={TURN} />
       {deal && <DealAnswer deal={deal} />}
     </>
   );

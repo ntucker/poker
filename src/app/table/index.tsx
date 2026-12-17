@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { StyleSheet } from 'react-native';
 
 import { AnswerPanel } from '../../decision/ui/AnswerPanel';
-import { EMPTY_PICK, pickCards, pickedHand, withoutCard } from '../../hands/pick';
+import { EMPTY_PICK, pickCards, pickedHand, withoutCard, type Pick } from '../../hands/pick';
 import { HandCards } from '../../hands/ui/HandCards';
 import { HandPicker } from '../../hands/ui/HandPicker';
 import { usePickParam } from '../../hands/ui/usePickParam';
@@ -47,7 +47,7 @@ export default function TableScreen() {
   const ctrl = useController();
   const router = useRouter();
   const tableState = useTable();
-  const { table, ready } = tableState;
+  const { ready } = tableState;
   const street: Street = useSearchParam('street') === 'river' ? 'river' : 'preflop';
   const [pick, setPick] = usePickParam();
   const stack = useSearchParam('stack');
@@ -80,7 +80,11 @@ export default function TableScreen() {
         onChange={(next) => router.setParams({ street: next === 'river' ? next : undefined })}
         segments={STREETS}
       />
-      {street === 'river' ? <RiverBet table={table} /> : <BeforeTheFlop {...tableState} />}
+      {street === 'river' ? (
+        <RiverBet {...tableState} />
+      ) : (
+        <BeforeTheFlop {...tableState} pick={pick} setPick={setPick} />
+      )}
     </>
   );
 }
@@ -89,11 +93,15 @@ export default function TableScreen() {
  * Before the flop: what happened before the player (one tap, or seat by seat as the hand is
  * played), their two cards, and what to do.
  */
-function BeforeTheFlop({ table, ready }: TableState) {
+function BeforeTheFlop({
+  table,
+  ready,
+  pick,
+  setPick,
+}: TableState & { pick: Pick; setPick: (next: Pick) => void }) {
   const ctrl = useController();
   const router = useRouter();
   const { hand } = table;
-  const [pick, setPick] = usePickParam();
   const params = useTapParams();
   const answer = ready ? preflopAnswer(params, pickedHand(pick), table) : undefined;
   const can = (tap: OneTap) => ready && canTap(tap, table);

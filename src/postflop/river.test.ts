@@ -8,29 +8,54 @@ import { riverState } from './river';
 
 const FOLD: Move = { kind: 'fold' };
 const CALL: Move = { kind: 'call' };
-const cards = { hole: 'AhQd', board: 'Kh7h2c4d9s' };
+// Beats every bluff and no value bet: a call wins as often as the bettor bluffs.
+const bluffCatcher = { vsValue: 0, vsBluffs: 1 };
 
 describe('the river state', () => {
   it('knows the bettor when the walk leaves one other player', () => {
     const table: Table = { players: 9, dealer: 0 }; // seats 3 to 8 act first, then the player
     const hand = play(table, FOLD, FOLD, FOLD, FOLD, FOLD, FOLD, CALL, FOLD, CALL);
     const traits = { 2: { bluffsBig: 'often' as const } };
-    const state = riverState(cards, { ...table, hand, traits });
-    expect(state).toMatchObject({ twoLeft: 'known', others: [2], bettor: 2 });
-    expect(state.input).toMatchObject({ bluffsBig: 'often' });
+    const state = riverState({ pot: '3' }, bluffCatcher, { ...table, hand, traits });
+    expect(state).toMatchObject({ twoLeft: 'known', bettor: 2 });
+    expect(state.answer?.input).toMatchObject({ bluffsBig: 'often', multiple: 3 });
+    // The walk names the bettor, so the seat isn't asked.
+    expect(state.answer?.whichSeat).toBeUndefined();
   });
 
   it('gives a three-way river no answer, and asks until the player says it is two', () => {
     const table = { players: 3 as const, dealer: 0, hand: NEW_HAND, traits: NO_TRAITS };
-    expect(riverState(cards, table)).toMatchObject({ twoLeft: 'unasked', input: undefined });
-    expect(riverState({ ...cards, twoLeft: 'no' }, table).input).toBeUndefined();
-    const two = riverState({ ...cards, twoLeft: 'yes', bettor: '2', pot: '3' }, table);
-    expect(two).toMatchObject({ bettor: 2, input: { multiple: 3 } });
+    expect(riverState({}, bluffCatcher, table)).toMatchObject({
+      twoLeft: 'unasked',
+      answer: undefined,
+    });
+    expect(riverState({ twoLeft: 'no' }, bluffCatcher, table).answer).toBeUndefined();
+    const two = riverState({ twoLeft: 'yes', bettor: '2', pot: '3' }, bluffCatcher, table);
+    expect(two).toMatchObject({ bettor: 2, answer: { input: { multiple: 3 } } });
   });
 
-  it('waits for five board cards', () => {
+  it('asks which seat bet while the habit flips the answer, and saves a flip there', () => {
+    const table = { players: 3 as const, dealer: 0, hand: NEW_HAND, traits: NO_TRAITS };
+    const unknown = riverState({ twoLeft: 'yes', pot: '4' }, bluffCatcher, table).answer!;
+    expect(unknown.whichSeat).toEqual([1, 2]);
+    const habit = unknown.decision.factors[0]!;
+    expect(unknown.canFlip(habit)).toBe(false);
+
+    const known = riverState(
+      { twoLeft: 'yes', bettor: '1', pot: '4' },
+      bluffCatcher,
+      table,
+    ).answer!;
+    const flip = known.decision.factors[0]!.flips[0]!;
+    expect(known.saveFor(flip.input)).toEqual({
+      traits: { seat: 1, traits: { bluffsBig: 'sometimes' } },
+    });
+    const potFlip = known.decision.factors[1]!.flips[0]!;
+    expect(known.saveFor(potFlip.input)).toEqual({ pot: String(potFlip.value) });
+  });
+
+  it('waits for the cards', () => {
     const table = { players: 2 as const, dealer: 0, hand: NEW_HAND, traits: NO_TRAITS };
-    const state = riverState({ ...cards, board: 'Kh7h2c4d' }, table);
-    expect(state).toMatchObject({ dealt: false, twoLeft: 'known', input: undefined });
+    expect(riverState({}, undefined, table)).toMatchObject({ twoLeft: 'known', answer: undefined });
   });
 });

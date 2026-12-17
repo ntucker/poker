@@ -1,5 +1,5 @@
 import { cardsOf, type Hand } from '../cards';
-import { add, cardNumber, dealt, scoreOf, type Dealt } from './evaluate';
+import { add, cardNumber, dealt, scoreWith } from './evaluate';
 
 /**
  * The share of the pot `hand` takes when everyone sees all five board cards,
@@ -50,14 +50,6 @@ export function winShares(
     }
   }
   return Array.from(won, (w) => w / trials);
-}
-
-/** The score of two hole cards on a board, using `seat` as scratch space. */
-function scoreWith(seat: Dealt, board: Dealt, a: number, b: number): number {
-  seat.set(board);
-  add(seat, a);
-  add(seat, b);
-  return scoreOf(seat);
 }
 
 /**

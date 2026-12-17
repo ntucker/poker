@@ -4,55 +4,52 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { AnswerPanel } from '../../decision/ui/AnswerPanel';
+import { dealOf } from '../../hands/exactCards';
 import { DealPicker, useDealParams } from '../../hands/ui/DealPicker';
-import { BLUFFS_BIG, type JudgedTable } from '../../opponents/traits';
-import { potSteps } from '../../outs/price';
+import { useSearchParam } from '../../navigation/useSearchParam';
 import { PotSlider } from '../../outs/ui/PotSlider';
 import { setTraits } from '../../resources/TableSession';
-import type { PlayedTable } from '../../table/hand';
+import type { TableState } from '../../table/ui/useTable';
 import { WhichSeat } from '../../table/ui/WhichSeat';
-import { useSearchParam } from '../../navigation/useSearchParam';
 import { useBrand } from '../../theme/useBrand';
 import { Note } from '../../ui/Note';
 import { Segmented } from '../../ui/Segmented';
-import { decideFacingBet, neededAgainst, type FacingBetInput } from '../decide';
-import { riverState, type RiverState } from '../river';
+import { showdownOf } from '../range';
+import { RIVER_BOARD, riverState, type BetAnswer } from '../river';
 import { facingBetWording, neededWords } from './wording';
-
-export interface RiverBetProps {
-  readonly table: PlayedTable & JudgedTable;
-}
 
 /**
  * Facing a bet on the last card: the player's cards and the board, whether only the two of them
  * are left, the pot, and whether to call.
  */
-export function RiverBet({ table }: RiverBetProps) {
+export function RiverBet({ table, ready }: TableState) {
   const router = useRouter();
   const cards = useDealParams();
+  const deal = dealOf(cards.hole, cards.board, [RIVER_BOARD]);
+  // Scored on its own, so a change to the pot or the seats doesn't score the deal again.
+  const showdown = deal && showdownOf(deal);
   const state = riverState(
     {
-      hole: useSearchParam('hole'),
-      board: useSearchParam('board'),
       twoLeft: useSearchParam('twoLeft'),
       bettor: useSearchParam('bettor'),
       pot: useSearchParam('pot'),
     },
+    showdown,
     table,
   );
   return (
     <>
-      <DealPicker {...cards} boardCards={5} />
-      {state.dealt && state.twoLeft !== 'known' && (
+      <DealPicker {...cards} boardCards={RIVER_BOARD} />
+      {deal && state.twoLeft !== 'known' && (
         <TwoLeftQuestion
-          value={state.twoLeft}
+          value={state.twoLeft === 'unasked' ? undefined : state.twoLeft}
           onChange={(twoLeft) => router.setParams({ twoLeft })}
         />
       )}
-      {state.dealt && state.twoLeft === 'no' && (
-        <Note>This answer covers a bet from the one other player still in.</Note>
+      {deal && state.twoLeft === 'no' && (
+        <Note>No answer with more players in: it covers a bet when only you two are left.</Note>
       )}
-      {state.input && <BetAnswer state={state} input={state.input} />}
+      {state.answer && <BetAnswerPanel answer={state.answer} bettor={state.bettor} ready={ready} />}
     </>
   );
 }
@@ -62,7 +59,7 @@ function TwoLeftQuestion({
   value,
   onChange,
 }: {
-  value: RiverState['twoLeft'];
+  value: 'yes' | 'no' | undefined;
   onChange: (value: 'yes' | 'no') => void;
 }) {
   const brand = useBrand();
@@ -73,7 +70,7 @@ function TwoLeftQuestion({
       </Text>
       <Segmented
         label="Only you two left?"
-        value={value === 'yes' || value === 'no' ? value : undefined}
+        value={value}
         onChange={onChange}
         segments={[
           { value: 'yes', label: 'Just us' },
@@ -85,42 +82,39 @@ function TwoLeftQuestion({
 }
 
 /** The pot on a slider, then the answer: what pot calls until it is set, the action once it is. */
-function BetAnswer({ state, input }: { state: RiverState; input: FacingBetInput }) {
+function BetAnswerPanel({
+  answer,
+  bettor,
+  ready,
+}: {
+  answer: BetAnswer;
+  bettor: number | undefined;
+  /** Whether the table is the saved one; until it is, nothing is saved on a seat. */
+  ready: boolean;
+}) {
   const ctrl = useController();
   const router = useRouter();
-  const level = input.bluffsBig ?? BLUFFS_BIG.fallback;
-  const needed = neededAgainst(input.showdown, level);
-  const finite = Number.isFinite(needed) ? needed : undefined;
-  const steps = potSteps(Math.max(finite ?? 0, input.multiple ?? 0));
-  const { bettor } = state;
-  const decision = decideFacingBet(input, steps);
-  const habitFlips = decision.factors.some(
-    (result) => result.factor.id === BLUFFS_BIG.id && result.flips.length > 0,
-  );
+  const { input, decision, steps, needed, whichSeat } = answer;
   return (
     <>
-      <PotSlider multiple={input.multiple} steps={steps} needed={finite} />
+      <PotSlider multiple={input.multiple} steps={steps} needed={needed} />
       {input.multiple === undefined ? (
-        <Note>{neededWords(needed)}</Note>
+        <Note>{neededWords(needed ?? Infinity)}</Note>
       ) : (
         <AnswerPanel
           decision={decision}
           wording={facingBetWording(bettor)}
           onFlip={(next) => {
-            if (next.multiple !== input.multiple) {
-              router.setParams({ pot: String(next.multiple) });
-            } else if (bettor !== undefined) {
-              ctrl.fetch(setTraits, { seat: bettor, traits: { bluffsBig: next.bluffsBig } });
-            }
+            const save = answer.saveFor(next);
+            if ('traits' in save) ctrl.fetch(setTraits, save.traits);
+            else router.setParams(save);
           }}
-          // The bettor's habit is saved on their seat, so it waits for the seat.
-          canFlip={(result) => result.factor.id !== BLUFFS_BIG.id || bettor !== undefined}
+          canFlip={(result) => ready && answer.canFlip(result)}
         >
-          {/* Asked only while the bettor's habit flips the answer and the walk leaves a choice. */}
-          {habitFlips && state.others.length > 1 && (
+          {whichSeat && (
             <WhichSeat
               question="Which seat bet?"
-              seats={state.others}
+              seats={whichSeat}
               chosen={bettor}
               onChange={(seat) => router.setParams({ bettor: String(seat) })}
             />

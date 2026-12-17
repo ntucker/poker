@@ -1,12 +1,11 @@
 import { DECK, type Card } from '../hands/cards';
 import { holds, type Deal } from '../hands/exactCards';
-import { add, cardNumber, dealt, scoreOf } from '../hands/math/evaluate';
+import { add, cardNumber, dealt, scoreWith } from '../hands/math/evaluate';
 import type { BluffsBigLevel } from '../opponents/traits';
 
 /*
- * Policy: how a player who bets big on the last card is assumed to hold. These are the planner's
- * opinions, not measurements, and are listed in the PR that added them for the owner to judge.
- * A computed opponent model is planned to replace them.
+ * Policy: how a player who bets big on the last card is assumed to hold. These are opinions,
+ * not measurements of how players bet.
  */
 
 /** The bettor's value bets: this share of the holdings the seen cards allow, strongest first. */
@@ -39,25 +38,23 @@ export function showdownOf({ hole, board }: Deal): Showdown {
   const score = scorer(board);
   return showdownAgainst(
     score(cardNumber(hole[0]), cardNumber(hole[1])),
-    holdingScores(board, [...hole, ...board]),
+    holdingScores(score, [...hole, ...board]),
   );
 }
 
 /** Scores two more cards with `board`, which is dealt once. */
-function scorer(board: readonly Card[]): (a: number, b: number) => number {
+export function scorer(board: readonly Card[]): (a: number, b: number) => number {
   const boardHand = dealt();
   for (const card of board) add(boardHand, cardNumber(card));
-  return (a, b) => {
-    const hand = boardHand.slice();
-    add(hand, a);
-    add(hand, b);
-    return scoreOf(hand);
-  };
+  const seat = dealt();
+  return (a, b) => scoreWith(seat, boardHand, a, b);
 }
 
-/** The score on `board` of every two cards not among `seen`, strongest first. */
-export function holdingScores(board: readonly Card[], seen: readonly Card[]): readonly number[] {
-  const score = scorer(board);
+/** The score, by `score`, of every two cards not among `seen`, strongest first. */
+export function holdingScores(
+  score: (a: number, b: number) => number,
+  seen: readonly Card[],
+): readonly number[] {
   const unseen = DECK.filter((card) => !holds(seen, card)).map(cardNumber);
   const scores: number[] = [];
   for (let i = 0; i < unseen.length; i++) {
