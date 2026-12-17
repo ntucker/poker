@@ -66,13 +66,15 @@ per stage, with `flop`, `turn` and `river` optional. This plan fills them.
   steps back across a street.
 - **A round is over** when every seat still in, and not all-in, has acted since the last raise
   of that street and owes nothing; or when one seat is left. After the flop, a street where
-  nobody bets is over once every seat still in has checked.
+  nobody bets is over once every seat still in and not all-in has checked.
 - **Order after the flop** (`order.ts`, `postflopOrder`): the first seat still in after the
   dealer acts first. With two players that is the big blind, since the dealer is the small
   blind; the dealer acts last. Tests hold the order at 2, 3 and 9 players as fixtures, as
   `preflopOrder` does.
-- **All-in.** An all-in seat has no more turns. When fewer than two seats can still act, no
-  more rounds are played: the cards still come, with no walk.
+- **All-in.** An all-in seat has no more turns. A seat that faces an all-in still gets its
+  turn to call or fold, even heads-up. Only once a round is over and fewer than two seats can
+  still act are no more rounds played: the cards still come, with no walk. Test: heads-up, an
+  all-in on the flop leaves the other seat's turn, and the hand ends after it calls.
 - **The hand is over** when one seat is left, the river round is over, or no more rounds can be
   played. `handOver(hand, table)` says so; `nextToAct` returns `undefined`.
 - `restFold` works on the current street: each seat before the player folds, or checks when it
@@ -99,7 +101,10 @@ once suits are known:
 - The turn and the river ask for one card each. Cards travel in `hole` and `board`
   (`exactCards`), whose one validation rule still applies.
 - The walk buttons work without cards. An answer that needs cards asks for them in its place.
-- "New hand" and "Next hand" clear `hand`, `hole` and `board` together.
+- "New hand" and "Next hand" clear `hand`, `hole` and `board` together. Moving the dealer
+  button by hand or a change of player count clears the actions, as today, and also `board`,
+  since the walk is back before the flop; the player's cards stay, as they do today because
+  they were dealt all the same.
 
 ### The street row
 
