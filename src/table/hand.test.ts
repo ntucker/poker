@@ -3,6 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import {
   act,
   canCheck,
+  checkSeat,
   handFrom,
   latestActions,
   NEW_HAND,
@@ -87,6 +88,12 @@ describe('a hand before the flop', () => {
     const hand = restFold(play(table, RAISE), table);
     expect(seatsIn(hand, table)).toEqual([0]);
     expect(nextToAct(hand, table)).toBeUndefined();
+  });
+
+  it('makes the big blind’s call a check only while nobody has raised', () => {
+    const big = blindsOf(nine).big;
+    expect(checkSeat(play(nine, CALL), nine)).toBe(big);
+    expect(checkSeat(play(nine, RAISE), nine)).toBeUndefined();
   });
 
   it('checks for a big blind that owes nothing once the player has acted', () => {

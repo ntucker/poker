@@ -5,8 +5,7 @@ import Svg, { Ellipse } from 'react-native-svg';
 
 import { useBrand } from '../../theme/useBrand';
 import { CHIP_COLORS } from '../../ui/Chip';
-import { lastRaise, latestActions, nextToAct, type PlayedTable, type SeatAction } from '../hand';
-import { blindsOf } from '../order';
+import { checkSeat, latestActions, nextToAct, type PlayedTable, type SeatAction } from '../hand';
 import { HERO } from '../table';
 import { seatName } from './seatName';
 import { OVAL, placed, rimEllipse, seatPoint, type RimPoint } from './oval';
@@ -25,8 +24,7 @@ export function PokerTable({ table, onSeat, children }: PokerTableProps) {
   const seats = Array.from({ length: table.players }, (_, seat) => seat);
   const acted = latestActions(table.hand);
   const next = nextToAct(table.hand, table);
-  // With no raise, the big blind's call is a check.
-  const checker = lastRaise(table.hand) ? undefined : blindsOf(table).big;
+  const checks = checkSeat(table.hand, table);
   return (
     <View style={styles.area}>
       <Rim />
@@ -39,7 +37,7 @@ export function PokerTable({ table, onSeat, children }: PokerTableProps) {
           seat={seat}
           dealer={seat === table.dealer}
           acted={acted.get(seat)}
-          checked={seat === checker}
+          checks={seat === checks}
           next={seat === next}
           at={seatPoint(seat, table.players)}
           onPress={onSeat && (() => onSeat(seat))}
@@ -71,15 +69,15 @@ interface SeatProps {
   readonly dealer: boolean;
   /** The seat's latest action this hand. */
   readonly acted: SeatAction | undefined;
-  /** Whether a call by this seat was a check. */
-  readonly checked: boolean;
+  /** Whether a call by this seat is a check. */
+  readonly checks: boolean;
   /** Whether it is this seat's turn. */
   readonly next: boolean;
   readonly at: RimPoint;
   readonly onPress: (() => void) | undefined;
 }
 
-function Seat({ seat, dealer, acted, checked, next, at, onPress }: SeatProps) {
+function Seat({ seat, dealer, acted, checks, next, at, onPress }: SeatProps) {
   const brand = useBrand();
   const hero = seat === HERO;
   const kind = acted?.kind;
@@ -88,7 +86,7 @@ function Seat({ seat, dealer, acted, checked, next, at, onPress }: SeatProps) {
   return (
     <Pressable
       role="button"
-      aria-label={[seatName(seat), dealer && 'dealer', actedWords(acted, checked), next && 'to act']
+      aria-label={[seatName(seat), dealer && 'dealer', actedWords(acted, checks), next && 'to act']
         .filter(Boolean)
         .join(', ')}
       disabled={!onPress}
@@ -131,9 +129,9 @@ const ACTED_WORDS: Record<SeatAction['kind'], string> = {
   raise: 'raised',
 };
 
-function actedWords(acted: SeatAction | undefined, checked: boolean): string | undefined {
+function actedWords(acted: SeatAction | undefined, checks: boolean): string | undefined {
   if (!acted) return undefined;
-  if (checked && acted.kind === 'call') return 'checked';
+  if (checks && acted.kind === 'call') return 'checked';
   return acted.size === 'allIn' ? 'all in' : ACTED_WORDS[acted.kind];
 }
 
