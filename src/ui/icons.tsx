@@ -69,3 +69,12 @@ export function UndoIcon({ color, size = 20 }: IconProps) {
     </Svg>
   );
 }
+
+/** A cross: close what is open. */
+export function CloseIcon({ color, size = 22 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden {...stroke(color)}>
+      <Path d="M6 6l12 12M18 6 6 18" />
+    </Svg>
+  );
+}

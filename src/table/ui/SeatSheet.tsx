@@ -1,10 +1,10 @@
-import { Button, Dialog } from '@reactive/silk-native';
+import { Button } from '@reactive/silk-native';
 import { useState } from 'react';
-import { StyleSheet } from 'react-native';
 
 import type { SeatTraits, TableTraits } from '../../opponents/traits';
 import { TraitPicker } from '../../opponents/ui/TraitPicker';
 import { BLUFFS_BIG_WORDS, RAISES_WORDS } from '../../opponents/ui/traitWords';
+import { Sheet } from '../../ui/Sheet';
 import { HERO } from '../table';
 import { seatName } from './seatName';
 
@@ -35,49 +35,38 @@ export function SeatSheet({
   const [shown, setShown] = useState(seat);
   if (seat !== undefined && seat !== shown) setShown(seat);
   return (
-    <Dialog.Root
+    <Sheet
       open={seat !== undefined}
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
+      title={shown === undefined ? '' : seatName(shown)}
+      onClose={onClose}
     >
-      <Dialog.Content placement="bottom" style={styles.sheet}>
-        {shown !== undefined && (
-          <>
-            <Dialog.Title>{seatName(shown)}</Dialog.Title>
-            <Button
-              disabled={shown === dealer}
-              onPress={() => {
-                onDealerHere(shown);
-                onClose();
-              }}
-            >
-              {shown === dealer ? 'Has the dealer button' : 'Dealer button here'}
-            </Button>
-            {shown !== HERO && (
-              <>
-                <TraitPicker
-                  words={RAISES_WORDS}
-                  value={traits[shown]?.raises}
-                  onChange={(raises) => onTraits(shown, { raises })}
-                />
-                <TraitPicker
-                  words={BLUFFS_BIG_WORDS}
-                  value={traits[shown]?.bluffsBig}
-                  onChange={(bluffsBig) => onTraits(shown, { bluffsBig })}
-                />
-              </>
-            )}
-            <Button variant="ghost" onPress={onClose}>
-              Close
-            </Button>
-          </>
-        )}
-      </Dialog.Content>
-    </Dialog.Root>
+      {shown !== undefined && (
+        <>
+          <Button
+            disabled={shown === dealer}
+            onPress={() => {
+              onDealerHere(shown);
+              onClose();
+            }}
+          >
+            {shown === dealer ? 'Has the dealer button' : 'Dealer button here'}
+          </Button>
+          {shown !== HERO && (
+            <>
+              <TraitPicker
+                words={RAISES_WORDS}
+                value={traits[shown]?.raises}
+                onChange={(raises) => onTraits(shown, { raises })}
+              />
+              <TraitPicker
+                words={BLUFFS_BIG_WORDS}
+                value={traits[shown]?.bluffsBig}
+                onChange={(bluffsBig) => onTraits(shown, { bluffsBig })}
+              />
+            </>
+          )}
+        </>
+      )}
+    </Sheet>
   );
 }
-
-const styles = StyleSheet.create({
-  sheet: { gap: 16 },
-});
