@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { potSteps } from './price';
 import { decideDraw, neededOn } from './decide';
 import { DRAWS } from './draws';
 
@@ -87,5 +88,12 @@ describe('decideDraw', () => {
     const steps = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
     const [pot] = decideDraw({ outs: 9, multiple: 3, potSteps: steps }).factors;
     expect(pot!.flips.map((flip) => flip.value)).toEqual([4.5]);
+  });
+
+  it('finds the fold line past 30 when the screen offers those pots', () => {
+    // One out on the turn needs 45.
+    const decision = decideDraw({ outs: 1, unseen: 46, multiple: 45, potSteps: potSteps(45) });
+    expect(decision.verdict.action).toBe('call');
+    expect(decision.factors[0]!.flips.map((flip) => flip.value)).toEqual([44.5]);
   });
 });

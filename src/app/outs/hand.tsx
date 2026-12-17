@@ -95,7 +95,7 @@ function DealAnswer({ deal }: { deal: Deal }) {
     return <Note>You have {CATEGORY_NAME[outs.category]}.</Note>;
   }
   if (outs.groups.length === 0) {
-    return <Note>No card improves your hand.</Note>;
+    return <Note>No outs under this estimate.</Note>;
   }
   return (
     <>
