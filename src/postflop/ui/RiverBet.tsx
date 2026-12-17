@@ -29,28 +29,26 @@ export function RiverBet({ table, ready }: TableState) {
   // Scored apart from the rest, so the React Compiler keeps it while only the cards stay the
   // same: a change to the pot or the seats doesn't score the deal again.
   const showdown = deal && showdownOf(deal);
-  const state = riverState(
-    {
-      twoLeft: useSearchParam('twoLeft'),
-      bettor: useSearchParam('bettor'),
-      pot: useSearchParam('pot'),
-    },
-    showdown,
-    { table, ready },
-  );
+  const params = {
+    twoLeft: useSearchParam('twoLeft'),
+    bettor: useSearchParam('bettor'),
+    pot: useSearchParam('pot'),
+  };
+  // A stand-in table has no walk or habits to read: the answer waits for the saved one.
+  const state = ready ? riverState(params, showdown, table) : undefined;
   return (
     <>
       <DealPicker {...cards} boardCards={RIVER_BOARD} />
-      {deal && state.twoLeft !== 'known' && (
+      {deal && state && state.twoLeft !== 'known' && (
         <TwoLeftQuestion
           value={state.twoLeft === 'unasked' ? undefined : state.twoLeft}
           onChange={(twoLeft) => router.setParams({ twoLeft })}
         />
       )}
-      {deal && state.twoLeft === 'no' && (
+      {deal && state?.twoLeft === 'no' && (
         <Note>No answer with more players in: it covers a bet when only you two are left.</Note>
       )}
-      {state.answer && <BetAnswerPanel answer={state.answer} bettor={state.bettor} />}
+      {state?.answer && <BetAnswerPanel answer={state.answer} bettor={state.bettor} />}
     </>
   );
 }

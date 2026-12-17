@@ -51,14 +51,13 @@ export interface RiverState {
 
 /**
  * Where a bet on the river stands: from the page's params, the table, and the player's showdown
- * against the bettor's range once the cards make a deal. While the table is not yet the saved
- * one (`ready` false), the bettor's habit can't be set from the answer: it would be saved on a
- * seat of a stand-in table.
+ * against the bettor's range once the cards make a deal. The table must be the saved one: a
+ * stand-in has no walk or habits to read, and nothing may be saved on its seats.
  */
 export function riverState(
   params: BetParams,
   showdown: Showdown | undefined,
-  { table, ready }: { readonly table: PlayedTable & JudgedTable; readonly ready: boolean },
+  table: PlayedTable & JudgedTable,
 ): RiverState {
   const others = seatsIn(table.hand, table).filter((seat) => seat !== HERO);
   const twoLeft: TwoLeft =
@@ -82,7 +81,7 @@ export function riverState(
               multiple: potOf(params.pot),
               bluffsBig: bettor === undefined ? undefined : table.traits[bettor]?.bluffsBig,
             },
-            ready ? bettor : undefined,
+            bettor,
             others,
           )
         : undefined,
