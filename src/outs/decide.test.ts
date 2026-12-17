@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { decideDraw } from './decide';
+import { decideDraw, neededOn } from './decide';
 import { DRAWS } from './draws';
 
 describe('decideDraw', () => {
@@ -74,5 +74,18 @@ describe('decideDraw', () => {
     expect(decideDraw({ outs: 12, multiple: 5, winningSteps: [9, 12] }).factors[1]!.flips).toEqual(
       [],
     );
+  });
+
+  it('keeps an exact break-even exact, and calls there', () => {
+    // 4 outs on the turn: 42 misses to 4 hits.
+    expect(neededOn(4, 46)).toBe(10.5);
+    expect(decideDraw({ outs: 4, unseen: 46, multiple: 10.5 }).verdict.action).toBe('call');
+    expect(decideDraw({ outs: 4, unseen: 46, multiple: 10.4 }).verdict.action).toBe('fold');
+  });
+
+  it('flips only to prices the screen offers', () => {
+    const steps = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
+    const [pot] = decideDraw({ outs: 9, multiple: 3, potSteps: steps }).factors;
+    expect(pot!.flips.map((flip) => flip.value)).toEqual([4.5]);
   });
 });

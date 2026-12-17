@@ -25,9 +25,12 @@ export function groupsWords(groups: readonly OutGroup[]): string {
     .join(', ');
 }
 
-/** A pot multiple as typed: whole numbers bare, others to one decimal. */
+/**
+ * A pot multiple as a number: up to three decimals, so a price from a link that sits just
+ * past a break-even (2.92 against 2.917) never reads the same as one just short of it.
+ */
 export function multipleText(multiple: number): string {
-  return Number.isInteger(multiple) ? String(multiple) : multiple.toFixed(1);
+  return String(Number(multiple.toFixed(3)));
 }
 
 /**

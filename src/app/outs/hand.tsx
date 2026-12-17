@@ -11,8 +11,8 @@ import { HandCards } from '../../hands/ui/HandCards';
 import { useSearchParam } from '../../navigation/useSearchParam';
 import { outsCount, outsOf, winningSteps, type OutGroup } from '../../outs/count';
 import { decideDraw, neededOn } from '../../outs/decide';
-import { unseenWith, upToTenth } from '../../outs/draws';
-import { amountOf } from '../../outs/price';
+import { unseenWith } from '../../outs/draws';
+import { amountOf, POT_STEP, potSteps } from '../../outs/price';
 import { CATEGORY_NAME, groupsWords, handWording, multipleText } from '../../outs/ui/handWording';
 import { useBrand } from '../../theme/useBrand';
 import { CardPicker } from '../../ui/CardPicker';
@@ -139,17 +139,26 @@ function Price({ groups, unseen }: { groups: readonly OutGroup[]; unseen: number
   const brand = useBrand();
   const multiple = amountOf(useSearchParam('pot'));
   const outs = outsCount(groups);
-  const callsFrom = upToTenth(neededOn(outs, unseen));
+  const needed = neededOn(outs, unseen);
+  const steps = potSteps(Math.max(needed, multiple ?? 0));
+  // The first price the slider offers that calls.
+  const callsFrom = steps.find((step) => step >= needed)!;
   return (
     <>
-      <PotSlider multiple={multiple} callsFrom={callsFrom} />
+      <PotSlider multiple={multiple} steps={steps} needed={needed} />
       {multiple === undefined ? (
         <Note>
           Call when the pot is {multipleText(callsFrom)}× your call or more, if these cards win.
         </Note>
       ) : (
         <AnswerPanel
-          decision={decideDraw({ outs, unseen, multiple, winningSteps: winningSteps(groups) })}
+          decision={decideDraw({
+            outs,
+            unseen,
+            multiple,
+            potSteps: steps,
+            winningSteps: winningSteps(groups),
+          })}
           wording={handWording(groups)}
         >
           {/* With more than one group, the row for how many outs win states it. */}
@@ -164,7 +173,10 @@ function Price({ groups, unseen }: { groups: readonly OutGroup[]; unseen: number
   );
 }
 
-/** A line on the pot slider where the answer turns from fold to call. */
+/** The slider's left end, before any pot: a pot holds at least the call. */
+const UNSET = 1 - POT_STEP;
+
+/** A line on the pot slider at the exact break-even. */
 function CallMark({ at }: { at: number }) {
   const brand = useBrand();
   const markStyle = useSliderMarkStyle();
@@ -176,45 +188,42 @@ function CallMark({ at }: { at: number }) {
   );
 }
 
-/** The slider's range, in calls: past 20 only draws with one or two outs fold. */
-const POT_MIN = 1;
-const POT_MAX = 20;
-/** Half a call: finer than any player counts chips at the table. */
-const POT_STEP = 0.5;
+interface PotSliderProps {
+  readonly multiple: number | undefined;
+  readonly steps: readonly number[];
+  readonly needed: number;
+}
 
 /**
- * The pot as a multiple of the call, kept in the search param `pot`, with a mark where the
- * answer turns to call. Unset, the thumb rests at the start and no answer shows.
+ * The pot as a multiple of the call, kept in the search param `pot`, with a mark at the exact
+ * break-even. Its left end is "not set": the thumb starts there, so any pot is a change.
  */
-function PotSlider({ multiple, callsFrom }: { multiple?: number; callsFrom: number }) {
+function PotSlider({ multiple, steps, needed }: PotSliderProps) {
   const brand = useBrand();
   const router = useRouter();
   // The thumb's value while it slides; the param changes once, when the slide ends.
   const [sliding, setSliding] = useState<number>();
-  const shown = sliding ?? multiple;
+  const value = sliding ?? multiple ?? UNSET;
+  const set = value >= 1;
   return (
     <View style={styles.pot}>
       <Text role="label" style={{ color: brand('text') }}>
-        {shown === undefined
-          ? 'Slide to the pot, counted in your calls'
-          : `Pot ${multipleText(shown)}× your call`}
+        {set ? `Pot ${multipleText(value)}× your call` : 'Slide to the pot, counted in your calls'}
       </Text>
       <Slider
-        min={POT_MIN}
-        max={POT_MAX}
+        min={UNSET}
+        max={steps.at(-1)!}
         step={POT_STEP}
-        value={[shown ?? POT_MIN]}
+        value={[value]}
         thumbLabels={['Pot, in calls']}
-        thumbValueText={[
-          shown === undefined ? 'not set' : `${multipleText(shown)} times your call`,
-        ]}
-        onValueChange={([value]) => setSliding(value)}
-        onValueCommit={([value]) => {
+        thumbValueText={[set ? `${multipleText(value)} times your call` : 'not set']}
+        onValueChange={([next]) => setSliding(next)}
+        onValueCommit={([next]) => {
           setSliding(undefined);
-          router.setParams({ pot: String(value) });
+          router.setParams({ pot: next! >= 1 ? String(next) : undefined });
         }}
       >
-        {callsFrom <= POT_MAX && <CallMark at={callsFrom} />}
+        <CallMark at={needed} />
       </Slider>
     </View>
   );

@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { amountOf, multipleNeeded, winChanceNeeded } from './price';
+import { amountOf, multipleNeeded, potSteps, winChanceNeeded } from './price';
 
 describe('price', () => {
   it('needs a pot of 3 calls to break even at a 25% win chance', () => {
@@ -25,5 +25,13 @@ describe('price', () => {
       amountOf('abc'),
       amountOf(undefined),
     ]).toEqual([undefined, undefined, undefined, undefined, undefined]);
+  });
+
+  it('offers pots in half calls from 1 to 20, and past a higher break-even', () => {
+    const steps = potSteps(10.5);
+    expect([steps[0], steps[1], steps.at(-1), steps.length]).toEqual([1, 1.5, 20, 39]);
+    // Two outs on the flop break even at 22.5.
+    expect(potSteps(22.5).at(-1)).toBe(24.5);
+    expect(potSteps(22.5)).toContain(22.5);
   });
 });

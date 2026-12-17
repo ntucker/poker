@@ -6,7 +6,6 @@ import {
   type Verdict,
 } from '../decision/decision';
 import { FLOP_UNSEEN, TURN_UNSEEN } from './draws';
-import { multipleNeeded } from './price';
 
 /**
  * A draw to price: its outs, the unseen cards the next card comes from (the flop's 47 or the
@@ -27,6 +26,8 @@ export interface DrawQuery {
   /** Unseen cards; leave out when the street is unknown (see `decideDraw`). */
   readonly unseen?: number;
   readonly multiple?: number;
+  /** The pot multiples the screen offers, low to high; 1 to 30 in tenths when left out. */
+  readonly potSteps?: readonly number[];
   /**
    * When the outs make different hands, the count with only the best hands winning, then the
    * next best added, and so on, ending with `outs`: 9 then 12 for a flush and a pair of aces.
@@ -42,15 +43,18 @@ const MULTIPLES = Array.from({ length: 291 }, (_, i) => (10 + i) / 10);
  * the flip is the largest pot that folds. A price the player entered joins the values as it is,
  * so the verdict uses it exactly.
  */
-function potMultiple(entered: number | undefined): Factor<DrawInput, number> {
+function potMultiple(
+  entered: number | undefined,
+  steps: readonly number[],
+): Factor<DrawInput, number> {
   return {
     id: 'potMultiple',
     values:
-      entered === undefined || MULTIPLES.includes(entered)
-        ? MULTIPLES
-        : [...MULTIPLES, entered].sort((a, b) => a - b),
+      entered === undefined || steps.includes(entered)
+        ? steps
+        : [...steps, entered].sort((a, b) => a - b),
     ordered: true,
-    fallback: 30,
+    fallback: steps.at(-1)!,
     get(input) {
       return input.multiple;
     },
@@ -79,9 +83,13 @@ function winningOuts(steps: readonly number[]): Factor<DrawInput, number> {
   };
 }
 
-/** The pot multiple a call on the next card needs, with `unseen` cards it may come from. */
+/**
+ * The pot multiple a call on the next card needs, with `unseen` cards it may come from: misses
+ * per hit, `multipleNeeded(outs / unseen)` worked from whole numbers so an exact break-even such
+ * as 42 / 4 = 10.5 stays exact.
+ */
 export function neededOn(outs: number, unseen: number): number {
-  return multipleNeeded(outs / unseen);
+  return (unseen - outs) / outs;
 }
 
 /**
@@ -93,9 +101,10 @@ export function decideDraw({
   outs,
   unseen = FLOP_UNSEEN,
   multiple,
+  potSteps = MULTIPLES,
   winningSteps = [],
 }: DrawQuery): Decision<DrawInput> {
-  const pot = potMultiple(multiple);
+  const pot = potMultiple(multiple, potSteps);
   const winning = winningOuts(winningSteps.length > 0 ? winningSteps : [outs]);
   const decide = (input: DrawInput): Verdict => ({
     action:
