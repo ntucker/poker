@@ -180,11 +180,14 @@ player adds:
 - Nobody is left: value = p + c.
 - Players are left, nobody re-raised: value = (pot after the calls) × the player's share from
   part 3 against the ranges of every player left, at the effective stack left behind.
-- Someone re-raises: the player calls or folds, whichever is worth more, against that re-raiser
-  heads-up; the betting then ends.
+- Someone re-raises: the re-raiser is the first player in acting order who re-raises; the
+  others are taken to fold to it. The player then calls or folds, whichever is worth more,
+  against that seat heads-up, at its re-raise size (3 times the player's raise, capped by the
+  effective stack) and with the position between the two. Seat i is that first re-raiser with
+  chance r_i × the product of (1 − r_j) over the seats j before it, so each seat is its own term.
 - With up to 8 other players, the answers without a re-raise are at most 2⁸ = 256 sets of
-  callers, each with its own pot and ranges; the app sums over them exactly. The re-raise branch
-  is one more term, with the chance that anyone re-raises.
+  callers, each with its own pot and ranges; the app sums over them exactly. Each possible first
+  re-raiser adds one more term.
 - The big blind facing no raise can check: checking is valued as seeing the flop with the
   players already in, and replaces fold.
 
@@ -252,7 +255,9 @@ order; the pot goes to the best hand among those left at the river. Multiway val
 by the number of opponents (2 to 5), each opponent's range as a band of the hand order (top cut
 and bottom cut, on a grid of 0, 2, 5, 8, 12, 17, 25, 35, 50, 70 and 100%), depth, the player's
 place in the acting order (first, middle, last) and the opponents' `afterFlop` policy. Six or
-more opponents use the 5-opponent values; piece B measures that error. When opponents'
+more opponents use the 5-opponent values. When the opponents left in use different `afterFlop`
+policies, the value is the average of the values at each policy, weighted by how many of them use
+it. Piece B measures the error of both against a direct simulation. When opponents'
 bands differ, the app uses the band that averages theirs; piece B measures the error of that
 against a direct simulation, and stores the bands separately if the error flips an answer.
 
