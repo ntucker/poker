@@ -470,9 +470,11 @@ the answer asks which side of the computed line the stacks are on, not for an ex
   after the player has not acted yet: it is a seat still in, its blind is the amount it has put
   in, and it is never in `folded` (the player opening from the button with both blinds to act
   sees a pot of 1.5 before its raise). The one blind that can have acted before the player is
-  the small blind when the player is in the big blind. If the raiser's seat is set to the small
-  blind, its blind is inside the raise (the small blind raising to 3 against the big blind makes
-  a pot of 4, not 4.5). Otherwise the one tap cannot tell whether the small blind called, raised
+  the small blind when the player is in the big blind. Its blind is inside a raise or call when
+  the raiser's seat is set to the small blind, or when the raiser and the callers together are
+  every other player at the table, so the small blind must be one of them (heads-up, a raise is
+  always the small blind's: raising to 3 makes a pot of 4, not 4.5). Otherwise the one tap
+  cannot tell whether the small blind called, raised
   or folded, so it assumes it folded and puts its half blind in `folded`; the error is at most
   that half blind, and the folded-chips factor below starts at 0, so a flip inside that half
   blind shows. Any other folded chips are assumed to be 0 and become a factor of the answer like
