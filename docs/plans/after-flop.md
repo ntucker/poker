@@ -69,7 +69,8 @@ per stage, with `flop`, `turn` and `river` optional. This plan fills them.
   constant in `src/table/size.ts`. `player-model.md` asks for a coarse size from the first build,
   and its risk-dependent bluffing needs bet against pot. The price the player faces still comes
   from the pot slider (open point 3).
-- **The current stage is derived, never stored**: the first stage whose round is not over.
+- **The current stage is derived, never stored**: the first stage whose round is not over, or,
+  once the walk has ended, the stage where it ended (a hand won on the flop stays on the flop).
   `undo` removes the last action of the latest stage that has one, so undo steps back across a
   street.
 - **A round is over** when every seat still in and not all-in has acted since the last raise of
@@ -104,22 +105,28 @@ per stage, with `flop`, `turn` and `river` optional. This plan fills them.
 
 ### Cards and page params
 
-Actions are saved on the device; cards and prices are page params, as today. The walk is the one
-source of the street, and the params follow it:
+Actions are saved on the device; cards and prices are page params, as today. Each param belongs
+to one thing, and a change to that thing clears it, wherever the change comes from (a tap, an
+undo, a moved dealer button, a player count changed on the Hands tab, a reload):
 
+| Params                     | Belong to          | Cleared or trimmed when                                                                     |
+| -------------------------- | ------------------ | ------------------------------------------------------------------------------------------- |
+| `hand`, `hole`             | the player's cards | New hand; `hole` also when the player changes any part of `hand` (a rank, same suit or not) |
+| `board`                    | the street         | Trimmed to the street's length whenever the street changes (pre-flop: none)                 |
+| `street`                   | an unwalked hand   | New hand, and the first seat entered                                                        |
+| `pot`, `twoLeft`, `bettor` | one turn           | Every act, undo and street change, and New hand                                             |
+
+- **The street** of a walked hand is the walk's current stage; of an unwalked hand, the `street`
+  param. Once the walk ends it stays on the street where it ended, and nothing more is asked.
+  The screen derives the trims above from the street on every render, so no path can skip them.
 - Before the flop the player picks ranks with `RankPad`, as today (`hand`).
 - Board cards and suits are asked for in the answer area when the player's turn needs them (a bet
   to price); before that the board slots can be filled with a tap. At the first such turn the
   player picks the suits of their cards: the ranks and "same suit or not" are fixed from `hand`.
-  From then on the exact cards are in `hole` and `hand` is derived from them. Changing a rank on
-  `RankPad` clears `hole`.
-- `board` never holds more cards than the walk's street has: on load and after an undo it is
-  trimmed to the street (pre-flop: none), so a board left from an undone street, a moved dealer
-  button or a player count changed on the Hands tab is dropped. A board shorter than the street
-  is asked for again; after an Android restart, which keeps the actions and drops the params,
-  this is what happens.
-- A price belongs to one turn: every act and undo clears `pot`, `twoLeft` and `bettor`.
-- "New hand" clears `hand`, `hole` and `board` together, and moves the dealer button, as today.
+  From then on the exact cards are in `hole` and `hand` is derived from them.
+- A board shorter than its street is asked for again when a turn needs it; after an Android
+  restart, which keeps the actions and drops the params, this is what happens.
+- "New hand" also moves the dealer button, as today.
 
 ### The street row
 
