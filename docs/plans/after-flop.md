@@ -217,17 +217,17 @@ code. Pieces A, B and C run in that order.
 
 ### Piece A: hand state on every street
 
-Needs nothing. `src/table/hand.ts`, `order.ts` (`postflopOrder`), `size.ts` (the half-pot line)
-and `TableSession`'s load check, as "Hand state on every street" says. No screen changes. Tests:
-a hand walked to the end at 2, 3 and 9 players; check, check, bet, fold, call; a check-raise;
-undo across the flop; heads-up, an all-in on the flop offers Call and Fold, not Raise, and ends
-the walk after the call; three-way, an all-in and a call with chips left plays the turn; after an
-all-in raise over a bet, Raise is still offered; a call with a seat's last chips; the same
-closing move submitted twice leaves the flop waiting for its first action; the walk goes on
-after the player folds; the four-seat log above, saved by today's walk, loads unchanged, and so
-does one where the big blind folded owing nothing; `restFold` stops at the street's end; after
-the player folds, Rest runs to the street's end, and a Rest that leaves one seat ends the hand; a saved hand reloaded mid-turn; `situationOf` undefined on the flop
-and unchanged before it.
+Needs nothing. `src/table/hand.ts`, `order.ts` (`postflopOrder`), `size.ts` (the half-pot line) and
+`TableSession`'s load check, as "Hand state on every street" says. No screen changes. Tests: a hand
+walked to the end at 2, 3 and 9 players; check, check, bet, fold, call; a check-raise; undo across
+the flop; heads-up, an all-in on the flop offers Call and Fold, not Raise, and ends the walk after
+the call; three-way, an all-in and a call with chips left plays the turn; after an all-in raise over
+a bet, Raise is still offered; a call with a seat's last chips; the same closing move submitted
+twice leaves the flop waiting for its first action; the walk goes on after the player folds; the
+four-seat log above, saved by today's walk, loads unchanged, and so does one where the big blind
+folded owing nothing; `restFold` stops at the street's end; after the player folds, Rest runs to the
+street's end, and a Rest that leaves one seat ends the hand; a saved hand reloaded mid-turn;
+`situationOf` undefined on the flop and unchanged before it.
 
 ### Piece B: the walk on screen through the river
 
