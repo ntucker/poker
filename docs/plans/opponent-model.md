@@ -244,7 +244,7 @@ player adds:
   their mean of 20 prices the call at 0). Seats after i have not acted yet and add nothing.
 - With up to 8 other players, the answers without a re-raise are at most 2⁸ = 256 sets of
   callers, each with its own pot and ranges; the app sums over them exactly. Each possible first
-  re-raiser adds one more term.
+  re-raiser adds a set of branches, one per set of earlier callers (up to 128), as above.
 - Side pots are not modeled. With two or more opponents left, part 3 is read at one depth: the
   player's chips behind, capped by the largest stack behind among the opponents left. Chips
   behind are counted after the action being priced: each player's stack minus everything it has
@@ -278,8 +278,19 @@ player adds:
 
 **The best size.** The answer tries each size in a short list (opens: 2.5, 3, 4, 5, 6, 8, 10, 15
 blinds and all-in; over a raise: 2.5, 3, 3.5, 4, 5 times and all-in) and finds the largest value.
-It names the smallest size worth at least that value minus 0.1 blinds, so the answer does not
-jump between sizes that are worth the same.
+The action is chosen on the raw values: raise only when the best size beats the best of fold,
+check and call. Then, among the sizes that still beat that best non-raise, it names the smallest
+worth at least the best size's value minus 0.1 blinds, so the answer does not jump between sizes
+that are worth the same. Smoothing never crosses the action boundary: with fold at 0, the best
+raise at +0.06 and a smaller raise at −0.03, the answer names the +0.06 size, never the smaller
+one and never fold. A test pins this spot.
+
+**Sizes between the listed ones.** A raise the player faces can be any amount: one entered with
+the slider, a learned `opensTo` average, or a re-raise capped by a stack. The chips owed are
+always the exact amount. The opponent's range and its call values are generated at the sizes
+in the list above. A size between two of them is read at the two around it and interpolated
+linearly in the size; past the largest, the all-in values are used. A test pins one size
+between two generated ones (an open to 5.5 blinds reads 5 and 6, while the price uses 5.5).
 
 ### Part 3: what a hand is worth after the flop
 
@@ -445,6 +456,18 @@ the answer asks which side of the computed line the stacks are on, not for an ex
   put in this hand; the player's `stack`, the player's amount put in and the raise size become
   numbers of blinds (or all-in). The amounts are what the side-pot caveat and the depth after
   the action need.
+- `PreflopInput` also gains `pot`, the chips in the middle now, kept apart from who can still
+  win them. It counts the chips of seats that have folded: a player who limped for 1 and then
+  folded to a raise leaves that blind in the pot. Without it, two tables with the same players
+  left can need different answers (at 25% of the pot and 5 to call, final pots of 18 and 22 are
+  worth −0.5 and +0.5 blinds). From the seat walk, `pot` is the sum of every contribution,
+  folded seats included. From the one-tap situation, which has no record of each seat, the pot
+  is assumed: the blinds, the raise, and each caller's call (1 blind each when nobody raised),
+  with no chips from seats that folded. Folded chips then become a factor of the answer like
+  the others: its line shows only when some amount of folded chips would flip the answer ("Call
+  if more than 3 blinds were put in by players who folded"), and is dimmed otherwise. Tests: a
+  walk where a limper folds to a raise, whose pot includes the limp; and a one-tap spot where
+  the assumed pot is stated and the folded-chips factor flips the answer.
 - The verdict gains an optional caveat that the line shows, used for "Rough: side pots not
   counted"; the action chip is always given.
 - `RaiseTo` gains an all-in form, since all-in is one of the sizes the answer can name.
