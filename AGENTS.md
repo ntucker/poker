@@ -26,6 +26,9 @@ with `PLAYWRIGHT_CHROMIUM_PATH`.
   quarantined, take the newest one that isn't.
 - `android/` and `ios/` are generated and never committed: native behavior goes in
   `app.config.ts` and config plugins.
+- Config plugins live in `plugins/`, tests beside them. CI runs `expo prebuild` on every PR, and
+  compiles the app's Kotlin when `plugins/` or `app.config.ts` changes. The Android system bars
+  belong to `plugins/withSystemBarsFollowScheme.ts`: don't set them with `StatusBar`.
 - Routes live in `src/app/`; everything else goes outside it. The router runs every navigation
   in a transition; `src/navigation/transitions.ts` sets that before the router loads, so keep it
   the first import in `index.ts`.

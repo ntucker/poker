@@ -1,0 +1,47 @@
+name: Android PR
+
+# Compiles the generated Android app's Kotlin when a pull request changes what
+# goes into the native build, so a config plugin that writes broken Kotlin fails
+# here instead of in the APK build after merge. Not a required check: it runs
+# only on the paths below.
+on:
+  pull_request:
+    paths:
+      - 'plugins/**'
+      - 'app.config.ts'
+      - 'package.json'
+      - 'yarn.lock'
+      - '.github/workflows/android-pr.yml'
+
+concurrency:
+  group: android-pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kotlin:
+    name: kotlin
+    runs-on: ubuntu-latest
+    steps:
+      # actions/checkout can't fetch a repository with SHA-256 object names.
+      - name: Check out
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" \
+            fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+        env:
+          TOKEN: ${{ github.token }}
+      - uses: ./.github/actions/setup
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      # Reads the Gradle caches that main's APK builds save.
+      - uses: gradle/actions/setup-gradle@v6
+      - run: npx expo prebuild --platform android --no-install
+      - name: Compile the app's Kotlin
+        working-directory: android
+        # Compiles the app module and the libraries it depends on, without the JS
+        # bundle, native code or packaging that make the APK build slow.
+        run: ./gradlew :app:compileDebugKotlin --build-cache -PreactNativeArchitectures=arm64-v8a
