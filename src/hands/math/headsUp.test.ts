@@ -34,7 +34,7 @@ describe('simulateHeadsUp', () => {
     expect(run()).toBe(run());
   });
 
-  it('matches published equity for hands that differ', () => {
+  it('simulates AA against KK at about 81.9%', () => {
     // AA against KK, averaged over suits: 81.9% (PokerStove). 20,000 deals land within 0.6 points.
     const share = simulateHeadsUp(
       handOf('A', 'A', false),

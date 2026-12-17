@@ -1,8 +1,9 @@
 /**
  * The one set of no-limit betting rules (part 2 of `docs/plans/opponent-model.md`, after TDA
- * Rules 45 and 49): which actions a seat may take, and the round after it takes one. The seat
- * walk's recorded actions, the player's candidate actions and every simulated answer go through
- * here. Amounts are in big blinds.
+ * Rules 45 and 49): whose turn it is, which actions a seat may take, and the round after it takes
+ * one. The player's candidate actions and every simulated answer are to go through here, and so
+ * is the seat walk once it records amounts (piece D; `hand.ts` keeps its own simpler turn rules
+ * until then). Amounts are in big blinds.
  */
 
 import type { Blinds } from './order';
@@ -75,10 +76,9 @@ export function hasTurn(round: BettingRound, seat: number): boolean {
   const me = round.seats[seat];
   if (!me) throw new RangeError(`no seat ${seat}`);
   if (me.folded || me.behind <= EPSILON) return false;
-  const others = round.seats.filter((s, i) => i !== seat && !s.folded);
-  if (others.length === 0) return false;
+  if (!round.seats.some((s, i) => i !== seat && !s.folded)) return false;
   if (round.bet - me.put > EPSILON) return true;
-  return me.actedAt === undefined && others.some((s) => s.behind > EPSILON);
+  return me.actedAt === undefined && anotherCanAnswer(round, seat);
 }
 
 /** What `seat` may do now. Throws for a seat without a turn (`hasTurn`). */
@@ -96,7 +96,8 @@ export function optionsOf(round: BettingRound, seat: number): BettingOptions {
 /**
  * The raise totals of `candidates` that `seat` may make: those from the minimum raise up to
  * below all-in, then all-in whenever raising is allowed, even below the minimum (a short
- * stack's only raise is its all-in). Empty when raising is not allowed.
+ * stack's only raise is its all-in). Empty when raising is not allowed; throws, like `optionsOf`,
+ * for a seat without a turn.
  */
 export function legalRaises(
   round: BettingRound,
@@ -161,8 +162,13 @@ export function afterAction(
  */
 function mayRaise(round: BettingRound, seat: number, me: BettingSeat): boolean {
   if (me.put + me.behind <= round.bet + EPSILON) return false;
-  if (!round.seats.some((s, i) => i !== seat && !s.folded && s.behind > EPSILON)) return false;
+  if (!anotherCanAnswer(round, seat)) return false;
   return me.actedAt === undefined || round.bet - me.actedAt >= round.fullRaise - EPSILON;
+}
+
+/** Whether a seat other than `seat` is still in with chips behind, so a raise could be answered. */
+function anotherCanAnswer(round: BettingRound, seat: number): boolean {
+  return round.seats.some((s, i) => i !== seat && !s.folded && s.behind > EPSILON);
 }
 
 /** The seat whose turn it is; throws when `seat` has no turn now. */

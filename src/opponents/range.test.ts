@@ -8,8 +8,8 @@ import { band, Range, topShare, type HandOrder, type PerHolding } from './range'
 /** A fixed hand order for these tests: all-in share against one random hand. */
 const ORDER: HandOrder = [...HANDS].sort((a, b) => winRate(b, 2) - winRate(a, 2));
 const sum = (values: PerHolding) => values.reduce((total, v) => total + v, 0);
-const highest = (range: Range) => Math.max(...range.weights);
-const lowest = (range: Range) => Math.min(...range.weights);
+const highest = (range: Range) => Math.max(...range.weights());
+const lowest = (range: Range) => Math.min(...range.weights());
 
 describe('topShare', () => {
   it('counts a share in holdings', () => {
@@ -52,8 +52,8 @@ describe('Range', () => {
   it('starts with every live holding equally likely', () => {
     const range = Range.random([cardOf(12, 0), cardOf(12, 1)]);
     // Two aces seen leave 50 cards: 1,225 holdings.
-    expect(range.weights.filter((w) => w > 0)).toHaveLength(1225);
-    expect(sum(range.weights)).toBeCloseTo(1, 12);
+    expect(range.weights().filter((w) => w > 0)).toHaveLength(1225);
+    expect(sum(range.weights())).toBeCloseTo(1, 12);
     expect(range.chanceOf(topShare(ORDER, 6 / 1326))).toBeCloseTo(1 / 1225, 12);
   });
 
@@ -72,7 +72,7 @@ describe('Range', () => {
   it('never zeroes a weight when unsure', () => {
     const none = new Float64Array(1326);
     const unsure = Range.random().update(topShare(ORDER, 0.05), 0.5).update(none, 0.5);
-    expect(unsure.weights.every((w) => w > 0)).toBe(true);
+    expect(unsure.weights().every((w) => w > 0)).toBe(true);
     // At ½ a hand that never raises keeps about half the weight of an average hand (0.05):
     // 0.5 × 0.001 + 0.5 × 0.05, the floor being 0.001 here, against 0.5 × 1 + 0.5 × 0.05 for a
     // hand that always raises.
@@ -84,8 +84,8 @@ describe('Range', () => {
     // A limp from the band below the raising hands, then a re-raise only raising hands make.
     const limped = Range.random().update(band(ORDER, 0.12, 0.25), 1);
     const reraised = limped.update(topShare(ORDER, 0.03), 1).update(new Float64Array(1326), 1);
-    expect(reraised.weights.every((w) => Number.isFinite(w) && w > 0)).toBe(true);
-    expect(sum(reraised.weights)).toBeCloseTo(1, 12);
+    expect(reraised.weights().every((w) => Number.isFinite(w) && w > 0)).toBe(true);
+    expect(sum(reraised.weights())).toBeCloseTo(1, 12);
   });
 
   it('refuses a likelihood or trust outside 0 to 1', () => {

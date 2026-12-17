@@ -57,8 +57,8 @@ export class Range {
     this.#weights = weights;
   }
 
-  /** A copy of the weights, so no caller can change this range. */
-  get weights(): PerHolding {
+  /** A copy of the weights: a new array each call, so no caller can change this range. */
+  weights(): PerHolding {
     return this.#weights.slice();
   }
 
