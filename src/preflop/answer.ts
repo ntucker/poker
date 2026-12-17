@@ -3,10 +3,7 @@ import type { Hand } from '../hands/cards';
 import { lastRaise, type HandState, type PlayedTable } from '../table/hand';
 import { canSetFactor, canSetInWalk, type PreflopInput } from './decide';
 import { walkInput } from './input';
-import { TAP_PARAMS, tapInput, tapParams, type TapParams } from './tap';
-
-/** The page's params, every one named, so that setting them clears those left undefined. */
-export type PageParams = Required<Record<keyof TapParams, string | undefined>>;
+import { TAP_PARAMS, tapInput, tapParams, type PageParams, type TapParams } from './tap';
 
 /** The answer on the table screen, and what a tap on one of its lines may set. */
 export interface PreflopAnswer {

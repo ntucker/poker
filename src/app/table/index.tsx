@@ -11,7 +11,7 @@ import { usePickParam } from '../../hands/ui/usePickParam';
 import { useSearchParam } from '../../navigation/useSearchParam';
 import { clearedParams, paramsAfterWalk, preflopAnswer } from '../../preflop/answer';
 import { decidePreflop } from '../../preflop/decide';
-import { canTap, chosenTap, type OneTap, type TapParams } from '../../preflop/tap';
+import { canTap, chosenTap, type OneTap, type PageParams } from '../../preflop/tap';
 import { SeatWalk } from '../../preflop/ui/SeatWalk';
 import { SituationButtons } from '../../preflop/ui/SituationButtons';
 import { preflopWording } from '../../preflop/ui/wording';
@@ -92,7 +92,7 @@ export default function TableScreen() {
 }
 
 /** The one-tap params, once they may be read. */
-function useTapParams(): Record<keyof TapParams, string | undefined> {
+function useTapParams(): PageParams {
   return {
     before: useSearchParam('before'),
     callers: useSearchParam('callers'),

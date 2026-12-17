@@ -17,6 +17,9 @@ export type OneTap = (typeof ONE_TAPS)[number];
 export const TAP_PARAMS = ['before', 'callers', 'size', 'stack', 'raises'] as const;
 export type TapParams = Readonly<Partial<Record<(typeof TAP_PARAMS)[number], string>>>;
 
+/** The page's params, every one named, so that setting them clears those left undefined. */
+export type PageParams = Required<Record<keyof TapParams, string | undefined>>;
+
 /**
  * Whether the tap can describe what happened before the player in their seat: callers and
  * raises need a seat that acts before them, and the big blind has no choice when nobody came in.
@@ -26,9 +29,12 @@ export function canTap(tap: OneTap, table: Table): boolean {
   return hasDecision({ kind: tap, heroIn: heroInAtStart(table) }, table.players);
 }
 
-/** The tap in the params, when it can happen in the player's seat. */
+/**
+ * The tap in the params, when it can happen in the player's seat. No tap reads as "Nobody in",
+ * which is what the walk assumes before any seat is entered, so the lit button and the answer agree.
+ */
 export function chosenTap(params: TapParams, table: Table): OneTap | undefined {
-  const tap = ONE_TAPS.find((t) => t === params.before);
+  const tap = params.before === undefined ? 'unopened' : ONE_TAPS.find((t) => t === params.before);
   return tap && canTap(tap, table) ? tap : undefined;
 }
 
@@ -70,9 +76,7 @@ function countOf(param: string | undefined, possible: readonly number[]): number
 }
 
 /** The params that open the page on `input`: what a tap on a line of the answer saves. */
-export function tapParams(
-  input: PreflopInput,
-): Required<Record<keyof TapParams, string | undefined>> {
+export function tapParams(input: PreflopInput): PageParams {
   const { situation } = input;
   const callers = callersIn(situation);
   return {
