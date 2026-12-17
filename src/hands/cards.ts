@@ -10,6 +10,13 @@ export interface Card {
   readonly suit: Suit;
 }
 
+/** All 52 cards, suit by suit, each suit ace down to two. */
+export const DECK: readonly Card[] = SUITS.flatMap((suit) => RANKS.map((rank) => ({ rank, suit })));
+
+export function sameCard(a: Card, b: Card): boolean {
+  return a.rank === b.rank && a.suit === b.suit;
+}
+
 /**
  * One of the 169 distinct starting hands: two ranks, highest first, and whether
  * the cards share a suit. A pair is never suited.
@@ -76,8 +83,7 @@ export function dealTwo(random: () => number = Math.random): readonly [Card, Car
   const first = pick(52);
   let second = pick(51);
   if (second >= first) second++;
-  const card = (i: number): Card => ({ rank: RANKS[i % 13]!, suit: SUITS[Math.floor(i / 13)]! });
-  return [card(first), card(second)];
+  return [DECK[first]!, DECK[second]!];
 }
 
 /** All two-card deals from a 52-card deck. */

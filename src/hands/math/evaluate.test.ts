@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { rankValue, SUITS, type Rank, type Suit } from '../cards';
-import { cardOf, categoryOf, evaluate } from './evaluate';
+import { cardNumber, cardOf, categoryOf, evaluate } from './evaluate';
 import { seededRandom } from './simulate';
 
 /** "As Kd ..." as card numbers. */
@@ -10,6 +10,12 @@ const cards = (text: string) =>
 const score = (text: string) => evaluate(cards(text));
 
 describe('evaluate', () => {
+  it('numbers a screen card as suit * 13 + rank, from 0 for a two', () => {
+    expect(cardNumber({ rank: '2', suit: 's' })).toBe(0);
+    expect(cardNumber({ rank: 'A', suit: 's' })).toBe(12);
+    expect(cardNumber({ rank: 'A', suit: 'c' })).toBe(51);
+  });
+
   it.each([
     ['2s 3h 5d 9c Jh Qs Kd', 'high-card'],
     ['2s 2h 5d 9c Jh Qs Kd', 'pair'],

@@ -1,9 +1,8 @@
 import { useDLE } from '@data-client/react';
-import { Pressable, Text } from '@reactive/silk-native';
+import { Text } from '@reactive/silk-native';
 import { useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
-import { RANKS, rankText, type Rank } from '../../hands/cards';
 import { categorize } from '../../hands/categorize';
 import {
   formatPick,
@@ -15,6 +14,7 @@ import {
   type Pick,
 } from '../../hands/pick';
 import { HandCards } from '../../hands/ui/HandCards';
+import { RankPad } from '../../hands/ui/RankPad';
 import { useSearchParam } from '../../navigation/useSearchParam';
 import { VerdictPanel } from '../../hands/ui/VerdictPanel';
 import { DEFAULT_SETTINGS, getSettings } from '../../resources/Settings';
@@ -22,9 +22,6 @@ import { useBrand } from '../../theme/useBrand';
 import { ComingSoon } from '../../ui/ComingSoon';
 import { Segmented } from '../../ui/Segmented';
 import { SectionLabel } from '../../ui/SectionLabel';
-
-/** The rank pad's two rows: A to 8, then 7 to 2. */
-const PAD = [RANKS.slice(0, 7), RANKS.slice(7)];
 
 /** Lookup: pick two ranks and whether they share a suit, and see the tier at once. */
 export default function Lookup() {
@@ -53,21 +50,10 @@ export default function Lookup() {
         </VerdictPanel>
       )}
       <SectionLabel>Pick two cards</SectionLabel>
-      <View style={styles.pad}>
-        {PAD.map((row, r) => (
-          <View key={r} style={styles.padRow}>
-            {row.map((rank) => (
-              <RankKey
-                key={rank}
-                rank={rank}
-                picked={pick.ranks.includes(rank)}
-                onPress={() => set(withRank(pick, rank))}
-              />
-            ))}
-            {row.length < 7 && <View style={styles.key} />}
-          </View>
-        ))}
-      </View>
+      <RankPad
+        picked={(rank) => pick.ranks.includes(rank)}
+        onPick={(rank) => set(withRank(pick, rank))}
+      />
       <Segmented
         label="Suits"
         segments={[
@@ -83,35 +69,8 @@ export default function Lookup() {
   );
 }
 
-function RankKey({ rank, picked, onPress }: { rank: Rank; picked: boolean; onPress: () => void }) {
-  const brand = useBrand();
-  return (
-    <Pressable
-      role="button"
-      aria-label={rankText(rank)}
-      aria-pressed={picked}
-      onPress={onPress}
-      style={[
-        styles.key,
-        styles.keyBox,
-        { borderColor: picked ? brand('accent') : brand('line') },
-        picked && { backgroundColor: brand('accent') },
-      ]}
-    >
-      <Text style={[styles.keyText, { color: picked ? brand('onAccent') : brand('text') }]}>
-        {rank}
-      </Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   later: { alignSelf: 'flex-start' },
   laterText: { fontWeight: '600' },
   laterButton: { minHeight: 44, justifyContent: 'center', opacity: 0.6 },
-  pad: { gap: 6 },
-  padRow: { flexDirection: 'row', gap: 6 },
-  key: { flex: 1, height: 44 },
-  keyBox: { borderRadius: 10, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  keyText: { fontWeight: '700', fontSize: 17 },
 });

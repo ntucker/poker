@@ -12,7 +12,8 @@ export const SUIT_GLYPH: Record<Suit, string> = {
   c: '♣︎',
 };
 
-const SUIT_NAME = { s: 'spades', h: 'hearts', d: 'diamonds', c: 'clubs' } as const;
+/** Each suit's name, which is also the brand colour its ink is printed in. */
+export const SUIT_NAME = { s: 'spades', h: 'hearts', d: 'diamonds', c: 'clubs' } as const;
 const FACE_NAME: Partial<Record<Card['rank'], string>> = {
   A: 'Ace',
   K: 'King',

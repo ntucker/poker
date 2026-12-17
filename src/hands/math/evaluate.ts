@@ -1,8 +1,10 @@
 /**
- * Scores the best five-card poker hand in seven cards. Cards are numbers
+ * Scores the best poker hand of up to five cards among up to seven. Cards are numbers
  * 0 to 51: `suit * 13 + rank`, rank 0 for a two up to 12 for an ace. A higher
  * score is a better hand, and equal scores split the pot.
  */
+
+import { rankValue, SUITS, type Card } from '../cards';
 
 /** Hand categories, worst to best; a score's category sits above bit 20. */
 export const CATEGORIES = [
@@ -24,8 +26,18 @@ export function cardOf(rank: number, suit: number): number {
   return suit * 13 + rank;
 }
 
+/** A screen card as the evaluator's number: the one converter between the two. */
+export function cardNumber(card: Card): number {
+  return cardOf(rankValue(card.rank) - 2, SUITS.indexOf(card.suit));
+}
+
 export function categoryOf(score: number): Category {
-  return CATEGORIES[score >> 20]!;
+  return CATEGORIES[categoryLevel(score)]!;
+}
+
+/** A score's category as its place in `CATEGORIES`: 0 for high card up to 8. */
+export function categoryLevel(score: number): number {
+  return score >> 20;
 }
 
 /*
