@@ -10,9 +10,9 @@ import { BoardCards } from '../../hands/ui/BoardCards';
 import { HandCards } from '../../hands/ui/HandCards';
 import { useSearchParam } from '../../navigation/useSearchParam';
 import { outsCount, outsOf, winningSteps, type OutGroup } from '../../outs/count';
-import { decideDraw, neededOn } from '../../outs/decide';
+import { decideDraw } from '../../outs/decide';
 import { unseenWith } from '../../outs/draws';
-import { amountOf, POT_STEP, potSteps } from '../../outs/price';
+import { amountOf, multipleNeededOn, POT_STEP, potSteps } from '../../outs/price';
 import { CATEGORY_NAME, groupsWords, handWording, multipleText } from '../../outs/ui/handWording';
 import { useBrand } from '../../theme/useBrand';
 import { CardPicker } from '../../ui/CardPicker';
@@ -139,7 +139,7 @@ function Price({ groups, unseen }: { groups: readonly OutGroup[]; unseen: number
   const brand = useBrand();
   const multiple = amountOf(useSearchParam('pot'));
   const outs = outsCount(groups);
-  const needed = neededOn(outs, unseen);
+  const needed = multipleNeededOn(outs, unseen);
   const steps = potSteps(Math.max(needed, multiple ?? 0));
   // The first price the slider offers that calls.
   const callsFrom = steps.find((step) => step >= needed)!;

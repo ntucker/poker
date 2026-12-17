@@ -31,7 +31,8 @@ const MADE = CATEGORIES.indexOf('straight');
  * The unseen cards that improve the player's hand, by the category each makes. A card is an out
  * when it lifts the player's hand by more categories than it lifts the board's own cards, so a
  * card that pairs the board, which every player shares, is not. Two refinements:
- * - A card that makes only a pair counts when it pairs a hole card above every board card.
+ * - A card that gives the player their first pair of their own (a pair, or two pair on a paired
+ *   board) counts when it pairs a hole card above every board card.
  * - A card that lifts both by the same amount still counts when it completes a straight or
  *   better that beats the one the board makes alone, as a 9 does for T♠2♦ on 5♣6♦7♥8♠.
  * Outs improve the hand; they don't promise to win the pot.
@@ -42,6 +43,10 @@ export function outsOf({ hole, board }: Deal): Outs {
   if (categoryLevel(now) >= MADE) return { kind: 'made', category: categoryOf(now) };
   const boardNow = evaluate(numbers(board));
   const topOfBoard = Math.max(...board.map((card) => rankValue(card.rank)));
+  const ownPairMakes: Category =
+    categoryLevel(now) === categoryLevel(boardNow) && categoryOf(now) === 'pair'
+      ? 'two-pair'
+      : 'pair';
   const byCategory = new Map<Category, Card[]>();
   for (const card of DECK) {
     if (holds(seen, card)) continue;
@@ -52,7 +57,7 @@ export function outsOf({ hole, board }: Deal): Outs {
     const boardGain = categoryLevel(boards) - categoryLevel(boardNow);
     const category = categoryOf(mine);
     const out =
-      category === 'pair'
+      category === ownPairMakes
         ? hole.some((h) => h.rank === card.rank) && rankValue(card.rank) > topOfBoard
         : gain > boardGain || (gain === boardGain && categoryLevel(mine) >= MADE && mine > boards);
     if (!out) continue;

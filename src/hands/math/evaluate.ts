@@ -1,5 +1,5 @@
 /**
- * Scores the best five-card poker hand in seven cards. Cards are numbers
+ * Scores the best poker hand of up to five cards among up to seven. Cards are numbers
  * 0 to 51: `suit * 13 + rank`, rank 0 for a two up to 12 for an ace. A higher
  * score is a better hand, and equal scores split the pot.
  */

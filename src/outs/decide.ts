@@ -6,6 +6,7 @@ import {
   type Verdict,
 } from '../decision/decision';
 import { FLOP_UNSEEN, TURN_UNSEEN } from './draws';
+import { multipleNeededOn } from './price';
 
 /**
  * A draw to price: its outs, the unseen cards the next card comes from (the flop's 47 or the
@@ -84,15 +85,6 @@ function winningOuts(steps: readonly number[]): Factor<DrawInput, number> {
 }
 
 /**
- * The pot multiple a call on the next card needs, with `unseen` cards it may come from: misses
- * per hit, `multipleNeeded(outs / unseen)` worked from whole numbers so an exact break-even such
- * as 42 / 4 = 10.5 stays exact.
- */
-export function neededOn(outs: number, unseen: number): number {
-  return (unseen - outs) / outs;
-}
-
-/**
  * The answer for a draw: call or fold at the price, and what would flip it: the pot multiple,
  * and, given `winningSteps`, how many of the outs win. With no street known it prices the flop,
  * whose multiple is the larger, so the answer is safe on the turn too.
@@ -108,16 +100,18 @@ export function decideDraw({
   const winning = winningOuts(winningSteps.length > 0 ? winningSteps : [outs]);
   const decide = (input: DrawInput): Verdict => ({
     action:
-      valueOf(pot, input) >= neededOn(valueOf(winning, input), input.unseen) ? 'call' : 'fold',
+      valueOf(pot, input) >= multipleNeededOn(valueOf(winning, input), input.unseen)
+        ? 'call'
+        : 'fold',
   });
   return decisionOf(
     decide,
     { outs, unseen, multiple },
     winningSteps.length > 1 ? [pot, winning] : [pot],
     [
-      { id: 'needed', value: neededOn(outs, unseen) },
-      { id: 'flopNeeded', value: neededOn(outs, FLOP_UNSEEN) },
-      { id: 'turnNeeded', value: neededOn(outs, TURN_UNSEEN) },
+      { id: 'needed', value: multipleNeededOn(outs, unseen) },
+      { id: 'flopNeeded', value: multipleNeededOn(outs, FLOP_UNSEEN) },
+      { id: 'turnNeeded', value: multipleNeededOn(outs, TURN_UNSEEN) },
     ],
   );
 }

@@ -58,4 +58,15 @@ describe('outsOf', () => {
   it('reports no outs when no card improves the hand more than the board', () => {
     expect(groups('3s2d', 'AhKdQc')).toEqual([]);
   });
+
+  it('holds two pair on a paired board to the same rule as a first pair', () => {
+    expect(total('3s2d', '7h7c6d')).toBe(0);
+    expect(total('Ts9d', 'KhKc2d')).toBe(0);
+    expect(groups('8s2d', '7h7c6d')).toEqual(['two-pair: 8h8d8c']);
+    expect(total('As9d', '7h7c2d')).toBe(6);
+  });
+
+  it('counts the second hole card making two pair on an unpaired board', () => {
+    expect(total('QsJd', 'Qh7c2d')).toBe(5);
+  });
 });
