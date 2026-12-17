@@ -51,7 +51,9 @@ export interface RiverState {
 
 /**
  * Where a bet on the river stands: from the page's params, the table, and the player's showdown
- * against the bettor's range once the cards make a deal.
+ * against the bettor's range once the cards make a deal. While the table is not yet the saved
+ * one (`ready` false), the bettor's habit can't be set from the answer: it would be saved on a
+ * seat of a stand-in table.
  */
 export function riverState(
   params: BetParams,
@@ -80,7 +82,6 @@ export function riverState(
               multiple: potOf(params.pot),
               bluffsBig: bettor === undefined ? undefined : table.traits[bettor]?.bluffsBig,
             },
-            // Until the saved table is read, nothing is saved on a seat.
             ready ? bettor : undefined,
             others,
           )

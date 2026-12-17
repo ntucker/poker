@@ -42,7 +42,7 @@ describe('the river state', () => {
     expect(two).toMatchObject({ bettor: 2, answer: { input: { multiple: 3 } } });
   });
 
-  it('asks which seat bet while the habit flips the answer, and saves a flip there', () => {
+  it('asks which seat bet while the habit flips, and saves a flip there once the table is read', () => {
     const table = { players: 3 as const, dealer: 0, hand: NEW_HAND, traits: NO_TRAITS };
     const unknown = riverState({ twoLeft: 'yes', pot: '4' }, bluffCatcher, {
       table: table,

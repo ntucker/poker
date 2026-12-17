@@ -27,7 +27,7 @@ export function winShares(
   const opponents = maxPlayers - 1;
   const needed = 5 + 2 * opponents;
   const board = dealt();
-  const seat = dealt();
+  const scratch = dealt();
   const won = new Float64Array(opponents);
   for (let t = 0; t < trials; t++) {
     // Shuffle only the cards this deal needs to the front.
@@ -39,11 +39,11 @@ export function winShares(
     }
     board.fill(0);
     for (let i = 0; i < 5; i++) add(board, deck[i]!);
-    const me = scoreWith(seat, board, mine[0], mine[1]);
+    const me = scoreWith(scratch, board, mine[0], mine[1]);
     // Walk the opponents in seat order; each prefix is one table size.
     let sharing = 1;
     for (let o = 0; o < opponents; o++) {
-      const theirs = scoreWith(seat, board, deck[5 + 2 * o]!, deck[6 + 2 * o]!);
+      const theirs = scoreWith(scratch, board, deck[5 + 2 * o]!, deck[6 + 2 * o]!);
       if (theirs > me) break;
       if (theirs === me) sharing++;
       won[o]! += 1 / sharing;

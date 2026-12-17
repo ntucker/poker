@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { multipleNeeded, potOf, potSteps, winChanceNeeded } from './price';
+import { multipleNeeded, potOf, potSteps, upToPotStep, winChanceNeeded } from './price';
 
 describe('price', () => {
   it('needs a pot of 3 calls to break even at a 25% win chance', () => {
@@ -37,5 +37,10 @@ describe('price', () => {
     expect(potSteps(22.5).at(-1)).toBe(24.5);
     expect(potSteps(22.5)).toContain(22.5);
     expect(potSteps(99).at(-1)).toBe(100);
+  });
+
+  it('rounds a pot up to the next slider step, but not a step with float error', () => {
+    expect(upToPotStep(1.2)).toBe(1.5);
+    expect(upToPotStep(3 + 4e-10)).toBe(3);
   });
 });

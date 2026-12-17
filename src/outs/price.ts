@@ -35,9 +35,12 @@ export function potOf(text: string | undefined): number | undefined {
 /** The pot multiples a slider offers: half a call apart, finer than chips are counted at a table. */
 export const POT_STEP = 0.5;
 
-/** `multiple` rounded up to a pot the slider offers. */
+/**
+ * `multiple` rounded up to a pot the slider offers. The 1e-9 keeps float error in a value that
+ * is already a step (3.0000000004) from rounding it up a whole step.
+ */
 export function upToPotStep(multiple: number): number {
-  return Math.ceil(multiple / POT_STEP) * POT_STEP;
+  return Math.ceil(multiple / POT_STEP - 1e-9) * POT_STEP;
 }
 
 /**
