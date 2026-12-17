@@ -47,8 +47,7 @@ describe('the params after a seat is entered', () => {
   it('clear the raiser’s habit when another seat raises or the raise is taken back', () => {
     const reraised = play(button, { kind: 'raise', size: 'small' }, { kind: 'raise' });
     for (const after of [reraised, NEW_HAND]) {
-      const changed = paramsAfterWalk(raised, after);
-      expect('raises' in changed && changed.raises === undefined).toBe(true);
+      expect(paramsAfterWalk(raised, after)).toHaveProperty('raises', undefined);
     }
   });
 });

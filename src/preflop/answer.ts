@@ -38,17 +38,13 @@ export function preflopAnswer(
 
 /**
  * The params to change once the walk goes from `before` to `after`: a seat entered replaces the
- * tap, and the raiser's habit goes once the raiser does. Only clears, so a write that lands after
- * a newer choice (the save is awaited) can't put back an older value; the stacks are left alone.
+ * tap, and the raiser's habit goes once the raiser does. It only clears, never writes back a
+ * value read before the save, and leaves the stacks alone.
  */
 export function paramsAfterWalk(before: HandState, after: HandState): Partial<PageParams> {
+  const { stack, raises, ...tap } = clearedParams();
   const sameRaiser = lastRaise(before)?.seat === lastRaise(after)?.seat;
-  return {
-    before: undefined,
-    callers: undefined,
-    size: undefined,
-    ...(sameRaiser ? {} : { raises: undefined }),
-  };
+  return sameRaiser ? tap : { ...tap, raises };
 }
 
 /** Every param, cleared. */
