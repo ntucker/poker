@@ -11,8 +11,8 @@ from `src/preflop/rules.ts` and `src/preflop/policy.ts`. Their values are publis
 computed opponent model generates them". This plan is that model.
 
 Also read: `GOALS.md` ("Show only what changes the decision"), `advisor-and-outs.md` (the answer
-shape in `src/decision/`, the traits of piece G, the river range of piece H), and in the project
-files `plans/player-model.md` (profiles, current read, per-action trust).
+shape in `src/decision/`, the traits of piece G, the river range of piece H), `player-model.md`
+(profiles, current read, per-action trust), and `after-flop.md` (the walk after the flop).
 
 Research behind the choices, kept as its own report: `docs/research/poker-skill.md` (evidence
 cards with original sources and ratings, for example that the evidence on physical tells is
@@ -54,8 +54,9 @@ average. Call: +0.3. Fold: 0." A seat setting is asked for only when it flips th
 
 - After-flop advice. The model plays the rest of the hand to value a pre-flop choice (part 3),
   but the app does not yet answer flop, turn and river decisions from it. The river range of
-  PR 19 keeps its own model until an after-flop plan joins the two; that plan also needs the
-  seat walk after the flop, which does not exist yet.
+  PR 19 keeps its own model until an after-flop plan joins the two. That plan follows
+  `after-flop.md`, which builds the seat walk after the flop it needs, and starts once piece B
+  merges.
 - How often a bettor bluffs as a function of what the bet risks (`player-model.md`, additions of
   2026-12-16). It belongs to after-flop betting, so to the after-flop plan.
 - Saved named players. Seats stay anonymous for one session, as `player-model.md` decided.
@@ -171,7 +172,7 @@ and checks the weights are finite and sum to 1. The rest of that plan maps onto 
 - **"Ignore actions"**, the no-information preset of `player-model.md`, is trust 0 on every
   action: everyone still in holds a random hand.
 - **Presented hand and consistency** are for reading a bettor after the flop. They move to the
-  after-flop plan, which can use them.
+  after-flop advice plan (see "Not in this plan"), which can use them.
 - **Traits that exist today.** The trait `raises` (rarely, sometimes, a lot) becomes the
   `raises` setting's three levels. `bluffsBig` (piece H) stays as PR 19 has it.
 
@@ -632,7 +633,7 @@ two actions are worth within 0.1 blinds of each other, the detail says the choic
 | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Default settings (the profile table above)                                                                                                     | They come from one 2017 article on Las Vegas $1/$2, not the owner's games   | Each is shown with its meaning; piece E learns `plays`, `raises` and `opensTo` from the walk                       |
 | `gives`, `sticky` and the 1-blind softness of the continue rule                                                                                | No published data on folds by raise size was found                          | Piece C prints the continue share at each size for the owner to check                                              |
-| The three opponent after-flop policies                                                                                                         | The app records no after-flop actions yet, so it cannot learn them          | Written as tables in one file and listed in piece B's PR; piece B reports which pre-flop answers move between them |
+| The three opponent after-flop policies                                                                                                         | The app records no after-flop actions until `after-flop.md` piece A         | Written as tables in one file and listed in piece B's PR; piece B reports which pre-flop answers move between them |
 | The player's after-flop play is the best response to the default policy and reference distribution                                             | The value of a pre-flop choice depends on how the player plays later        | Its information key and distribution are stated in part 3; it becomes the start of the after-flop advice           |
 | Bet 2/3 pot, raise 3 times, strength classes at 5 / 15 / 30 / 50%                                                                              | A smaller set of choices keeps the simulation fast                          | Piece B reruns with bets of 1/2 and 1 pot and reports the answers that move                                        |
 | Opponents read every other player as a default player                                                                                          | They do not see anyone's settings                                           | Piece C prints the presented range per seat, action and size                                                       |
@@ -644,7 +645,8 @@ two actions are worth within 0.1 blinds of each other, the detail says the choic
 ## Learning a seat from what it does
 
 The seat walk (piece F of `advisor-and-outs.md`) records every pre-flop action; from piece D on it
-records raise amounts in blinds. The estimates are recomputed from the session's recorded hands
+records raise amounts in blinds. From `after-flop.md` piece A it also records the flop, turn and
+river; the estimates here count pre-flop actions only. The estimates are recomputed from the session's recorded hands
 each time, never incremented, so an undo, a reload or a reset of the hand or the dealer cannot
 count a hand twice or keep an undone action. Only actions a seat took count: a "rest fold" the
 walk fills in for seats not yet entered is a forecast, not an observation. Hands saved before
@@ -804,4 +806,4 @@ it. Its findings, and where this revision answers them:
   across seats ignored position; the big blind's free check counted as a call; contract changes
   were not listed; the seat sheet showed every setting. Each is answered in its section above.
 - Piece F (the river range from the model) is gone: it needs after-flop actions the app does
-  not record. It moves to the after-flop plan.
+  not record. It moves to the after-flop advice plan, which follows `after-flop.md`.

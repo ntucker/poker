@@ -2,16 +2,18 @@
 
 Status: revised 2026-12-16 after an adversarial review (`plans/eng-review-2026-12-16.md` in the
 project files; its finding ids, such as K3, are cited below), and again 2026-12-17 after a second
-review that traced each choice to its source and checked the math by running it.
+review that traced each choice to its source and checked the math by running it. Pieces A to G
+are built; piece H is PR 19. The walk after the flop, which this plan left out, is planned in
+`after-flop.md`.
 
 **Spikes.** Where a piece lists a spike, the builder answers that question first, by trying it,
 and writes the answer and the choice it led to in the PR description. A spike may change a value
 or a UI detail inside its piece; a change to a contract type still needs a `Plan deviations:`
 line.
 
-Sources: `GOALS.md` ("Show only what changes the decision"), and in the project files
-`plans/ux-principle.md` (decisions of 2026-12-16), `plans/player-model.md`,
-`plans/review-2026-12-16.md`, `plans/ux-ideas-2026-12-16.md`. Mockups:
+Sources: `GOALS.md` ("Show only what changes the decision"), `ux-principle.md` (decisions of
+2026-12-16), `player-model.md`, and in the project files `plans/review-2026-12-16.md` and
+`plans/ux-ideas-2026-12-16.md`. Mockups:
 https://claude.ai/artifact/SD9LfNTgFih5Pam21rX4u7 (screens titled "New" and "Chosen").
 
 ## What is being built
@@ -31,11 +33,14 @@ https://claude.ai/artifact/SD9LfNTgFih5Pam21rX4u7 (screens titled "New" and "Cho
 ### Not in this plan
 
 - The defend screen, the bet sizer, practice drills for these features, saved named players,
-  after-hand replay, a single hand-following screen.
-- The seat walk after the flop. The walk and `HandState` are pre-flop only (K4).
+  after-hand replay. A single hand-following screen: `after-flop.md` makes the Table tab follow
+  the hand.
+- The seat walk after the flop. The walk and `HandState` are pre-flop only here (K4); the walk
+  after the flop is `after-flop.md`, which this cut contradicted (`player-model.md` records every
+  stage).
 - Straddles, side pots, short all-ins.
 - The hero acting first after the flop. No piece produces the answers Bet or Check after the
-  flop.
+  flop; nor does `after-flop.md`, which leaves them to advice from the opponent model.
 - A made straight or better on the outs screen: it shows the made hand and no call line. Where
   the line sits for smaller made hands is a spike in piece B.
 - Agreement between the Hands tiers (Play, Mid, Junk) and the table answer. The tiers are shares
@@ -243,7 +248,7 @@ Two owners, as decided in the player-model plan.
   are for strategy only; a size the app tells the player is a `RaiseTo`, never derived from a
   bucket.
 - `hand.ts`, one hand. An ordered list of actions per stage, as `player-model.md` decides; this
-  plan fills only `preflop`:
+  plan fills only `preflop`, and `after-flop.md` fills the rest:
 
   ```ts
   type SeatAction = { seat: number; kind: 'fold' | 'call' | 'raise'; size?: RaiseSize };
@@ -457,7 +462,8 @@ Each point says what merging this plan decides when you leave it as it is.
    player count" (2026-12-09); merging accepts that for outs.
 8. Piece H answers a bet on the river, heads-up only. The mockup it comes from shows a flop
    bet, which needs the cards still to come. Merging keeps the river and leaves the flop for
-   later.
+   later. Since then: `after-flop.md` piece C answers a flop or turn bet when the player has a
+   draw; a made hand facing one waits for advice from the opponent model.
 9. Piece H's range model (value share, bluff pool, weighting) is the planner's way of turning
    "bluffs when betting big" into a number. Merging approves that model; the numbers still wait
    for piece H's PR.
