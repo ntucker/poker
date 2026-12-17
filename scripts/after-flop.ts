@@ -39,7 +39,7 @@ import {
   strengthName,
   strengthOf,
 } from '../src/opponents/math/strength';
-import { ANY_HAND, pairWeight } from '../src/opponents/range';
+import { anyHand, pairWeight } from '../src/opponents/range';
 import {
   checkDownGame,
   gameAt,
@@ -124,7 +124,7 @@ async function main() {
  * of squared standard scores, which is about 169 when they agree.
  */
 function checkDownAgainstWinShare(values: PairValues, g: number) {
-  const shares = valueAgainst(values, g, ANY_HAND);
+  const shares = valueAgainst(values, g, anyHand());
   const published = winShare.hands as Record<string, number[]>;
   let sum = 0;
   HANDS.forEach((hand, mine) => {
@@ -134,7 +134,7 @@ function checkDownAgainstWinShare(values: PairValues, g: number) {
     let weight = 0;
     let variance = 0;
     HANDS.forEach((_, theirs) => {
-      const w = pairWeight(ANY_HAND, mine, theirs);
+      const w = pairWeight(anyHand(), mine, theirs);
       weight += w;
       variance += (w * w * p * (1 - p)) / values.counts[handPair(mine, theirs)]!;
     });

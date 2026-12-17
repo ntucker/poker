@@ -36,7 +36,7 @@ import {
 } from '../src/opponents/math/deals';
 import { BET_SIZES, type BetSizes, type Game } from '../src/opponents/math/game';
 import { policyOf, type Policy } from '../src/opponents/math/policy';
-import { ANY_HAND, handWeights, type HandOrder } from '../src/opponents/range';
+import { anyHand, handWeights, type HandOrder } from '../src/opponents/range';
 import { readDeals } from './after-flop-deals';
 import { runParts } from './parts';
 
@@ -198,7 +198,7 @@ export function orderScores(
     ),
   );
   const values = pairValues(deals, games);
-  const against = games.map((_, g) => valueAgainst(values, g, ANY_HAND));
+  const against = games.map((_, g) => valueAgainst(values, g, anyHand()));
   return Object.fromEntries(
     AFTER_FLOP_LEVELS.map((level, l) => {
       const score = new Float64Array(HANDS.length);

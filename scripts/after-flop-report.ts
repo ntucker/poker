@@ -21,7 +21,7 @@ import {
   POSITIONS,
   REFERENCE_CUTS,
   REFERENCE_PROFILE,
-  valueAt,
+  valueAgainstRange,
   type AfterFlopTable,
   type Line,
   type Position,
@@ -30,14 +30,7 @@ import {
 import { forEachPair, pairValues, valueAgainst, type DealCells } from '../src/opponents/math/deals';
 import { valueTable, type BetSizes } from '../src/opponents/math/game';
 import { STREETS } from '../src/opponents/math/strength';
-import {
-  ANY_HAND,
-  crossing,
-  handWeights,
-  orderBy,
-  pairWeight,
-  type HandOrder,
-} from '../src/opponents/range';
+import { anyHand, crossing, handWeights, orderBy, type HandOrder } from '../src/opponents/range';
 import {
   gameAt,
   loadDeals,
@@ -70,23 +63,14 @@ const table = (head: readonly string[], rows: readonly (readonly (string | numbe
   [row(head), row(head.map(() => '---')), ...rows.map(row)].join('\n');
 
 /** A hand's value per flop pot against a range (a weight per hand), from the shipped tables. */
-function fromTables(mine: number, range: Float64Array, key: TableKey, depth: number): number {
-  let total = 0;
-  let weight = 0;
-  HANDS.forEach((against, theirs) => {
-    const w = pairWeight(range, mine, theirs);
-    if (w === 0) return;
-    total += w * valueAt(tables[mine]!, against, key, depth);
-    weight += w;
-  });
-  return total / weight;
-}
+const fromTables = (mine: number, range: Float64Array, key: TableKey, depth: number) =>
+  valueAgainstRange(tables[mine]!, range, key, depth);
 
 function sampleValues() {
   const head = ['Hand'];
   const spots: [Float64Array, Line, number, Position][] = [];
   for (const [range, line, name] of [
-    [ANY_HAND, 'unraised', 'random hand'],
+    [anyHand(), 'unraised', 'random hand'],
     [raiser, 'calledRaise', 'top-8% raiser'],
   ] as const) {
     for (const depth of [10, 40]) {
@@ -176,7 +160,7 @@ function inPositionDiagnostic() {
       for (const depth of DEPTHS) {
         HANDS.forEach((_, h) => {
           const [ip, oop] = POSITIONS.map((position) =>
-            fromTables(h, ANY_HAND, { line, position, level }, depth),
+            fromTables(h, anyHand(), { line, position, level }, depth),
           ) as [number, number];
           total++;
           if (ip < oop) {
@@ -197,7 +181,7 @@ function pastDeepest(deals: readonly DealCells[], policies: readonly TrainedPoli
   const deepest = DEPTHS.at(-1)!;
   const rows: string[][] = [];
   for (const [line, range, name] of [
-    ['unraised', ANY_HAND, 'random hand'],
+    ['unraised', anyHand(), 'random hand'],
     ['calledRaise', raiser, 'top-8% raiser'],
   ] as const) {
     for (const position of POSITIONS) {

@@ -55,6 +55,10 @@ with `PLAYWRIGHT_CHROMIUM_PATH`.
   to change what it shows; motion is springs, and gestures run on the UI thread.
 - Browser storage is shared with every site on the GitHub Pages origin: name every saved key with
   `storageKey()` from `src/storage/key.ts`, which adds the app's prefix and a PR preview's own.
+- The generated after-flop data (`src/opponents/math/orders.json`, `player-policy.json`,
+  `flop/`) is fingerprinted from its input data, not its code. A change to how
+  `src/opponents/math/` deals, classes, plays or trains must raise `AFTER_FLOP_VERSION` and rerun
+  `scripts/orders.ts` then `scripts/after-flop.ts`, or the staleness test stays green.
 - Tests sit beside the code and import `describe`, `it` and `expect` from `@jest/globals`.
 
 When you work out a non-obvious procedure or trap, write it down briefly in the same task: in

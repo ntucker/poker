@@ -4,7 +4,7 @@ import { handIndex, handOf } from '../../hands/cards';
 import { HOLDINGS } from '../../hands/holdings';
 import { cardOf, evaluate } from '../../hands/math/evaluate';
 import { seededRandom } from '../../hands/math/simulate';
-import { ANY_HAND, pairWeight } from '../range';
+import { anyHand, pairWeight } from '../range';
 import {
   cellOfDeal,
   cellWeights,
@@ -155,12 +155,12 @@ describe('pairValues', () => {
     // Only pairs 0 and 1 (hand 0 against hands 0 and 1) have deals; give every pair a value.
     const every = Array.from({ length: HAND_PAIRS }, (_, p) => (p < 2 ? [5] : [6]));
     const values = pairValues([part(every)], games);
-    const [w0, w1] = [0, 1].map((theirs) => pairWeight(ANY_HAND, 0, theirs));
-    const rest = Array.from({ length: 167 }, (_, i) => pairWeight(ANY_HAND, 0, i + 2)).reduce(
+    const [w0, w1] = [0, 1].map((theirs) => pairWeight(anyHand(), 0, theirs));
+    const rest = Array.from({ length: 167 }, (_, i) => pairWeight(anyHand(), 0, i + 2)).reduce(
       (a, b) => a + b,
     );
     const expected = ((w0! + w1!) * tables[0]![5]! + rest * tables[0]![6]!) / (w0! + w1! + rest);
-    expect(valueAgainst(values, 0, ANY_HAND)[0]).toBeCloseTo(expected, 6);
+    expect(valueAgainst(values, 0, anyHand())[0]).toBeCloseTo(expected, 6);
     expect(handPair(1, 2)).toBe(171);
   });
 });

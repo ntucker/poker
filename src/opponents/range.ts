@@ -79,8 +79,12 @@ export function handWeights(order: HandOrder, { from, to }: Band): Float64Array 
   return Float64Array.from(HANDS, (hand, h) => included[HOLDINGS_OF_HAND[h]![0]!]! * dealsOf(hand));
 }
 
+let anyHandWeights: Float64Array | undefined;
 /** Every hand in full, as `handWeights` gives: a random hand, whatever the order. */
-export const ANY_HAND = handWeights(HANDS, { from: 0, to: 1 });
+export function anyHand(): Float64Array {
+  anyHandWeights ??= handWeights(HANDS, { from: 0, to: 1 });
+  return anyHandWeights;
+}
 
 /**
  * How much hand `theirs` weighs against hand `mine` in `range` (a weight per hand, as

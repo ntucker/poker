@@ -4,8 +4,8 @@
  * `scripts/orders.ts` play the game (`game.ts`) with them; every number below is an input of the
  * tables, so each one is part of their fingerprint.
  */
-import { handKey, handOfKey, type Hand } from '../../hands/cards';
-import type { Band } from '../range';
+import { handIndex, handKey, handOfKey, HANDS, type Hand } from '../../hands/cards';
+import { pairWeight, type Band } from '../range';
 import { headsUpShare } from '../../hands/math/headsUp';
 import { BET_SIZES } from './game';
 import { policyOf, type Habits, type Policy } from './policy';
@@ -277,6 +277,28 @@ export function valueAt(
   const { lower, upper, share } = depthBracket(depth, [0, ...DEPTHS]);
   const low = valueAtDepth(lower);
   return low + share * (valueAtDepth(upper) - low);
+}
+
+/**
+ * The value per flop pot of `table`'s hand against `range` (a weight per hand, as `handWeights`
+ * gives), with `depth` flop pots behind: `valueAt` against each hand, weighted by `pairWeight`.
+ */
+export function valueAgainstRange(
+  table: AfterFlopTable,
+  range: Float64Array,
+  key: TableKey,
+  depth: number,
+): number {
+  const mine = handIndex(handOfKey(table.hand));
+  let total = 0;
+  let weight = 0;
+  HANDS.forEach((against, theirs) => {
+    const w = pairWeight(range, mine, theirs);
+    if (w === 0) return;
+    total += w * valueAt(table, against, key, depth);
+    weight += w;
+  });
+  return total / weight;
 }
 
 /**

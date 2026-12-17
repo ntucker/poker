@@ -4,7 +4,6 @@ import { join } from 'node:path';
 
 import { handKey, HANDS } from '../../hands/cards';
 import { headsUpShare } from '../../hands/math/headsUp';
-import { meetings } from '../../hands/holdings';
 import {
   AFTER_FLOP_LEVELS,
   depthBracket,
@@ -15,10 +14,12 @@ import {
   ORDERS_INPUTS,
   POSITIONS,
   REFERENCE_PROFILE,
+  valueAgainstRange,
   valueAt,
   type AfterFlopTable,
   type TableKey,
 } from './afterFlop';
+import { anyHand } from '../range';
 
 const read = <T>(file: string) => JSON.parse(readFileSync(join(__dirname, file), 'utf8')) as T;
 const orders = read<{ fingerprint: string; orders: Record<string, { order: string[] }> }>(
@@ -34,17 +35,9 @@ const KEYS: TableKey[] = LINES.flatMap((line) =>
   POSITIONS.flatMap((position) => AFTER_FLOP_LEVELS.map((level) => ({ line, position, level }))),
 );
 
-/** A hand's value per flop pot against a random hand: each hand weighted by how often they meet. */
-function againstAnyHand(mine: number, key: TableKey, depth: number): number {
-  let total = 0;
-  let weight = 0;
-  HANDS.forEach((against, theirs) => {
-    const w = meetings(mine, theirs);
-    total += w * valueAt(tables[mine]!, against, key, depth);
-    weight += w;
-  });
-  return total / weight;
-}
+/** A hand's value per flop pot against a random hand. */
+const againstAnyHand = (mine: number, key: TableKey, depth: number) =>
+  valueAgainstRange(tables[mine]!, anyHand(), key, depth);
 
 describe('generated after-flop data', () => {
   it('was made from the inputs in the code', () => {
