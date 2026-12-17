@@ -5,7 +5,7 @@ import { PLAYER_COUNTS } from '../players/players';
 import { act, NEW_HAND, nextToAct, type HandState, type Move } from '../table/hand';
 import { RAISE_SIZES } from '../table/size';
 import type { Table } from '../table/table';
-import { decidePreflop } from './decide';
+import { canSetInWalk, decidePreflop } from './decide';
 import { walkInput } from './input';
 import { handFromCode } from './rules';
 import { tapInput } from './tap';
@@ -51,6 +51,16 @@ describe('the answer from the seat walk', () => {
       callers: 1,
       raiser: 3,
     });
+  });
+
+  it('lets a tap set only what the walk doesn’t say', () => {
+    const button: Table = { players: 9, dealer: 0 };
+    const raised = play(button, { kind: 'raise', size: 'small' }, { kind: 'call' });
+    const factors = decidePreflop(walkInput(handFromCode('55'), button, raised, {})!).factors;
+    const settable = factors.filter(canSetInWalk).map((result) => result.factor.id);
+    const fixed = factors.filter((result) => !canSetInWalk(result)).map((r) => r.factor.id);
+    expect(settable).toEqual(expect.arrayContaining(['stack']));
+    expect(fixed).toEqual(expect.arrayContaining(['size', 'callers']));
   });
 
   it('has none once the player has no choice left', () => {

@@ -8,11 +8,10 @@ import { HERO, type Table } from '../../table/table';
 import { seatName } from '../../table/ui/seatName';
 import { useBrand } from '../../theme/useBrand';
 import { UndoIcon } from '../../ui/icons';
-import { SMALL_RAISE_MAX_BLINDS, SMALL_RERAISE_MAX_TIMES } from '../policy';
+import { smallRaiseLine } from './wording';
 
 export interface SeatWalkProps {
-  readonly table: Table;
-  readonly hand: HandState;
+  readonly table: Table & { readonly hand: HandState };
   /** Nothing can be entered yet: the saved table hasn't been read. */
   readonly disabled: boolean;
   readonly onMove: (move: Move) => void;
@@ -24,16 +23,19 @@ export interface SeatWalkProps {
  * The hand entered seat by seat, in betting order: what the seat to act did, a raise's size in
  * the buckets the rules compare, every seat before the player folding at once, and undo.
  */
-export function SeatWalk({ table, hand, disabled, onMove, onRestFold, onUndo }: SeatWalkProps) {
+export function SeatWalk({ table, disabled, onMove, onRestFold, onUndo }: SeatWalkProps) {
   const brand = useBrand();
-  // Asking a raise's size belongs to the turn it was asked on: any change to the hand (a seat
-  // entered, undo, a new hand) ends it.
-  const [sizingFor, setSizingFor] = useState<HandState>();
-  const sizing = sizingFor === hand;
+  const { hand } = table;
+  const actions = hand.stages.preflop;
+  // Asking a raise's size belongs to the turn it was asked on: a seat entered, undo, a new hand
+  // or a new table each make another turn, which ends it.
+  const turn = `${table.players}/${table.dealer}/${actions.length}`;
+  const [sizingTurn, setSizingTurn] = useState<string>();
+  const sizing = sizingTurn === turn;
   const next = disabled ? undefined : nextToAct(hand, table);
   const over = !disabled && next === undefined;
-  const nothingToUndo = disabled || hand.stages.preflop.length === 0;
-  const reraise = hand.stages.preflop.some((action) => action.kind === 'raise');
+  const reraise = actions.some((action) => action.kind === 'raise');
+  const nothingToUndo = disabled || actions.length === 0;
   return (
     <View style={styles.walk}>
       <Text role="body" style={[styles.prompt, { color: brand('text') }]} aria-live="polite">
@@ -44,8 +46,7 @@ export function SeatWalk({ table, hand, disabled, onMove, onRestFold, onUndo }: 
           ? RAISE_SIZES.map((size) => (
               <WalkButton
                 key={size}
-                label={SIZE_LABEL[size]}
-                note={sizeNote(size, reraise)}
+                label={sizeLabel(size, reraise)}
                 onPress={() => onMove({ kind: 'raise', size })}
               />
             ))
@@ -58,7 +59,7 @@ export function SeatWalk({ table, hand, disabled, onMove, onRestFold, onUndo }: 
               />,
               <WalkButton
                 key="call"
-                label={next !== undefined && canCheck(hand, table) ? 'Check' : 'Call'}
+                label={canCheck(hand, table) ? 'Check' : 'Call'}
                 disabled={next === undefined}
                 onPress={() => onMove({ kind: 'call' })}
               />,
@@ -66,13 +67,13 @@ export function SeatWalk({ table, hand, disabled, onMove, onRestFold, onUndo }: 
                 key="raise"
                 label="Raise"
                 disabled={next === undefined}
-                onPress={() => setSizingFor(hand)}
+                onPress={() => setSizingTurn(turn)}
               />,
             ]}
       </View>
       <View style={styles.row}>
         {sizing ? (
-          <Button variant="ghost" onPress={() => setSizingFor(undefined)}>
+          <Button variant="ghost" onPress={() => setSizingTurn(undefined)}>
             Back
           </Button>
         ) : (
@@ -107,39 +108,24 @@ function promptFor(next: number | undefined, over: boolean, sizing: boolean): st
   return next === HERO ? 'Your turn: what did you do?' : `${who}: what did they do?`;
 }
 
-const SIZE_LABEL: Record<RaiseSize, string> = { small: 'Small', big: 'Big', allIn: 'All in' };
-
-/** Where small ends, in the unit the rules draw it: blinds for a first raise, times theirs after. */
-function sizeNote(size: RaiseSize, reraise: boolean): string | undefined {
-  const line = reraise ? `${SMALL_RERAISE_MAX_TIMES}× theirs` : `${SMALL_RAISE_MAX_BLINDS} blinds`;
-  if (size === 'small') return `up to ${line}`;
-  if (size === 'big') return `over ${line}`;
-  return undefined;
+/** A size bucket named by where it ends, the line the rules draw: "≤ 5 blinds", "> 3× theirs". */
+function sizeLabel(size: RaiseSize, reraise: boolean): string {
+  if (size === 'allIn') return 'All in';
+  return `${size === 'small' ? '≤' : '>'} ${smallRaiseLine(reraise, 'theirs')}`;
 }
 
 interface WalkButtonProps {
   readonly label: string;
-  readonly note?: string;
   readonly disabled?: boolean;
   readonly onPress: () => void;
 }
 
-function WalkButton({ label, note, disabled = false, onPress }: WalkButtonProps) {
-  const brand = useBrand();
+/** One answer to "what did they do?". */
+function WalkButton({ label, disabled = false, onPress }: WalkButtonProps) {
   return (
-    <Pressable
-      role="button"
-      disabled={disabled}
-      onPress={onPress}
-      style={[styles.button, { borderColor: brand('line') }, disabled && styles.off]}
-    >
-      <Text style={[styles.label, { color: brand('text') }]}>{label}</Text>
-      {note ? (
-        <Text role="caption" style={{ color: brand('muted') }}>
-          {note}
-        </Text>
-      ) : null}
-    </Pressable>
+    <Button variant="outline" size="lg" disabled={disabled} onPress={onPress} style={styles.button}>
+      {label}
+    </Button>
   );
 }
 
@@ -150,14 +136,10 @@ const styles = StyleSheet.create({
   button: {
     flex: 1,
     minHeight: 56,
-    paddingVertical: 6,
     paddingHorizontal: 4,
-    borderRadius: 14,
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  label: { fontSize: 15, fontWeight: '700' },
   undo: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   off: { opacity: 0.4 },
 });

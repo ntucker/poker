@@ -1,10 +1,9 @@
-import type { FactorResult } from '../decision/decision';
 import type { Hand } from '../hands/cards';
 import type { HandState } from '../table/hand';
 import { seatsBehind } from '../table/position';
 import { situationOf, type Situation } from '../table/situation';
 import type { Table } from '../table/table';
-import { hasDecision, type PreflopFactorId, type PreflopInput } from './decide';
+import { hasDecision, type PreflopInput } from './decide';
 import { isRaisesLevel, isStackDepth } from './policy';
 
 /**
@@ -50,14 +49,4 @@ export function walkInput(
 ): PreflopInput | undefined {
   const situation = situationOf(actions, table);
   return hand && situation && preflopInput(hand, table, situation, reads);
-}
-
-/**
- * Whether a tap on a line of a walked answer can set its factor: only what the walk doesn't
- * say, the stacks and the raiser's habit. The callers, the raise size and the players behind
- * come from the seats entered.
- */
-export function canSetInWalk(result: FactorResult<PreflopInput, unknown>): boolean {
-  const id = result.factor.id as PreflopFactorId;
-  return id === 'stack' || id === 'raises';
 }

@@ -12,12 +12,12 @@ export interface SeatedTableProps extends TableState {
 }
 
 /** The table, where a tap on a seat opens what can be set on it; seats wait for the saved table. */
-export function SeatedTable({ table, hand, ready, children }: SeatedTableProps) {
+export function SeatedTable({ table, ready, children }: SeatedTableProps) {
   const ctrl = useController();
   const [tapped, setTapped] = useState<number>();
   return (
     <>
-      <PokerTable table={table} hand={hand} onSeat={ready ? setTapped : undefined}>
+      <PokerTable table={table} onSeat={ready ? setTapped : undefined}>
         {children}
       </PokerTable>
       <SeatSheet

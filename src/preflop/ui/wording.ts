@@ -49,12 +49,17 @@ function valueWords(factor: string, value: unknown, input: PreflopInput): string
   }
 }
 
+/**
+ * Where a small raise ends, in the unit the rules draw it: blinds for a first raise, times the
+ * raise before for a re-raise, named `before` ("the raise before", "theirs").
+ */
+export function smallRaiseLine(reraise: boolean, before = 'the raise before'): string {
+  return reraise ? `${SMALL_RERAISE_MAX_TIMES}× ${before}` : `${SMALL_RAISE_MAX_BLINDS} blinds`;
+}
+
 function sizeWords(size: RaiseSize, input: PreflopInput): string {
   if (size === 'allIn') return 'it is an all-in';
-  const small =
-    input.situation.kind === 'reraise'
-      ? `${SMALL_RERAISE_MAX_TIMES}× the raise before`
-      : `${SMALL_RAISE_MAX_BLINDS} blinds`;
+  const small = smallRaiseLine(input.situation.kind === 'reraise');
   return size === 'small' ? `the raise is ${small} or less` : `the raise is over ${small}`;
 }
 

@@ -3,14 +3,14 @@ import { Button } from '@reactive/silk-native';
 import { useRouter } from 'expo-router';
 import { StyleSheet } from 'react-native';
 
-import { AnswerPanel } from '../../decision/ui/AnswerPanel';
+import { AnswerPanel, type AnswerPanelProps } from '../../decision/ui/AnswerPanel';
 import { EMPTY_PICK, pickCards, pickedHand, withoutCard } from '../../hands/pick';
 import { HandCards } from '../../hands/ui/HandCards';
 import { HandPicker } from '../../hands/ui/HandPicker';
 import { usePickParam } from '../../hands/ui/usePickParam';
 import { useSearchParam } from '../../navigation/useSearchParam';
-import { canSetFactor, decidePreflop, type PreflopInput } from '../../preflop/decide';
-import { canSetInWalk, walkInput } from '../../preflop/input';
+import { canSetFactor, canSetInWalk, decidePreflop, type PreflopInput } from '../../preflop/decide';
+import { walkInput } from '../../preflop/input';
 import {
   canTap,
   chosenTap,
@@ -37,28 +37,31 @@ export default function TableScreen() {
   const ctrl = useController();
   const router = useRouter();
   const tableState = useTable();
-  const { table, hand, ready } = tableState;
+  const { table, ready } = tableState;
+  const { hand } = table;
   const [pick, setPick] = usePickParam();
   const params = useTapParams();
   const cards = pickedHand(pick);
   // The one tap is the shortcut before any seat is entered; once the walk starts, it answers.
   const walking = hand.stages.preflop.length > 0;
   const tapped = ready && !walking ? tapInput(params, cards, table) : undefined;
-  const input = tapped ?? (ready ? walkInput(cards, table, hand, params) : undefined);
+  const walked = ready && !tapped ? walkInput(cards, table, hand, params) : undefined;
   const can = (tap: OneTap) => ready && canTap(tap, table);
   // A new tap or a new hand starts over: the counts, the size and the raiser's habit belong to
   // the last one. The stacks carry over.
   const restartTap = (before?: OneTap) =>
     router.setParams({ ...clearedTap(), before, stack: params.stack });
-  // A seat entered replaces the tap. The raiser's habit stays until the raiser changes.
-  const walk = async (change: Promise<unknown>, raiserChanges: boolean) => {
+  // A seat entered replaces the tap. The raiser's habit stays until a raise is entered or
+  // taken back, since then it was about another raiser.
+  const enterSeats = async (change: Promise<unknown>, raises: 'sameRaiser' | 'raiserChanges') => {
     router.setParams({
       ...clearedTap(),
       stack: params.stack,
-      raises: raiserChanges ? undefined : params.raises,
+      raises: raises === 'sameRaiser' ? params.raises : undefined,
     });
     await change;
   };
+  const raiserIf = (raise: boolean) => (raise ? 'raiserChanges' : 'sameRaiser');
   const lastWasRaise = hand.stages.preflop.at(-1)?.kind === 'raise';
   // The one place the cards are cleared, once the button has moved on. Moving the button by
   // hand clears only the actions, since the cards were dealt all the same.
@@ -89,30 +92,45 @@ export default function TableScreen() {
       )}
       <SeatWalk
         table={table}
-        hand={hand}
         disabled={!ready}
-        onMove={(move: Move) => walk(ctrl.fetch(recordAction, move), move.kind === 'raise')}
-        onRestFold={() => walk(ctrl.fetch(foldRest), false)}
-        onUndo={() => walk(ctrl.fetch(undoAction), lastWasRaise)}
+        onMove={(move: Move) =>
+          enterSeats(ctrl.fetch(recordAction, move), raiserIf(move.kind === 'raise'))
+        }
+        onRestFold={() => enterSeats(ctrl.fetch(foldRest), 'sameRaiser')}
+        onUndo={() => enterSeats(ctrl.fetch(undoAction), raiserIf(lastWasRaise))}
       />
-      {input && <Answer input={input} walked={!tapped} />}
+      {tapped && (
+        <Answer
+          input={tapped}
+          onFlip={(next) => router.setParams(tapParams(next))}
+          canFlip={canSetFactor}
+        />
+      )}
+      {walked && (
+        <Answer
+          input={walked}
+          onFlip={(next) => router.setParams({ stack: next.stack, raises: next.raises })}
+          canFlip={canSetInWalk}
+        />
+      )}
       <SectionLabel>Your cards</SectionLabel>
       <HandPicker pick={pick} onChange={setPick} />
     </>
   );
 }
 
-/** The answer; a tap on a line sets what the one tap or the walk left open. */
-function Answer({ input, walked }: { input: PreflopInput; walked: boolean }) {
-  const router = useRouter();
+type AnswerProps = Pick<AnswerPanelProps<PreflopInput>, 'onFlip' | 'canFlip'> & {
+  readonly input: PreflopInput;
+};
+
+/** The pre-flop answer; a tap on a line sets the input that `canFlip` allows. */
+function Answer({ input, onFlip, canFlip }: AnswerProps) {
   return (
     <AnswerPanel
       decision={decidePreflop(input)}
       wording={preflopWording(input)}
-      onFlip={(next) =>
-        router.setParams(walked ? { stack: next.stack, raises: next.raises } : tapParams(next))
-      }
-      canFlip={walked ? canSetInWalk : canSetFactor}
+      onFlip={onFlip}
+      canFlip={canFlip}
     />
   );
 }

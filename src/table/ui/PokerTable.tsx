@@ -4,15 +4,15 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Ellipse } from 'react-native-svg';
 
 import { useBrand } from '../../theme/useBrand';
+import { CHIP_COLORS } from '../../ui/Chip';
 import { latestActions, nextToAct, type HandState, type SeatAction } from '../hand';
 import { HERO, type Table } from '../table';
 import { seatName } from './seatName';
 import { OVAL, placed, rimEllipse, seatPoint, type RimPoint } from './oval';
 
 export interface PokerTableProps {
-  readonly table: Table;
-  /** What each seat has done this hand: folded seats fade, and the seat to act is ringed. */
-  readonly hand: HandState;
+  /** The table and its hand: folded seats fade, and the seat to act is ringed. */
+  readonly table: Table & { readonly hand: HandState };
   /** Called with the seat tapped; the seats are disabled while there is none. */
   readonly onSeat: ((seat: number) => void) | undefined;
   /** Laid in the middle of the felt: the player's cards. */
@@ -20,10 +20,10 @@ export interface PokerTableProps {
 }
 
 /** The table seen from above: the player at the bottom, each seat a button, and the dealer button. */
-export function PokerTable({ table, hand, onSeat, children }: PokerTableProps) {
+export function PokerTable({ table, onSeat, children }: PokerTableProps) {
   const seats = Array.from({ length: table.players }, (_, seat) => seat);
-  const acted = latestActions(hand);
-  const next = nextToAct(hand, table);
+  const acted = latestActions(table.hand);
+  const next = nextToAct(table.hand, table);
   return (
     <View style={styles.area}>
       <Rim />
@@ -78,6 +78,7 @@ function Seat({ seat, dealer, acted, next, at, onPress }: SeatProps) {
   const hero = seat === HERO;
   const raised = acted?.kind === 'raise';
   const folded = acted?.kind === 'fold';
+  const [raiseFace, raiseInk] = CHIP_COLORS.raise;
   return (
     <Pressable
       role="button"
@@ -94,20 +95,21 @@ function Seat({ seat, dealer, acted, next, at, onPress }: SeatProps) {
           hero
             ? { backgroundColor: brand('accent') }
             : { backgroundColor: brand('felt'), borderColor: brand('line'), borderWidth: 1.5 },
-          raised && { backgroundColor: brand('chipRaise'), borderColor: brand('chipRaise') },
-          acted?.kind === 'call' && { borderColor: brand('chipPlay'), borderWidth: 2.5 },
+          raised && { backgroundColor: brand(raiseFace), borderColor: brand(raiseFace) },
+          acted?.kind === 'call' && { borderColor: brand(CHIP_COLORS.play[0]), borderWidth: 2.5 },
           folded && styles.folded,
+          // The ring is in the text colour, so it stands apart from a raiser's chip colour.
           next && {
-            borderColor: brand('chipRaise'),
+            borderColor: brand('text'),
             borderWidth: 3,
-            boxShadow: `0 0 0 4px ${brand('chipRaise', 0.3)}`,
+            boxShadow: `0 0 0 4px ${brand('text', 0.3)}`,
           },
         ]}
       >
         <Text
           style={[
             styles.seatText,
-            { color: brand(raised ? 'inkOnRaise' : hero ? 'onAccent' : 'muted') },
+            { color: brand(raised ? raiseInk : hero ? 'onAccent' : 'muted') },
           ]}
         >
           {hero ? 'You' : seat + 1}

@@ -39,6 +39,13 @@ describe('table session', () => {
     expect(loadSaved('table')).toEqual(folded);
   });
 
+  it('ignores a move once the round is over', async () => {
+    await getTableSession({ players: 2 });
+    await recordAction({ kind: 'call' });
+    const over = await recordAction({ kind: 'call' });
+    expect(await recordAction({ kind: 'fold' })).toEqual(over);
+  });
+
   it('clears the actions when the dealer button moves', async () => {
     await getTableSession({ players: 3 });
     await recordAction({ kind: 'call' });
