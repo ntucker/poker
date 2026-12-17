@@ -48,7 +48,8 @@ describe('table session', () => {
   });
 
   it('refuses a dealer seat the table does not have', async () => {
-    const before = await getTableSession({ players: 3 });
+    await getTableSession({ players: 3 });
+    const before = await recordAction({ kind: 'call' });
     await expect(moveDealer({ seat: 3 })).rejects.toThrow(RangeError);
     expect(loadSaved('table')).toEqual(before);
   });

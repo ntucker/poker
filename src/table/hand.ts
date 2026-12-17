@@ -11,8 +11,9 @@ export interface SeatAction {
 
 /**
  * A turn as entered; the seat is always the one whose turn it is. Only a raise
- * has a size, and an all-in is entered as a raise. A call with a seat's last
- * chips can't be entered, so that seat is asked again after a later raise.
+ * has a size, and an all-in is entered as a raise. Short all-ins (a call with a
+ * seat's last chips) are not modeled yet: such a seat gets a turn again after a
+ * later raise.
  */
 export type Move =
   { readonly kind: 'fold' | 'call' } | { readonly kind: 'raise'; readonly size?: RaiseSize };
