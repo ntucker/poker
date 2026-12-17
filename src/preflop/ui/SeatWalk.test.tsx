@@ -8,17 +8,6 @@ import { act as enter, NEW_HAND, undo, type Move, type PlayedTable } from '../..
 import { nextHand } from '../../table/table';
 import { SeatWalk } from './SeatWalk';
 
-// Silk's index loads Reanimated, which has no native module under Jest; plain views stand in.
-jest.mock('@reactive/silk-native', () => {
-  const { Pressable, Text } = jest.requireActual<typeof import('react-native')>('react-native');
-  const Button = ({ children, ...rest }: { children?: React.ReactNode }) => (
-    <Pressable {...rest}>
-      <Text>{children}</Text>
-    </Pressable>
-  );
-  return { Button, Pressable, Text };
-});
-
 const FOLD: Move = { kind: 'fold' };
 
 /** The walk over a table whose changes make a new table, as the saved session does. */

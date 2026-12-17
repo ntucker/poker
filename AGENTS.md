@@ -56,9 +56,6 @@ with `PLAYWRIGHT_CHROMIUM_PATH`.
 - Browser storage is shared with every site on the GitHub Pages origin: name every saved key with
   `storageKey()` from `src/storage/key.ts`, which adds the app's prefix and a PR preview's own.
 - Tests sit beside the code and import `describe`, `it` and `expect` from `@jest/globals`.
-  A component test that renders Silk mocks `@reactive/silk-native` with plain views (as
-  `src/preflop/ui/SeatWalk.test.tsx` does): Silk's index loads Reanimated, which has no native
-  module under Jest. Testing Library is v14, so `render` and `fireEvent` are awaited.
 
 When you work out a non-obvious procedure or trap, write it down briefly in the same task: in
 this file, or where its topic lives with a link from here.
