@@ -14,6 +14,11 @@ Also read: `GOALS.md` ("Show only what changes the decision"), `advisor-and-outs
 shape in `src/decision/`, the traits of piece G, the river range of piece H), and in the project
 files `plans/player-model.md` (profiles, current read, per-action trust).
 
+Research behind the choices, kept as its own report: `docs/research/poker-skill.md` (evidence
+cards with original sources and ratings, for example that skill outweighs luck only after about
+1,500 hands, and that the evidence on physical tells is weak, which is why the model reads only
+actions).
+
 ## What changes for the player
 
 Two examples first.
