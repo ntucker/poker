@@ -143,10 +143,12 @@ export function decisionOf<Input>(
 - There is no separate "condition" field. A condition the screen does not ask about is a factor
   at its fallback plus its flip. On quick pick (piece A) the pot multiple is that factor: its
   values run from 1 to 30 in steps of 0.1, the fallback is 30, the verdict there is `call`, and
-  the flip is the largest value that folds. The decision compares the price with the exact
-  threshold (`multipleNeeded`), so 4.2 folds a flush and 4.3 calls (exact 4.22); the line reads
-  "call when the pot is about 4 times your call". Tests pin prices on both sides of each
-  fractional threshold. Where the screen has the price (pieces B and H) the pot multiple is a
+  the flip is the largest value that folds. Quick pick has no street, and the exact threshold
+  moves with it (a flush needs 4.22 with 47 unseen cards, 4.11 with 46), so it uses the larger,
+  flop value, which is safe on either street: 4.2 folds a flush and 4.3 calls. The line reads
+  "call when the pot is about 4 times your call", and `detail` gives both exact values. On
+  `/outs/hand` the board length gives the street and the exact threshold for it. Tests pin
+  prices on both sides of each fractional threshold. Where the screen has the price (pieces B and H) the pot multiple is a
   set value, not a fallback, so the verdict is definite and a trait can flip it.
 - Wording lives only in the feature, in its `Wording`, which it passes to the panel.
 - `AnswerPanel` (`src/decision/ui/`) draws a `Decision`: the action chip with the size, one line
