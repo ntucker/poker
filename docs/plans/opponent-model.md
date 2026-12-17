@@ -87,18 +87,18 @@ than AKo (12).
 
 A profile is a few settings. These replace the words "raises AA, folds 72o":
 
-| Setting      | Meaning                                                                              | Default | Levels           |
-| ------------ | ------------------------------------------------------------------------------------ | ------- | ---------------- |
-| `plays`      | Share of hands put in voluntarily when nobody raised before them                     | 37%     | 25 / 37 / 60%    |
-| `raises`     | Share of hands raised when nobody raised before them, with 8 players behind          | 6%      | 3 / 6 / 12%      |
-| `positional` | How much `raises` grows with fewer players behind; 0 = not at all                    | 0       | 0 / 0.5 / 1      |
-| `opensTo`    | Their usual raise, in blinds                                                         | 5       | 3 / 5 / 8        |
-| `reraises`   | Share of the hands that continue facing a raise that re-raise (to 3 times the raise) | 4%      | 2 / 4 / 12%      |
-| `tricky`     | Share of raises made with hands from outside the raising range                       | 5%      | 0 / 5 / 20%      |
-| `gives`      | Blinds they will lose on average and still call a raise (part 2)                     | 1 blind | 0 / 1 / 3 blinds |
-| `sticky`     | Share of the hands they hold that call any size                                      | 10%     | 0 / 10 / 30%     |
-| `afterFlop`  | How they play after the flop: folds a lot, default, pays off a lot (part 3)          | default | three policies   |
-| `likesDraws` | Which hand order they use (part 1)                                                   | default | three orders     |
+| Setting      | Meaning                                                                              | Default       | Levels           |
+| ------------ | ------------------------------------------------------------------------------------ | ------------- | ---------------- |
+| `plays`      | Share of hands put in voluntarily when nobody raised before them                     | from 37% VPIP | 25 / 37 / 60%    |
+| `raises`     | Share of hands raised when nobody raised before them, with 8 players behind          | from 6% PFR   | 3 / 6 / 12%      |
+| `positional` | How much `raises` grows with fewer players behind; 0 = not at all                    | 0             | 0 / 0.5 / 1      |
+| `opensTo`    | Their usual raise, in blinds                                                         | 5             | 3 / 5 / 8        |
+| `reraises`   | Share of the hands that continue facing a raise that re-raise (to 3 times the raise) | 4%            | 2 / 4 / 12%      |
+| `tricky`     | Share of raises made with hands from outside the raising range                       | 5%            | 0 / 5 / 20%      |
+| `gives`      | Blinds they will lose on average and still call a raise (part 2)                     | 1 blind       | 0 / 1 / 3 blinds |
+| `sticky`     | Share of the hands they hold that call any size                                      | 10%           | 0 / 10 / 30%     |
+| `afterFlop`  | How they play after the flop: folds a lot, default, pays off a lot (part 3)          | default       | three policies   |
+| `likesDraws` | Which hand order they use (part 1)                                                   | default       | three orders     |
 
 **Where the defaults come from.** The only published numbers for live low-stakes play found are
 PokerNews's comparison of Las Vegas $1/$2 games with online games, from tracking software
