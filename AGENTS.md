@@ -45,7 +45,7 @@ with `PLAYWRIGHT_CHROMIUM_PATH`.
 - Colors: written in OKLCH, only in `src/brand/palette.ts`; everything else names a brand color
   or a Silk token. `brandColor()` turns one into the sRGB string React Native draws.
 - The logo and icons are drawn from `src/brand/mark.ts`. Change the mark or palette, then run
-  `yarn icons`; never edit the PNGs in `assets/` by hand.
+  `yarn icons`; never edit the PNGs in `assets/` or `docs/brand/` by hand.
 - When a task adds to or changes a screen, check everything on that screen about a hand or the
   table, existing parts included: name the choice each one changes (`GOALS.md`, "Show only what
   changes the decision"). A number or label that changes none goes behind a tap or out. An input
