@@ -186,7 +186,8 @@ player adds:
   effective stack. Its size is 3 times the largest raise so far: the player's raise when the
   player raised, or the raise the player called when the player called (a squeeze). When nobody
   had raised yet (the player limped or completed the small blind), the raise is an open: its
-  size is the raiser's `opensTo` and it is read with the open's presented range. Seat i is that
+  size is the raiser's `opensTo` and the player's call or fold is priced against the raiser's
+  real open range from its settings, as for any raiser the player faces. Seat i is that
   first re-raiser with chance r_i × the product of (1 − r_j) over the seats j before it, so each
   seat is its own term.
 - The pot in a re-raise term keeps the chips of everyone who put money in before the re-raise
