@@ -7,9 +7,10 @@
  * play alike, so one flop stands for each such family, weighted by its size.
  */
 import { HANDS } from '../../hands/cards';
+import { pairWeight } from '../range';
 import { HOLDINGS, HOLDINGS_OF_HAND } from '../../hands/holdings';
 import { cardOf } from '../../hands/math/evaluate';
-import { CELLS, cellOf } from './game';
+import { CELLS, cellOf, valueTable, type Game } from './game';
 import { BLOCKED, FlopStrengths } from './strength';
 
 /** The cards of one deal besides its flop: two holdings (indices in `HOLDINGS`), turn and river. */
@@ -149,16 +150,82 @@ export interface DealCells {
   readonly capacity: number;
 }
 
+/** Calls `each` with every hand pair's cells, part by part. */
+export function forEachPair(
+  deals: readonly DealCells[],
+  each: (pair: number, cells: Uint32Array) => void,
+): void {
+  for (const { cells, count, capacity } of deals) {
+    for (let pair = 0; pair < HAND_PAIRS; pair++) {
+      const start = pair * capacity;
+      each(pair, cells.subarray(start, start + count[pair]!));
+    }
+  }
+}
+
 /** Adds up `weightOf(pair)` for each deal's cell: one weight per cell. */
 export function cellWeights(deals: readonly DealCells[], weightOf: (pair: number) => number) {
   const weights = new Float64Array(CELLS);
-  for (const { cells, count, capacity } of deals) {
-    for (let pair = 0; pair < HAND_PAIRS; pair++) {
-      const weight = weightOf(pair);
-      if (weight === 0) continue;
-      const start = pair * capacity;
-      for (let i = start; i < start + count[pair]!; i++) weights[cells[i]!]! += weight;
-    }
-  }
+  forEachPair(deals, (pair, cells) => {
+    const weight = weightOf(pair);
+    if (weight === 0) return;
+    for (let i = 0; i < cells.length; i++) weights[cells[i]!]! += weight;
+  });
   return weights;
+}
+
+/** Each hand pair's average value per flop pot in each of `width` games, and its deal counts. */
+export interface PairValues {
+  /** How many deals each pair's averages are over. */
+  readonly counts: Float64Array;
+  /** Pair `pair`'s average in game `g`. */
+  value(pair: number, g: number): number;
+  /** Pair `pair`'s averages, one per game. */
+  row(pair: number): Float64Array;
+}
+
+/**
+ * Each hand pair's average value in each of `games`. Every game reads the same deals, so
+ * differences between games carry no dealing noise.
+ */
+export function pairValues(deals: readonly DealCells[], games: readonly Game[]): PairValues {
+  const width = games.length;
+  const table = new Float32Array(CELLS * width);
+  games.forEach((game, g) => {
+    const values = valueTable(game);
+    for (let cell = 0; cell < CELLS; cell++) table[cell * width + g] = values[cell]!;
+  });
+  const sums = new Float64Array(HAND_PAIRS * width);
+  const counts = new Float64Array(HAND_PAIRS);
+  forEachPair(deals, (pair, cells) => {
+    const out = pair * width;
+    for (let i = 0; i < cells.length; i++) {
+      const at = cells[i]! * width;
+      for (let g = 0; g < width; g++) sums[out + g]! += table[at + g]!;
+    }
+    counts[pair]! += cells.length;
+  });
+  const values = sums.map((sum, i) => sum / counts[Math.floor(i / width)]!);
+  return {
+    counts,
+    value: (pair, g) => values[pair * width + g]!,
+    row: (pair) => values.subarray(pair * width, (pair + 1) * width),
+  };
+}
+
+/**
+ * Each hand's value in game `g` against `range` (a weight per hand, as `handWeights` gives):
+ * its pairs' averages, weighted by `pairWeight`.
+ */
+export function valueAgainst(values: PairValues, g: number, range: Float64Array): Float64Array {
+  return Float64Array.from(HANDS, (_, mine) => {
+    let total = 0;
+    let weight = 0;
+    HANDS.forEach((_, theirs) => {
+      const w = pairWeight(range, mine, theirs);
+      total += w * values.value(mine * HANDS.length + theirs, g);
+      weight += w;
+    });
+    return total / weight;
+  });
 }

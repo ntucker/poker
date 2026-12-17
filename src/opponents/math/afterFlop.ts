@@ -5,10 +5,11 @@
  * tables, so each one is part of their fingerprint.
  */
 import { handKey, handOfKey, type Hand } from '../../hands/cards';
+import type { Band } from '../range';
 import { headsUpShare } from '../../hands/math/headsUp';
 import { BET_SIZES } from './game';
 import { policyOf, type Habits, type Policy } from './policy';
-import { CLASS_CUTS, DRAW_CLASS, DRAW_OUTS } from './strength';
+import { CLASS_CUTS, DRAW_CLASS, DRAW_OUTS, strengthName } from './strength';
 
 /** Raise this when the generators change what they compute, so stale tables fail their test. */
 export const AFTER_FLOP_VERSION = 1;
@@ -19,6 +20,7 @@ export const AFTER_FLOP_VERSION = 1;
  * tables store only the others.
  */
 export const DEPTHS = [1, 2, 4, 8, 16, 32] as const;
+export type Depth = (typeof DEPTHS)[number];
 
 /** The player's seat after the flop: out of position acts first on every street. */
 export const POSITIONS = ['inPosition', 'outOfPosition'] as const;
@@ -42,12 +44,21 @@ export type Line = (typeof LINES)[number];
 export const AFTER_FLOP_LEVELS = ['foldsALot', 'default', 'paysOff'] as const;
 export type AfterFlopLevel = (typeof AFTER_FLOP_LEVELS)[number];
 
+/** The shares of all hands, counted in holdings, that make the ranges of each line. */
+export interface ReferenceProfile {
+  readonly plays: number;
+  readonly raises: number;
+  readonly continues: number;
+  readonly reraises: number;
+  readonly callsReraise: number;
+}
+
 /**
  * The fixed reference profile the player's policy and the hand orders are trained against
  * (part 3, "Which piece makes which table"): the published 37% played and 6% raised taken as
- * settings, not calibrated. Shares are of all hands, counted in holdings.
+ * settings, not calibrated.
  */
-export const REFERENCE_PROFILE = {
+export const REFERENCE_PROFILE: ReferenceProfile = {
   /** `plays`: hands put in when nobody raised. */
   plays: 0.37,
   /** `raises`: hands raised when nobody raised. */
@@ -58,17 +69,17 @@ export const REFERENCE_PROFILE = {
   reraises: 0.008,
   /** Hands that call a re-raise: the top half of the raising range, below the re-raisers. */
   callsReraise: 0.03,
-} as const;
+};
 
-/** A range as a band of the hand order: from the best `from` share to the best `to` share. */
-export interface Band {
-  readonly from: number;
-  readonly to: number;
-}
+/** The reference profile's shares as cuts of a hand order: every range edge it makes. */
+export const REFERENCE_CUTS = Object.values(REFERENCE_PROFILE);
 
-/** The player's and the opponent's ranges on each line, from the reference profile. */
-export function referenceRanges(line: Line): { readonly player: Band; readonly opponent: Band } {
-  const { plays, raises, continues, reraises, callsReraise } = REFERENCE_PROFILE;
+/** The player's and the opponent's ranges on each line, from `profile`. */
+export function referenceRanges(
+  line: Line,
+  profile: ReferenceProfile,
+): { readonly player: Band; readonly opponent: Band } {
+  const { plays, raises, continues, reraises, callsReraise } = profile;
   const limps = { from: raises, to: plays };
   const opens = { from: 0, to: raises };
   const calls = { from: reraises, to: continues };
@@ -150,33 +161,34 @@ export const OPPONENT_HABITS: Readonly<Record<AfterFlopLevel, HabitRows>> = {
 /** The policy an opponent at `level` plays. */
 export function opponentPolicy(level: AfterFlopLevel): Policy {
   const rows = OPPONENT_HABITS[level];
-  return policyOf((cls, draws) => rows[`c${cls}${draws ? 'draw' : ''}` as keyof HabitRows]);
+  return policyOf((cls, draws) => rows[strengthName(cls, draws) as keyof HabitRows]);
 }
 
 /**
  * How deals are made (`deals.ts`): `tries` per hand pair for every 4 flops a flop family stands
- * for (families stand for 4, 12 or 24), so 4 tries each pair 22,100 times in all, from seeded
- * streams named by the flop.
+ * for (families stand for 4, 12 or 24), so one try per flop and 22,100 tries per pair in all,
+ * from seeded streams named by the flop.
  */
 export const DEALS = { tries: 4, seed: 20261217 } as const;
 
-/**
- * Every input of the after-flop tables except the hand orders, which `scripts/after-flop.ts`
- * adds: when any changes, the tables' fingerprints stop matching.
- */
-export const AFTER_FLOP_INPUTS = {
+/** What the dealt cells depend on: the deals cache is keyed by its fingerprint. */
+export const DEAL_INPUTS = {
   version: AFTER_FLOP_VERSION,
   classCuts: CLASS_CUTS,
   drawOuts: DRAW_OUTS,
   drawClass: DRAW_CLASS,
-  sizes: BET_SIZES,
-  depths: DEPTHS,
-  lines: LINES,
-  habits: OPPONENT_HABITS,
-  reference: REFERENCE_PROFILE,
-  orderDepth: ORDER_DEPTH,
-  orderLine: ORDER_LINE,
   deals: DEALS,
+};
+
+/**
+ * What a game's values depend on besides the trained policy, and how tables lay them out
+ * (`tableOffset`): the working table's fingerprint, and part of every other.
+ */
+export const GAME_INPUTS = {
+  ...DEAL_INPUTS,
+  sizes: BET_SIZES,
+  habits: OPPONENT_HABITS,
+  layout: { lines: LINES, positions: POSITIONS, levels: AFTER_FLOP_LEVELS, depths: DEPTHS },
 };
 
 /**
@@ -208,7 +220,10 @@ export interface AfterFlopTable {
   readonly against: Readonly<Record<string, readonly number[]>>;
 }
 
-/** Where a table's values for one line, position and level start among a hand's numbers. */
+/**
+ * Where a table's values for one line, position and level start among a hand's numbers. The
+ * layout is `GAME_INPUTS.layout`, so changing it changes the fingerprints.
+ */
 export function tableOffset(line: Line, position: Position, level: AfterFlopLevel): number {
   const index =
     (LINES.indexOf(line) * POSITIONS.length + POSITIONS.indexOf(position)) *
@@ -225,6 +240,22 @@ export interface TableKey {
 }
 
 /**
+ * The depths on either side of `depth` in `grid` (ascending), and how far between them it sits;
+ * beyond the deepest, that depth on both sides. Below the shallowest, `depth` has no bracket.
+ */
+export function depthBracket(
+  depth: number,
+  grid: readonly number[],
+): { lower: number; upper: number; share: number } {
+  if (depth < grid[0]!) throw new RangeError(`${depth} is shallower than ${grid[0]}`);
+  const deepest = grid.at(-1)!;
+  if (depth >= deepest) return { lower: deepest, upper: deepest, share: 0 };
+  const upper = grid.findIndex((d) => d > depth);
+  const [low, high] = [grid[upper - 1]!, grid[upper]!];
+  return { lower: low, upper: high, share: (depth - low) / (high - low) };
+}
+
+/**
  * The value per flop pot of `table`'s hand against `against`, with `depth` flop pots behind:
  * read straight between the stored depths, from the all-in share (`headsup.json`) at depth 0,
  * and as the deepest stored depth beyond it.
@@ -235,15 +266,29 @@ export function valueAt(
   key: TableKey,
   depth: number,
 ): number {
-  const allIn = headsUpShare(handOfKey(table.hand), against);
   const values = table.against[handKey(against)]!;
   const at = tableOffset(key.line, key.position, key.level);
-  const grid = [0, ...DEPTHS];
-  const value = (i: number) => (i === 0 ? allIn : values[at + i - 1]!);
-  if (depth >= grid.at(-1)!) return value(grid.length - 1);
-  const upper = grid.findIndex((d) => d > depth);
-  const share = (depth - grid[upper - 1]!) / (grid[upper]! - grid[upper - 1]!);
-  return value(upper - 1) + share * (value(upper) - value(upper - 1));
+  const valueAtDepth = (d: number) =>
+    d === 0
+      ? headsUpShare(handOfKey(table.hand), against)
+      : values[at + DEPTHS.indexOf(d as Depth)]!;
+  const { lower, upper, share } = depthBracket(depth, [0, ...DEPTHS]);
+  const low = valueAtDepth(lower);
+  return low + share * (valueAtDepth(upper) - low);
+}
+
+/**
+ * The working table (part 3, "Which piece makes which table"): each hand against each hand with
+ * both sides on opponent policies, the caller (first hand) on each level and the raiser on the
+ * default, by depth and position. Piece C prices calls with it. It depends on no profile and is
+ * not shipped (`scripts/afterFlopModel.ts` keeps it in a cache).
+ */
+export interface WorkingTable {
+  readonly fingerprint: string;
+  /** Laid out as `games`: level, then position, then depth fastest. */
+  readonly games: readonly { level: AfterFlopLevel; position: Position; depth: Depth }[];
+  /** For each caller hand key, then raiser hand key: one value per game. */
+  readonly values: Readonly<Record<string, Readonly<Record<string, readonly number[]>>>>;
 }
 
 /**
@@ -253,12 +298,19 @@ export function valueAt(
  * it found, until no hand crosses a reference cut or `rounds` runs out.
  */
 export const ORDERS_INPUTS = {
-  ...AFTER_FLOP_INPUTS,
+  ...GAME_INPUTS,
+  reference: REFERENCE_PROFILE,
+  orderDepth: ORDER_DEPTH,
+  orderLine: ORDER_LINE,
   orders: { start: 'all-in share against one random hand', rounds: 8 },
 };
 
-/** Every input of the per-hand tables: the after-flop inputs and the hand orders they read. */
-export const flopTablesInputs = (ordersFingerprint: string) => ({
-  ...AFTER_FLOP_INPUTS,
+/**
+ * Every input of the per-hand tables: the game's, the profile whose ranges train the player's
+ * policy, and the hand orders those ranges are cut from.
+ */
+export const flopTablesInputs = (ordersFingerprint: string, profile: ReferenceProfile) => ({
+  ...GAME_INPUTS,
+  reference: profile,
   orders: ordersFingerprint,
 });

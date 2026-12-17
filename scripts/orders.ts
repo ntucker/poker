@@ -16,10 +16,12 @@ import {
   AFTER_FLOP_LEVELS,
   fingerprint,
   ORDERS_INPUTS,
+  REFERENCE_CUTS,
+  REFERENCE_PROFILE,
   type AfterFlopLevel,
 } from '../src/opponents/math/afterFlop';
-import type { HandOrder } from '../src/opponents/range';
-import { crossing, loadDeals, orderBy, orderScores, trainPolicies } from './afterFlopModel';
+import { crossing, orderBy, type HandOrder } from '../src/opponents/range';
+import { loadDeals, orderScores, trainPolicies } from './afterFlopModel';
 
 async function main() {
   const deals = await loadDeals();
@@ -29,9 +31,11 @@ async function main() {
   let settled = 'ran out of rounds';
   let before: HandOrder | undefined;
   for (let round = 0; round < ORDERS_INPUTS.orders.rounds; round++) {
-    found.push(orderScores(deals, trainPolicies(deals, order)));
+    found.push(orderScores(deals, trainPolicies(deals, order, REFERENCE_PROFILE)));
     const next = orderBy(found.at(-1)!.default);
-    rounds.push(crossing(order, next));
+    // An order reaches training only through the ranges the reference cuts make, so when no hand
+    // crosses one, the next round would train the same policies: the rounds have converged.
+    rounds.push(crossing(order, next, REFERENCE_CUTS));
     console.error(`Round ${round + 1}: ${rounds.at(-1)} hands cross a reference cut`);
     if (rounds.at(-1) === 0) {
       settled = 'converged';
@@ -39,7 +43,7 @@ async function main() {
     }
     // Two rounds that swap the same near-tied hands back and forth: their scores differ by
     // dealing noise, so the order takes the two rounds' average.
-    if (before && crossing(next, before) === 0) {
+    if (before && crossing(next, before, REFERENCE_CUTS) === 0) {
       const [a, b] = found.slice(-2) as [
         Record<AfterFlopLevel, Float64Array>,
         Record<AfterFlopLevel, Float64Array>,

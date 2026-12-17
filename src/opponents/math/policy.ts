@@ -3,10 +3,15 @@
  * of a player's own hand and each betting situation, the chance of each action. A policy sees
  * only its own cards and the bets, never another player's cards.
  */
-import { canDraw, classOf, drawsOf, STRENGTHS, type Strength } from './strength';
-
-export const STREETS = ['flop', 'turn', 'river'] as const;
-export type Street = (typeof STREETS)[number];
+import {
+  canDraw,
+  classOf,
+  drawsOf,
+  STREETS,
+  STRENGTHS,
+  type Street,
+  type Strength,
+} from './strength';
 
 /**
  * The betting so far on this street, as the player about to act sees it. First to act and
@@ -15,6 +20,10 @@ export type Street = (typeof STREETS)[number];
  */
 export const SITUATIONS = ['first', 'facingCheck', 'facingBet', 'facingRaise'] as const;
 export type Situation = (typeof SITUATIONS)[number];
+export const FIRST = SITUATIONS.indexOf('first');
+export const FACING_CHECK = SITUATIONS.indexOf('facingCheck');
+export const FACING_BET = SITUATIONS.indexOf('facingBet');
+export const FACING_RAISE = SITUATIONS.indexOf('facingRaise');
 
 /** The actions open in each situation, in the order a policy lists their chances. */
 export const ACTIONS = {
@@ -23,8 +32,14 @@ export const ACTIONS = {
   facingBet: ['fold', 'call', 'raise'],
   facingRaise: ['fold', 'call'],
 } as const satisfies Record<Situation, readonly string[]>;
+/** An action's place in its situation's list, where a policy keeps its chance. */
+export const CHECK = ACTIONS.first.indexOf('check');
+export const BET = ACTIONS.first.indexOf('bet');
+export const FOLD = ACTIONS.facingBet.indexOf('fold');
+export const CALL = ACTIONS.facingBet.indexOf('call');
+export const RAISE = ACTIONS.facingBet.indexOf('raise');
 /** The most actions any situation offers. */
-export const MAX_ACTIONS = 3;
+export const MAX_ACTIONS = Math.max(...Object.values(ACTIONS).map((options) => options.length));
 
 /**
  * A policy as a flat table of chances, indexed by `policyIndex`. Entries for actions a situation

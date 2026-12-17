@@ -11,7 +11,8 @@ import {
   type BetSizes,
   type Game,
 } from './game';
-import { policyOf, type Habits, type Street } from './policy';
+import { policyOf, type Habits } from './policy';
+import type { Street } from './strength';
 
 /** A policy that does the same on every street and with every strength. */
 const always = (habits: Partial<Habits>, street?: Street) =>

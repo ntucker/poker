@@ -1,5 +1,5 @@
 import { dealsOf, handIndex, HANDS, TOTAL_DEALS, type Hand } from '../hands/cards';
-import { HOLDINGS_OF_HAND, holdsAny } from '../hands/holdings';
+import { HOLDINGS_OF_HAND, holdsAny, meetings } from '../hands/holdings';
 
 /**
  * The 169 starting hands, best first, by one score (part 1 of `docs/plans/opponent-model.md`),
@@ -39,6 +39,56 @@ export function band(order: HandOrder, from: number, to: number): PerHolding {
   const top = topShare(order, to);
   const above = topShare(order, from);
   return top.map((part, holding) => part - above[holding]!);
+}
+
+/** A range as a band of a hand order: from the best `from` share to the best `to` share. */
+export interface Band {
+  readonly from: number;
+  readonly to: number;
+}
+
+/** Hands best first by `score` (one number per hand, in chart order), ties in chart order. */
+export const orderBy = (score: ArrayLike<number>): HandOrder =>
+  HANDS.map((hand, h) => ({ hand, h }))
+    .sort((a, b) => score[b.h]! - score[a.h]! || a.h - b.h)
+    .map(({ hand }) => hand);
+
+/**
+ * How many hands fall on different sides of any of `cuts` (shares of all hands) in the two
+ * orders. Near-tied hands that swap places without crossing a cut do not count.
+ */
+export function crossing(a: HandOrder, b: HandOrder, cuts: readonly number[]): number {
+  const crossed = new Set<Hand>();
+  for (const cut of cuts) {
+    const inA = topShare(a, cut);
+    const inB = topShare(b, cut);
+    HANDS.forEach((hand, h) => {
+      const holding = HOLDINGS_OF_HAND[h]![0]!;
+      if (inA[holding] !== inB[holding]) crossed.add(hand);
+    });
+  }
+  return crossed.size;
+}
+
+/**
+ * A band of `order` as a weight per hand (chart order): how much of each holding the band
+ * includes, times the hand's holdings.
+ */
+export function handWeights(order: HandOrder, { from, to }: Band): Float64Array {
+  const included = band(order, from, to);
+  return Float64Array.from(HANDS, (hand, h) => included[HOLDINGS_OF_HAND[h]![0]!]! * dealsOf(hand));
+}
+
+/** Every hand in full, as `handWeights` gives: a random hand, whatever the order. */
+export const ANY_HAND = handWeights(HANDS, { from: 0, to: 1 });
+
+/**
+ * How much hand `theirs` weighs against hand `mine` in `range` (a weight per hand, as
+ * `handWeights` gives): the share of its holdings the range includes, times how often the two
+ * hands meet in one deck.
+ */
+export function pairWeight(range: Float64Array, mine: number, theirs: number): number {
+  return (range[theirs]! / dealsOf(HANDS[theirs]!)) * meetings(mine, theirs);
 }
 
 /** Smallest share of an action's average rate a likelihood keeps (part 1, the 2% floor). */

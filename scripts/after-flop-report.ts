@@ -19,27 +19,32 @@ import {
   OPPONENT_HABITS,
   opponentPolicy,
   POSITIONS,
+  REFERENCE_CUTS,
+  REFERENCE_PROFILE,
   valueAt,
   type AfterFlopTable,
   type Line,
   type Position,
   type TableKey,
 } from '../src/opponents/math/afterFlop';
+import { forEachPair, pairValues, valueAgainst, type DealCells } from '../src/opponents/math/deals';
 import { valueTable, type BetSizes } from '../src/opponents/math/game';
-import type { DealCells } from '../src/opponents/math/deals';
-import type { HandOrder } from '../src/opponents/range';
 import {
+  ANY_HAND,
   crossing,
-  gameAt,
   handWeights,
-  loadDeals,
   orderBy,
-  orderScores,
-  pairValues,
   pairWeight,
-  policyKey,
+  type HandOrder,
+} from '../src/opponents/range';
+import {
+  gameAt,
+  loadDeals,
+  orderScores,
+  policyFor,
+  policyName,
   trainPolicies,
-  valueAgainst,
+  type TrainedPolicy,
 } from './afterFlopModel';
 
 const OUT = join(__dirname, '../src/opponents/math');
@@ -56,7 +61,6 @@ const orders = JSON.parse(readFileSync(join(OUT, 'orders.json'), 'utf8')) as {
   orders: Record<string, { order: string[] }>;
 };
 const order: HandOrder = orders.orders.default!.order.map(handOfKey);
-const anyHand = handWeights(order, { from: 0, to: 1 });
 const raiser = handWeights(order, { from: 0, to: RAISER });
 
 const f2 = (x: number) => x.toFixed(2);
@@ -81,7 +85,7 @@ function sampleValues() {
   const head = ['Hand'];
   const spots: [Float64Array, Line, number, Position][] = [];
   for (const [range, line, name] of [
-    [anyHand, 'unraised', 'random hand'],
+    [ANY_HAND, 'unraised', 'random hand'],
     [raiser, 'calledRaise', 'top-8% raiser'],
   ] as const) {
     for (const depth of [10, 40]) {
@@ -132,7 +136,7 @@ function playerPolicies() {
   const out: string[] = [];
   for (const line of ['unraised', 'calledRaise'] as const) {
     for (const position of POSITIONS) {
-      const policy = file.policies[policyKey(line, 16, position)]! as Record<
+      const policy = file.policies[policyName({ line, depth: 16, position })]! as Record<
         string,
         Record<string, Record<string, unknown>>
       >;
@@ -171,7 +175,7 @@ function inPositionDiagnostic() {
       for (const depth of DEPTHS) {
         HANDS.forEach((_, h) => {
           const [ip, oop] = POSITIONS.map((position) =>
-            fromTables(h, anyHand, { line, position, level }, depth),
+            fromTables(h, ANY_HAND, { line, position, level }, depth),
           ) as [number, number];
           total++;
           if (ip < oop) {
@@ -188,20 +192,20 @@ function inPositionDiagnostic() {
 }
 
 /** Values at depths past the deepest stored one, played with the deepest stored policy. */
-function pastDeepest(deals: readonly DealCells[], policies: ReturnType<typeof trainPolicies>) {
+function pastDeepest(deals: readonly DealCells[], policies: readonly TrainedPolicy[]) {
   const deepest = DEPTHS.at(-1)!;
   const rows: string[][] = [];
   for (const [line, range, name] of [
-    ['unraised', anyHand, 'random hand'],
+    ['unraised', ANY_HAND, 'random hand'],
     ['calledRaise', raiser, 'top-8% raiser'],
   ] as const) {
     for (const position of POSITIONS) {
-      const policy = policies.get(policyKey(line, deepest, position))!.policy;
+      const policy = policyFor(policies, line, deepest, position);
       const games = [deepest, 40, 64].map((depth) =>
         gameAt(policy, opponentPolicy('default'), position, depth),
       );
-      const { values } = pairValues(deals, games);
-      const [at32, at40, at64] = [0, 1, 2].map((g) => valueAgainst(values, 3, g, range));
+      const values = pairValues(deals, games);
+      const [at32, at40, at64] = games.map((_, g) => valueAgainst(values, g, range));
       const most = (other: Float64Array) =>
         Math.max(...HANDS.map((_, h) => Math.abs(other[h]! - at32![h]!)));
       rows.push([line, name, position, most(at40!).toFixed(3), most(at64!).toFixed(3)]);
@@ -215,16 +219,17 @@ function pastDeepest(deals: readonly DealCells[], policies: ReturnType<typeof tr
 
 /** What moves when bets are 1/2 or 1 pot instead of 2/3. */
 function otherSizes(deals: readonly DealCells[]) {
-  const shipped = orderScores(deals, trainPolicies(deals, order)).default;
+  const shipped = orderScores(deals, trainPolicies(deals, order, REFERENCE_PROFILE)).default;
   const rows: string[][] = [];
   for (const bet of [0.5, 1]) {
     const sizes: BetSizes = { bet, raiseTimes: 3 };
-    const score = orderScores(deals, trainPolicies(deals, order, sizes), sizes).default;
+    const policies = trainPolicies(deals, order, REFERENCE_PROFILE, sizes);
+    const score = orderScores(deals, policies, sizes).default;
     const moved = orderBy(score);
     const largest = Math.max(...HANDS.map((_, h) => Math.abs(score[h]! - shipped[h]!)));
     rows.push([
       `${bet} pot`,
-      String(crossing(order, moved)),
+      String(crossing(order, moved, REFERENCE_CUTS)),
       largest.toFixed(3),
       sample
         .slice(0, 8)
@@ -244,12 +249,12 @@ function otherSizes(deals: readonly DealCells[]) {
 }
 
 /** The standard error of each hand pair's stored value, and of a value against a random hand. */
-function noise(deals: readonly DealCells[], policies: ReturnType<typeof trainPolicies>) {
+function noise(deals: readonly DealCells[], policies: readonly TrainedPolicy[]) {
   const rows: string[][] = [];
   for (const depth of [1, 8, 32]) {
     const values = valueTable(
       gameAt(
-        policies.get(policyKey('unraised', depth, 'inPosition'))!.policy,
+        policyFor(policies, 'unraised', depth, 'inPosition'),
         opponentPolicy('default'),
         'inPosition',
         depth,
@@ -261,16 +266,14 @@ function noise(deals: readonly DealCells[], policies: ReturnType<typeof trainPol
       Float64Array,
       Float64Array,
     ];
-    for (const { cells, count: dealt, capacity } of deals) {
-      for (let pair = 0; pair < n; pair++) {
-        for (let i = pair * capacity; i < pair * capacity + dealt[pair]!; i++) {
-          const v = values[cells[i]!]!;
-          sum[pair]! += v;
-          squares[pair]! += v * v;
-        }
-        count[pair]! += dealt[pair]!;
+    forEachPair(deals, (pair, cells) => {
+      for (let i = 0; i < cells.length; i++) {
+        const v = values[cells[i]!]!;
+        sum[pair]! += v;
+        squares[pair]! += v * v;
       }
-    }
+      count[pair]! += cells.length;
+    });
     const errors = Array.from(sum, (s, p) =>
       Math.sqrt((squares[p]! / count[p]! - (s / count[p]!) ** 2) / count[p]!),
     );
@@ -319,7 +322,7 @@ function fileSizes() {
 
 async function main() {
   const deals = await loadDeals();
-  const policies = trainPolicies(deals, order);
+  const policies = trainPolicies(deals, order, REFERENCE_PROFILE);
   const sections: [string, string][] = [
     ['Value per flop pot (default opponent)', sampleValues()],
     ['Opponent policies', opponentPolicies()],

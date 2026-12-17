@@ -14,6 +14,13 @@ import { add, dealt, scoreWith } from '../../hands/math/evaluate';
 export const CLASS_CUTS = [0.05, 0.2, 0.5] as const;
 /** The number of strength classes: class 0 is the strongest. */
 export const CLASSES = CLASS_CUTS.length + 1;
+/** The streets after the flop's deal, in order: strengths are worked out for each. */
+export const STREETS = ['flop', 'turn', 'river'] as const;
+export type Street = (typeof STREETS)[number];
+/** The river's place in `STREETS`: no draw is left on it. */
+export const RIVER = STREETS.indexOf('river');
+const [FLOP, TURN] = [STREETS.indexOf('flop'), STREETS.indexOf('turn')];
+
 /** A draw needs this many of the next cards to move it into `DRAW_CLASS` or better. */
 export const DRAW_OUTS = 8;
 /** The class a draw hopes to reach: class 1 or better is the top 20%. */
@@ -31,10 +38,12 @@ export const STRENGTHS = CLASSES * 2;
 export const BLOCKED = 255;
 
 export const strengthOf = (cls: number, draws: boolean): Strength => cls * 2 + (draws ? 1 : 0);
-/** Whether a hand of class `cls` can draw on street `street` (0 flop, 1 turn, 2 river). */
-export const canDraw = (cls: number, street: number) => cls > DRAW_CLASS && street < 2;
+/** Whether a hand of class `cls` can draw on street `street` (a place in `STREETS`). */
+export const canDraw = (cls: number, street: number) => cls > DRAW_CLASS && street !== RIVER;
 export const classOf = (strength: Strength): number => strength >> 1;
 export const drawsOf = (strength: Strength): boolean => (strength & 1) === 1;
+/** A strength's name where policies are written out: `c2` for class 2, `c2draw` drawing. */
+export const strengthName = (cls: number, draws: boolean) => `c${cls}${draws ? 'draw' : ''}`;
 
 /** The class of a holding that `higher` of `total` holdings beat outright. */
 export function classOfPlace(higher: number, total: number): number {
@@ -94,13 +103,13 @@ export class FlopStrengths {
       const live = scoreBoard([...cards, turnCard], scores);
       const offset = turnCard * TOTAL_DEALS;
       classify(live, scores, (holding, cls) => {
-        this.turn[offset + holding] = withDraw(cls, riverOuts[offset + holding]!);
+        this.turn[offset + holding] = withDraw(cls, riverOuts[offset + holding]!, TURN);
         if (cls <= DRAW_CLASS) turnOuts[holding]!++;
       });
     }
     const live = scoreBoard(cards, scores);
     classify(live, scores, (holding, cls) => {
-      this.flop[holding] = withDraw(cls, turnOuts[holding]!);
+      this.flop[holding] = withDraw(cls, turnOuts[holding]!, FLOP);
     });
   }
 
@@ -120,8 +129,8 @@ export class FlopStrengths {
  * next cards it cannot see itself: its own two cards are never a next card, since no holding
  * using a card has a strength on a board with that card.
  */
-function withDraw(cls: number, outs: number): Strength {
-  return strengthOf(cls, cls > DRAW_CLASS && outs >= DRAW_OUTS);
+function withDraw(cls: number, outs: number, street: number): Strength {
+  return strengthOf(cls, canDraw(cls, street) && outs >= DRAW_OUTS);
 }
 
 /** Scores every holding that uses no `board` card into `scores`; returns those holdings. */

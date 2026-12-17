@@ -22,7 +22,8 @@ import {
   type Game,
   type StreetPath,
 } from './game';
-import { ACTIONS, MAX_ACTIONS, policyIndex, SITUATIONS, STREETS, type Policy } from './policy';
+import { ACTIONS, MAX_ACTIONS, policyIndex, SITUATIONS, type Policy } from './policy';
+import { STREETS } from './strength';
 
 /** A gain smaller than this share of a key's weight keeps the current action. */
 const TIE = 1e-9;
@@ -90,7 +91,8 @@ function actionValues(
   street: number,
   reached: Map<number, Float64Array>,
 ): Float64Array {
-  // One street's keys, laid out as the policy lays out street 0's; `improved` places them.
+  // Indexed by `policyIndex(0, strength, situation)`, one street's worth of entries: `improved`
+  // reads them there and writes the choice at `policyIndex(street, …)`.
   const values = new Float64Array(policyIndex(1, 0, 0));
   const later = street === STREETS.length - 1 ? showdownValues : streetValues(game, street + 1);
   const width = cellWidth(street);

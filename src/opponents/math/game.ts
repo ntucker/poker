@@ -6,8 +6,20 @@
  * on the river, and who wins the showdown. Policies see nothing else, so a deal's value is the
  * value of its cell, and `valueTable` works out every cell's value once.
  */
-import { policyIndex, STREETS, type Policy } from './policy';
-import { CLASSES, STRENGTHS, strengthOf } from './strength';
+import {
+  BET,
+  CALL,
+  CHECK,
+  FACING_BET,
+  FACING_CHECK,
+  FACING_RAISE,
+  FIRST,
+  FOLD,
+  policyIndex,
+  RAISE,
+  type Policy,
+} from './policy';
+import { CLASSES, RIVER, STREETS, STRENGTHS, strengthOf } from './strength';
 
 /** Bet and raise sizes: a bet is a share of the pot; a raise is to that many times the bet. */
 export interface BetSizes {
@@ -23,7 +35,7 @@ export const RESULTS = 3;
 export const STREET_STRENGTHS = [STRENGTHS, STRENGTHS, CLASSES] as const;
 /** The strength of a street's strength index: on the river the index is the class. */
 export const strengthAt = (street: number, index: number) =>
-  street === 2 ? strengthOf(index, false) : index;
+  street === RIVER ? strengthOf(index, false) : index;
 
 /**
  * The number of cells: both players' flop and turn strengths, river classes, and the result.
@@ -103,13 +115,6 @@ export interface StreetPath {
   readonly folder: Seat | undefined;
   readonly put: readonly [number, number];
 }
-
-const FIRST = 0;
-const FACING_CHECK = 1;
-const FACING_BET = 2;
-const FACING_RAISE = 3;
-const [CHECK, BET] = [0, 1];
-const [FOLD, CALL, RAISE] = [0, 1, 2];
 
 /**
  * Every way a street can go from a pot of `pot` with `stack` behind each seat. Bets and raises

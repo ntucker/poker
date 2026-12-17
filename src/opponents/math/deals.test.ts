@@ -4,7 +4,7 @@ import { handIndex, handOf } from '../../hands/cards';
 import { HOLDINGS } from '../../hands/holdings';
 import { cardOf, evaluate } from '../../hands/math/evaluate';
 import { seededRandom } from '../../hands/math/simulate';
-import { cellOfDeal, dealCells, flopFamilies } from './deals';
+import { cellOfDeal, cellWeights, dealCells, flopFamilies, forEachPair, HAND_PAIRS } from './deals';
 import { cellParts, RESULTS } from './game';
 import { FlopStrengths } from './strength';
 
@@ -73,5 +73,32 @@ describe('dealCells', () => {
     ].map((theirs) => cellParts(cellOfDeal(flop, { mine, theirs, turn, river })));
     expect(new Set(against.map(({ opponent }) => opponent.join())).size).toBe(3);
     for (const { player } of against) expect(player).toEqual(against[0]!.player);
+  });
+});
+
+describe('forEachPair', () => {
+  it('hands each pair its own cells from every part', () => {
+    const part = (cells: number[][]) => {
+      const capacity = 2;
+      const flat = new Uint32Array(HAND_PAIRS * capacity);
+      const count = new Uint32Array(HAND_PAIRS);
+      cells.forEach((own, pair) => {
+        flat.set(own, pair * capacity);
+        count[pair] = own.length;
+      });
+      return { cells: flat, count, capacity };
+    };
+    const deals = [part([[7], [3, 4]]), part([[8, 9], []])];
+    const seen: [number, number[]][] = [];
+    forEachPair(deals, (pair, cells) => {
+      if (cells.length > 0) seen.push([pair, [...cells]]);
+    });
+    expect(seen).toEqual([
+      [0, [7]],
+      [1, [3, 4]],
+      [0, [8, 9]],
+    ]);
+    const weights = cellWeights(deals, (pair) => (pair === 0 ? 2 : 1));
+    expect([weights[7], weights[3], weights[8], weights[0]]).toEqual([2, 1, 2, 0]);
   });
 });

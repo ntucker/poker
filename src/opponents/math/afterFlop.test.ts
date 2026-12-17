@@ -7,12 +7,14 @@ import { headsUpShare } from '../../hands/math/headsUp';
 import { meetings } from '../../hands/holdings';
 import {
   AFTER_FLOP_LEVELS,
+  depthBracket,
   DEPTHS,
   fingerprint,
   flopTablesInputs,
   LINES,
   ORDERS_INPUTS,
   POSITIONS,
+  REFERENCE_PROFILE,
   valueAt,
   type AfterFlopTable,
   type TableKey,
@@ -49,7 +51,7 @@ describe('generated after-flop data', () => {
     // A changed input with tables left stale fails here: rerun scripts/orders.ts and
     // scripts/after-flop.ts.
     expect(orders.fingerprint).toBe(fingerprint(ORDERS_INPUTS));
-    const tablesFingerprint = fingerprint(flopTablesInputs(orders.fingerprint));
+    const tablesFingerprint = fingerprint(flopTablesInputs(orders.fingerprint, REFERENCE_PROFILE));
     expect(index.fingerprint).toBe(tablesFingerprint);
     expect(read<{ fingerprint: string }>('player-policy.json').fingerprint).toBe(tablesFingerprint);
     for (const table of tables) expect(table.fingerprint).toBe(tablesFingerprint);
@@ -107,5 +109,20 @@ describe('valueAt', () => {
 
   it('reads anything deeper than the deepest stored depth as that depth', () => {
     expect(valueAt(table, kings, key, 40)).toBe(valueAt(table, kings, key, 32));
+  });
+});
+
+describe('depthBracket', () => {
+  it('finds the stored depths around a depth, from all-in at 0', () => {
+    const grid = [0, ...DEPTHS];
+    expect(depthBracket(100 / 6, grid)).toEqual({
+      lower: 16,
+      upper: 32,
+      share: (100 / 6 - 16) / 16,
+    });
+    expect(depthBracket(0.25, grid)).toEqual({ lower: 0, upper: 1, share: 0.25 });
+    expect(depthBracket(4, grid)).toEqual({ lower: 4, upper: 8, share: 0 });
+    expect(depthBracket(64, grid)).toEqual({ lower: 32, upper: 32, share: 0 });
+    expect(() => depthBracket(0.5, DEPTHS)).toThrow(RangeError);
   });
 });

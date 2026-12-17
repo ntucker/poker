@@ -26,23 +26,29 @@ import {
   opponentPolicy,
   ORDERS_INPUTS,
   POSITIONS,
+  REFERENCE_PROFILE,
   tableOffset,
 } from '../src/opponents/math/afterFlop';
-import type { Trained } from '../src/opponents/math/bestResponse';
+import { pairValues, valueAgainst, type PairValues } from '../src/opponents/math/deals';
 import type { Game } from '../src/opponents/math/game';
-import { ACTIONS, policyIndex, SITUATIONS, STREETS } from '../src/opponents/math/policy';
-import { canDraw, CLASSES, strengthOf } from '../src/opponents/math/strength';
+import { ACTIONS, policyIndex, SITUATIONS } from '../src/opponents/math/policy';
+import {
+  canDraw,
+  CLASSES,
+  STREETS,
+  strengthName,
+  strengthOf,
+} from '../src/opponents/math/strength';
+import { ANY_HAND, pairWeight } from '../src/opponents/range';
 import {
   checkDownGame,
   gameAt,
-  handWeights,
   loadDeals,
-  pairWeight,
-  pairValues,
-  policyKey,
+  policyFor,
+  policyName,
   trainPolicies,
-  valueAgainst,
   writeWorkingTable,
+  type TrainedPolicy,
 } from './afterFlopModel';
 
 const OUT = join(__dirname, '../src/opponents/math');
@@ -57,11 +63,11 @@ async function main() {
     throw new Error('orders.json is stale: run scripts/orders.ts first');
   }
   const order = orders.orders.default!.order.map(handOfKey);
-  const tablesFingerprint = fingerprint(flopTablesInputs(orders.fingerprint));
+  const tablesFingerprint = fingerprint(flopTablesInputs(orders.fingerprint, REFERENCE_PROFILE));
 
   const deals = await loadDeals();
-  const policies = trainPolicies(deals, order);
-  const stuck = [...policies].filter(([, trained]) => !trained.converged).map(([key]) => key);
+  const policies = trainPolicies(deals, order, REFERENCE_PROFILE);
+  const stuck = policies.filter(({ trained }) => !trained.converged).map(policyName);
   if (stuck.length > 0)
     throw new Error(`the player's policy did not converge: ${stuck.join(', ')}`);
   writePolicies(policies, tablesFingerprint);
@@ -73,21 +79,20 @@ async function main() {
       for (const level of AFTER_FLOP_LEVELS) {
         if (games.length !== tableOffset(line, position, level)) throw new Error('layout');
         for (const depth of DEPTHS) {
-          const trained = policies.get(policyKey(line, depth, position))!;
-          games.push(gameAt(trained.policy, opponentPolicy(level), position, depth));
+          const policy = policyFor(policies, line, depth, position);
+          games.push(gameAt(policy, opponentPolicy(level), position, depth));
         }
       }
     }
   }
-  const width = games.length + 1;
-  const { values, counts } = pairValues(deals, [...games, checkDownGame()]);
-  const checkDown = checkDownAgainstWinShare(values, counts, width);
+  const values = pairValues(deals, [...games, checkDownGame()]);
+  const checkDown = checkDownAgainstWinShare(values, games.length);
 
   mkdirSync(join(OUT, 'flop'), { recursive: true });
   HANDS.forEach((hand, mine) => {
     const rows = HANDS.map((against, theirs) => {
-      const at = (mine * HANDS.length + theirs) * width;
-      const row = Array.from(values.subarray(at, at + games.length), (v) => v.toFixed(3));
+      const stored = values.row(mine * HANDS.length + theirs).subarray(0, games.length);
+      const row = Array.from(stored, (v) => v.toFixed(3));
       return `    "${handKey(against)}": [${row.join(',')}]`;
     });
     writeFileSync(
@@ -96,7 +101,7 @@ async function main() {
         `  "against": {\n${rows.join(',\n')}\n  }\n}\n`,
     );
   });
-  const dealt = Array.from(counts);
+  const dealt = Array.from(values.counts);
   writeFileSync(
     join(OUT, 'flop', 'index.json'),
     JSON.stringify(
@@ -118,9 +123,8 @@ async function main() {
  * win-share.json within the sampling error of both: one statistic over all 169 hands, the sum
  * of squared standard scores, which is about 169 when they agree.
  */
-function checkDownAgainstWinShare(values: Float64Array, counts: Float64Array, width: number) {
-  const anyHand = handWeights(HANDS, { from: 0, to: 1 });
-  const shares = valueAgainst(values, width, width - 1, anyHand);
+function checkDownAgainstWinShare(values: PairValues, g: number) {
+  const shares = valueAgainst(values, g, ANY_HAND);
   const published = winShare.hands as Record<string, number[]>;
   let sum = 0;
   HANDS.forEach((hand, mine) => {
@@ -130,9 +134,9 @@ function checkDownAgainstWinShare(values: Float64Array, counts: Float64Array, wi
     let weight = 0;
     let variance = 0;
     HANDS.forEach((_, theirs) => {
-      const w = pairWeight(anyHand, mine, theirs);
+      const w = pairWeight(ANY_HAND, mine, theirs);
       weight += w;
-      variance += (w * w * p * (1 - p)) / counts[mine * HANDS.length + theirs]!;
+      variance += (w * w * p * (1 - p)) / values.counts[mine * HANDS.length + theirs]!;
     });
     variance = variance / (weight * weight) + (p * (1 - p)) / winShare.trials;
     sum += (share - p) ** 2 / variance;
@@ -146,14 +150,14 @@ function checkDownAgainstWinShare(values: Float64Array, counts: Float64Array, wi
 }
 
 /** Writes each trained policy's actions by street, strength and situation. */
-function writePolicies(policies: ReadonlyMap<string, Trained>, tablesFingerprint: string) {
+function writePolicies(policies: readonly TrainedPolicy[], tablesFingerprint: string) {
   const out: Record<string, unknown> = {};
-  for (const [key, trained] of policies) {
-    const position = key.split('/')[2];
+  for (const entry of policies) {
+    const { position, trained } = entry;
     const situations = SITUATIONS.filter((s) =>
       position === 'inPosition' ? s !== 'first' : s !== 'facingCheck',
     );
-    out[key] = {
+    out[policyName(entry)] = {
       sweeps: trained.sweeps,
       converged: trained.converged,
       ...Object.fromEntries(
@@ -162,7 +166,7 @@ function writePolicies(policies: ReadonlyMap<string, Trained>, tablesFingerprint
           Object.fromEntries(
             Array.from({ length: CLASSES }, (_, cls) => cls).flatMap((cls) =>
               (canDraw(cls, s) ? [false, true] : [false]).map((draws) => [
-                `c${cls}${draws ? 'draw' : ''}`,
+                strengthName(cls, draws),
                 Object.fromEntries(
                   situations.map((situation) => {
                     const at = policyIndex(
