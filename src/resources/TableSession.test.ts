@@ -47,6 +47,12 @@ describe('table session', () => {
     expect(await newHand()).toMatchObject({ dealer: 0, hand: NEW_HAND });
   });
 
+  it('keeps the actions when the button is put on the seat that has it', async () => {
+    await getTableSession({ players: 3 });
+    const before = await recordAction({ kind: 'call' });
+    expect(await moveDealer({ seat: before.dealer })).toEqual(before);
+  });
+
   it('refuses a dealer seat the table does not have and keeps the hand', async () => {
     await getTableSession({ players: 3 });
     const before = await recordAction({ kind: 'call' });
