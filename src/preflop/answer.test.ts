@@ -37,7 +37,7 @@ describe('the params after a seat is entered', () => {
 
   it('clear the tap and leave the stacks and, while the raiser stays, their habit', () => {
     const folded = play(button, { kind: 'raise', size: 'small' }, { kind: 'fold' });
-    expect(paramsAfterWalk(raised, folded)).toEqual({
+    expect(paramsAfterWalk(raised, folded)).toStrictEqual({
       before: undefined,
       callers: undefined,
       size: undefined,
