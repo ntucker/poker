@@ -23,10 +23,13 @@ export function winChanceNeeded(multiple: number): number {
   return 1 / (multiple + 1);
 }
 
-/** A positive number from a search param, such as a pot of 3 calls; else nothing yet. */
-export function amountOf(text: string | undefined): number | undefined {
-  const amount = Number(text);
-  return text && Number.isFinite(amount) && amount > 0 ? amount : undefined;
+/** The largest pot a link may set, in calls: past twice the 46 a one-out flop draw needs. */
+export const MAX_POT = 100;
+
+/** A pot in calls from a search param, at least the call and at most `MAX_POT`; else nothing yet. */
+export function potOf(text: string | undefined): number | undefined {
+  const pot = Number(text);
+  return text && pot >= 1 && pot <= MAX_POT ? pot : undefined;
 }
 
 /** The pot multiples a slider offers: half a call apart, finer than chips are counted at a table. */

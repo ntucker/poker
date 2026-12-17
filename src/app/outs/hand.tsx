@@ -12,7 +12,7 @@ import { useSearchParam } from '../../navigation/useSearchParam';
 import { outsCount, outsOf, winningSteps, type OutGroup } from '../../outs/count';
 import { decideDraw } from '../../outs/decide';
 import { unseenWith } from '../../outs/draws';
-import { amountOf, multipleNeededOn, POT_STEP, potSteps } from '../../outs/price';
+import { multipleNeededOn, POT_STEP, potOf, potSteps } from '../../outs/price';
 import { CATEGORY_NAME, groupsWords, handWording, multipleText } from '../../outs/ui/handWording';
 import { useBrand } from '../../theme/useBrand';
 import { CardPicker } from '../../ui/CardPicker';
@@ -137,7 +137,7 @@ function OutsFound({ groups }: { groups: readonly OutGroup[] }) {
 /** The price as the pot in calls, set on a slider, and the answer once it is set. */
 function Price({ groups, unseen }: { groups: readonly OutGroup[]; unseen: number }) {
   const brand = useBrand();
-  const multiple = amountOf(useSearchParam('pot'));
+  const multiple = potOf(useSearchParam('pot'));
   const outs = outsCount(groups);
   const needed = multipleNeededOn(outs, unseen);
   const steps = potSteps(Math.max(needed, multiple ?? 0));
@@ -223,7 +223,8 @@ function PotSlider({ multiple, steps, needed }: PotSliderProps) {
           router.setParams({ pot: next! >= 1 ? String(next) : undefined });
         }}
       >
-        <CallMark at={needed} />
+        {/* Below one call every pot calls, so the mark sits at the slider's first pot. */}
+        <CallMark at={Math.max(needed, 1)} />
       </Slider>
     </View>
   );

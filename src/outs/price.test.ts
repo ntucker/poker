@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { amountOf, multipleNeeded, potSteps, winChanceNeeded } from './price';
+import { multipleNeeded, potOf, potSteps, winChanceNeeded } from './price';
 
 describe('price', () => {
   it('needs a pot of 3 calls to break even at a 25% win chance', () => {
@@ -14,17 +14,20 @@ describe('price', () => {
     }
   });
 
-  it('reads an amount only when it is a number above 0', () => {
-    expect(amountOf('150')).toBe(150);
-    expect(amountOf('2.5')).toBe(2.5);
-    expect(amountOf('1.')).toBe(1);
+  it('reads a pot only from 1 call to MAX_POT', () => {
+    expect(potOf('100')).toBe(100);
+    expect(potOf('2.5')).toBe(2.5);
+    expect(potOf('1.')).toBe(1);
     expect([
-      amountOf(''),
-      amountOf('0'),
-      amountOf('-5'),
-      amountOf('abc'),
-      amountOf(undefined),
-    ]).toEqual([undefined, undefined, undefined, undefined, undefined]);
+      potOf(''),
+      potOf('0'),
+      potOf('0.5'),
+      potOf('-5'),
+      potOf('abc'),
+      potOf('1e308'),
+      potOf('Infinity'),
+      potOf(undefined),
+    ]).toEqual(Array(8).fill(undefined));
   });
 
   it('offers pots in half calls from 1 to 20, and past a higher break-even', () => {
