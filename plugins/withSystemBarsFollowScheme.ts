@@ -2,6 +2,8 @@ import { CodeGenerator, type ConfigPlugin, withMainActivity } from 'expo/config-
 
 /** Kotlin added to MainActivity, each after the first line its anchor matches. */
 const ADDITIONS = [
+  // Not config-plugins' addImports: it adds imports above the rest in reverse order, and skips
+  // one when any text containing it (such as ConfigurationCompat) is already in the file.
   {
     tag: 'imports',
     anchor: /^import android\.os\.Bundle$/,
