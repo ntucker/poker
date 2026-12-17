@@ -3,7 +3,7 @@ import { Endpoint, Entity } from '@data-client/endpoint';
 import { DEFAULT_PLAYABILITY_WEIGHT, isPlayabilityWeight } from '../hands/tiers';
 import { DEFAULT_PLAYERS, isPlayerCount, type PlayerCount } from '../players/players';
 import { loadSaved, save } from '../storage/device';
-import { loadForPlayers, TableSession, fitToPlayers } from './TableSession';
+import { fitToPlayers, loadForPlayers, TableSession } from './TableSession';
 
 /** Choices the player makes once and every screen shares, saved on the device. */
 export class Settings extends Entity {

@@ -44,8 +44,13 @@ describe('table session', () => {
     await recordAction({ kind: 'call' });
     expect((await moveDealer({ seat: 2 })).hand).toEqual(NEW_HAND);
     await recordAction({ kind: 'call' });
-    await expect(moveDealer({ seat: 3 })).rejects.toThrow(RangeError);
     expect(await newHand()).toMatchObject({ dealer: 0, hand: NEW_HAND });
+  });
+
+  it('refuses a dealer seat the table does not have', async () => {
+    const before = await getTableSession({ players: 3 });
+    await expect(moveDealer({ seat: 3 })).rejects.toThrow(RangeError);
+    expect(loadSaved('table')).toEqual(before);
   });
 
   it('starts over when the player count changes', async () => {
