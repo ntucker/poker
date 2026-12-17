@@ -3,6 +3,7 @@ import { holds, type Deal } from '../hands/exactCards';
 import {
   CATEGORIES,
   cardNumber,
+  categoryLevel,
   categoryOf,
   evaluate,
   type Category,
@@ -38,24 +39,26 @@ const MADE = CATEGORIES.indexOf('straight');
 export function outsOf({ hole, board }: Deal): Outs {
   const seen = [...hole, ...board];
   const now = evaluate(numbers(seen));
-  if (level(now) >= MADE) return { kind: 'made', category: categoryOf(now) };
+  if (categoryLevel(now) >= MADE) return { kind: 'made', category: categoryOf(now) };
   const boardNow = evaluate(numbers(board));
   const topOfBoard = Math.max(...board.map((card) => rankValue(card.rank)));
   const byCategory = new Map<Category, Card[]>();
   for (const card of DECK) {
     if (holds(seen, card)) continue;
     const mine = evaluate(numbers([...seen, card]));
-    const gain = level(mine) - level(now);
+    const gain = categoryLevel(mine) - categoryLevel(now);
     if (gain <= 0) continue;
     const boards = evaluate(numbers([...board, card]));
-    const boardGain = level(boards) - level(boardNow);
-    const out =
-      categoryOf(mine) === 'pair'
-        ? hole.some((h) => h.rank === card.rank) && rankValue(card.rank) > topOfBoard
-        : gain > boardGain || (gain === boardGain && level(mine) >= MADE && mine > boards);
-    if (!out) continue;
+    const boardGain = categoryLevel(boards) - categoryLevel(boardNow);
     const category = categoryOf(mine);
-    byCategory.set(category, [...(byCategory.get(category) ?? []), card]);
+    const out =
+      category === 'pair'
+        ? hole.some((h) => h.rank === card.rank) && rankValue(card.rank) > topOfBoard
+        : gain > boardGain || (gain === boardGain && categoryLevel(mine) >= MADE && mine > boards);
+    if (!out) continue;
+    const group = byCategory.get(category);
+    if (group) group.push(card);
+    else byCategory.set(category, [card]);
   }
   const groups = [...byCategory]
     .map(([category, cards]) => ({ category, cards }))
@@ -68,10 +71,12 @@ export function outsCount(groups: readonly OutGroup[]): number {
   return groups.reduce((sum, group) => sum + group.cards.length, 0);
 }
 
-function numbers(cards: readonly Card[]): number[] {
-  return cards.map(cardNumber);
+/** The outs with only the best group winning, then the next added, and so on: 9, 12. */
+export function winningSteps(groups: readonly OutGroup[]): readonly number[] {
+  let total = 0;
+  return groups.map((group) => (total += group.cards.length));
 }
 
-function level(score: number): number {
-  return CATEGORIES.indexOf(categoryOf(score));
+function numbers(cards: readonly Card[]): number[] {
+  return cards.map(cardNumber);
 }

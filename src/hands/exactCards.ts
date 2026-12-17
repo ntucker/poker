@@ -4,8 +4,9 @@ import { sameCard, type Card, type Rank, type Suit } from './cards';
  * Exact cards in a search param: two characters per card, rank then suit, with no separator,
  * such as "AhKd" or "Kh7h2c". The rank-only starting hand has its own format in `pick.ts`.
  */
-const CARD = /[AKQJT2-9][shdc]/g;
-const PARAM = /^(?:[AKQJT2-9][shdc])*$/;
+const ONE = '[AKQJT2-9][shdc]';
+const CARD = new RegExp(ONE, 'g');
+const PARAM = new RegExp(`^(?:${ONE})*$`);
 
 /** The cards a param names, in order; a param that isn't all cards names none. */
 export function parseCards(param: string | undefined): readonly Card[] {
@@ -39,8 +40,8 @@ export function dealOf(
   const [a, b, ...extra] = hole;
   if (!a || !b || extra.length > 0 || !boardLengths.includes(board.length)) return undefined;
   const all = [...hole, ...board];
-  const repeated = all.some((card, i) => all.findIndex((other) => sameCard(card, other)) !== i);
-  return repeated ? undefined : { hole: [a, b], board };
+  const distinct = new Set(all.map((card) => formatCards([card]))).size;
+  return distinct < all.length ? undefined : { hole: [a, b], board };
 }
 
 /** Whether `card` is among `cards`: a card already dealt can't be picked again. */

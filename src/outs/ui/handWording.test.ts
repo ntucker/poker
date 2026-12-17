@@ -1,26 +1,35 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { decideDraw, neededOn } from '../decide';
-import { callsFrom, handWording, multipleText } from './handWording';
+import { dealOf, parseCards } from '../../hands/exactCards';
+import { outsOf, winningSteps, type OutGroup } from '../count';
+import { decideDraw } from '../decide';
+import { groupsWords, handWording } from './handWording';
+
+/** The groups of outs for A♥9♥ on K♥7♥2♣: 9 for a flush, 3 for a pair. */
+function aceNineGroups(): readonly OutGroup[] {
+  const outs = outsOf(dealOf(parseCards('Ah9h'), parseCards('Kh7h2c'), [3])!);
+  if (outs.kind !== 'drawing') throw new Error('A♥9♥ on K♥7♥2♣ is drawing');
+  return outs.groups;
+}
 
 describe('handWording', () => {
+  const groups = aceNineGroups();
+  const wording = handWording(groups);
+  const lines = (multiple: number) => {
+    const decision = decideDraw({ outs: 12, multiple, winningSteps: winningSteps(groups) });
+    return decision.factors.flatMap((result) =>
+      result.flips.map((flip) => wording.flip(result, flip)),
+    );
+  };
+
   it('names the pot where the answer changes, in tenths', () => {
-    const decision = decideDraw({ outs: 12, multiple: 3 });
-    const [pot] = decision.factors;
-    expect(handWording(47).flip(pot!, pot!.flips[0]!)).toBe(
-      'Fold when the pot is 2.9× your call or less',
-    );
-    const folded = decideDraw({ outs: 9, multiple: 3 }).factors[0]!;
-    expect(handWording(47).flip(folded, folded.flips[0]!)).toBe(
-      'Call when the pot is 4.3× your call or more',
-    );
+    expect(lines(3)[0]).toBe('Fold when the pot is 2.9× your call or less');
+    expect(lines(2)[0]).toBe('Call when the pot is 3× your call or more');
   });
 
-  it('rounds the break-even up, so the words never call where the rule folds', () => {
-    expect(callsFrom(neededOn(12, 47))).toBe(3); // exact 2.917
-    expect(callsFrom(neededOn(9, 46))).toBe(4.2); // exact 4.11
-    expect(callsFrom(3)).toBe(3);
-    expect(multipleText(3)).toBe('3');
-    expect(multipleText(4.2)).toBe('4.2');
+  it('says what to do when only the better outs win', () => {
+    expect(groupsWords(groups)).toBe('9 for a flush, 3 for a pair');
+    expect(lines(3)[1]).toBe('Fold if only the 9 for a flush win');
+    expect(lines(5)).toHaveLength(1);
   });
 });

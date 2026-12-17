@@ -4,30 +4,26 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AnswerPanel } from '../../decision/ui/AnswerPanel';
-import { DECK, type Card } from '../../hands/cards';
+import type { Card } from '../../hands/cards';
 import type { Category } from '../../hands/math/evaluate';
 import { dealOf, formatCards, parseCards, type Deal } from '../../hands/exactCards';
 import { BoardCards } from '../../hands/ui/BoardCards';
 import { HandCards } from '../../hands/ui/HandCards';
 import { useSearchParam } from '../../navigation/useSearchParam';
-import { outsCount, outsOf, type OutGroup } from '../../outs/count';
+import { outsCount, outsOf, winningSteps, type OutGroup } from '../../outs/count';
 import { decideDraw, neededOn } from '../../outs/decide';
+import { unseenWith, upToTenth } from '../../outs/draws';
 import { amountOf, multipleOf } from '../../outs/price';
-import {
-  CATEGORY_NAME,
-  callsFrom,
-  groupsWords,
-  handWording,
-  multipleText,
-} from '../../outs/ui/handWording';
+import { CATEGORY_NAME, groupsWords, handWording, multipleText } from '../../outs/ui/handWording';
 import { useBrand } from '../../theme/useBrand';
 import { CardPicker } from '../../ui/CardPicker';
 import { Felt } from '../../ui/Felt';
 import { SectionLabel } from '../../ui/SectionLabel';
 
 /** The flop or the turn: the street's next card is the one priced. */
-const BOARD_LENGTHS = [3, 4];
-const MOST_ON_BOARD = 4;
+const FLOP = 3;
+const TURN = 4;
+const BOARD_LENGTHS = [FLOP, TURN];
 
 /** My hand: pick the cards, enter the price, and see the outs and whether to call. */
 export default function MyHand() {
@@ -59,7 +55,7 @@ export default function MyHand() {
           <SectionLabel>Board</SectionLabel>
           <BoardCards
             size="board"
-            cards={Array.from({ length: Math.max(3, board.length) }, (_, i) => board[i])}
+            cards={Array.from({ length: Math.max(FLOP, board.length) }, (_, i) => board[i])}
             onRemove={(i) => setCards(hole, without(board, i))}
           />
         </View>
@@ -78,8 +74,8 @@ export default function MyHand() {
 /** What to pick next, or nothing once the turn is down. */
 function pickPrompt(holeCards: number, boardCards: number): string | undefined {
   if (holeCards < 2) return 'Pick your two cards';
-  if (boardCards < 3) return 'Pick the flop';
-  return boardCards < MOST_ON_BOARD ? 'Add the turn card' : undefined;
+  if (boardCards < FLOP) return 'Pick the flop';
+  return boardCards < TURN ? 'Add the turn card' : undefined;
 }
 
 function without(cards: readonly Card[], index: number): readonly Card[] {
@@ -98,7 +94,7 @@ function DealAnswer({ deal }: { deal: Deal }) {
   return (
     <>
       <OutsFound groups={outs.groups} holding={outs.category} />
-      <Price groups={outs.groups} unseen={DECK.length - deal.hole.length - deal.board.length} />
+      <Price groups={outs.groups} unseen={unseenWith(deal.board.length)} />
     </>
   );
 }
@@ -141,39 +137,30 @@ function OutsFound({ groups, holding }: { groups: readonly OutGroup[]; holding: 
 /** The two amounts on the table, and the answer once both are in. */
 function Price({ groups, unseen }: { groups: readonly OutGroup[]; unseen: number }) {
   const brand = useBrand();
-  const router = useRouter();
-  const potParam = useSearchParam('pot');
-  const callParam = useSearchParam('call');
-  const multiple = multipleOf(amountOf(potParam), amountOf(callParam));
+  const multiple = multipleOf(amountOf(useSearchParam('pot')), amountOf(useSearchParam('call')));
   const outs = outsCount(groups);
-  const alone = multiple === undefined ? undefined : strongestAlone(groups, unseen, multiple);
   return (
     <>
       <View style={styles.price}>
-        <Amount
-          label="Pot"
-          param={potParam}
-          onChange={(pot) => router.setParams({ pot: pot || undefined })}
-        />
-        <Amount
-          label="Your call"
-          param={callParam}
-          onChange={(call) => router.setParams({ call: call || undefined })}
-        />
+        <Amount label="Pot" name="pot" />
+        <Amount label="Your call" name="call" />
       </View>
       {multiple === undefined ? (
         <Note>
-          Call when the pot is {multipleText(callsFrom(neededOn(outs, unseen)))}× your call or more,
+          Call when the pot is {multipleText(upToTenth(neededOn(outs, unseen)))}× your call or more,
           if these cards win.
         </Note>
       ) : (
         <AnswerPanel
-          decision={decideDraw({ outs, unseen, multiple })}
-          wording={handWording(unseen)}
+          decision={decideDraw({ outs, unseen, multiple, winningSteps: winningSteps(groups) })}
+          wording={handWording(groups)}
         >
-          <Text role="bodySm" style={{ color: brand('textSecondary') }}>
-            If these cards win.{alone && ` ${alone}`}
-          </Text>
+          {/* With more than one group, the row for how many outs win states it. */}
+          {groups.length === 1 && (
+            <Text role="bodySm" style={{ color: brand('textSecondary') }}>
+              If these cards win.
+            </Text>
+          )}
         </AnswerPanel>
       )}
     </>
@@ -181,29 +168,12 @@ function Price({ groups, unseen }: { groups: readonly OutGroup[]; unseen: number
 }
 
 /**
- * The best group's own answer, for when the weaker outs may not win (an ace pairs A♥9♥ but
- * loses to a king); only when it differs from the answer for every out.
+ * One amount read off the table, in chips or money, kept in the search param `name`: only the
+ * ratio of the two amounts matters.
  */
-function strongestAlone(
-  groups: readonly OutGroup[],
-  unseen: number,
-  multiple: number,
-): string | undefined {
-  const [best, ...weaker] = groups;
-  if (!best || weaker.length === 0) return undefined;
-  const all = decideDraw({ outs: outsCount(groups), unseen, multiple }).verdict.action;
-  const alone = decideDraw({ outs: best.cards.length, unseen, multiple }).verdict.action;
-  return alone === all ? undefined : `If only ${CATEGORY_NAME[best.category]} wins: ${alone}.`;
-}
-
-interface AmountProps {
-  readonly label: string;
-  readonly param: string | undefined;
-  readonly onChange: (text: string) => void;
-}
-
-/** One amount read off the table, in chips or money: only the ratio of the two matters. */
-function Amount({ label, param, onChange }: AmountProps) {
+function Amount({ label, name }: { label: string; name: 'pot' | 'call' }) {
+  const router = useRouter();
+  const param = useSearchParam(name);
   // The typed text leads, so a half-typed "1." isn't replaced by the param it saves.
   const [text, setText] = useState<string>();
   return (
@@ -215,7 +185,7 @@ function Amount({ label, param, onChange }: AmountProps) {
         keyboardType="decimal-pad"
         onChangeText={(next) => {
           setText(next);
-          onChange(next);
+          router.setParams({ [name]: next || undefined });
         }}
       />
     </Field.Root>

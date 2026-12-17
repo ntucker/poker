@@ -7,6 +7,8 @@ import {
   allInShown,
   drawOf,
   oneShortMultiple,
+  unseenWith,
+  upToTenth,
   shownMultiple,
 } from './draws';
 
@@ -34,5 +36,15 @@ describe('draws', () => {
       5.07, 3.14, 2.18, 1.86, 1.22, 0.85,
     ]);
     expect(outs.map(allInShown)).toEqual([5, 3, 2, 1.9, 1.3, 'any']);
+  });
+
+  it('counts the unseen cards from the board', () => {
+    expect([unseenWith(3), unseenWith(4)]).toEqual([47, TURN_UNSEEN]);
+  });
+
+  it('rounds up to the tenth, leaving an exact tenth as it is', () => {
+    expect(upToTenth(35 / 12)).toBe(3);
+    expect(upToTenth(37 / 9)).toBe(4.2);
+    expect(upToTenth(3)).toBe(3);
   });
 });

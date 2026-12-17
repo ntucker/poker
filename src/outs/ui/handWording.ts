@@ -3,7 +3,7 @@ import { ACTION_LABEL } from '../../decision/ui/actionLabel';
 import type { Category } from '../../hands/math/evaluate';
 import type { OutGroup } from '../count';
 import type { DrawInput } from '../decide';
-import { FLOP_UNSEEN } from '../draws';
+import { POT_MEANS } from './quickWording';
 
 /** Each hand category as a player says it. */
 export const CATEGORY_NAME: Record<Category, string> = {
@@ -31,40 +31,40 @@ export function multipleText(multiple: number): string {
 }
 
 /**
- * The smallest pot, in tenths of a call, that calls: the exact break-even rounded up, so the
- * words never promise a call the exact rule folds.
+ * My hand's words, for the deal's groups of outs. The player entered the price, so the lines
+ * name the pots, in tenths, where the answer changes; the exact break-even sits behind the info
+ * button.
  */
-export function callsFrom(needed: number): number {
-  return Math.ceil(needed * 10 - 1e-9) / 10;
-}
-
-/**
- * My hand's words, for a street: `unseen` is the cards the next card comes from. The player
- * entered the price, so the lines name the pots, in tenths, where the answer changes; the exact
- * break-even sits behind the info button.
- */
-export function handWording(unseen: number): Wording<DrawInput> {
+export function handWording(groups: readonly OutGroup[]): Wording<DrawInput> {
   return {
     verdict(decision) {
       return ACTION_LABEL[decision.verdict.action];
     },
     factor(result) {
-      return `Pot ${multipleText(result.value as number)}× your call`;
+      const value = result.value as number;
+      return result.factor.id === 'winningOuts'
+        ? `If all ${value} outs win`
+        : `Pot ${multipleText(value)}× your call`;
     },
-    flip(_result, flip) {
-      const pot = multipleText(flip.value as number);
+    flip(result, flip) {
+      const value = flip.value as number;
+      const action = ACTION_LABEL[flip.verdict.action];
+      if (result.factor.id === 'winningOuts') {
+        return `${action} if only the ${groupsWords(groupsUpTo(groups, value))} win`;
+      }
       return flip.verdict.action === 'call'
-        ? `Call when the pot is ${pot}× your call or more`
-        : `Fold when the pot is ${pot}× your call or less`;
+        ? `Call when the pot is ${multipleText(value)}× your call or more`
+        : `Fold when the pot is ${multipleText(value)}× your call or less`;
     },
     detail(decision) {
-      const id = unseen === FLOP_UNSEEN ? 'flopNeeded' : 'turnNeeded';
-      const needed = decision.detail.find((fact) => fact.id === id)!.value;
-      return (
-        `Breaks even at ${needed.toFixed(2)}× for the next card only, from ${unseen} unseen ` +
-        'cards. The pot is everything you can win: the middle plus every bet this round, ' +
-        'before your call. Players still to act after you are not counted.'
-      );
+      const needed = decision.detail.find((fact) => fact.id === 'needed')!.value;
+      return `Breaks even at ${needed.toFixed(2)}× for the next card only. ${POT_MEANS}`;
     },
   };
+}
+
+/** The best groups that hold `outs` outs between them. */
+function groupsUpTo(groups: readonly OutGroup[], outs: number): readonly OutGroup[] {
+  let total = 0;
+  return groups.filter((group) => (total += group.cards.length) <= outs);
 }

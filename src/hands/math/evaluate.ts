@@ -32,7 +32,12 @@ export function cardNumber(card: Card): number {
 }
 
 export function categoryOf(score: number): Category {
-  return CATEGORIES[score >> 20]!;
+  return CATEGORIES[categoryLevel(score)]!;
+}
+
+/** A score's category as its place in `CATEGORIES`: 0 for high card up to 8. */
+export function categoryLevel(score: number): number {
+  return score >> 20;
 }
 
 /*

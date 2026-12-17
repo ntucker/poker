@@ -42,6 +42,7 @@ describe('decideDraw', () => {
   it('gives the exact flop and turn thresholds behind the answer', () => {
     const detail = decideDraw({ outs: 9 }).detail;
     expect(detail.map((fact) => [fact.id, Number(fact.value.toFixed(2))])).toEqual([
+      ['needed', 4.22],
       ['flopNeeded', 4.22],
       ['turnNeeded', 4.11],
     ]);
@@ -60,5 +61,18 @@ describe('decideDraw', () => {
     expect(at(2.91).verdict.action).toBe('fold');
     expect(at(2.95).factors[0]!.flips.map((flip) => flip.value)).toEqual([2.9]);
     expect(at(100 / 3).factors[0]!.value).toBe(100 / 3);
+  });
+
+  it('flips to fold at a pot that pays for every out but not for the best ones alone', () => {
+    // 12 outs need 2.92 on the flop; the 9 flush outs alone need 4.22.
+    const decision = decideDraw({ outs: 12, multiple: 3, winningSteps: [9, 12] });
+    expect(decision.verdict.action).toBe('call');
+    const winning = decision.factors[1]!;
+    expect(winning.assumed).toBe(true);
+    expect(winning.value).toBe(12);
+    expect(winning.flips.map((flip) => [flip.value, flip.verdict.action])).toEqual([[9, 'fold']]);
+    expect(decideDraw({ outs: 12, multiple: 5, winningSteps: [9, 12] }).factors[1]!.flips).toEqual(
+      [],
+    );
   });
 });
