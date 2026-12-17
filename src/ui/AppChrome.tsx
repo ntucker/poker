@@ -8,11 +8,10 @@ import { Mark } from '../brand/Mark';
 import { useBrand } from '../theme/useBrand';
 import { useScheme } from '../theme/useScheme';
 import { Backdrop } from './Backdrop';
-import { ComingSoon } from './ComingSoon';
 import { HandsIcon, OutsIcon, PreflopIcon } from './icons';
 
 /** The app's tools, by the name on each one's tab. */
-export type Area = 'Hands' | 'Outs';
+export type Area = 'Hands' | 'Table' | 'Outs';
 
 /** The widest the app column grows on a desktop screen. */
 const COLUMN = 480;
@@ -42,7 +41,7 @@ export function AppChrome({ area, children }: { area: Area; children: ReactNode 
   );
 }
 
-/** The three tools; the table isn't built yet, so it shows what is coming. */
+/** The three tools, each a link, the one showing in the accent. */
 function BottomNav({ area }: { area: Area }) {
   const brand = useBrand();
   return (
@@ -52,11 +51,7 @@ function BottomNav({ area }: { area: Area }) {
       style={[styles.nav, { borderTopColor: brand('line'), backgroundColor: brand('felt') }]}
     >
       <Tab label="Hands" href="/" Icon={HandsIcon} current={area === 'Hands'} />
-      <SoonTab
-        label="Table"
-        feature="the table advisor"
-        icon={<PreflopIcon color={brand('muted')} />}
-      />
+      <Tab label="Table" href="/table" Icon={PreflopIcon} current={area === 'Table'} />
       <Tab label="Outs" href="/outs" Icon={OutsIcon} current={area === 'Outs'} />
     </View>
   );
@@ -85,26 +80,6 @@ function Tab({ label, href, Icon, current }: TabProps) {
   );
 }
 
-function SoonTab({ label, feature, icon }: { label: string; feature: string; icon: ReactNode }) {
-  const brand = useBrand();
-  return (
-    <ComingSoon
-      label={label}
-      feature={feature}
-      role="tab"
-      style={styles.navItemBox}
-      pressStyle={styles.navItem}
-    >
-      <View style={styles.soon}>
-        {icon}
-        <Text role="caption" style={[styles.navLabel, { color: brand('muted') }]}>
-          {label}
-        </Text>
-      </View>
-    </ComingSoon>
-  );
-}
-
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   column: { flex: 1, width: '100%', maxWidth: COLUMN, alignSelf: 'center' },
@@ -119,8 +94,6 @@ const styles = StyleSheet.create({
   wordmark: { fontSize: 22, lineHeight: 26, fontWeight: '800' },
   content: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 20, gap: 12 },
   nav: { flexDirection: 'row', borderTopWidth: 1 },
-  navItemBox: { flex: 1 },
   navItem: { flex: 1, height: 64, alignItems: 'center', justifyContent: 'center', gap: 4 },
-  soon: { alignItems: 'center', gap: 4, opacity: 0.55 },
   navLabel: { fontWeight: '600', fontSize: 12 },
 });
