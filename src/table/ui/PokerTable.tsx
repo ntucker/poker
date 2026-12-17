@@ -39,7 +39,7 @@ export function PokerTable({ table, onSeat, children }: PokerTableProps) {
   );
 }
 
-/** The felt the seats sit round: the rim, and an inset line inside it. */
+/** The felt the seats sit round: the rim, and an inner line inside it. */
 function Rim() {
   const brand = useBrand();
   return (
@@ -71,7 +71,7 @@ function Seat({ seat, dealer, at, onPress }: SeatProps) {
       aria-label={`${seatName(seat)}${dealer ? ', dealer' : ''}`}
       disabled={!onPress}
       onPress={onPress}
-      style={[styles.seat, placed(at, 1, OVAL.seat), !onPress && styles.waiting]}
+      style={[styles.seat, placed(at, 1, OVAL.seat), !onPress && styles.disabled]}
     >
       <View
         style={[
@@ -133,8 +133,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   seatText: { fontWeight: '700', fontSize: 13 },
-  // Seats wait for the saved table: shown disabled, as RankPad shows its keys.
-  waiting: { opacity: 0.35 },
+  disabled: { opacity: 0.35 },
   button: {
     position: 'absolute',
     width: BUTTON,
