@@ -59,7 +59,8 @@ average. Call: +0.3. Fold: 0." A seat setting is asked for only when it flips th
 - How often a bettor bluffs as a function of what the bet risks (`player-model.md`, additions of
   2026-12-16). It belongs to after-flop betting, so to the after-flop plan.
 - Saved named players. Seats stay anonymous for one session, as `player-model.md` decided.
-- Rake, straddles, side pots. The model has no rake; this suits a home game (open point 4).
+- Rake, straddles, and play after the flop across contested side pots (the chips are settled
+  exactly; see part 2). The model has no rake; this suits a home game (open point 4).
 - A game-theory solver. The model exploits what each opponent does, as `player-model.md`'s
   adversarial stance asks. It does not search for a balanced strategy.
 
@@ -106,9 +107,13 @@ PokerNews's comparison of Las Vegas $1/$2 games with online games, from tracking
 ([Donkey Poker: Low-Stakes Live Games Differ from Online](https://www.pokernews.com/strategy/donkey-poker-low-stakes-live-games-differ-online-27134.htm),
 2017): the average live player plays 37% of hands and raises 6%, plays "the same number of hands
 regardless of position", raises "to 5 BBs", and re-raises about a third as often as online
-players. The article gives 0.8% for re-raises without saying plainly that it is the live figure.
-At the default continue rule about 20% of hands continue facing a raise, so a re-raise share of 4%
-of those is 0.8% of all hands. The "a lot" levels of `raises` and `reraises` (12% and 12%) sit
+players. Its 0.8% re-raise figure sits beside the Vegas comparison, and a reviewer reads the
+article's table (an image) as labelling it Vegas; the text alone does not say so. It is a share
+of all hands dealt, while `reraises` is a share of the hands that continue facing a raise. At the
+default continue rule about 20% of hands continue facing a raise, so a `reraises` of 4% gives
+about 0.8% of all hands. The article also says Vegas players call raises nearly twice as often
+as online players; piece C prints the default's callers per raise beside that as a check, not as
+a target. The "a lot" levels of `raises` and `reraises` (12% and 12%) sit
 at or above the online numbers (8.5% raised, about three times the live re-raises). No
 published data was found for how often players fold to each raise size, so `gives` and `sticky`
 stay the planner's estimates (see the assumptions).
@@ -146,7 +151,13 @@ and 12% × 1.375 = 16.5% on the button (2 behind, m = 1 + 0.5 × 6/8).
 holding takes each action. The settings above generate that table: for holding h in a given
 situation, P(raise | h), P(call | h), P(fold | h). Seeing an action multiplies each holding's
 weight by its likelihood, so the range after "seat 4 raised from early position" is computed,
-not listed. The rest of that plan maps onto numbers too:
+not listed. Each action's likelihood is computed from the seat's range before that action, not
+from a fresh range: a seat that limped and then re-raises re-raises with the top `reraises`
+share of the hands that continue from its limping range. Every likelihood is also floored at 2%
+of that action's average rate, so a legal sequence the model thinks impossible still leaves a
+range with positive, normalized weights, spread as a `tricky` action would be. A test plays a
+limp then a re-raise for a seat set to 25% `plays`, 12% `raises`, 0 `tricky` and 25% `sticky`,
+and checks the weights are finite and sum to 1. The rest of that plan maps onto numbers too:
 
 - **Per-action trust** (believe it, unsure, doubt it) is a mix t = 1, ½, 0 between the
   action's likelihood and its average rate: weight × (t × P(action | h) + (1 − t) × P(action)).
@@ -205,90 +216,98 @@ of all hands that continue from the button at 27, 23, 20, 15, 11 and 10% for rai
 Part 3 lowers these somewhat, since it values position and later betting; piece C prints the real
 ones.
 
-Test: for every profile level and every seat, the share that continues never rises as the raise
-grows, all-in included, and never passes `plays`. Piece C prints, for the default player, the
+Test: for every profile level and every seat, the share that continues never passes `plays`. A
+regression check, not a law (pots and ranges change with size): for the default profile at
+every seat, the share that continues does not rise as the raise grows, all-in included. Piece C prints, for the default player, the
 share who continue at each open size of "The best size" below, for the owner to check against his
 table.
 
-**The player's value of each action** before the flop, with p the pot now and c the chips the
-player adds:
+**The player's value of each action.** Each action is valued over the branches of what the other
+players do next. Every seat's chips are kept in a per-seat ledger, folded chips included, until
+the branch is settled:
 
-> EV(fold) = 0, or when the player owes nothing, EV(check) = value of the pot as it stands
-> EV(action) = Σ over the answers o of the other players: P(o) × value(o) − c
+> EV(fold) = 0; when the player owes nothing, EV(check) = the value of seeing the flop with the
+> players already in, and the big blind's free check replaces fold
+> EV(action) = Σ over branches b: P(b) × (what the player collects in b − what the player adds in b)
 
-- An answer o says, for each other player still in, fold, call or re-raise. Every player still
-  in answers: those behind, and those who already acted and now face more chips (callers facing
-  the player's raise, the raiser facing a re-raise). They answer independently.
-- The players left in after o are those who called, plus those already in who did not need to
-  answer (the raiser, when the player only calls).
-- Nobody is left: value = p + c.
-- Players are left, nobody re-raised: value = (pot after the calls) × the player's share from
-  part 3 against the ranges of every player left, at the effective stack left behind after those calls.
-- Someone re-raises: the re-raiser is the first player in acting order who re-raises; the
-  others are taken to fold to it. The player then calls or folds, whichever is worth more,
-  against that seat heads-up, with the position between the two. The raise is capped by the
-  effective stack. Its size is 3 times the largest raise so far: the player's raise when the
-  player raised, or the raise the player called when the player called (a squeeze). When nobody
-  had raised yet (the player limped or completed the small blind), the raise is an open: its
-  size is the raiser's `opensTo` and the player's call or fold is priced against the raiser's
-  real open range from its settings, as for any raiser the player faces. Seat i is that
-  first re-raiser with chance r_i × the product of (1 − r_j) over the seats j before it, so each
-  seat is its own term.
-- The pot in a re-raise term keeps the chips of everyone who put money in before the re-raise
-  and then folds to it. Each seat j that acts before seat i and did not re-raise called with
-  chance k_j / (1 − r_j), where k_j is its call chance, and its call stays in the pot as dead
-  money. The term sums exactly over the sets of earlier callers, at most 2⁷ = 128 for one
-  re-raiser, and the player's call or fold is chosen separately for each set's pot. Averaging
-  the dead money first would be wrong: the best of call and fold is not linear in the pot (with
-  25% of the pot and 5 to call, pots of 16 and 24 are worth 0 and +1, or +0.5 on average, while
-  their mean of 20 prices the call at 0). Seats after i have not acted yet and add nothing.
-- With up to 8 other players, the answers without a re-raise are at most 2⁸ = 256 sets of
-  callers, each with its own pot and ranges; the app sums over them exactly. Each possible first
-  re-raiser adds a set of branches, one per set of earlier callers (up to 128), as above.
-- Side pots are not modeled. With two or more opponents left, part 3 is read at one depth: the
-  player's chips behind, capped by the largest stack behind among the opponents left. Chips
-  behind are counted after the action being priced: each player's stack minus everything it has
-  put in, including the call or raise that this answer and each caller in it commits, and the
-  depth in pots divides that by the pot after those chips go in. An opponent with fewer chips
-  behind than that depth could go all-in and leave a side pot, which this prices as if they had
-  the full depth. The answer then still shows its action, and its line adds "Rough: side pots
-  not counted" in three cases:
-  - A side pot exists before or after the action being priced: a player left is all-in for less
-    than another player left has matched, checked on the amounts before the action and again on
-    the amounts after the chips this answer and its callers commit (a call that puts the player
-    all-in for 60 against a raise to 100 that another seat has called makes a side pot of 80
-    between those two, even when nobody has chips behind afterwards; heads-up, the 40 the player
-    cannot match just goes back to the raiser). Before the action, for example, a player left is all-in for less than another
-    has matched (all-in for 20 while two others have put in 100 each leaves 60 that all three can
-    win and 160 that only the two deep stacks can win; a test pins this spot). Amounts that
-    differ only because later players have not acted yet do not count: a raise to 100 that two
-    seats still have to answer is an unfinished bet, not a side pot, unless one of those seats
-    is all-in for less than 100.
-  - One could form below the player: an opponent left has fewer chips behind than the depth
-    used, by more than a margin piece D measures by simulating the side pots directly on its
-    reference spots and finding the shortfall below which no action changes.
-  - One could form above the player: the player is the short stack and two or more opponents
-    left have more chips behind than the player, by more than that margin, so they can bet into
-    a side pot the player can neither win nor lose.
+- **Branches** are built in acting order, one seat at a time. Each seat that must answer (those
+  behind, and those who already acted and now face more chips) folds, calls or re-raises, among
+  its legal actions (below). A seat already all-in does not answer but stays eligible for the
+  chips it covers.
+- **Each answer is priced in its own branch.** A seat's call value uses the pot of that branch,
+  every earlier caller's chips included, so its continue chance differs between branches (at 25%
+  of the pot and 5 to call, with no `gives`, post-call pots of 16 and 24 give continue chances of
+  about 27% and 73%). To keep this arithmetic, each seat's continue share is computed once per
+  answer and size as a curve over the pot it could face (16 points from the smallest to the
+  largest pot the answer can reach) and each branch reads the curve. Piece D measures, on its
+  reference spots, how often the curve changes the action or size against exact sequential
+  enumeration, and does not merge while any reference spot changes.
+- **A re-raise.** The first seat in acting order that re-raises is the re-raiser; the seats after
+  it are taken to fold to it, and the player then calls or folds, whichever is worth more, in
+  that branch, with the position between the two. Its size is 3 times the largest raise so far:
+  the player's raise when the player raised, or the raise the player called when the player
+  called (a squeeze). When nobody had raised yet (the player limped or completed the small
+  blind), the raise is an open: its size is the raiser's `opensTo` and the player's call or fold
+  is priced against the raiser's real open range from its settings, as for any raiser the player
+  faces. Choosing call or fold in each branch, rather than once over averaged dead money,
+  matters because the best of the two is not linear in the pot: at 25% and 5 to call, pots of 16
+  and 24 are worth 0 and +1, +0.5 on average, while their mean of 20 prices the call at 0.
+- **Settlement.** At the end of a branch, chips no other seat matched go back to the seat that
+  bet them. The rest splits into layers by how much each seat put in; a layer is won only among
+  the seats still in that reached it, and a layer only one such seat reached goes to it
+  uncontested. Folded chips stay in the layers they reached. Each contested layer is valued with
+  part 3 for the player's share against the other seats eligible for it. Examples, each a test:
+  the button opens to 10, the small blind calls all-in for 4 and the big blind folds its 1: 6
+  goes back, 9 is contested, and at a 50% share the button's value is 4.5 − 4 = +0.5. Seat A is
+  all-in for 4, B puts in 10 and then folds to C's 30: 20 goes back to C, C takes the layer of 12
+  that only it reached, and A and C contest 12. In every branch the chips collected equal the
+  chips put in.
+- **Depth.** With two or more opponents, part 3 is read at one depth per layer: the chips behind
+  of the player, capped by the deepest opponent eligible, counted after the chips the branch
+  commits, divided by the pot after them.
+- **How many branches.** With up to 8 other players there are at most 2⁸ = 256 sets of callers
+  without a re-raise, and each possible first re-raiser adds one branch per set of earlier
+  callers (up to 128).
 
-  Every stack and every amount put in is entered per seat, the player's included. Open point 6.
+**Side pots are only partly modeled.** The chip accounting of each branch is exact, uncontested
+layers included. What is approximate is play after the flop when two or more layers are
+contested, which part 3 values layer by layer as if each were the only pot. So the answer keeps
+its action and adds "Rough: side pots not counted" when:
 
-- The big blind facing no raise can check: checking is valued as seeing the flop with the
-  players already in, and replaces fold.
+- two or more layers are contested in a branch that carries the answer: all-in for 20 against
+  two players at 100 leaves 60 for all three and 160 for two; an all-in call for 60 against a
+  raise to 100 that another seat called leaves 180 for three and 80 for two, while heads-up the
+  40 goes back and nothing is rough;
+- a contested side pot could form after the flop: an opponent eligible has fewer chips behind
+  than the depth used, or the player is the shorter stack and two or more opponents have more
+  than the player, in either case by more than a margin piece D measures by simulating side pots
+  directly on its reference spots.
 
-**Only legal actions are scored.** Before comparing values, the answer builds the player's legal
-actions from the betting history, under ordinary no-limit rules
-([TDA Rule 49](https://www.pokertda.com/view-poker-tda-rules/)): a raise must add at least the
-last full raise, and an all-in that adds less than a full raise does not reopen the betting for
-a player who has already acted since that full raise. Example: the player opens to 4, the next
-seat goes all-in for 5 and a third seat calls 5. The player owes 1 but may only call or fold,
-since the 1 added is less than the full raise of 3 over the big blind. Had the all-in been to 8
-(a full raise of 4), the player could re-raise. Sizes below the minimum raise are dropped from
-the list below, and when raising is not legal no raise is scored or named. `PreflopInput`
-therefore carries the last full raise increment and whether the player's betting is reopened;
-the seat walk derives both from the history. The one-tap entry has no all-in-for-less input,
-so it treats the raise faced as a full raise. Tests pin the 4 → 5 spot (call or fold only) and
-the 4 → 8 spot (re-raise allowed).
+Bets still waiting for answers are never side pots, because a branch settles only after every
+seat has answered. Every stack and every amount put in is entered per seat, the player's
+included. Open point 6.
+
+**One set of betting rules.** One module, `src/table/betting.ts` (piece A), decides the legal
+actions, under ordinary no-limit rules
+([TDA Rules 45 and 49](https://www.pokertda.com/view-poker-tda-rules/)), for the seat walk's
+recorded actions, for the player's candidate actions and for every simulated answer in the
+branches:
+
+- A raise adds at least the last full raise. A seat may always go all-in for less, even below the
+  minimum raise: facing an open to 4, a seat with 5 may go all-in to 5.
+- A seat that has already acted may raise again only when the amount it now faces exceeds the
+  price it last acted on by at least the last full raise, counting every all-in since. The player
+  opens to 4 (a full raise of 3), a seat goes all-in to 5 and a deep seat calls 5: the player
+  owes 1 and may only call or fold. If a second seat then goes all-in to 7 and the deep seat
+  calls 7, the player faces 3 more than its 4 and may re-raise.
+- Nobody may raise when no other seat still in has chips behind: heads-up, after the small blind
+  goes all-in, the deep big blind may only call or fold.
+- The big blind facing no raise may check.
+
+`PreflopInput` carries each seat's last acted price and the last full raise, which the walk
+derives from the history. The one-tap entry has no all-in-for-less input, so it treats the raise
+faced as a full raise. Tests pin each case above. Sizes below the minimum raise are dropped from
+the list below, and when raising is not legal no raise is scored or named.
 
 **The best size.** The answer tries each size in a short list (opens: 2.5, 3, 4, 5, 6, 8, 10, 15
 blinds and all-in; over a raise: 2.5, 3, 3.5, 4, 5 times and all-in) and finds the largest value.
@@ -344,9 +363,19 @@ shares them.
   the top 20% and the middle 30%. The three tables are written in `afterFlop.ts`, listed in the
   piece's PR, and are assumptions (below).
 - **The player** uses the app's own policy: the best response to the default opponent policy,
-  computed once by the script. Each of the player's decisions uses only the player's own class
-  and the bets seen, so it is a policy a person can follow, and it becomes the starting point of
-  the app's after-flop advice in a later plan.
+  computed once by the script and then frozen before any hand-against-hand value is computed.
+  Its decisions depend only on an **information key**: the street, the player's own class and
+  draw flag, the betting so far on this street, position, the stored depth, the number of
+  opponents, and the pre-flop line (who raised and who called). A key is never a function of an
+  opponent's cards, so it is a policy a person can follow; a test changes the opponent's cards at
+  a fixed key and checks the decision does not move. The best response is trained against a
+  stated **reference distribution**: for each pre-flop line, the opponents' holdings come from
+  the default profile's range for that line and the player's from its own default range for that
+  line, at the stored depths and positions, with the opponents on the default policy. At each
+  key the response takes the action worth most on average over the opponent holdings consistent
+  with the bets seen. The key and the distribution matter: a 2/3-pot river bet needs about 28.6%
+  to call, so one key calls if its holdings win 40% and folds if they win 20%. The policy becomes
+  the starting point of the app's after-flop advice in a later plan.
 
 Because both policies are fixed tables, the value of a hand against a range is the weighted
 average of its value against each holding in that range. So one hand-against-hand table prices
@@ -355,8 +384,10 @@ holdings of one hand (the 4 AKs, say) count as equal, though blockers make them 
 Piece B measures that error on reference spots.
 
 **Position** is who acts first. The player in position sees a check or a bet before deciding.
-Because the player's policy is a best response, it can use what it sees, so in position should be
-worth at least as much as out of position. That is a test.
+Because the player's policy is a best response, it can use what it sees, so in position is
+usually worth at least as much as out of position. That is a diagnostic piece B reports, not a
+law: against an opponent who checks and folds when first but bluffs when checked to, an
+out-of-position check-raise can earn more than an in-position bet.
 
 **What the tables store.** For a hand at the flop, its value is its net chips from the flop on,
 per chip in the pot at the flop: (chips it collects − chips it puts in after the flop) ÷ the pot
@@ -380,28 +411,43 @@ about 10 pots.
 
 **More than one opponent.** The same policies run with every player still in, acting in seat
 order; the pot goes to the best hand among those left at the river. Multiway values are stored
-by the number of opponents (2 to 5), each opponent's range as a band of the default hand order (top cut
-and bottom cut, on a grid of 0, 2, 5, 8, 12, 17, 25, 35, 50, 70 and 100%), depth, the player's
-place in the acting order (first, middle, last) and the opponents' `afterFlop` policy. Six or
-more opponents use the 5-opponent values. When the opponents left in use different `afterFlop`
-policies, the value is the average of the values at each policy, weighted by how many of them use
-it. Piece B measures the error of both against a direct simulation. When opponents'
-bands differ, the app uses the band that averages theirs; piece B measures the error of that
-against a direct simulation, and stores the bands separately if the error flips an answer.
+by the true number of opponents (2 to 8), each opponent's range as a band of the default hand
+order (top cut and bottom cut, on a grid of 0, 2, 5, 8, 12, 17, 25, 35, 50, 70 and 100%), depth,
+the player's place in the acting order (first, middle, last) and the opponents' `afterFlop`
+policy. The true count matters even all-in: AA wins about 49.2% against five random hands and
+34.6% against eight, and nine equal 10-blind stacks with 72o, 4 in and 6 to call for a final pot
+of 90, are worth about −1.16 blinds at the real eight opponents (5.38%) but +1.74 if read as five
+(8.60%).
+
+- **Projection.** A seat's weighted range is projected onto the band whose cuts are the points of
+  the default order holding 10% and 90% of its weight, rounded to the grid. Half trust in a
+  top-10% raise leaves 55% of the weight in the top tenth and 45% spread below; its band is the
+  one those two percentiles give, not the top 10%.
+- **Mixed seats.** When opponents' bands differ, the app uses the band that averages their cuts;
+  when their `afterFlop` policies differ, it averages the values at each policy, weighted by how
+  many use it.
+- **Bounded error.** Piece B measures, on reference spots that include soft ranges (trust ½),
+  differing bands and mixed policies, how often the projected answer's action or size differs
+  from a direct simulation with the real weights. Spot kinds whose error changes more than 1 in
+  20 reference answers do not get more stored tables: their answers add "Rough: ranges
+  simplified" to the line.
 
 **Tests that the simulation is sane.** Each runs in piece B, before anything reads the tables:
 
-- Against a random hand, the player in position is worth at least as much as out of position,
-  for every hand.
+- In every simulated deal, the chips collected equal the chips put in.
+- With every policy set to check and call, the game is a check-down. The same seeded deals run
+  through the simulation and through an exact showdown evaluator must give identical results.
+  Against `win-share.json` the shares are compared with one tolerance for the whole set of 169
+  hands, from the combined sampling error of both, not 169 separate cutoffs.
+- Five deals worked by hand, each with its exact expected result written in the test.
 - Against a random hand, no hand is worth more than AA.
-- With every policy set to check and call, the game is a check-down: no one folds to a check, and
-  the share each hand collects equals `win-share.json` within 3 standard errors.
 - The value per pot moves smoothly with depth, and at 0 pots behind equals the all-in win share.
-- Five deals worked by hand, each with its expected result written in the test.
+- Diagnostics, reported rather than enforced: in position against out of position for every hand
+  against a random hand.
 
 The review of the first draft found that a simpler "classes meet, chips go in" game failed the
-first two of these: 4♣4♦ out of position was worth more than AA. The tests exist so that kind of
-result stops piece B, not the answers.
+in-position check and the AA test: 4♣4♦ out of position was worth more than AA. The tests exist so
+that kind of result stops piece B, not the answers.
 
 ## Generated data, and what the app computes
 
@@ -416,10 +462,14 @@ Expensive work runs once in scripts; the answer is arithmetic over stored tables
 
 The player holds one hand per answer, so the app loads only that hand's file: about
 169 × 7 depths × 2 positions × 3 policies ≈ 7,000 numbers heads-up, plus about
-4 counts × 55 bands × 7 depths × 3 places × 3 policies ≈ 14,000 multiway. The
+7 counts × 55 bands × 7 depths × 3 places × 3 policies ≈ 24,000 multiway. The
 opponents' side, `calls.json`, is needed for every hand an opponent might hold, but only against
 the few presented ranges, so it stays small. Piece B reports the real sizes; the target is under
-80 KB per hand file and 300 KB for `calls.json`, compressed, both loaded lazily.
+120 KB per hand file and 300 KB for `calls.json`, compressed. The files ship inside the app (the
+APK and the Pages build), never fetched from elsewhere, and load on demand from there. An answer
+is tied to the hand it was asked for, so a file still loading for an earlier hand can never show
+its verdict. Piece D tests a never-opened hand offline in the release APK, the real Pages base
+path, and switching hands while a file loads.
 
 Every table stores value per pot, never chips. The app applies the real pot and the real price
 when it answers: a caller's value is (the pot after its call, counting every earlier caller's
@@ -441,8 +491,9 @@ Presented ranges depend on the default profile, which piece C calibrates, and th
 itself needs call values. So piece C computes a candidate profile's call values from that
 working table, weighted by that candidate's presented ranges,
 while it searches for the calibrated default; then `scripts/calls.ts` writes `calls.json` for
-the chosen default. `calls.json` records the default settings it was made from, and a test fails
-when they differ from `profile.ts`, so a change of default cannot ship stale call tables.
+the chosen default. Every generated file records a fingerprint of all its generator inputs (the
+policy tables, the grids, the default settings and the script version), and a test recomputes
+the fingerprints and fails on any mismatch, so no change of input can ship stale tables.
 
 **Raise sizes become blinds.** The app records a raise today only as small, big or all-in
 (`RaiseSize`), but part 2 needs the amount. `Situation.size` becomes a number of blinds, or
@@ -450,7 +501,7 @@ all-in. When it is not entered, the answer uses the raiser's `opensTo` for an op
 the raise before it for a re-raise, and the flip line names
 the amount where the answer changes ("Fold if the raise is more than 7 blinds"). The seat walk
 enters the amount with a slider. Only the amounts a seat opens to (its first raise in a hand)
-update its `opensTo`; re-raise amounts do not (part 5).
+update its `opensTo`; re-raise amounts do not (see "Learning a seat from what it does").
 
 **`decidePreflop`.** Its verdict becomes: the value of fold (0), call and each raise size, from
 part 2; the largest wins, as above. Its `detail` is those values. The rule table and the
@@ -465,8 +516,10 @@ published sizes go away:
 | `PLAYABILITY_CREDIT` (pair 0.15, suited 0.05, connected +0.05)       | Part 3 (for the hand order; the Hands tiers are open point 3) |
 | `SMALL_RAISE_MAX_BLINDS` 5                                           | The size where the answer flips, computed per hand            |
 
-The stack becomes a number of blinds. Following "make inputs only as fine as the boundaries",
-the answer asks which side of the computed line the stacks are on, not for an exact count.
+The stack becomes a number of blinds. An amount the player has entered is kept exact. When it is
+not entered, and following "make inputs only as fine as the boundaries", the answer asks which
+side of the computed line the stacks are on only when the answer has one stack boundary; with
+more than one, it asks for the amount.
 
 **Contract changes**, which piece D lists as plan deviations of `advisor-and-outs.md`:
 
@@ -474,84 +527,102 @@ the answer asks which side of the computed line the stacks are on, not for an ex
   put in this hand; the player's `stack`, the player's amount put in and the raise size become
   numbers of blinds (or all-in). The amounts are what the side-pot caveat and the depth after
   the action need.
-- `PreflopInput` also gains `folded`, the chips put in by seats that have since folded. The pot
-  is always computed, never stored: `folded` plus the amounts put in by the player and by every
-  seat still in. So a flip of the raise size or of the callers changes the pot with them, while
-  the folded chips stay. Folded chips matter: a player who limped for 1 and then folded to a
-  raise leaves that blind in the pot, and without it two tables with the same players left can
+- `PreflopInput` also gains `folded`: the amount each seat that has since folded put in, kept
+  per seat because settlement places each folded amount in the layers it reached. The pot is
+  always computed, never stored: the folded amounts plus the amounts put in by the player and by
+  every seat still in. So a flip of the raise size or of the callers changes the pot with them,
+  while the folded chips stay. Folded chips matter: a player who limped for 1 and then folded to
+  a raise leaves that blind in the pot, and without it two tables with the same players left can
   need different answers (at 25% of the pot and 5 to call, final pots of 18 and 22 are worth
-  −0.5 and +0.5 blinds). From the seat walk, `folded` is the sum of the contributions of every
-  seat that folded. From the one-tap situation, which has no record of each seat, the amounts
-  are assumed from the player's position, since the blinds act last before the flop. The raiser
-  put in the raise and each caller its call (1 blind when nobody raised); these seats acted
-  before the player. The player put in its own blind if it has one. A blind whose seat acts
-  after the player has not acted yet: it is a seat still in, its blind is the amount it has put
-  in, and it is never in `folded` (the player opening from the button with both blinds to act
-  sees a pot of 1.5 before its raise). The one blind that can have acted before the player is
-  the small blind when the player is in the big blind. The one tap works out which seats could
-  have made the raise and each call, from the acting order and the raiser's seat when it is set:
-  a caller of the raise acts after the raiser. If every possible assignment puts the small blind
-  among them, it is the raiser or a caller, with that seat's position and profile, and its blind
-  is inside its raise or call. Examples: heads-up, a raise is always the small blind's (raising to
-  3 makes a pot of 4, not 4.5); six-handed, with the button's raise to 4 and one caller of it,
-  only the small blind acts between the button and the big blind, so it is the caller. If no
-  assignment includes it, it folded and its half blind is in `folded`. Only when both are
-  possible does the one tap assume it folded and put its half blind in `folded`; the error is
-  at most that half blind, and the folded-chips factor below starts at 0, so a flip inside that
-  half blind shows. Any other folded chips are assumed to be 0 and become a factor of the answer like
-  the others: its line shows only when some amount of folded chips would flip the answer ("Call
-  if more than 3 blinds were put in by players who folded"), and is dimmed otherwise. A tap on
-  that line sets the amount like any other factor: the one-tap page value gains `folded` beside
-  the situation and the stack, saved with them and cleared with them on a new hand, so the next
-  answer uses the amount the tap set instead of rebuilding 0. Tests: a walk where a limper folds
-  to a raise, whose pot includes the limp; a one-tap spot where the folded-chips factor flips
-  the answer, and the tapped amount survives the save and the next answer; the small blind's
-  raise against the big blind; the six-handed button raise with one caller, whose caller is
-  the small blind; an unopened pot with both blinds to act, whose blinds are
-  not in `folded`; and a size flip whose pot moves with the size.
+  −0.5 and +0.5 blinds). From the seat walk, `folded` is every folded seat's contribution.
+- **The one-tap entry has no record of each seat,** so it works out every **seat assignment**
+  that fits what was tapped: which seats could have made the raise and each call, from the
+  acting order (the blinds act last before the flop, and a caller of the raise acts after the
+  raiser) and the raiser's seat when it is set. Seats still to act after the player are seats
+  still in with only their blind put in (the player opening from the button with both blinds to
+  act sees a pot of 1.5). Each assignment is its own state, with its own stacks, profiles,
+  positions and the player's acting order after the flop; a seat that acted before the player
+  and is in no role folded, its blind in `folded`. Examples: heads-up, a raise is always the
+  small blind's (raising to 3 makes a pot of 4, not 4.5); six-handed with the player in the big
+  blind, the button's raise to 4 and one caller of it leave only the small blind as the caller.
+  When the cutoff raises instead, the caller can be the button or the small blind: two states.
+  The answer evaluates every feasible assignment. When all give the same action, size and
+  caveat, it shows that answer; otherwise it asks which seat called, in one tap, or offers the
+  seat walk. An input no assignment fits (a known small-blind raiser and a caller before the big
+  blind on the first round) is refused, and factor taps and saved inputs are held to the
+  feasible assignments.
+- Chips from other folded seats, unknown to the one tap, are assumed to be 0 and become a factor
+  of the answer like the others: its line shows only when some amount of folded chips would flip
+  the answer ("Call if more than 3 blinds were put in by players who folded"), and is dimmed
+  otherwise. A tap on that line sets the amount like any other factor: the one-tap page value
+  gains it beside the situation and the stack, saved with them and cleared with them on a new
+  hand, so the next answer uses the amount the tap set instead of rebuilding 0.
+- Tests: a walk where a limper folds to a raise, whose pot includes the limp; a one-tap spot
+  where the folded-chips factor flips the answer, and the tapped amount survives the save and the
+  next answer; the small blind's raise against the big blind; the six-handed button raise with
+  one caller; the cutoff raise with one caller, two states, asking only when they differ; a
+  refused impossible input; an unopened pot with both blinds to act, whose blinds are not folded;
+  and a size flip whose pot moves with the size.
 - The verdict gains an optional caveat that the line shows, used for "Rough: side pots not
-  counted"; the action chip is always given.
+  counted" and "Rough: ranges simplified"; the action chip is always given.
 - `RaiseTo` gains an all-in form, since all-in is one of the sizes the answer can name.
 - `hasDecision` stops reading `rulesFor`: the player has a decision whenever they owe chips or
-  a raise is legal for them (see "Only legal actions are scored"); owing chips alone does not
+  a raise is legal for them (see "One set of betting rules"); owing chips alone does not
   make raising legal.
 - `decisionOf` requires a factor's value to be one of its listed values. A setting learned from
   the walk (piece E) is an estimate, not a level, so a learned setting is not a factor: it is
-  shown in the detail and not asked.
+  shown in the detail and not asked. For numeric factors (sizes, stacks), piece D inserts the
+  current exact value into the candidate list, as `src/outs/decide.ts` does, so an open to 5.5
+  passes the check when the list holds 5 and 6. The search candidates stay bounded: sizes are
+  the listed sizes plus the current one; stacks are 10, 20, 30, 50, 80, 100, 150 and 200 blinds
+  plus the current one. A flip found between two candidates is refined by bisection to the
+  nearest half blind before the line names it, and piece D benchmarks the complete search on a
+  spot with no flip.
 
 The approved shape tests of `advisor-and-outs.md` piece E carry over as tests of the computed
 answer: AA never folds; 72 offsuit never puts in more chips than it must; a hand that opens with
 k players behind also opens with fewer. Where one fails, the PR shows the hand and the numbers
 behind it, and the owner decides whether the test or the model is wrong.
 
-**Time per answer.** The worst case is 8 opponents who can all answer: per size, 256 sets of
-callers without a re-raise, plus 255 sets of earlier callers across the possible first
-re-raisers, each a table lookup; about 4,600 lookups for 9 sizes. One verdict under 5 ms on
-Android is the target. Flips multiply that. To bound them, the answer tries flips only for the
-seats its situation depends on: the raiser's settings, and for players behind one shared level
-of `gives` and `raises`, not each seat's own. That is at most about 20 extra verdicts, under
-100 ms. A flip is shown whenever it changes the action or the size, however small the value
-difference; when the two actions are worth within 0.1 blinds of each other, the detail says the
-choice is close.
+**Time per answer.** The worst case is 8 opponents who can all answer. Each seat's continue
+curves come first: per size, 16 pot points over the opponent hands its range holds, about
+8 × 9 × 16 × 169 ≈ 195,000 table reads and logistics. Then the branches: per size, 256 sets of
+callers without a re-raise plus 255 sets of earlier callers across the possible first
+re-raisers, each a curve read and a settlement, about 4,600 for 9 sizes. One verdict under 30 ms
+on Android is the target. Flips multiply that, and so does each feasible seat assignment of the
+one tap. To bound flips, the answer tries them only for what its situation depends on: the
+raiser's settings, and for players behind one shared level of `gives` and `raises`, not each
+seat's own; a flip recomputes only the curves of the seats it changes. That is at most about 20
+extra verdicts. Piece D measures the worst case with all its flips on a real device; if it is
+over 300 ms, the curves drop to 8 points and piece D reports the answers that changes. A flip is
+shown whenever it changes the action or the size, however small the value difference; when the
+two actions are worth within 0.1 blinds of each other, the detail says the choice is close.
 
 ## What stays an assumption, and why
 
-| Assumption                                                                                      | Why it stays                                                                | How it is kept honest                                                                                              |
-| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Default settings (the profile table above)                                                      | They come from one 2017 article on Las Vegas $1/$2, not the owner's games   | Each is shown with its meaning; piece E learns `plays`, `raises` and `opensTo` from the walk                       |
-| `gives`, `sticky` and the 1-blind softness of the continue rule                                 | No published data on folds by raise size was found                          | Piece C prints the continue share at each size for the owner to check                                              |
-| The three opponent after-flop policies                                                          | The app records no after-flop actions yet, so it cannot learn them          | Written as tables in one file and listed in piece B's PR; piece B reports which pre-flop answers move between them |
-| The player's after-flop play is the best response to the default policy                         | The value of a pre-flop choice depends on how the player plays later        | It becomes the starting point of the app's after-flop advice, so the advice stays consistent                       |
-| Bet 2/3 pot, raise 3 times, strength classes at 5 / 15 / 30 / 50%                               | A smaller set of choices keeps the simulation fast                          | Piece B reruns with bets of 1/2 and 1 pot and reports the answers that move                                        |
-| Opponents read every other player as a default player                                           | They do not see anyone's settings                                           | Piece C prints the presented range per seat, action and size                                                       |
-| Opponents decide independently; multiway uses one average band; a re-raise is answered heads-up | Needed to keep the answer arithmetic                                        | Piece D compares against a direct simulation on 50 reference spots                                                 |
-| The two-step betting tree before the flop                                                       | A deeper tree costs much more                                               | Piece D compares a three-step tree on the same spots                                                               |
-| A learned setting starts as if seen over 20 hands (20 opens for `opensTo`)                      | A few hands say little; the level the player set should count for something | Piece E shows the estimate beside the hands it is based on                                                         |
-| No rake                                                                                         | Home game                                                                   | Open point 4                                                                                                       |
+| Assumption                                                                                                                                     | Why it stays                                                                | How it is kept honest                                                                                              |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Default settings (the profile table above)                                                                                                     | They come from one 2017 article on Las Vegas $1/$2, not the owner's games   | Each is shown with its meaning; piece E learns `plays`, `raises` and `opensTo` from the walk                       |
+| `gives`, `sticky` and the 1-blind softness of the continue rule                                                                                | No published data on folds by raise size was found                          | Piece C prints the continue share at each size for the owner to check                                              |
+| The three opponent after-flop policies                                                                                                         | The app records no after-flop actions yet, so it cannot learn them          | Written as tables in one file and listed in piece B's PR; piece B reports which pre-flop answers move between them |
+| The player's after-flop play is the best response to the default policy and reference distribution                                             | The value of a pre-flop choice depends on how the player plays later        | Its information key and distribution are stated in part 3; it becomes the start of the after-flop advice           |
+| Bet 2/3 pot, raise 3 times, strength classes at 5 / 15 / 30 / 50%                                                                              | A smaller set of choices keeps the simulation fast                          | Piece B reruns with bets of 1/2 and 1 pot and reports the answers that move                                        |
+| Opponents read every other player as a default player                                                                                          | They do not see anyone's settings                                           | Piece C prints the presented range per seat, action and size                                                       |
+| Continue curves per seat; multiway uses one projected average band; a re-raise is answered heads-up; contested side pots valued layer by layer | Needed to keep the answer arithmetic                                        | Piece D compares sequential enumeration and a direct simulation on 50 reference spots; piece B gates the bands     |
+| The two-step betting tree before the flop                                                                                                      | A deeper tree costs much more                                               | Piece D compares a three-step tree on the same spots                                                               |
+| A learned setting starts as if seen over 20 hands (20 opens for `opensTo`)                                                                     | A few hands say little; the level the player set should count for something | Piece E shows the estimate beside the hands it is based on                                                         |
+| No rake                                                                                                                                        | Home game                                                                   | Open point 4                                                                                                       |
 
 ## Learning a seat from what it does
 
-The seat walk (piece F of `advisor-and-outs.md`) records every pre-flop action. A hand counts
+The seat walk (piece F of `advisor-and-outs.md`) records every pre-flop action; from piece D on it
+records raise amounts in blinds. The estimates are recomputed from the session's recorded hands
+each time, never incremented, so an undo, a reload or a reset of the hand or the dealer cannot
+count a hand twice or keep an undone action. Only actions a seat took count: a "rest fold" the
+walk fills in for seats not yet entered is a forecast, not an observation. Hands saved before
+piece D carry only a size bucket (small, big, all-in): they count for `plays` and `raises` and
+never for `opensTo`, and old hands and URLs still load, with the amount unknown. A test runs
+entry, undo, fold and reload and checks the counts. A hand counts
 for a seat when nobody raised before it acted. The big blind's free check does not count as
 putting chips in, although `src/table/hand.ts` records it as a call. For each counted hand the
 seat adds: one hand seen, one if it put chips in, one if it raised, and m(k) for the players
@@ -577,7 +648,8 @@ evidence of a high x than a raise from an early seat. Example: a seat set to "ra
 estimated at (0.08 × 20 + 6) / (20 + 10) = 25%, past "a lot" (12%).
 
 - `opensTo` = (prior × 20 + the sum of the amounts it opened to) / (20 + opens), with the prior
-  as 20 opens at the level the player set. Only first raises count; re-raise amounts do not.
+  as 20 opens at the level the player set. Only first raises with a measured amount count;
+  re-raise amounts and bucketed sizes do not.
   Example: a prior of 5 blinds and two opens to 10 give (100 + 20) / 22 = 5.5 blinds.
 
 The sheet shows a learned estimate only when it moves an answer.
@@ -601,7 +673,8 @@ code. Tests use seeded randomness and cases with exact answers.
 ### Piece A: ranges and the heads-up table
 
 Needs nothing. `src/opponents/range.ts`: the 1,326-holding `Range`, top-X% and bands counted in
-holdings for a given hand order, and updating by a likelihood with trust. `scripts/headsup.ts`
+holdings for a given hand order, and updating by a likelihood with trust and the 2% floor.
+`src/table/betting.ts`: the one set of betting rules of part 2, with its tests. `scripts/headsup.ts`
 writes `src/hands/math/headsup.json`. Tests: AA against KK wins about 82%; the top 12% holds about
 159 holdings; trust 0 leaves a range as it was; trust ½ never sets a weight to zero.
 
@@ -613,34 +686,42 @@ the three hand orders of part 1. The sanity tests of part 3 pass before anything
 **This PR waits for the owner**: its description shows, for about 20 hands from AA to 72o, the
 value per pot in and out of position against a random hand and against a raiser of the top 8% (a fixed reference near the default; the
 calibrated default comes later, in piece C), at 10
-and 40 pots behind, and the three opponent policy tables. Spikes: run time (target under one
-core-hour), file sizes, the multiway average-band error, and bet sizes of 1/2 and 1 pot.
+and 40 pots behind, the three opponent policy tables, the player's policy by information key,
+and the in-position diagnostic. Spikes: run time (target under one core-hour), file sizes, the
+multiway band error gate, and bet sizes of 1/2 and 1 pot.
 
 ### Piece C: profiles and responses
 
 Needs B. `src/opponents/profile.ts`: the settings, their levels and defaults, the situational
 ranges of part 1, presented ranges, the continue chance of part 2, and the likelihood table per
 holding. The trait `raises` maps onto the `raises` setting. No screen change. The PR prints the
-default player's continue shares at each size, the folded-cards spike, and the calibration of
-`plays` and `raises` to the published 37% and 6% (part 1), and `scripts/calls.ts` writes
+default player's continue shares at each size, its callers per raise beside the article's, the
+folded-cards spike, and the calibration of `plays` and `raises` to the published 37% and 6%
+(part 1), and `scripts/calls.ts` writes
 `calls.json` for the calibrated default.
 
 ### Piece D: the pre-flop answer from the model
 
 Needs C. `decidePreflop` computes the value of each action; `rules.ts`'s table and the sizes in
 `policy.ts` are deleted; `scripts/preflop-snapshot.ts` writes `snapshot.json`; the contract
-changes above. **This PR waits for the owner**, because it changes the app's answers. Its
-description lists every hand and situation where the new answer differs from the published
-rules, with the number that decides each. Spikes: the three-step tree and the independence
-error on 50 reference spots; answer time on Android, measured on the worst case above with all
-its flips, not on a heads-up spot. Android device check.
+changes above; the walk and saved hands record raise amounts in blinds. **This PR waits for the
+owner**, because it changes the app's answers. "Every situation" of the snapshot is a finite
+fixture matrix: each position, at 2, 6 and 9 players, in each situation (unopened, limpers, a
+raise, a re-raise), at each listed size and one size between two listed ones, at 20, 50 and 100
+blinds, plus the near-tie spots and every fixture named in this plan. Its description lists
+every hand and situation where the new answer differs from the published rules, with the number
+that decides each, and reports the approximation error against direct simulation, not only the
+differences. Spikes: the three-step tree, the continue-curve error against sequential
+enumeration, and the side-pot margin, on 50 reference spots; answer time on Android, measured on
+the worst case above with all its flips, not on a heads-up spot; the offline and loading tests.
+Android device check.
 
 ### Piece E: learning from the seat walk
 
-Needs C. Per-seat counts from the walk, kept for the session, and the estimates above. The seat
-sheet shows an estimate beside the level set. Can run beside D.
+Needs D, which records raise amounts. Per-seat counts recomputed from the session's recorded
+hands, and the estimates above. The seat sheet shows an estimate beside the level set.
 
-Order: A, then B, then C; D and E side by side after C.
+Order: A, B, C, D, then E.
 
 ## Open points for the owner
 
@@ -658,10 +739,13 @@ Each point says what merging this plan decides when you leave it as it is.
 4. No rake. Merging assumes a home game without rake.
 5. Hand order: merging takes part 3's value against a random hand as the order every range uses,
    in three versions picked by `likesDraws`.
-6. Side pots: merging means that when stacks differ enough that a side pot could change the
-   answer with two or more opponents, the answer still names an action but marks it "Rough: side
-   pots not counted". Piece D reports how often that happens; if often, a later plan adds side
-   pots.
+6. Side pots: merging means the chips of every branch are settled exactly, side pots included,
+   but play after the flop with two or more contested pots is valued pot by pot, and those
+   answers are marked "Rough: side pots not counted". Piece D reports how often that happens; if
+   often, a later plan models that play.
+7. Multiway ranges: merging means each opponent's range is projected onto one band and the
+   opponents share an average band; spot kinds where piece B finds that changes more than 1 in 20
+   reference answers are marked "Rough: ranges simplified" rather than given more tables.
 
 ## Review of the first draft (2026-12-17)
 
