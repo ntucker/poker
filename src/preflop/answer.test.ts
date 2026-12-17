@@ -25,7 +25,7 @@ describe('the table screen’s answer', () => {
     });
   });
 
-  it('comes from the walk with no tap, as if the seats before the player fold', () => {
+  it('with nothing set, answers as if the seats before the player fold', () => {
     const answer = preflopAnswer({}, QJs, { ...button, hand: NEW_HAND });
     expect(answer?.input.situation).toEqual({ kind: 'unopened', heroIn: 'nothing' });
     expect(preflopAnswer({}, undefined, { ...button, hand: NEW_HAND })).toBeUndefined();
@@ -33,23 +33,22 @@ describe('the table screen’s answer', () => {
 });
 
 describe('the params after a seat is entered', () => {
-  const params = { before: 'raise', size: 'big', stack: 'short', raises: 'aLot' };
   const raised = play(button, { kind: 'raise', size: 'small' });
 
-  it('drop the tap and keep the stacks and, while the raiser stays, their habit', () => {
+  it('clear the tap and leave the stacks and, while the raiser stays, their habit', () => {
     const folded = play(button, { kind: 'raise', size: 'small' }, { kind: 'fold' });
-    expect(paramsAfterWalk(params, raised, folded)).toEqual({
+    expect(paramsAfterWalk(raised, folded)).toEqual({
       before: undefined,
       callers: undefined,
       size: undefined,
-      stack: 'short',
-      raises: 'aLot',
     });
   });
 
-  it('drop the raiser’s habit when another seat raises or the raise is taken back', () => {
+  it('clear the raiser’s habit when another seat raises or the raise is taken back', () => {
     const reraised = play(button, { kind: 'raise', size: 'small' }, { kind: 'raise' });
-    expect(paramsAfterWalk(params, raised, reraised).raises).toBeUndefined();
-    expect(paramsAfterWalk(params, raised, NEW_HAND).raises).toBeUndefined();
+    for (const after of [reraised, NEW_HAND]) {
+      const changed = paramsAfterWalk(raised, after);
+      expect('raises' in changed && changed.raises === undefined).toBe(true);
+    }
   });
 });

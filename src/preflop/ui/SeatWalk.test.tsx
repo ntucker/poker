@@ -19,6 +19,8 @@ jest.mock('@reactive/silk-native', () => {
   return { Button, Pressable, Text };
 });
 
+const FOLD: Move = { kind: 'fold' };
+
 /** The walk over a table whose changes make a new table, as the saved session does. */
 function Walk({ start }: { start: PlayedTable }) {
   const [table, setTable] = useState(start);
@@ -29,6 +31,9 @@ function Walk({ start }: { start: PlayedTable }) {
       </Pressable>
       <Pressable onPress={() => setTable(fitToPlayers(table, 6))}>
         <Text>6 players</Text>
+      </Pressable>
+      <Pressable onPress={() => setTable({ ...table, hand: enter(table.hand, table, FOLD) })}>
+        <Text>Fold from elsewhere</Text>
       </Pressable>
       <SeatWalk
         table={table}
@@ -69,6 +74,13 @@ describe('the seat walk', () => {
     await render(<Walk start={{ players: 9, dealer: 0, hand: NEW_HAND }} />);
     await fireEvent.press(screen.getByText('Raise'));
     await fireEvent.press(screen.getByText('6 players'));
+    expect(screen.queryByText('All in')).toBeNull();
+  });
+
+  it('closes the size step when the hand changes from elsewhere', async () => {
+    await render(<Walk start={{ players: 9, dealer: 0, hand: NEW_HAND }} />);
+    await fireEvent.press(screen.getByText('Raise'));
+    await fireEvent.press(screen.getByText('Fold from elsewhere'));
     expect(screen.queryByText('All in')).toBeNull();
   });
 });

@@ -14,8 +14,9 @@ export interface PreflopAnswer {
 }
 
 /**
- * Where the answer comes from: the one tap is the shortcut before any seat is entered; once the
- * walk starts, or with no tap, the walk answers. `undefined` without cards or a choice to make.
+ * Where the answer comes from: the one tap before any seat is entered (with no tap set, "Nobody
+ * in", what the walk assumes too), and the walk once it starts. `undefined` without cards or a
+ * choice to make.
  */
 export function preflopAnswer(
   params: TapParams,
@@ -36,19 +37,17 @@ export function preflopAnswer(
 }
 
 /**
- * The params once the walk goes from `before` to `after`: a seat entered replaces the tap, the
- * stacks carry over, and the raiser's habit stays only while the raiser does.
+ * The params to change once the walk goes from `before` to `after`: a seat entered replaces the
+ * tap, and the raiser's habit goes once the raiser does. Only clears, so a write that lands after
+ * a newer choice (the save is awaited) can't put back an older value; the stacks are left alone.
  */
-export function paramsAfterWalk(
-  params: TapParams,
-  before: HandState,
-  after: HandState,
-): PageParams {
+export function paramsAfterWalk(before: HandState, after: HandState): Partial<PageParams> {
   const sameRaiser = lastRaise(before)?.seat === lastRaise(after)?.seat;
   return {
-    ...clearedParams(),
-    stack: params.stack,
-    raises: sameRaiser ? params.raises : undefined,
+    before: undefined,
+    callers: undefined,
+    size: undefined,
+    ...(sameRaiser ? {} : { raises: undefined }),
   };
 }
 

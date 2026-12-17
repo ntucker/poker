@@ -13,6 +13,7 @@ describe('one-tap situations', () => {
     expect(chosenTap({ before: 'raise' }, firstToAct)).toBeUndefined();
     // No tap reads as "Nobody in", as the walk does before any seat is entered.
     expect(chosenTap({}, firstToAct)).toBe('unopened');
+    expect(chosenTap({ before: 'junk' }, firstToAct)).toBe('unopened');
   });
 
   it('leave the big blind no "Nobody in"', () => {

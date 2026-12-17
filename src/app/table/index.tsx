@@ -41,7 +41,7 @@ export default function TableScreen() {
   // The params follow the hand as the session saved it.
   const changeWalk = async (change: Promise<PlayedTable>) => {
     const after = await change;
-    router.setParams(paramsAfterWalk(params, hand, after.hand));
+    router.setParams(paramsAfterWalk(hand, after.hand));
   };
   // The one place the cards are cleared, once the button has moved on. Moving the button by
   // hand clears only the actions, since the cards were dealt all the same.

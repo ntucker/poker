@@ -30,12 +30,13 @@ export function canTap(tap: OneTap, table: Table): boolean {
 }
 
 /**
- * The tap in the params, when it can happen in the player's seat. No tap reads as "Nobody in",
- * which is what the walk assumes before any seat is entered, so the lit button and the answer agree.
+ * The tap in the params, when it can happen in the player's seat. No tap (or one that isn't a
+ * tap) reads as "Nobody in", which is what the walk assumes before any seat is entered, so the lit
+ * button and the answer agree.
  */
 export function chosenTap(params: TapParams, table: Table): OneTap | undefined {
-  const tap = params.before === undefined ? 'unopened' : ONE_TAPS.find((t) => t === params.before);
-  return tap && canTap(tap, table) ? tap : undefined;
+  const tap = ONE_TAPS.find((t) => t === params.before) ?? 'unopened';
+  return canTap(tap, table) ? tap : undefined;
 }
 
 /** The answer's input for the params, or `undefined` until a possible tap and a hand are set. */
