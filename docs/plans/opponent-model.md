@@ -456,18 +456,27 @@ the answer asks which side of the computed line the stacks are on, not for an ex
   put in this hand; the player's `stack`, the player's amount put in and the raise size become
   numbers of blinds (or all-in). The amounts are what the side-pot caveat and the depth after
   the action need.
-- `PreflopInput` also gains `pot`, the chips in the middle now, kept apart from who can still
-  win them. It counts the chips of seats that have folded: a player who limped for 1 and then
-  folded to a raise leaves that blind in the pot. Without it, two tables with the same players
-  left can need different answers (at 25% of the pot and 5 to call, final pots of 18 and 22 are
-  worth −0.5 and +0.5 blinds). From the seat walk, `pot` is the sum of every contribution,
-  folded seats included. From the one-tap situation, which has no record of each seat, the pot
-  is assumed: the blinds, the raise, and each caller's call (1 blind each when nobody raised),
-  with no chips from seats that folded. Folded chips then become a factor of the answer like
+- `PreflopInput` also gains `folded`, the chips put in by seats that have since folded. The pot
+  is always computed, never stored: `folded` plus the amounts put in by the player and by every
+  seat still in. So a flip of the raise size or of the callers changes the pot with them, while
+  the folded chips stay. Folded chips matter: a player who limped for 1 and then folded to a
+  raise leaves that blind in the pot, and without it two tables with the same players left can
+  need different answers (at 25% of the pot and 5 to call, final pots of 18 and 22 are worth
+  −0.5 and +0.5 blinds). From the seat walk, `folded` is the sum of the contributions of every
+  seat that folded. From the one-tap situation, which has no record of each seat, the amounts
+  are assumed: the raiser put in the raise, each caller its call (1 blind when nobody raised),
+  the player its own blind if it has one, and each blind is counted once: a blind whose seat
+  raised or called is inside that raise or call, and only the blinds of seats not counted
+  otherwise go into `folded` (the small blind raising to 3 against the big blind makes a pot of
+  4, not 4.5). Any other folded chips are assumed to be 0 and become a factor of the answer like
   the others: its line shows only when some amount of folded chips would flip the answer ("Call
-  if more than 3 blinds were put in by players who folded"), and is dimmed otherwise. Tests: a
-  walk where a limper folds to a raise, whose pot includes the limp; and a one-tap spot where
-  the assumed pot is stated and the folded-chips factor flips the answer.
+  if more than 3 blinds were put in by players who folded"), and is dimmed otherwise. A tap on
+  that line sets the amount like any other factor: the one-tap page value gains `folded` beside
+  the situation and the stack, saved with them and cleared with them on a new hand, so the next
+  answer uses the amount the tap set instead of rebuilding 0. Tests: a walk where a limper folds
+  to a raise, whose pot includes the limp; a one-tap spot where the folded-chips factor flips
+  the answer, and the tapped amount survives the save and the next answer; the small blind's
+  raise against the big blind; and a size flip whose pot moves with the size.
 - The verdict gains an optional caveat that the line shows, used for "Rough: side pots not
   counted"; the action chip is always given.
 - `RaiseTo` gains an all-in form, since all-in is one of the sizes the answer can name.
