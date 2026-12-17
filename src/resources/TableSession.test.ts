@@ -9,6 +9,7 @@ import {
   moveDealer,
   newHand,
   recordAction,
+  setTraits,
   undoAction,
 } from './TableSession';
 
@@ -22,6 +23,7 @@ describe('table session', () => {
       players: 6,
       dealer: 0,
       hand: NEW_HAND,
+      traits: {},
     });
   });
 
@@ -79,6 +81,7 @@ describe('table session', () => {
       players: 4,
       dealer: 0,
       hand: NEW_HAND,
+      traits: {},
     });
     expect(loadSaved('table')).toMatchObject({ players: 4, dealer: 0 });
   });
@@ -86,7 +89,7 @@ describe('table session', () => {
   it('sets up the table when the player count is set', async () => {
     save('table', { players: 9, dealer: 5, hand: NEW_HAND });
     const { table } = await setPlayers({ players: 2 });
-    expect(table).toEqual({ id: 'table', players: 2, dealer: 0, hand: NEW_HAND });
+    expect(table).toEqual({ id: 'table', players: 2, dealer: 0, hand: NEW_HAND, traits: {} });
   });
 
   it('falls back to the defaults for values it does not recognise', async () => {
@@ -96,6 +99,49 @@ describe('table session', () => {
       players: 9,
       dealer: 0,
       hand: NEW_HAND,
+      traits: {},
     });
+  });
+
+  it('keeps how the player judges each seat from hand to hand, until it is cleared', async () => {
+    save('table', undefined);
+    await getTableSession({ players: 6 });
+    await setTraits({ seat: 4, traits: { raises: 'aLot' } });
+    await recordAction({ kind: 'call' });
+    await moveDealer({ seat: 3 });
+    expect((await newHand()).traits).toEqual({ 4: { raises: 'aLot' } });
+    expect(loadSaved('table')).toMatchObject({ traits: { 4: { raises: 'aLot' } } });
+    expect((await setTraits({ seat: 4, traits: { raises: undefined } })).traits).toEqual({});
+  });
+
+  it('refuses traits for the player’s own seat or a seat the table does not have', async () => {
+    await getTableSession({ players: 3 });
+    await expect(setTraits({ seat: 0, traits: { raises: 'aLot' } })).rejects.toThrow(RangeError);
+    await expect(setTraits({ seat: 3, traits: { raises: 'aLot' } })).rejects.toThrow(RangeError);
+  });
+
+  it('keeps the traits of the seats a smaller table still has', async () => {
+    save('table', {
+      players: 9,
+      dealer: 2,
+      hand: NEW_HAND,
+      traits: { 2: { raises: 'rarely' }, 7: { raises: 'aLot' } },
+    });
+    expect(await getTableSession({ players: 4 })).toMatchObject({
+      dealer: 0,
+      traits: { 2: { raises: 'rarely' } },
+    });
+    const { table } = await setPlayers({ players: 2 });
+    expect(table.traits).toEqual({});
+  });
+
+  it('drops saved traits it does not recognise', async () => {
+    save('table', {
+      players: 6,
+      dealer: 0,
+      hand: NEW_HAND,
+      traits: { 0: { raises: 'aLot' }, 3: { raises: 'never', bluffsBig: 'often' }, 4: 'x', x: {} },
+    });
+    expect((await getTableSession({ players: 6 })).traits).toEqual({ 3: { bluffsBig: 'often' } });
   });
 });

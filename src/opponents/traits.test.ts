@@ -1,0 +1,36 @@
+import { describe, expect, it } from '@jest/globals';
+
+import { decisionOf, type Verdict } from '../decision/decision';
+import { NO_TRAITS, RAISES, traitFactor, traitsFrom, withTraits, type RaisesLevel } from './traits';
+
+describe('seat traits', () => {
+  it('set and clear one trait of a seat, dropping a seat left with none', () => {
+    const set = withTraits(NO_TRAITS, 3, { raises: 'aLot' });
+    expect(withTraits(set, 3, { bluffsBig: 'often' })).toEqual({
+      3: { raises: 'aLot', bluffsBig: 'often' },
+    });
+    expect(withTraits(set, 3, { raises: undefined })).toEqual({});
+  });
+
+  it('read back only seats the table has, other than the player’s', () => {
+    expect(traitsFrom({ 0: { raises: 'aLot' }, 2: { raises: 'rarely' } }, { players: 2 })).toEqual(
+      {},
+    );
+    expect(traitsFrom('junk', { players: 9 })).toEqual({});
+  });
+
+  it('become a factor whose flips follow the levels in order', () => {
+    type Input = { raises?: RaisesLevel };
+    const factor = traitFactor<Input, RaisesLevel>(
+      RAISES,
+      (input) => input.raises,
+      (input, raises) => ({ ...input, raises }),
+    );
+    const decide = ({ raises }: Input): Verdict => ({
+      action: raises === 'aLot' ? 'raise' : 'call',
+    });
+    const [result] = decisionOf(decide, {}, [factor]).factors;
+    expect(result).toMatchObject({ value: 'sometimes', assumed: true });
+    expect(result!.flips.map((flip) => flip.value)).toEqual(['aLot']);
+  });
+});

@@ -2,18 +2,35 @@ import { Button, Dialog } from '@reactive/silk-native';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 
+import type { SeatTraits, TableTraits } from '../../opponents/traits';
+import { TraitPicker } from '../../opponents/ui/TraitPicker';
+import { RAISES_WORDS } from '../../opponents/ui/traitWords';
+import { HERO } from '../table';
 import { seatName } from './seatName';
 
 export interface SeatSheetProps {
   /** The seat tapped; the sheet is closed while there is none. */
   readonly seat: number | undefined;
   readonly dealer: number;
+  /** How the player judges each seat. */
+  readonly traits: TableTraits;
   readonly onDealerHere: (seat: number) => void;
+  readonly onTraits: (seat: number, traits: SeatTraits) => void;
   readonly onClose: () => void;
 }
 
-/** What can be set on one seat, in a sheet from the bottom: for now, the dealer button. */
-export function SeatSheet({ seat, dealer, onDealerHere, onClose }: SeatSheetProps) {
+/**
+ * What can be set on one seat, in a sheet from the bottom: the dealer button, and for another
+ * player, how they play. Traits stay from hand to hand.
+ */
+export function SeatSheet({
+  seat,
+  dealer,
+  traits,
+  onDealerHere,
+  onTraits,
+  onClose,
+}: SeatSheetProps) {
   // The sheet keeps showing the last seat while it slides away.
   const [shown, setShown] = useState(seat);
   if (seat !== undefined && seat !== shown) setShown(seat);
@@ -37,6 +54,13 @@ export function SeatSheet({ seat, dealer, onDealerHere, onClose }: SeatSheetProp
             >
               {shown === dealer ? 'Has the dealer button' : 'Dealer button here'}
             </Button>
+            {shown !== HERO && (
+              <TraitPicker
+                words={RAISES_WORDS}
+                value={traits[shown]?.raises}
+                onChange={(raises) => onTraits(shown, { raises })}
+              />
+            )}
             <Button variant="ghost" onPress={onClose}>
               Close
             </Button>

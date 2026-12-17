@@ -75,6 +75,11 @@ export function AnswerPanel<Input>({
             >
               {wording.factor(result)}
             </Text>
+            {inert && (
+              <Text role="caption" style={{ color: brand('muted') }}>
+                Same answer either way
+              </Text>
+            )}
             <FlipLines result={result} wording={wording} onFlip={flipHandler(result)} />
           </View>
         );

@@ -7,7 +7,8 @@ import { PLAYER_COUNTS, type PlayerCount } from '../players/players';
 import type { HeroIn, Situation } from '../table/situation';
 import { RAISE_SIZES } from '../table/size';
 import { canSetFactor, decidePreflop, hasDecision, verdictOf, type PreflopInput } from './decide';
-import { RAISES_LEVELS, STACK_DEPTHS } from './policy';
+import { RAISES_LEVELS } from '../opponents/traits';
+import { STACK_DEPTHS } from './policy';
 import { handFromCode, strength } from './rules';
 
 const HANDS = CHART.flat();
@@ -234,16 +235,35 @@ describe('the pre-flop answer', () => {
   });
 
   it('lets a tap set every factor but the players behind, which come from the table', () => {
-    const decision = decidePreflop({
+    const input: PreflopInput = {
       hand: hand('55'),
       players: 9,
       situation: { kind: 'callers', heroIn: 'nothing' },
       seatsBehind: 4,
-    });
-    expect(decision.factors.map((f) => [f.factor.id, canSetFactor(f)])).toEqual([
+    };
+    const decision = decidePreflop(input);
+    const canSet = canSetFactor(input, 'tap');
+    expect(decision.factors.map((f) => [f.factor.id, canSet(f)])).toEqual([
       ['callers', true],
       ['behind', false],
     ]);
+  });
+
+  it('lets a tap set the raiser’s habit only once it knows which seat raised', () => {
+    const facing = (raiser?: number): PreflopInput => ({
+      hand: hand('QQ'),
+      players: 9,
+      situation: { kind: 'raise', heroIn: 'nothing', raiser },
+      seatsBehind: 4,
+    });
+    for (const [raiser, settable] of [
+      [undefined, false],
+      [4, true],
+    ] as const) {
+      const input = facing(raiser);
+      const raises = decidePreflop(input).factors.find((f) => f.factor.id === 'raises')!;
+      expect(canSetFactor(input, 'tap')(raises)).toBe(settable);
+    }
   });
 
   it('names only seat counts the table can have, with the callers already in front', () => {

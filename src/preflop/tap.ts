@@ -1,20 +1,22 @@
 import type { Hand } from '../hands/cards';
-import { seatsBehind } from '../table/position';
+import { seatsBefore, seatsBehind } from '../table/position';
 import { callersIn, heroInAtStart, isRaised, type Situation } from '../table/situation';
 import { isRaiseSize } from '../table/size';
 import type { Table } from '../table/table';
-import { hasDecision, possibleCallers, type PreflopInput } from './decide';
+import { hasDecision, possibleCallers, raiserOf, type PreflopInput } from './decide';
 import { preflopInput } from './input';
+import type { JudgedTable } from '../opponents/traits';
 
 /** The three one-tap answers to "What happened before you?". */
 export const ONE_TAPS = ['unopened', 'callers', 'raise'] as const;
 export type OneTap = (typeof ONE_TAPS)[number];
 
 /**
- * The page's search params for a one-tap answer: the tap, and each input the player set by
- * tapping a line of the answer. All are optional; an unset input takes the rules' fallback.
+ * The page's search params for a one-tap answer: the tap, each input the player set by tapping a
+ * line of the answer, and the seat that raised once the player says which. All are optional; an
+ * unset input takes the rules' fallback.
  */
-export const TAP_PARAMS = ['before', 'callers', 'size', 'stack', 'raises'] as const;
+export const TAP_PARAMS = ['before', 'callers', 'size', 'stack', 'raiser'] as const;
 export type TapParams = Readonly<Partial<Record<(typeof TAP_PARAMS)[number], string>>>;
 
 /** The page's params, every one named, so that setting them clears those left undefined. */
@@ -43,7 +45,7 @@ export function chosenTap(params: TapParams, table: Table): OneTap | undefined {
 export function tapInput(
   params: TapParams,
   hand: Hand | undefined,
-  table: Table,
+  table: JudgedTable,
 ): PreflopInput | undefined {
   const tap = chosenTap(params, table);
   return hand && tap && preflopInput(hand, table, tapSituation(tap, params, table), params);
@@ -51,7 +53,7 @@ export function tapInput(
 
 function tapSituation(tap: OneTap, params: TapParams, table: Table): Situation {
   const heroIn = heroInAtStart(table);
-  const callers = countOf(
+  const callers = numberOf(
     params.callers,
     possibleCallers({ kind: tap, heroIn }, table.players, seatsBehind(table)),
   );
@@ -66,12 +68,13 @@ function tapSituation(tap: OneTap, params: TapParams, table: Table): Situation {
         heroIn,
         callers,
         size: isRaiseSize(params.size) ? params.size : undefined,
+        raiser: numberOf(params.raiser, seatsBefore(table)),
       };
   }
 }
 
-/** A count from a param, when it is one of the possible counts. */
-function countOf(param: string | undefined, possible: readonly number[]): number | undefined {
+/** A number from a param, when it is one of the possible ones. */
+function numberOf(param: string | undefined, possible: readonly number[]): number | undefined {
   const count = Number(param);
   return param && possible.includes(count) ? count : undefined;
 }
@@ -82,9 +85,13 @@ export function tapParams(input: PreflopInput): PageParams {
   const callers = callersIn(situation);
   return {
     before: situation.kind,
-    callers: callers === undefined ? undefined : String(callers),
+    callers: optional(callers),
     size: isRaised(situation) ? situation.size : undefined,
     stack: input.stack,
-    raises: input.raises,
+    raiser: optional(raiserOf(input)),
   };
+}
+
+function optional(value: number | undefined): string | undefined {
+  return value === undefined ? undefined : String(value);
 }

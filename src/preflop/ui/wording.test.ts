@@ -53,6 +53,21 @@ describe('pre-flop words', () => {
     });
   });
 
+  it('name the raiser by seat once it is known, and the habit that changes the answer', () => {
+    const facing = lines({
+      hand: handFromCode('QQ'),
+      players: 9,
+      situation: { kind: 'raise', heroIn: 'nothing', size: 'small', raiser: 3 },
+      seatsBehind: 4,
+      raises: 'rarely',
+    });
+    expect(facing.verdict).toBe('Call');
+    expect(facing.rows).toContainEqual([
+      'Seat 4 rarely raises',
+      'If seat 4 raises sometimes: raise to 3× theirs',
+    ]);
+  });
+
   it('size a raise over a raise as a multiple of theirs', () => {
     expect(
       lines({

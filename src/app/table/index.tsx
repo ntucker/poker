@@ -9,14 +9,19 @@ import { HandCards } from '../../hands/ui/HandCards';
 import { HandPicker } from '../../hands/ui/HandPicker';
 import { usePickParam } from '../../hands/ui/usePickParam';
 import { useSearchParam } from '../../navigation/useSearchParam';
-import { clearedParams, paramsAfterWalk, preflopAnswer } from '../../preflop/answer';
-import { decidePreflop } from '../../preflop/decide';
+import { clearedParams, PARAMS_AFTER_WALK, preflopAnswer } from '../../preflop/answer';
 import { canTap, chosenTap, type OneTap, type PageParams } from '../../preflop/tap';
 import { SeatWalk } from '../../preflop/ui/SeatWalk';
 import { SituationButtons } from '../../preflop/ui/SituationButtons';
 import { preflopWording } from '../../preflop/ui/wording';
-import { foldRest, newHand, recordAction, undoAction } from '../../resources/TableSession';
-import type { PlayedTable } from '../../table/hand';
+import { WhichSeat } from '../../preflop/ui/WhichSeat';
+import {
+  foldRest,
+  newHand,
+  recordAction,
+  setTraits,
+  undoAction,
+} from '../../resources/TableSession';
 import { SeatedTable } from '../../table/ui/SeatedTable';
 import { useTable } from '../../table/ui/useTable';
 import { SectionLabel } from '../../ui/SectionLabel';
@@ -34,14 +39,14 @@ export default function TableScreen() {
   const params = useTapParams();
   const answer = ready ? preflopAnswer(params, pickedHand(pick), table) : undefined;
   const can = (tap: OneTap) => ready && canTap(tap, table);
-  // A new tap or a new hand starts over: the counts, the size and the raiser's habit belong to
-  // the last one. The stacks carry over.
+  // A new tap or a new hand starts over: the counts, the size and the raiser belong to the last
+  // one. The stacks carry over, and so does how the player judges each seat.
   const restartTap = (before?: OneTap) =>
     router.setParams({ ...clearedParams(), before, stack: params.stack });
-  // The params follow the hand as the session saved it.
-  const changeWalk = async (change: Promise<PlayedTable>) => {
-    const after = await change;
-    router.setParams(paramsAfterWalk(hand, after.hand));
+  // A seat entered or taken back replaces the tap.
+  const changeWalk = (change: Promise<unknown>) => {
+    router.setParams(PARAMS_AFTER_WALK);
+    return change;
   };
   // The one place the cards are cleared, once the button has moved on. Moving the button by
   // hand clears only the actions, since the cards were dealt all the same.
@@ -79,11 +84,22 @@ export default function TableScreen() {
       />
       {answer && (
         <AnswerPanel
-          decision={decidePreflop(answer.input)}
+          decision={answer.decision}
           wording={preflopWording(answer.input)}
-          onFlip={(next) => router.setParams(answer.paramsFor(next))}
+          onFlip={(next) => {
+            const { params: flipped, traits } = answer.saveFor(next);
+            if (traits) ctrl.fetch(setTraits, traits);
+            router.setParams(flipped);
+          }}
           canFlip={answer.canFlip}
-        />
+        >
+          {answer.whichSeat && (
+            <WhichSeat
+              {...answer.whichSeat}
+              onChange={(raiser) => router.setParams({ raiser: String(raiser) })}
+            />
+          )}
+        </AnswerPanel>
       )}
       <SectionLabel>Your cards</SectionLabel>
       <HandPicker pick={pick} onChange={setPick} />
@@ -98,7 +114,7 @@ function useTapParams(): PageParams {
     callers: useSearchParam('callers'),
     size: useSearchParam('size'),
     stack: useSearchParam('stack'),
-    raises: useSearchParam('raises'),
+    raiser: useSearchParam('raiser'),
   };
 }
 

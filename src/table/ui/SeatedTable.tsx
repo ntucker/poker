@@ -1,7 +1,7 @@
 import { useController } from '@data-client/react';
 import { useState, type ReactNode } from 'react';
 
-import { moveDealer } from '../../resources/TableSession';
+import { moveDealer, setTraits } from '../../resources/TableSession';
 import { PokerTable } from './PokerTable';
 import { SeatSheet } from './SeatSheet';
 import type { TableState } from './useTable';
@@ -23,7 +23,9 @@ export function SeatedTable({ table, ready, children }: SeatedTableProps) {
       <SeatSheet
         seat={tapped}
         dealer={table.dealer}
+        traits={table.traits}
         onDealerHere={(seat) => ctrl.fetch(moveDealer, { seat })}
+        onTraits={(seat, traits) => ctrl.fetch(setTraits, { seat, traits })}
         onClose={() => setTapped(undefined)}
       />
     </>

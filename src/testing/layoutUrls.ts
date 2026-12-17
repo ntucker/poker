@@ -12,5 +12,7 @@ export const LAYOUT_URLS: readonly string[] = [
   '/table?hand=QJs',
   '/table?hand=QJs&before=unopened',
   '/table?hand=55&before=raise',
+  '/table?hand=QQ&before=raise',
+  '/table?hand=QQ&before=raise&raiser=4',
   '/table?hand=AKo&before=callers&callers=2',
 ];

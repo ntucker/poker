@@ -58,12 +58,3 @@ export const DEEP_STACK_BLINDS = 80;
  * otherwise.
  */
 export const DEFAULT_STACK: StackDepth = 'deep';
-
-/** How often the raiser raises before the flop: a trait of the raiser, not of the hand. */
-export const RAISES_LEVELS = ['rarely', 'sometimes', 'aLot'] as const;
-export type RaisesLevel = (typeof RAISES_LEVELS)[number];
-export const DEFAULT_RAISES: RaisesLevel = 'sometimes';
-
-export function isRaisesLevel(value: unknown): value is RaisesLevel {
-  return RAISES_LEVELS.includes(value as RaisesLevel);
-}

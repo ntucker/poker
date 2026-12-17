@@ -9,3 +9,9 @@ export function seatsBehind(table: Table): number {
   const order = preflopOrder(table);
   return order.length - 1 - order.indexOf(HERO);
 }
+
+/** The seats that act before the player the first time round, in that order. */
+export function seatsBefore(table: Table): readonly number[] {
+  const order = preflopOrder(table);
+  return order.slice(0, order.indexOf(HERO));
+}

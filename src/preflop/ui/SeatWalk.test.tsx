@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { useState } from 'react';
 import { Pressable, Text } from 'react-native';
 
+import { NO_TRAITS } from '../../opponents/traits';
 import { fitToPlayers } from '../../resources/TableSession';
 import { act as enter, NEW_HAND, undo, type Move, type PlayedTable } from '../../table/hand';
 import { nextHand } from '../../table/table';
@@ -18,7 +19,7 @@ function Walk({ start }: { start: PlayedTable }) {
       <Pressable onPress={() => setTable({ ...nextHand(table), hand: NEW_HAND })}>
         <Text>New hand</Text>
       </Pressable>
-      <Pressable onPress={() => setTable(fitToPlayers(table, 6))}>
+      <Pressable onPress={() => setTable(fitToPlayers({ ...table, traits: NO_TRAITS }, 6))}>
         <Text>6 players</Text>
       </Pressable>
       <Pressable onPress={() => setTable({ ...table, hand: enter(table.hand, table, FOLD) })}>
