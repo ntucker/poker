@@ -369,7 +369,8 @@ shares them.
   computed once by the script and then frozen before any hand-against-hand value is computed.
   Its decisions depend only on an **information key**: the street, the player's own class and
   draw flag, the betting so far on this street, position, the stored depth, the number of
-  opponents, and the pre-flop line (who raised and who called). A key is never a function of an
+  opponents, and the pre-flop line (one of five, from nobody raised to the player called a
+  re-raise; see "Generated data, and what the app computes"). A key is never a function of an
   opponent's cards, so it is a policy a person can follow; a test changes the opponent's cards at
   a fixed key and checks the decision does not move. The best response is trained against a
   stated **reference distribution**: for each pre-flop line, the opponents' holdings come from
@@ -456,22 +457,25 @@ that kind of result stops piece B, not the answers.
 
 Expensive work runs once in scripts; the answer is arithmetic over stored tables.
 
-| File                                  | Script                        | Holds                                                                                                                                                                                             |
-| ------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/hands/math/headsup.json`         | `scripts/headsup.ts`          | All-in win share of each of the 169 hands against each other (169 × 169)                                                                                                                          |
-| `src/opponents/math/flop/<hand>.json` | `scripts/after-flop.ts`       | For one of the player's 169 hands: share per pot against each of the 169 hands, by pre-flop line, depth, position and opponent policy; and multiway by band, line, depth, acting place and policy |
-| `src/opponents/math/calls.json`       | `scripts/calls.ts` (piece C)  | For each opponent hand: share per pot against each presented range (one per seat, action and size), by depth, position and the caller's own policy                                                |
-| `src/preflop/snapshot.json`           | `scripts/preflop-snapshot.ts` | The default profile's answer in every situation; a test fixture and the review sheet, not read by the app                                                                                         |
+| File                                  | Script                                 | Holds                                                                                                                                                                                             |
+| ------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/hands/math/headsup.json`         | `scripts/headsup.ts`                   | All-in win share of each of the 169 hands against each other (169 × 169)                                                                                                                          |
+| `src/opponents/math/flop/<hand>.json` | `scripts/after-flop.ts`                | For one of the player's 169 hands: share per pot against each of the 169 hands, by pre-flop line, depth, position and opponent policy; and multiway by band, line, depth, acting place and policy |
+| `src/opponents/math/orders.json`      | `scripts/after-flop.ts` (piece B only) | The three hand orders of part 1, computed once against the fixed reference profile; later runs read it and never rewrite it                                                                       |
+| `src/opponents/math/calls.json`       | `scripts/calls.ts` (piece C)           | For each opponent hand: share per pot against each presented range (one per seat, action and size), by depth, position and the caller's own policy                                                |
+| `src/preflop/snapshot.json`           | `scripts/preflop-snapshot.ts`          | The default profile's answer in every situation; a test fixture and the review sheet, not read by the app                                                                                         |
 
 The player holds one hand per answer, so the app loads only that hand's file: about
-169 × 3 lines × 7 depths × 2 positions × 3 policies ≈ 21,000 numbers heads-up, plus about
-7 counts × 55 bands × 3 lines × 7 depths × 3 places × 3 policies ≈ 73,000 multiway. The
-pre-flop line (the player raised, the player called a raise, nobody raised) is part of the key
-because the player's policy depends on it, so one hand can be worth different amounts on
-different lines. The
+169 × 5 lines × 7 depths × 2 positions × 3 policies ≈ 35,000 numbers heads-up, plus about
+7 counts × 55 bands × 5 lines × 7 depths × 3 places × 3 policies ≈ 121,000 multiway. The
+pre-flop line is part of the key because the player's policy depends on it, so one hand can be
+worth different amounts on different lines. There are five lines: nobody raised; the player
+raised and was only called; the player called one raise; the player made the last re-raise; the
+player called a re-raise. A pot with more raises than that maps to the last two lines by who
+made the last raise, since the ranges are already narrow there. The
 opponents' side, `calls.json`, is needed for every hand an opponent might hold, but only against
 the few presented ranges, so it stays small. Piece B reports the real sizes; the target is under
-350 KB per hand file and 300 KB for `calls.json`, compressed. The files ship inside the app (the
+450 KB per hand file and 300 KB for `calls.json`, compressed. The files ship inside the app (the
 APK and the Pages build), never fetched from elsewhere, and load on demand from there. An answer
 is tied to the hand it was asked for, so a file still loading for an earlier hand can never show
 its verdict. Piece D tests a never-opened hand offline in the release APK, the real Pages base
@@ -500,7 +504,13 @@ while it searches for the calibrated default; then `scripts/calls.ts` writes `ca
 the chosen default. The player's after-flop policy is trained against the default profile's
 ranges, so piece B trains it against a fixed reference profile (`plays` 37% and `raises` 6%
 taken as settings), and piece C reruns `scripts/after-flop.ts` with the calibrated default and
-ships the regenerated player tables in its own PR. Every generated file records a fingerprint of all its generator inputs (the
+ships the regenerated player tables in its own PR. The three hand orders of part 1 are not
+regenerated by that rerun: piece B computes them once against the fixed reference profile and
+writes them to their own file, `src/opponents/math/orders.json`, and every later step reads
+that file, so the orders that `plays` and `raises` were calibrated with are the orders that ship.
+Piece C also reports how many hands would move in each order under the retrained policy; if any
+hand would cross the calibrated `plays` or `raises` cutoff, the PR says so and waits for the
+owner instead of shipping. Every generated file records a fingerprint of all its generator inputs (the
 policy tables, the grids, the default settings and the script version), and a test recomputes
 the fingerprints and fails on any mismatch, so no change of input can ship stale tables.
 
@@ -696,7 +706,8 @@ writes `src/hands/math/headsup.json`. Tests: AA against KK wins about 82%; the t
 
 Needs A. `src/opponents/math/afterFlop.ts`: strength classes, the three opponent policies, the
 player's best-response policy, and the simulation; `scripts/after-flop.ts` writes the tables;
-the three hand orders of part 1. The sanity tests of part 3 pass before anything else lands.
+the three hand orders of part 1, written once to `src/opponents/math/orders.json` and read, not
+rewritten, by later runs. The sanity tests of part 3 pass before anything else lands.
 **This PR waits for the owner**: its description shows, for about 20 hands from AA to 72o, the
 value per pot in and out of position against a random hand and against a raiser of the top 8% (a fixed reference near the default; the
 calibrated default comes later, in piece C), at 10
@@ -712,7 +723,9 @@ holding. The trait `raises` maps onto the `raises` setting. No screen change. Th
 default player's continue shares at each size, its callers per raise beside the article's, the
 folded-cards spike, and the calibration of `plays` and `raises` to the published 37% and 6%
 (part 1). It reruns `scripts/after-flop.ts` with the calibrated default and ships the
-regenerated player tables, and `scripts/calls.ts` writes
+regenerated player tables (the hand orders stay as piece B wrote them, and the PR reports any
+hand that would cross a calibrated cutoff under the retrained policy), and `scripts/calls.ts`
+writes
 `calls.json` for the calibrated default.
 
 ### Piece D: the pre-flop answer from the model
@@ -753,7 +766,8 @@ Each point says what merging this plan decides when you leave it as it is.
    later piece can derive them from the same model.
 4. No rake. Merging assumes a home game without rake.
 5. Hand order: merging takes part 3's value against a random hand as the order every range uses,
-   in three versions picked by `likesDraws`.
+   in three versions picked by `likesDraws`, computed once against the fixed reference profile
+   and frozen in `orders.json`.
 6. Side pots: merging means the chips of every branch are settled exactly, side pots included,
    but play after the flop with two or more contested pots is valued pot by pot, and those
    answers are marked "Rough: side pots not counted". Piece D reports how often that happens; if
