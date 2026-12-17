@@ -77,8 +77,8 @@ function DrawAnswer({ draw }: { draw: Draw }) {
   return (
     <AnswerPanel decision={decideDraw(draw.outs)} wording={quickWording}>
       <Text role="body" style={{ color: brand('text') }}>
-        <Text style={styles.strong}>Only {oneShortMultiple(draw.outs)}×?</Text> Call if you would
-        win one more bet that size after you hit.
+        <Text style={styles.strong}>Only about {oneShortMultiple(draw.outs)}×?</Text> Call if you
+        would win one more bet that size after you hit.
       </Text>
       <Text role="body" style={{ color: brand('text') }}>
         <Text style={styles.strong}>All-in on the flop?</Text> {allInWords(allIn)}
