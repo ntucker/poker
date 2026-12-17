@@ -6,3 +6,4 @@ vendor
 yarn.lock
 playwright-report
 test-results
+src/hands/math/headsup.json

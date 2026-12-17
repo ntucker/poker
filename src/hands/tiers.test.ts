@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { PLAYER_COUNTS, type PlayerCount } from '../players/players';
-import { CHART, dealsOf, TOTAL_DEALS } from './cards';
+import { dealsOf, HANDS, TOTAL_DEALS } from './cards';
 import { playability } from './math/playability';
 import { winRate } from './math/winRate';
 import { parsePick, pickedHand } from './pick';
@@ -15,7 +15,6 @@ import {
   type Tier,
 } from './tiers';
 
-const HANDS = CHART.flat();
 const RANK: Record<Tier, number> = { junk: 0, mid: 1, play: 2 };
 const hand = (name: string) => pickedHand(parsePick(name))!;
 const at = (players: PlayerCount, playabilityWeight = DEFAULT_PLAYABILITY_WEIGHT) => ({
