@@ -178,10 +178,12 @@ export function decisionOf<Input>(
     4, 3, 2, and the same six with 46 unseen. Street changes no shown number for these draws,
     so quick pick has no street input.
   - one short: the shown multiple minus 1.
-  - all-in on the flop: `multipleNeeded(1 - C(47 - outs, 2) / C(47, 2))`, rounded the same
-    way, with `choose` from `src/hands/math/odds.ts`. Tests pin 5, 3, 2, 2, 1, 1 (J5). A
-    shown value of 1 or less is worded "any price", since the pot always holds more than your
-    call (12 outs needs 1.22, 15 outs 0.85).
+  - all-in on the flop: `multipleNeeded(1 - C(47 - outs, 2) / C(47, 2))`, with `choose` from
+    `src/hands/math/odds.ts`. From 2 up it is rounded like the shown multiple; under 2 it is
+    rounded up to one decimal, since a pot of 1.1 times the call does not pay 12 outs (exact
+    1.22); at 1 or less it is worded "any price", since the pot always holds at least your
+    call. Tests pin 5, 3, 2, 1.9, 1.3 and "any price" (exact 5.07, 3.14, 2.18, 1.86, 1.22,
+    0.85; J5).
 - `count.ts`: `outsOf(hole, board)` for real cards (K6). Category means the hand category of
   the evaluator's score (pair, two pair, straight, ...). For each unseen card, compare two
   gains: the player's (category with the card minus category now) and the board's own (category
