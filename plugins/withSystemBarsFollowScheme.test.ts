@@ -22,9 +22,10 @@ class MainActivity : ReactActivity() {
 describe('addSystemBarsCode', () => {
   const added = addSystemBarsCode(TEMPLATE);
 
-  it('imports what it uses', () => {
-    expect(added).toContain('\nimport android.content.res.Configuration\n');
-    expect(added).toContain('\nimport androidx.core.view.WindowInsetsControllerCompat\n');
+  it('imports what it uses after the imports it anchors on', () => {
+    expect(added).toMatch(
+      /import android\.os\.Bundle\n.*\nimport android\.content\.res\.Configuration\nimport androidx\.core\.view\.WindowInsetsControllerCompat\n/,
+    );
   });
 
   it('matches the bars at launch, after the activity is created', () => {

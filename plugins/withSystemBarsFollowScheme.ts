@@ -1,17 +1,13 @@
-import {
-  AndroidConfig,
-  CodeGenerator,
-  type ConfigPlugin,
-  withMainActivity,
-} from 'expo/config-plugins';
-
-const IMPORTS = [
-  'android.content.res.Configuration',
-  'androidx.core.view.WindowInsetsControllerCompat',
-];
+import { CodeGenerator, type ConfigPlugin, withMainActivity } from 'expo/config-plugins';
 
 /** Kotlin added to MainActivity, each after the first line its anchor matches. */
 const ADDITIONS = [
+  {
+    tag: 'imports',
+    anchor: /^import android\.os\.Bundle$/,
+    code: `import android.content.res.Configuration
+import androidx.core.view.WindowInsetsControllerCompat`,
+  },
   {
     tag: 'launch',
     anchor: /^\s*super\.onCreate\(/,
@@ -26,7 +22,7 @@ const ADDITIONS = [
   }
 
   private fun matchSystemBarsToScheme() {
-    // Light unless the device says night, as React Native's Appearance (and so useScheme) decides.
+    // Light unless the device says night, as React Native's Appearance (which useScheme reads) decides.
     val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
     val light = night != Configuration.UI_MODE_NIGHT_YES
     WindowInsetsControllerCompat(window, window.decorView).run {
@@ -60,7 +56,6 @@ export const withSystemBarsFollowScheme: ConfigPlugin = (config) =>
 
 /** MainActivity's Kotlin with the code above added; running it again changes nothing. */
 export function addSystemBarsCode(mainActivity: string): string {
-  const withImports = AndroidConfig.CodeMod.addImports(mainActivity, IMPORTS, false);
   return ADDITIONS.reduce(
     (src, { tag, anchor, code }) =>
       CodeGenerator.mergeContents({
@@ -71,6 +66,6 @@ export function addSystemBarsCode(mainActivity: string): string {
         tag: `system-bars-follow-scheme-${tag}`,
         comment: '//',
       }).contents,
-    withImports,
+    mainActivity,
   );
 }
