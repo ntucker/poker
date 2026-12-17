@@ -9,5 +9,5 @@ runs:
         java-version: 17
     # Saves Gradle's caches between runs on main; pull requests only read them.
     - uses: gradle/actions/setup-gradle@v6
-    - run: yarn check:native --in-place
+    - run: yarn check:native
       shell: bash

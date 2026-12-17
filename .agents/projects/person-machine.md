@@ -16,9 +16,8 @@ the results to the PR.
 
 1. Clone to `C:/pk` (fetch there when it exists) and check out the PR's head; report the SHA built.
    Not under the session folder: deeper paths hit Windows' 260-character limit during the native build.
-2. `yarn install`, then `CI=1 npx expo prebuild --platform android --no-install`, then
-   `git checkout package.json` (prebuild rewrites its scripts).
-3. Prebuild rewrites `android/`, so write `android/local.properties` after it:
+2. `yarn install`, then `yarn check:native`, which generates `android/`.
+3. That replaces `android/`, so write `android/local.properties` after it:
    `cmake.dir=C:/pk-cmake` (CMake 3.22.1 and ninja 1.13.2),
    `sdk.dir=C:/Users/natma/AppData/Local/Android/Sdk`.
 4. `cd android && ./gradlew app:assembleRelease -PreactNativeArchitectures=x86_64`.
