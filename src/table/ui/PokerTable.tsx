@@ -170,6 +170,8 @@ const styles = StyleSheet.create({
     width: DISC,
     height: DISC,
     borderRadius: DISC,
+    // Android keeps a dashed edge once set unless every style names one.
+    borderStyle: 'solid',
     alignItems: 'center',
     justifyContent: 'center',
   },
