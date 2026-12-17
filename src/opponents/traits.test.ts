@@ -21,11 +21,14 @@ describe('seat traits', () => {
 
   it('become a factor whose flips follow the levels in order', () => {
     type Input = { raises?: RaisesLevel };
-    const factor = traitFactor<Input, RaisesLevel>(
+    const factor = traitFactor(
       RAISES,
-      (input) => input.raises,
+      (input: Input) => input.raises,
       (input, raises) => ({ ...input, raises }),
     );
+    // The factor keeps the trait's id type, so a misspelled id fails the type check.
+    const id: 'raises' = factor.id;
+    expect(id).toBe('raises');
     const decide = ({ raises }: Input): Verdict => ({
       action: raises === 'aLot' ? 'raise' : 'call',
     });

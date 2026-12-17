@@ -1,11 +1,9 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { CHART, dealsOf, handKey, handOf, TOTAL_DEALS, type Rank } from '../cards';
+import { dealsOf, handKey, handOf, HANDS, TOTAL_DEALS, type Rank } from '../cards';
 import { PLAYER_COUNTS } from '../../players/players';
 import data from './win-share.json';
 import { winRate } from './winRate';
-
-const HANDS = CHART.flat();
 
 describe('win-share.json', () => {
   it('has every hand at every table size, and nothing else', () => {

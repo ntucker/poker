@@ -4,7 +4,7 @@
  * score is a better hand, and equal scores split the pot.
  */
 
-import { rankValue, SUITS, type Card } from '../cards';
+import { RANKS, rankValue, SUITS, type Card } from '../cards';
 
 /** Hand categories, worst to best; a score's category sits above bit 20. */
 export const CATEGORIES = [
@@ -26,9 +26,14 @@ export function cardOf(rank: number, suit: number): number {
   return suit * 13 + rank;
 }
 
-/** A screen card as the evaluator's number: the one converter between the two. */
+/** A screen card as the evaluator's number: `cardOfNumber` converts back. */
 export function cardNumber(card: Card): number {
   return cardOf(rankValue(card.rank) - 2, SUITS.indexOf(card.suit));
+}
+
+/** The evaluator's number as a screen card: the inverse of `cardNumber`. */
+export function cardOfNumber(card: number): Card {
+  return { rank: RANKS[ACE - (card % 13)]!, suit: SUITS[Math.floor(card / 13)]! };
 }
 
 export function categoryOf(score: number): Category {

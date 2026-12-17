@@ -8,7 +8,6 @@ import { Inter_800ExtraBold } from '@expo-google-fonts/inter/800ExtraBold';
 import { SilkProvider } from '@reactive/silk-native';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
@@ -40,7 +39,6 @@ export default function RootLayout() {
     <DataProvider>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <SilkProvider theme={theme}>
-          <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
           <Stack
             screenOptions={{
               headerShown: false,

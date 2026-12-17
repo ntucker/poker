@@ -1,5 +1,5 @@
 import type { PlayerCount } from '../players/players';
-import { CHART, handKey, type Hand } from './cards';
+import { handKey, HANDS, type Hand } from './cards';
 import { HAND_KINDS, type HandKind } from './kinds';
 import { playability } from './math/playability';
 import { winRate } from './math/winRate';
@@ -20,7 +20,7 @@ export interface Verdict {
 /** Each of the 169 hands' kind, by name, and each kind's first hand in chart order. */
 const KIND_BY_HAND = new Map<string, HandKind>();
 const EXAMPLE_BY_KIND = new Map<string, Hand>();
-for (const hand of CHART.flat()) {
+for (const hand of HANDS) {
   const kind = HAND_KINDS.find((k) => k.matches(hand))!;
   KIND_BY_HAND.set(handKey(hand), kind);
   if (!EXAMPLE_BY_KIND.has(kind.id)) EXAMPLE_BY_KIND.set(kind.id, hand);

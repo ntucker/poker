@@ -77,6 +77,18 @@ export const CHART: readonly (readonly Hand[])[] = RANKS.map((rowRank, row) =>
   RANKS.map((colRank, col) => handOf(rowRank, colRank, col > row)),
 );
 
+/** The 169 starting hands in chart order, row by row: a hand's place here is its index. */
+export const HANDS: readonly Hand[] = CHART.flat();
+
+const HAND_INDEX = new Map(HANDS.map((hand, index) => [handKey(hand), index]));
+
+/** A starting hand's place in `HANDS`. Throws for a hand not in the chart, such as low card first. */
+export function handIndex(hand: Hand): number {
+  const index = HAND_INDEX.get(handKey(hand));
+  if (index === undefined) throw new RangeError(`${handKey(hand)} is not a starting hand`);
+  return index;
+}
+
 /** Two different cards drawn at random from a full deck. */
 export function dealTwo(random: () => number = Math.random): readonly [Card, Card] {
   const pick = (n: number) => Math.floor(random() * n);

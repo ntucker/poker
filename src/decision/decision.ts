@@ -19,10 +19,11 @@ export interface Verdict {
 
 /**
  * One input of a decision that the screen may not have asked for. `values` is every value
- * tried; `ordered` says they run low to high (stack depth, pot multiple, trait levels).
+ * tried; `ordered` says they run low to high (stack depth, pot multiple, trait levels). `Id` is
+ * the feature's own union of factor ids, so its words and screen can switch on `id` without a cast.
  */
-export interface Factor<Input, Value> {
-  readonly id: string;
+export interface Factor<Input, Value, Id extends string = string> {
+  readonly id: Id;
   readonly values: readonly Value[];
   readonly ordered: boolean;
   readonly fallback: Value; // used when the input leaves it unset
@@ -40,16 +41,16 @@ export interface Flip<Input, Value> {
   readonly input: Input;
 }
 
-export interface FactorResult<Input, Value> {
-  readonly factor: Factor<Input, Value>;
+export interface FactorResult<Input, Value, Id extends string = string> {
+  readonly factor: Factor<Input, Value, Id>;
   readonly value: Value; // the value the verdict used
   readonly assumed: boolean; // true when the input left it unset
   readonly flips: readonly Flip<Input, Value>[]; // empty: this factor changes nothing here
 }
 
-export interface Decision<Input> {
+export interface Decision<Input, Id extends string = string> {
   readonly verdict: Verdict;
-  readonly factors: readonly FactorResult<Input, unknown>[];
+  readonly factors: readonly FactorResult<Input, unknown, Id>[];
   /** Numbers behind the verdict, shown one tap behind. Worded by the feature. */
   readonly detail: readonly Fact[];
 }
@@ -59,11 +60,11 @@ export interface Fact {
 }
 
 /** The words for one decision. Each feature supplies its own; the panel only lays them out. */
-export interface Wording<Input> {
-  verdict(decision: Decision<Input>): string; // e.g. "Raise to 4"
-  factor(result: FactorResult<Input, unknown>): string; // row label with the value used
-  flip(result: FactorResult<Input, unknown>, flip: Flip<Input, unknown>): string; // the line
-  detail(decision: Decision<Input>): string; // the numbers behind it, one tap away
+export interface Wording<Input, Id extends string = string> {
+  verdict(decision: Decision<Input, Id>): string; // e.g. "Raise to 4"
+  factor(result: FactorResult<Input, unknown, Id>): string; // row label with the value used
+  flip(result: FactorResult<Input, unknown, Id>, flip: Flip<Input, unknown>): string; // the line
+  detail(decision: Decision<Input, Id>): string; // the numbers behind it, one tap away
 }
 
 /** A factor's value as `decide` reads it: the input's, else the fallback. */
@@ -87,12 +88,12 @@ function sameSize(a: RaiseTo | undefined, b: RaiseTo | undefined): boolean {
  * factor the nearest such value on each side of the current one, for an unordered factor every
  * such value. One factor changes at a time.
  */
-export function decisionOf<Input>(
+export function decisionOf<Input, Id extends string>(
   decide: (input: Input) => Verdict,
   input: Input,
-  factors: readonly Factor<Input, unknown>[],
+  factors: readonly Factor<Input, unknown, Id>[],
   detail: readonly Fact[] = [],
-): Decision<Input> {
+): Decision<Input, Id> {
   const verdict = decide(input);
   return {
     verdict,
@@ -101,12 +102,12 @@ export function decisionOf<Input>(
   };
 }
 
-function resultOf<Input, Value>(
+function resultOf<Input, Value, Id extends string>(
   decide: (input: Input) => Verdict,
   input: Input,
   verdict: Verdict,
-  factor: Factor<Input, Value>,
-): FactorResult<Input, Value> {
+  factor: Factor<Input, Value, Id>,
+): FactorResult<Input, Value, Id> {
   const value = valueOf(factor, input);
   const at = factor.values.indexOf(value);
   if (at === -1) {
