@@ -15,9 +15,10 @@ shape in `src/decision/`, the traits of piece G, the river range of piece H), an
 files `plans/player-model.md` (profiles, current read, per-action trust).
 
 Research behind the choices, kept as its own report: `docs/research/poker-skill.md` (evidence
-cards with original sources and ratings, for example that skill outweighs luck only after about
-1,500 hands, and that the evidence on physical tells is weak, which is why the model reads only
-actions).
+cards with original sources and ratings, for example that the evidence on physical tells is
+weak, which is why the model reads only actions; and that in one large study of online cash
+games skill outweighed luck after about 1,500 hands, which says nothing about how many hands a
+seat estimate at a live table needs).
 
 ## What changes for the player
 
@@ -234,14 +235,21 @@ player adds:
   first re-raiser with chance r_i × the product of (1 − r_j) over the seats j before it, so each
   seat is its own term.
 - The pot in a re-raise term keeps the chips of everyone who put money in before the re-raise
-  and then folds to it. A seat j that acts before seat i and did not re-raise called with chance
-  k_j / (1 − r_j), where k_j is its call chance; its call stays in the pot as dead money. The
-  term uses the pot plus the expected dead money, Σ_j that chance × the call, so one heads-up
-  price per seat still covers every set of earlier callers. Seats after i have not acted yet and
-  add nothing.
+  and then folds to it. Each seat j that acts before seat i and did not re-raise called with
+  chance k_j / (1 − r_j), where k_j is its call chance, and its call stays in the pot as dead
+  money. The term sums exactly over the sets of earlier callers, at most 2⁷ = 128 for one
+  re-raiser, and the player's call or fold is chosen separately for each set's pot. Averaging
+  the dead money first would be wrong: the best of call and fold is not linear in the pot (with
+  25% of the pot and 5 to call, pots of 16 and 24 are worth 0 and +1, or +0.5 on average, while
+  their mean of 20 prices the call at 0). Seats after i have not acted yet and add nothing.
 - With up to 8 other players, the answers without a re-raise are at most 2⁸ = 256 sets of
   callers, each with its own pot and ranges; the app sums over them exactly. Each possible first
   re-raiser adds one more term.
+- Side pots are not modeled. When two or more opponents are left and the chips each could
+  still put in fall in different depths of part 3's stored grid (so a side pot could form before
+  the river), the answer gives no computed verdict for that spot and says so ("Stacks too
+  different to price: side pots"). Piece D counts how often this happens across the snapshot;
+  open point 6.
 - The big blind facing no raise can check: checking is valued as seeing the flop with the
   players already in, and replaces fold.
 
@@ -298,6 +306,20 @@ Piece B measures that error on reference spots.
 Because the player's policy is a best response, it can use what it sees, so in position should be
 worth at least as much as out of position. That is a test.
 
+**What the tables store.** For a hand at the flop, its value is its net chips from the flop on,
+per chip in the pot at the flop: (chips it collects − chips it puts in after the flop) ÷ the pot
+at the flop. Examples to pin in tests: from a 10-blind flop pot, a hand that puts in 6 more and
+loses is worth −0.6 pots; one that puts in 3 and is called by an opponent who puts in 3, then
+wins, is worth (16 − 3) ÷ 10 = +1.3 pots; a split pot of that hand is worth (8 − 3) ÷ 10 =
++0.5. In every deal the players' values add up to exactly 1 pot. In a check-down nobody puts in
+more, so the value is the win share, as the check-down test requires. This is what "share" means
+in part 2: the value after a call is the pot after the call times this value.
+
+**Ties.** When holdings score the same on a board (on a river board that plays for everyone,
+all of them do), each takes the class of the best place among them: its place is the share of
+holdings that score strictly higher. Holdings that tie never land in different classes by suit
+order. A fixture with a board that plays for everyone pins this.
+
 **Stack depth.** The value per pot depends on how many pots are behind, because a capped bet is
 smaller than the policy wants. It is stored at 0 pots behind (all-in: the all-in win share), 1,
 2, 4, 8, 16 and 32 pots behind, and read between them; deeper than 32 reads as 32, which piece B
@@ -337,7 +359,7 @@ Expensive work runs once in scripts; the answer is arithmetic over stored tables
 | ------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/hands/math/headsup.json`         | `scripts/headsup.ts`          | All-in win share of each of the 169 hands against each other (169 × 169)                                                                                                     |
 | `src/opponents/math/flop/<hand>.json` | `scripts/after-flop.ts`       | For one of the player's 169 hands: share per pot against each of the 169 hands, by depth, position and opponent policy; and multiway by band, depth, acting place and policy |
-| `src/opponents/math/calls.json`       | `scripts/after-flop.ts`       | For each opponent hand: share per pot against each presented range (one per seat, action and size), by depth, position and the caller's own policy                           |
+| `src/opponents/math/calls.json`       | `scripts/calls.ts` (piece C)  | For each opponent hand: share per pot against each presented range (one per seat, action and size), by depth, position and the caller's own policy                           |
 | `src/preflop/snapshot.json`           | `scripts/preflop-snapshot.ts` | The default profile's answer in every situation; a test fixture and the review sheet, not read by the app                                                                    |
 
 The player holds one hand per answer, so the app loads only that hand's file: about
@@ -346,6 +368,14 @@ The player holds one hand per answer, so the app loads only that hand's file: ab
 opponents' side, `calls.json`, is needed for every hand an opponent might hold, but only against
 the few presented ranges, so it stays small. Piece B reports the real sizes; the target is under
 80 KB per hand file and 300 KB for `calls.json`, compressed, both loaded lazily.
+
+**Which piece makes which table.** Piece B's tables do not depend on any profile: each hand
+against each hand. Presented ranges depend on the default profile, which piece C calibrates, and
+the calibration itself needs call values. So piece C computes a candidate profile's call values
+directly from piece B's hand-against-hand tables, weighted by that candidate's presented ranges,
+while it searches for the calibrated default; then `scripts/calls.ts` writes `calls.json` for
+the chosen default. `calls.json` records the default settings it was made from, and a test fails
+when they differ from `profile.ts`, so a change of default cannot ship stale call tables.
 
 **Raise sizes become blinds.** The app records a raise today only as small, big or all-in
 (`RaiseSize`), but part 2 needs the amount. `Situation.size` becomes a number of blinds, or
@@ -418,7 +448,12 @@ seat adds: one hand seen, one if it put chips in, one if it raised, and m(k) for
 behind it (k), with m from part 1 at the seat's current `positional`.
 
 - `plays` = (prior × 20 + chips put in) / (20 + hands seen)
-- `raises` = (prior × 20 + raised) / (20 + Σ m(k))
+- `raises` is the value that best fits the counts under the rule the model uses: the chance of
+  raising with k behind is min(`plays`, `raises` × m(k)). The prior counts as 20 hands from a
+  seat with m = 1 at the level set. When no counted hand reaches the cap, this is the closed form
+  (prior × 20 + raised) / (20 + Σ m(k)). Hands where the rule is at the cap for every candidate
+  value above the prior say nothing about `raises`, so they leave the estimate at the prior
+  rather than pulling it to `plays` ÷ m(k). Tests: only capped hands; capped and uncapped mixed.
 
 Dividing by Σ m(k) rather than by the hands seen takes out the effect of position, so a seat seen
 mostly on the button is not read as raising more. Example: a seat set to "raises sometimes"
@@ -466,7 +501,8 @@ Needs B. `src/opponents/profile.ts`: the settings, their levels and defaults, th
 ranges of part 1, presented ranges, the continue chance of part 2, and the likelihood table per
 holding. The trait `raises` maps onto the `raises` setting. No screen change. The PR prints the
 default player's continue shares at each size, the folded-cards spike, and the calibration of
-`plays` and `raises` to the published 37% and 6% (part 1).
+`plays` and `raises` to the published 37% and 6% (part 1), and `scripts/calls.ts` writes
+`calls.json` for the calibrated default.
 
 ### Piece D: the pre-flop answer from the model
 
@@ -500,6 +536,9 @@ Each point says what merging this plan decides when you leave it as it is.
 4. No rake. Merging assumes a home game without rake.
 5. Hand order: merging takes part 3's value against a random hand as the order every range uses,
    in three versions picked by `likesDraws`.
+6. Side pots: merging means that when stacks differ enough that a side pot could form with two or
+   more opponents, the answer says it cannot price the spot instead of guessing. Piece D reports
+   how often that happens; if often, an after-flop plan adds side pots.
 
 ## Review of the first draft (2026-12-17)
 
