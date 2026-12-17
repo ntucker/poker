@@ -59,29 +59,19 @@ Every push restarts CI, step 6 and, once the PR is ready, Bugbot and the sign-of
 
 ## Review findings
 
-This covers every review: Bugbot, the sign-off reviewer, post-push and autoland reviews, and any
-review of a plan or design. Reviewers are wrong much of the time, so a finding is a lead, not a request.
-
-- Judge each finding against the code, `GOALS.md` and the person's own words (their ask, the approved
-  plan). Adopt it only when it serves them.
-- Accept or reject each finding with a one-clause reason: on its thread for a PR comment, in the PR
-  description for a review of a plan or design.
-- Fewer taps, less code, less effort or a smaller scope is never on its own a reason to drop or shrink
-  a feature: an app that does nothing wins on all of them.
-- A cut (removing, narrowing or deferring something the person asked for) needs their yes first:
-  ask on a decision card that quotes their ask, and keep what they asked for until they answer.
-  Record each cut and its yes in the PR's `Cuts:` line or the plan's `## Cuts` section.
+Reviewers are often wrong. Judge each finding against the person's goals and asks, not only the code,
+and accept or reject it with a reason. Cutting anything the person asked for needs their yes.
 
 ## PR descriptions
 
-- A `Cuts:` line names each cut ("Review findings") with a link to the person's yes; `Cuts: none` when there is none.
+- A `Cuts:` line links the person's yes for each thing they asked for that the PR cuts, or says `Cuts: none`.
 - A description states what landing the PR does. Its numbers (test counts, timings, match rates) come from one measurement of the PR's final head against its base. Never report or pool runs made while iterating. Say plainly when a case shows no difference.
 - Visible UI changes include screenshots of it built and served locally as the repository's README describes. Add light and dark versions only when the change looks different between the two (colors, theme tokens, images).
 - PRs the "Device checks" value covers are checked on a device and say what was checked. Other PRs say they did not need it.
 
 ## Follow-ups
 
-Never leave a follow-up (a review finding, a nearby bug, a cleanup) dangling, and decide yourself, except a cut, which waits for the person's yes ("Review findings"). Fix it in the PR by default, at its cause rather than with a special case for the reported input; always fix there anything the PR made worse. Reject it only with a stated reason: it is wrong, or, for a review finding, it fails "Review findings". Hand it on only when it is blocked (it needs another unmerged PR, or a goal-changing choice, secret or access only the person can give), in a different area than the PR's goal, or a redesign from an edge-case bug (below).
+Never leave a follow-up (a review finding, a nearby bug, a cleanup) dangling, and decide yourself. Fix it in the PR by default, at its cause rather than with a special case for the reported input; always fix there anything the PR made worse. Reject it only when it is wrong, with a stated reason. Hand it on only when it is blocked (it needs another unmerged PR, or a goal-changing choice, secret or access only the person can give), in a different area than the PR's goal, or a redesign from an edge-case bug (below).
 
 Handed-on work goes to exactly one place:
 
