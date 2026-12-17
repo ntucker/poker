@@ -1,0 +1,77 @@
+import { DECK, rankValue, type Card } from '../hands/cards';
+import { holds, type Deal } from '../hands/exactCards';
+import {
+  CATEGORIES,
+  cardNumber,
+  categoryOf,
+  evaluate,
+  type Category,
+} from '../hands/math/evaluate';
+
+/** The outs that make one hand category, such as the nine hearts that make a flush. */
+export interface OutGroup {
+  readonly category: Category;
+  readonly cards: readonly Card[];
+}
+
+/**
+ * What the next card can do for a deal. A straight or better is `made`: it has nothing to draw
+ * to. Otherwise `drawing` names the hand the player holds now and groups the outs by the
+ * category each makes, best first; no groups means no card improves the hand.
+ */
+export type Outs =
+  | { readonly kind: 'made'; readonly category: Category }
+  | { readonly kind: 'drawing'; readonly category: Category; readonly groups: readonly OutGroup[] };
+
+/** From here up a hand is made: the outs screens show it and price no draw. */
+const MADE = CATEGORIES.indexOf('straight');
+
+/**
+ * The unseen cards that improve the player's hand, by the category each makes. A card is an out
+ * when it lifts the player's hand by more categories than it lifts the board's own cards, so a
+ * card that pairs the board, which every player shares, is not. Two refinements:
+ * - A card that makes only a pair counts when it pairs a hole card above every board card.
+ * - A card that lifts both by the same amount still counts when it completes a straight or
+ *   better that beats the one the board makes alone, as a 9 does for T♠2♦ on 5♣6♦7♥8♠.
+ * Outs improve the hand; they don't promise to win the pot.
+ */
+export function outsOf({ hole, board }: Deal): Outs {
+  const seen = [...hole, ...board];
+  const now = evaluate(numbers(seen));
+  if (level(now) >= MADE) return { kind: 'made', category: categoryOf(now) };
+  const boardNow = evaluate(numbers(board));
+  const topOfBoard = Math.max(...board.map((card) => rankValue(card.rank)));
+  const byCategory = new Map<Category, Card[]>();
+  for (const card of DECK) {
+    if (holds(seen, card)) continue;
+    const mine = evaluate(numbers([...seen, card]));
+    const gain = level(mine) - level(now);
+    if (gain <= 0) continue;
+    const boards = evaluate(numbers([...board, card]));
+    const boardGain = level(boards) - level(boardNow);
+    const out =
+      categoryOf(mine) === 'pair'
+        ? hole.some((h) => h.rank === card.rank) && rankValue(card.rank) > topOfBoard
+        : gain > boardGain || (gain === boardGain && level(mine) >= MADE && mine > boards);
+    if (!out) continue;
+    const category = categoryOf(mine);
+    byCategory.set(category, [...(byCategory.get(category) ?? []), card]);
+  }
+  const groups = [...byCategory]
+    .map(([category, cards]) => ({ category, cards }))
+    .sort((a, b) => CATEGORIES.indexOf(b.category) - CATEGORIES.indexOf(a.category));
+  return { kind: 'drawing', category: categoryOf(now), groups };
+}
+
+/** How many outs a deal has in all. */
+export function outsCount(groups: readonly OutGroup[]): number {
+  return groups.reduce((sum, group) => sum + group.cards.length, 0);
+}
+
+function numbers(cards: readonly Card[]): number[] {
+  return cards.map(cardNumber);
+}
+
+function level(score: number): number {
+  return CATEGORIES.indexOf(categoryOf(score));
+}

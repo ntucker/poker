@@ -5,9 +5,14 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    // Screens show a hand as cards through HandCards, never as a code like "T9s".
+    // Screens show a hand as cards through HandCards, never as a code like "T9s", and a board
+    // through BoardCards.
     files: ['src/app/**', 'src/**/ui/**'],
-    ignores: ['src/hands/ui/ChartGrid.tsx', 'src/hands/ui/HandCards.tsx'],
+    ignores: [
+      'src/hands/ui/ChartGrid.tsx',
+      'src/hands/ui/HandCards.tsx',
+      'src/hands/ui/BoardCards.tsx',
+    ],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -22,7 +27,8 @@ module.exports = defineConfig([
             {
               group: ['**/ui/PlayingCard'],
               importNames: ['PlayingCard'],
-              message: 'Show a hand with <HandCards />, which draws its PlayingCards.',
+              message:
+                'Show a hand with <HandCards /> or a board with <BoardCards />, which draw the cards.',
             },
           ],
         },

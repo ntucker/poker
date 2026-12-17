@@ -1,0 +1,84 @@
+import { Pressable, Text } from '@reactive/silk-native';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { SUITS, type Card, type Rank, type Suit } from '../hands/cards';
+import { holds } from '../hands/exactCards';
+import { RankPad } from '../hands/ui/RankPad';
+import { useBrand } from '../theme/useBrand';
+import { SUIT_GLYPH, SUIT_NAME } from './PlayingCard';
+
+export interface CardPickerProps {
+  /** Cards already dealt: they can't be picked again. */
+  readonly taken: readonly Card[];
+  readonly onPick: (card: Card) => void;
+}
+
+/** Picks one exact card: a rank, then a suit. Cards already dealt are shown disabled. */
+export function CardPicker({ taken, onPick }: CardPickerProps) {
+  const [rank, setRank] = useState<Rank>();
+  const isTaken = (r: Rank, suit: Suit) => holds(taken, { rank: r, suit });
+  return (
+    <View style={styles.picker}>
+      <RankPad
+        picked={(r) => r === rank}
+        disabled={(r) => SUITS.every((suit) => isTaken(r, suit))}
+        onPick={(r) => setRank(r === rank ? undefined : r)}
+      />
+      <View role="group" aria-label="Suit" style={styles.suits}>
+        {SUITS.map((suit) => (
+          <SuitKey
+            key={suit}
+            suit={suit}
+            disabled={!rank || isTaken(rank, suit)}
+            onPress={() => {
+              if (!rank) return;
+              setRank(undefined);
+              onPick({ rank, suit });
+            }}
+          />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+interface SuitKeyProps {
+  readonly suit: Suit;
+  readonly disabled: boolean;
+  readonly onPress: () => void;
+}
+
+function SuitKey({ suit, disabled, onPress }: SuitKeyProps) {
+  const brand = useBrand();
+  return (
+    <Pressable
+      role="button"
+      aria-label={SUIT_NAME[suit]}
+      disabled={disabled}
+      onPress={onPress}
+      style={[
+        styles.suit,
+        { backgroundColor: brand('cardFace'), borderColor: brand('cardEdge') },
+        disabled && styles.disabled,
+      ]}
+    >
+      <Text style={[styles.glyph, { color: brand(SUIT_NAME[suit]) }]}>{SUIT_GLYPH[suit]}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  picker: { gap: 8 },
+  suits: { flexDirection: 'row', gap: 6 },
+  suit: {
+    flex: 1,
+    height: 48,
+    borderRadius: 10,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  glyph: { fontSize: 24, fontWeight: '800' },
+  disabled: { opacity: 0.35 },
+});

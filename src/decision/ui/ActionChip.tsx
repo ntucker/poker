@@ -1,14 +1,6 @@
 import { Chip, type ChipColor } from '../../ui/Chip';
 import type { Action } from '../decision';
-
-/** Each action as a word on its chip; the owner chose words over icons for these. */
-export const ACTION_LABEL: Record<Action, string> = {
-  fold: 'Fold',
-  check: 'Check',
-  call: 'Call',
-  bet: 'Bet',
-  raise: 'Raise',
-};
+import { ACTION_LABEL } from './actionLabel';
 
 /** Folding wears the junk chip, staying in the play chip, and putting chips in the raise chip. */
 const ACTION_COLOR: Record<Action, ChipColor> = {

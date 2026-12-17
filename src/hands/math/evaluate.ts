@@ -4,6 +4,8 @@
  * score is a better hand, and equal scores split the pot.
  */
 
+import { rankValue, SUITS, type Card } from '../cards';
+
 /** Hand categories, worst to best; a score's category sits above bit 20. */
 export const CATEGORIES = [
   'high-card',
@@ -22,6 +24,11 @@ const ACE = 12;
 
 export function cardOf(rank: number, suit: number): number {
   return suit * 13 + rank;
+}
+
+/** A screen card as the evaluator's number: the one converter between the two. */
+export function cardNumber(card: Card): number {
+  return cardOf(rankValue(card.rank) - 2, SUITS.indexOf(card.suit));
 }
 
 export function categoryOf(score: number): Category {

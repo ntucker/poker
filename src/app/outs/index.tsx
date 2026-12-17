@@ -75,7 +75,7 @@ function DrawAnswer({ draw }: { draw: Draw }) {
   const brand = useBrand();
   const allIn = allInShown(draw.outs);
   return (
-    <AnswerPanel decision={decideDraw(draw.outs)} wording={quickWording}>
+    <AnswerPanel decision={decideDraw({ outs: draw.outs })} wording={quickWording}>
       <Text role="body" style={{ color: brand('text') }}>
         <Text style={styles.strong}>Only about {oneShortMultiple(draw.outs)}×?</Text> Call if you
         would win one more bet that size after you hit.

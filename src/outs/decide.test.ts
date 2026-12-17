@@ -5,7 +5,7 @@ import { DRAWS } from './draws';
 
 describe('decideDraw', () => {
   it('calls at the assumed price and flips to fold at the largest pot that folds', () => {
-    const decision = decideDraw(9);
+    const decision = decideDraw({ outs: 9 });
     expect(decision.verdict).toEqual({ action: 'call' });
     const [pot] = decision.factors;
     expect(pot!.assumed).toBe(true);
@@ -27,23 +27,38 @@ describe('decideDraw', () => {
     ];
     DRAWS.forEach(({ outs }, i) => {
       const [folds, calls] = sides[i]!;
-      expect(decideDraw(outs, folds).verdict.action).toBe('fold');
-      expect(decideDraw(outs, calls).verdict.action).toBe('call');
-      expect(decideDraw(outs).factors[0]!.flips[0]!.value).toBe(folds);
+      expect(decideDraw({ outs, multiple: folds }).verdict.action).toBe('fold');
+      expect(decideDraw({ outs, multiple: calls }).verdict.action).toBe('call');
+      expect(decideDraw({ outs }).factors[0]!.flips[0]!.value).toBe(folds);
     });
   });
 
   it('flips a set price to the nearest pot on the other side', () => {
-    const [pot] = decideDraw(9, 3).factors;
+    const [pot] = decideDraw({ outs: 9, multiple: 3 }).factors;
     expect(pot!.assumed).toBe(false);
     expect(pot!.flips.map((flip) => [flip.value, flip.verdict.action])).toEqual([[4.3, 'call']]);
   });
 
   it('gives the exact flop and turn thresholds behind the answer', () => {
-    const detail = decideDraw(9).detail;
+    const detail = decideDraw({ outs: 9 }).detail;
     expect(detail.map((fact) => [fact.id, Number(fact.value.toFixed(2))])).toEqual([
       ['flopNeeded', 4.22],
       ['turnNeeded', 4.11],
     ]);
+  });
+
+  it('prices the turn from its own 46 unseen cards', () => {
+    // 9 outs on the turn break even at 37 / 9 = 4.11.
+    expect(decideDraw({ outs: 9, unseen: 46, multiple: 4.2 }).verdict.action).toBe('call');
+    expect(decideDraw({ outs: 9, multiple: 4.2 }).verdict.action).toBe('fold');
+  });
+
+  it('decides on an entered price exactly, between the steps it searches', () => {
+    // 12 outs on the flop break even at 35 / 12 = 2.917.
+    const at = (multiple: number) => decideDraw({ outs: 12, multiple });
+    expect(at(2.95).verdict.action).toBe('call');
+    expect(at(2.91).verdict.action).toBe('fold');
+    expect(at(2.95).factors[0]!.flips.map((flip) => flip.value)).toEqual([2.9]);
+    expect(at(100 / 3).factors[0]!.value).toBe(100 / 3);
   });
 });

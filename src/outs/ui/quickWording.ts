@@ -1,5 +1,5 @@
 import type { Wording } from '../../decision/decision';
-import { ACTION_LABEL } from '../../decision/ui/ActionChip';
+import { ACTION_LABEL } from '../../decision/ui/actionLabel';
 import type { DrawInput } from '../decide';
 import { shownMultiple } from '../draws';
 
