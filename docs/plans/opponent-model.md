@@ -253,8 +253,13 @@ player adds:
   behind than that depth could go all-in and leave a side pot, which this prices as if they had
   the full depth. The answer then still shows its action, and its line adds "Rough: side pots
   not counted" in three cases:
-  - A side pot already exists: a player left is all-in for less than another player left has
-    matched (all-in for 20 while two others have put in 100 each leaves 60 that all three can
+  - A side pot exists before or after the action being priced: a player left is all-in for less
+    than another player left has matched, checked on the amounts before the action and again on
+    the amounts after the chips this answer and its callers commit (a call that puts the player
+    all-in for 60 against a raise to 100 that another seat has called makes a side pot of 80
+    between those two, even when nobody has chips behind afterwards; heads-up, the 40 the player
+    cannot match just goes back to the raiser). Before the action, for example, a player left is all-in for less than another
+    has matched (all-in for 20 while two others have put in 100 each leaves 60 that all three can
     win and 160 that only the two deep stacks can win; a test pins this spot). Amounts that
     differ only because later players have not acted yet do not count: a raise to 100 that two
     seats still have to answer is an unfinished bet, not a side pot, unless one of those seats
