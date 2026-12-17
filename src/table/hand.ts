@@ -125,11 +125,12 @@ function withPreflop(hand: HandState, preflop: readonly SeatAction[]): HandState
 /**
  * The hand with every seat folded from the one whose turn it is up to the
  * player, or to the end of the round when the player has no turn coming.
+ * A big blind that owes nothing checks instead, since no one folds a free look.
  */
 export function restFold(hand: HandState, table: Table): HandState {
   let folded = hand;
   for (let seat = nextToAct(hand, table); seat !== undefined && seat !== HERO;) {
-    folded = act(folded, table, { kind: 'fold' });
+    folded = act(folded, table, { kind: canCheck(folded, table) ? 'call' : 'fold' });
     seat = nextToAct(folded, table);
   }
   return folded;

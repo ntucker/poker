@@ -12,6 +12,7 @@ import {
   undo,
   type Move,
 } from './hand';
+import { blindsOf } from './order';
 import type { Table } from './table';
 import { play } from '../testing/play';
 
@@ -85,6 +86,14 @@ describe('a hand before the flop', () => {
     const table: Table = { players: 9, dealer: 6 }; // the player acts first
     const hand = restFold(play(table, RAISE), table);
     expect(seatsIn(hand, table)).toEqual([0]);
+    expect(nextToAct(hand, table)).toBeUndefined();
+  });
+
+  it('checks for a big blind that owes nothing once the player has acted', () => {
+    const table: Table = { players: 9, dealer: 6 }; // the player acts first
+    const hand = restFold(play(table, CALL), table);
+    expect(latestActions(hand).get(blindsOf(table).big)?.kind).toBe('call');
+    expect(seatsIn(hand, table)).toEqual([0, blindsOf(table).big]);
     expect(nextToAct(hand, table)).toBeUndefined();
   });
 
