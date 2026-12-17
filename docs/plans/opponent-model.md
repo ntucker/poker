@@ -182,9 +182,11 @@ player adds:
   part 3 against the ranges of every player left, at the effective stack left behind.
 - Someone re-raises: the re-raiser is the first player in acting order who re-raises; the
   others are taken to fold to it. The player then calls or folds, whichever is worth more,
-  against that seat heads-up, at its re-raise size (3 times the largest bet so far, capped by the
-  effective stack: the player's raise when the player raised, the raise the player called when
-  the player called, which is a squeeze) and with the position between the two. Seat i is that
+  against that seat heads-up, with the position between the two. The raise is capped by the
+  effective stack. Its size is 3 times the largest raise so far: the player's raise when the
+  player raised, or the raise the player called when the player called (a squeeze). When nobody
+  had raised yet (the player limped or completed the small blind), the raise is an open: its
+  size is the raiser's `opensTo` and it is read with the open's presented range. Seat i is that
   first re-raiser with chance r_i × the product of (1 − r_j) over the seats j before it, so each
   seat is its own term.
 - The pot in a re-raise term keeps the chips of everyone who put money in before the re-raise
