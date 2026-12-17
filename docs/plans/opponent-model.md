@@ -276,6 +276,20 @@ player adds:
 - The big blind facing no raise can check: checking is valued as seeing the flop with the
   players already in, and replaces fold.
 
+**Only legal actions are scored.** Before comparing values, the answer builds the player's legal
+actions from the betting history, under ordinary no-limit rules
+([TDA Rule 49](https://www.pokertda.com/view-poker-tda-rules/)): a raise must add at least the
+last full raise, and an all-in that adds less than a full raise does not reopen the betting for
+a player who has already acted since that full raise. Example: the player opens to 4, the next
+seat goes all-in for 5 and a third seat calls 5. The player owes 1 but may only call or fold,
+since the 1 added is less than the full raise of 3 over the big blind. Had the all-in been to 8
+(a full raise of 4), the player could re-raise. Sizes below the minimum raise are dropped from
+the list below, and when raising is not legal no raise is scored or named. `PreflopInput`
+therefore carries the last full raise increment and whether the player's betting is reopened;
+the seat walk derives both from the history. The one-tap entry has no all-in-for-less input,
+so it treats the raise faced as a full raise. Tests pin the 4 → 5 spot (call or fold only) and
+the 4 → 8 spot (re-raise allowed).
+
 **The best size.** The answer tries each size in a short list (opens: 2.5, 3, 4, 5, 6, 8, 10, 15
 blinds and all-in; over a raise: 2.5, 3, 3.5, 4, 5 times and all-in) and finds the largest value.
 The action is chosen on the raw values: raise only when the best size beats the best of fold,
@@ -289,8 +303,12 @@ one and never fold. A test pins this spot.
 the slider, a learned `opensTo` average, or a re-raise capped by a stack. The chips owed are
 always the exact amount. The opponent's range and its call values are generated at the sizes
 in the list above. A size between two of them is read at the two around it and interpolated
-linearly in the size; past the largest, the all-in values are used. A test pins one size
-between two generated ones (an open to 5.5 blinds reads 5 and 6, while the price uses 5.5).
+linearly in the size. Above the largest listed size but short of all-in (an open to 16 blinds
+with 200-blind stacks), the range and call chances are those of the largest listed size, and the
+values are still read at the real depth left behind; the all-in values are used only for a real
+all-in, at zero chips behind. A test pins one size
+between two generated ones (an open to 5.5 blinds reads 5 and 6, while the price uses 5.5),
+one large raise that is not all-in, and one real all-in.
 
 ### Part 3: what a hand is worth after the flop
 
@@ -470,14 +488,17 @@ the answer asks which side of the computed line the stacks are on, not for an ex
   after the player has not acted yet: it is a seat still in, its blind is the amount it has put
   in, and it is never in `folded` (the player opening from the button with both blinds to act
   sees a pot of 1.5 before its raise). The one blind that can have acted before the player is
-  the small blind when the player is in the big blind. Its blind is inside a raise or call when
-  the raiser's seat is set to the small blind, or when the raiser and the callers together are
-  every other player at the table, so the small blind must be one of them (heads-up, a raise is
-  always the small blind's: raising to 3 makes a pot of 4, not 4.5). Otherwise the one tap
-  cannot tell whether the small blind called, raised
-  or folded, so it assumes it folded and puts its half blind in `folded`; the error is at most
-  that half blind, and the folded-chips factor below starts at 0, so a flip inside that half
-  blind shows. Any other folded chips are assumed to be 0 and become a factor of the answer like
+  the small blind when the player is in the big blind. The one tap works out which seats could
+  have made the raise and each call, from the acting order and the raiser's seat when it is set:
+  a caller of the raise acts after the raiser. If every possible assignment puts the small blind
+  among them, it is the raiser or a caller, with that seat's position and profile, and its blind
+  is inside its raise or call. Examples: heads-up, a raise is always the small blind's (raising to
+  3 makes a pot of 4, not 4.5); six-handed, with the button's raise to 4 and one caller of it,
+  only the small blind acts between the button and the big blind, so it is the caller. If no
+  assignment includes it, it folded and its half blind is in `folded`. Only when both are
+  possible does the one tap assume it folded and put its half blind in `folded`; the error is
+  at most that half blind, and the folded-chips factor below starts at 0, so a flip inside that
+  half blind shows. Any other folded chips are assumed to be 0 and become a factor of the answer like
   the others: its line shows only when some amount of folded chips would flip the answer ("Call
   if more than 3 blinds were put in by players who folded"), and is dimmed otherwise. A tap on
   that line sets the amount like any other factor: the one-tap page value gains `folded` beside
@@ -485,13 +506,15 @@ the answer asks which side of the computed line the stacks are on, not for an ex
   answer uses the amount the tap set instead of rebuilding 0. Tests: a walk where a limper folds
   to a raise, whose pot includes the limp; a one-tap spot where the folded-chips factor flips
   the answer, and the tapped amount survives the save and the next answer; the small blind's
-  raise against the big blind; an unopened pot with both blinds to act, whose blinds are
+  raise against the big blind; the six-handed button raise with one caller, whose caller is
+  the small blind; an unopened pot with both blinds to act, whose blinds are
   not in `folded`; and a size flip whose pot moves with the size.
 - The verdict gains an optional caveat that the line shows, used for "Rough: side pots not
   counted"; the action chip is always given.
 - `RaiseTo` gains an all-in form, since all-in is one of the sizes the answer can name.
 - `hasDecision` stops reading `rulesFor`: the player has a decision whenever they owe chips or
-  can raise.
+  a raise is legal for them (see "Only legal actions are scored"); owing chips alone does not
+  make raising legal.
 - `decisionOf` requires a factor's value to be one of its listed values. A setting learned from
   the walk (piece E) is an estimate, not a level, so a learned setting is not a factor: it is
   shown in the detail and not asked.
