@@ -1,14 +1,16 @@
 import { useController } from '@data-client/react';
 import { Button } from '@reactive/silk-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { StyleSheet } from 'react-native';
 
+import type { FactorResult } from '../../decision/decision';
 import { AnswerPanel } from '../../decision/ui/AnswerPanel';
 import { EMPTY_PICK, pickCards, pickedHand, withoutCard } from '../../hands/pick';
 import { HandCards } from '../../hands/ui/HandCards';
 import { HandPicker } from '../../hands/ui/HandPicker';
 import { usePickParam } from '../../hands/ui/usePickParam';
-import { decidePreflop, type PreflopInput } from '../../preflop/decide';
+import { useSearchParam } from '../../navigation/useSearchParam';
+import { decidePreflop, type PreflopFactorId, type PreflopInput } from '../../preflop/decide';
 import {
   canTap,
   chosenTap,
@@ -23,11 +25,11 @@ import { preflopWording } from '../../preflop/ui/wording';
 import { newHand } from '../../resources/TableSession';
 import { SeatedTable } from '../../table/ui/SeatedTable';
 import { useTable } from '../../table/ui/useTable';
-import { useHydrated } from '../../theme/useHydrated';
 import { SectionLabel } from '../../ui/SectionLabel';
 
-/** Seats behind come from the table, so their lines can't be tapped. */
-const FROM_THE_TABLE = ['behind'];
+/** A tap sets any factor but the seats behind, which come from the table. */
+const settable = (result: FactorResult<PreflopInput, unknown>) =>
+  (result.factor.id as PreflopFactorId) !== 'behind';
 
 /**
  * The hand being played: the table with the dealer button, the player's two cards, what
@@ -41,16 +43,16 @@ export default function TableScreen() {
   const params = useTapParams();
   const input = ready ? tapInput(params, pickedHand(pick), table) : undefined;
   const can = (tap: OneTap) => ready && canTap(tap, table);
-  // A new tap starts over: the counts and sizes set for the last one don't carry over.
-  const setTap = (tap: OneTap) =>
-    router.setParams({ ...clearedTap(), before: tap, stack: params.stack });
+  // A new tap or a new hand starts over: the counts, the size and the raiser's habit belong to
+  // the last one. The stacks carry over.
+  const restartTap = (before?: OneTap) =>
+    router.setParams({ ...clearedTap(), before, stack: params.stack });
   // The one place the cards are cleared, once the button has moved on. Moving the button by
-  // hand clears only the actions, since the cards were dealt all the same. The stacks carry
-  // over to the next hand.
+  // hand clears only the actions, since the cards were dealt all the same.
   const startNewHand = async () => {
     await ctrl.fetch(newHand);
     setPick(EMPTY_PICK);
-    router.setParams({ ...clearedTap(), stack: params.stack });
+    restartTap();
   };
   return (
     <>
@@ -64,11 +66,18 @@ export default function TableScreen() {
       <Button variant="soft" disabled={!ready} onPress={startNewHand} style={styles.newHand}>
         New hand
       </Button>
-      {input && <PreflopAnswer input={input} onSet={(next) => router.setParams(tapParams(next))} />}
+      {input && (
+        <AnswerPanel
+          decision={decidePreflop(input)}
+          wording={preflopWording(input)}
+          onFlip={(next) => router.setParams(tapParams(next))}
+          canFlip={settable}
+        />
+      )}
       <SectionLabel>What happened before you?</SectionLabel>
       <SituationButtons
         value={ready ? chosenTap(params, table) : undefined}
-        onChange={setTap}
+        onChange={restartTap}
         can={can}
       />
       <SectionLabel>Your cards</SectionLabel>
@@ -77,28 +86,15 @@ export default function TableScreen() {
   );
 }
 
-function PreflopAnswer({
-  input,
-  onSet,
-}: {
-  input: PreflopInput;
-  onSet: (input: PreflopInput) => void;
-}) {
-  return (
-    <AnswerPanel
-      decision={decidePreflop(input)}
-      wording={preflopWording(input)}
-      onFlip={onSet}
-      fixed={FROM_THE_TABLE}
-    />
-  );
-}
-
 /** The one-tap params, once they may be read. */
-function useTapParams(): TapParams {
-  const hydrated = useHydrated();
-  const params = useLocalSearchParams<Record<keyof TapParams, string | undefined>>();
-  return hydrated ? params : {};
+function useTapParams(): { readonly [K in keyof Required<TapParams>]: string | undefined } {
+  return {
+    before: useSearchParam('before'),
+    callers: useSearchParam('callers'),
+    size: useSearchParam('size'),
+    stack: useSearchParam('stack'),
+    raises: useSearchParam('raises'),
+  };
 }
 
 function clearedTap() {

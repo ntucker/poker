@@ -41,10 +41,14 @@ export const SMALL_RERAISE_MAX_TIMES = 3;
 export const STACK_DEPTHS = ['short', 'deep'] as const;
 export type StackDepth = (typeof STACK_DEPTHS)[number];
 
+export function isStackDepth(value: unknown): value is StackDepth {
+  return STACK_DEPTHS.includes(value as StackDepth);
+}
+
 /**
  * Deep means you and the raiser each have at least this many blinds: 20 times a 4-blind raise.
  * PokerStrategy, "How to Play Before the Flop": call a raise with a small pair only when both
- * stacks are at least 20 times the call. (The mockup's 60 was a placeholder.)
+ * stacks are at least 20 times the call.
  */
 export const DEEP_STACK_BLINDS = 80;
 
@@ -54,7 +58,11 @@ export const DEEP_STACK_BLINDS = 80;
  */
 export const DEFAULT_STACK: StackDepth = 'deep';
 
-/** How often the raiser raises before the flop: their trait (set per seat from piece G). */
+/** How often the raiser raises before the flop: a trait of the raiser, not of the hand. */
 export const RAISES_LEVELS = ['rarely', 'sometimes', 'aLot'] as const;
 export type RaisesLevel = (typeof RAISES_LEVELS)[number];
 export const DEFAULT_RAISES: RaisesLevel = 'sometimes';
+
+export function isRaisesLevel(value: unknown): value is RaisesLevel {
+  return RAISES_LEVELS.includes(value as RaisesLevel);
+}

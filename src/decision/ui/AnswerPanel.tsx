@@ -18,8 +18,11 @@ export interface AnswerPanelProps<Input> {
    * lines are text only.
    */
   readonly onFlip?: (input: Input) => void;
-  /** Factors the screen reads from elsewhere, such as the table: their lines can't be tapped. */
-  readonly fixed?: readonly string[];
+  /**
+   * Whether a tap can set this factor; a factor the screen reads from elsewhere, such as the
+   * table, can't be. Every factor can when left out.
+   */
+  readonly canFlip?: (result: FactorResult<Input, unknown>) => boolean;
 }
 
 /**
@@ -31,10 +34,10 @@ export function AnswerPanel<Input>({
   wording,
   children,
   onFlip,
-  fixed = [],
+  canFlip = () => true,
 }: AnswerPanelProps<Input>) {
-  const tap = (result: FactorResult<Input, unknown>) =>
-    fixed.includes(result.factor.id) ? undefined : onFlip;
+  const flipHandler = (result: FactorResult<Input, unknown>) =>
+    canFlip(result) ? onFlip : undefined;
   const brand = useBrand();
   // Factors come in the order the feature wants them to lead.
   const lead = decision.factors.find((result) => result.flips.length > 0);
@@ -47,7 +50,7 @@ export function AnswerPanel<Input>({
           <Text style={[styles.verdict, { color: brand('text') }]} aria-live="polite">
             {wording.verdict(decision)}
           </Text>
-          {lead && <FlipLines result={lead} wording={wording} onFlip={tap(lead)} />}
+          {lead && <FlipLines result={lead} wording={wording} onFlip={flipHandler(lead)} />}
         </View>
         <Tooltip.Root>
           <Tooltip.Trigger style={styles.info} aria-label="The numbers behind this">
@@ -72,7 +75,7 @@ export function AnswerPanel<Input>({
             >
               {wording.factor(result)}
             </Text>
-            <FlipLines result={result} wording={wording} onFlip={tap(result)} />
+            <FlipLines result={result} wording={wording} onFlip={flipHandler(result)} />
           </View>
         );
       })}
@@ -93,7 +96,16 @@ function FlipLines<Input>({
 }) {
   const brand = useBrand();
   return result.flips.map((flip) => {
-    const line = wording.flip(result, flip);
+    const line = (
+      <Text
+        role="body"
+        style={
+          onFlip ? [styles.tapText, { color: brand('accent') }] : { color: brand('textSecondary') }
+        }
+      >
+        {wording.flip(result, flip)}
+      </Text>
+    );
     return onFlip ? (
       <Pressable
         key={String(flip.value)}
@@ -101,14 +113,10 @@ function FlipLines<Input>({
         onPress={() => onFlip(flip.input)}
         style={styles.tap}
       >
-        <Text role="body" style={[styles.tapText, { color: brand('accent') }]}>
-          {line}
-        </Text>
+        {line}
       </Pressable>
     ) : (
-      <Text key={String(flip.value)} role="body" style={{ color: brand('textSecondary') }}>
-        {line}
-      </Text>
+      <View key={String(flip.value)}>{line}</View>
     );
   });
 }

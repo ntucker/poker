@@ -40,6 +40,65 @@ export interface Rule {
 }
 
 /**
+ * One raise before you. PS: re-raise AA to QQ; call with JJ to 22 only when both stacks are 20
+ * times the call. PL: call with the top of the raiser's range, AA to 99 and AK to AJ, and with
+ * suited connectors in position. Here JJ and TT call at any depth, as PL has them, since they
+ * often win without improving; 99 to 22 mostly win by making three of a kind, so only they
+ * need the deep stacks that pay for it. Only AA, KK, QQ and AKs call an all-in. The raiser's
+ * habit moves the line: re-raise only AA and KK against a raiser who rarely raises, QQ and AKs
+ * too against one who raises sometimes, and JJ, TT and AQs too against one who raises a lot.
+ */
+const FACING_RAISE: readonly Rule[] = [
+  { action: 'raise', maxSize: 'big', hands: [{ kind: 'big-pair', from: 'KK' }] },
+  {
+    action: 'raise',
+    maxSize: 'big',
+    raises: 'sometimes',
+    hands: [
+      { kind: 'big-pair', from: 'QQ' },
+      { kind: 'top-cards', from: 'AKs' },
+    ],
+  },
+  {
+    action: 'raise',
+    maxSize: 'big',
+    raises: 'aLot',
+    hands: [{ kind: 'big-pair' }, { kind: 'top-cards', from: 'AQs' }],
+  },
+  {
+    action: 'call',
+    hands: [
+      { kind: 'big-pair', from: 'QQ' },
+      { kind: 'top-cards', from: 'AKs' },
+    ],
+  },
+  {
+    action: 'call',
+    maxSize: 'big',
+    hands: [{ kind: 'big-pair' }, { kind: 'top-cards', from: 'AKo' }],
+  },
+  { action: 'call', maxSize: 'small', hands: [{ kind: 'top-cards', from: 'AQo' }] },
+  {
+    action: 'call',
+    maxSize: 'small',
+    deep: true,
+    hands: [{ kind: 'middle-pair' }, { kind: 'low-pair' }],
+  },
+  {
+    action: 'call',
+    maxSize: 'small',
+    deep: true,
+    minCallers: 1,
+    hands: [{ kind: 'suited-faces' }, { kind: 'suited-connector' }],
+  },
+];
+
+const FACING_RERAISE: readonly Rule[] = [
+  { action: 'raise', maxSize: 'big', hands: [{ kind: 'big-pair', from: 'KK' }] },
+  { action: 'call', hands: [{ kind: 'big-pair', from: 'KK' }] },
+];
+
+/**
  * The rules for each situation, by what the player has already put in. Within a list the first
  * rule whose hands and limits match gives the action, so stronger actions come first. A hand no
  * rule matches folds, or checks when it owes nothing.
@@ -159,13 +218,13 @@ export const RULES: Readonly<
     ],
   },
   raise: {
-    nothing: facingRaise(),
-    called: facingRaise(),
-    smallBlind: facingRaise(),
+    nothing: FACING_RAISE,
+    called: FACING_RAISE,
+    smallBlind: FACING_RAISE,
     // The big blind already has a blind in, so it also calls a small raise with the hands
     // that play well after the flop.
     bigBlind: [
-      ...facingRaise(),
+      ...FACING_RAISE,
       {
         action: 'call',
         maxSize: 'small',
@@ -180,13 +239,13 @@ export const RULES: Readonly<
   },
   // PS: against more than one raise play only AA and KK.
   reraise: {
-    nothing: facingReraise(),
-    called: facingReraise(),
-    smallBlind: facingReraise(),
-    bigBlind: facingReraise(),
+    nothing: FACING_RERAISE,
+    called: FACING_RERAISE,
+    smallBlind: FACING_RERAISE,
+    bigBlind: FACING_RERAISE,
     // Having raised first, you call a small re-raise with the next best hands too.
     raised: [
-      ...facingReraise(),
+      ...FACING_RERAISE,
       {
         action: 'call',
         maxSize: 'small',
@@ -199,76 +258,34 @@ export const RULES: Readonly<
   },
 };
 
-/**
- * One raise before you. PS: re-raise AA to QQ; call with JJ to 22 only when both stacks are 20
- * times the call. PL: call with the top of the raiser's range, AA to 99 and AK to AJ, and with
- * suited connectors in position. Only AA, KK, QQ and AKs call an all-in. The raiser's habit
- * moves the line: re-raise only AA and KK against a raiser who rarely raises, and add JJ, TT and
- * AQs against one who raises a lot.
- */
-function facingRaise(): readonly Rule[] {
-  return [
-    { action: 'raise', maxSize: 'big', hands: [{ kind: 'big-pair', from: 'KK' }] },
-    {
-      action: 'raise',
-      maxSize: 'big',
-      raises: 'sometimes',
-      hands: [
-        { kind: 'big-pair', from: 'QQ' },
-        { kind: 'top-cards', from: 'AKs' },
-      ],
-    },
-    {
-      action: 'raise',
-      maxSize: 'big',
-      raises: 'aLot',
-      hands: [{ kind: 'big-pair' }, { kind: 'top-cards', from: 'AQs' }],
-    },
-    {
-      action: 'call',
-      hands: [
-        { kind: 'big-pair', from: 'QQ' },
-        { kind: 'top-cards', from: 'AKs' },
-      ],
-    },
-    {
-      action: 'call',
-      maxSize: 'big',
-      hands: [{ kind: 'big-pair' }, { kind: 'top-cards', from: 'AKo' }],
-    },
-    { action: 'call', maxSize: 'small', hands: [{ kind: 'top-cards', from: 'AQo' }] },
-    {
-      action: 'call',
-      maxSize: 'small',
-      deep: true,
-      hands: [{ kind: 'middle-pair' }, { kind: 'low-pair' }],
-    },
-    {
-      action: 'call',
-      maxSize: 'small',
-      deep: true,
-      minCallers: 1,
-      hands: [{ kind: 'suited-faces' }, { kind: 'suited-connector' }],
-    },
-  ];
-}
-
-function facingReraise(): readonly Rule[] {
-  return [
-    { action: 'raise', maxSize: 'big', hands: [{ kind: 'big-pair', from: 'KK' }] },
-    { action: 'call', hands: [{ kind: 'big-pair', from: 'KK' }] },
-  ];
-}
-
 /** The rules for the situation; `undefined` where the player has no decision to make. */
 export function rulesFor(kind: SituationKind, heroIn: HeroIn): readonly Rule[] | undefined {
   return RULES[kind][heroIn];
 }
 
-/** Whether `hand` is one of the entry's hands. */
-export function covers(entry: HandEntry, hand: Hand): boolean {
-  if (kindOf(hand).id !== entry.kind) return false;
-  return entry.from === undefined || strength(hand) >= strength(handFromCode(entry.from));
+/** A hand as the rules compare it: its kind, and its place inside the kind. */
+export interface HandStrength {
+  readonly kind: string;
+  readonly strength: number;
+}
+
+export function handStrength(hand: Hand): HandStrength {
+  return { kind: kindOf(hand).id, strength: strength(hand) };
+}
+
+/** Each `from` in the rules, as a strength; the codes are parsed once. */
+const FROM_STRENGTH = new Map<string, number>();
+
+/** Whether a hand is one of the entry's hands. */
+export function covers(entry: HandEntry, hand: HandStrength): boolean {
+  if (hand.kind !== entry.kind) return false;
+  if (entry.from === undefined) return true;
+  let from = FROM_STRENGTH.get(entry.from);
+  if (from === undefined) {
+    from = strength(handFromCode(entry.from));
+    FROM_STRENGTH.set(entry.from, from);
+  }
+  return hand.strength >= from;
 }
 
 /** The order of hands inside a kind: the all-in win share at a full table. */

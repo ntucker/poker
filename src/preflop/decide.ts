@@ -7,7 +7,7 @@ import {
 } from '../decision/decision';
 import type { Hand } from '../hands/cards';
 import type { PlayerCount } from '../players/players';
-import { callersIn, isRaised, type HeroIn, type Situation } from '../table/situation';
+import { callersIn, isRaised, withCallers, type HeroIn, type Situation } from '../table/situation';
 import { RAISE_SIZES, type RaiseSize } from '../table/size';
 import {
   DEFAULT_RAISES,
@@ -19,7 +19,14 @@ import {
   type RaisesLevel,
   type StackDepth,
 } from './policy';
-import { covers, rulesFor, type Rule } from './rules';
+import {
+  covers,
+  handStrength,
+  rulesFor,
+  type HandStrength,
+  type Rule,
+  type SituationKind,
+} from './rules';
 
 /**
  * Everything a pre-flop answer reads: the hand, the table, what happened before the player,
@@ -36,6 +43,9 @@ export interface PreflopInput {
   readonly raises?: RaisesLevel;
 }
 
+/** The ids of the factors a pre-flop answer can list, for the words and the screen. */
+export type PreflopFactorId = 'size' | 'stack' | 'raises' | 'callers' | 'behind';
+
 /** The answer: what to do, and each input that changes it. */
 export function decidePreflop(input: PreflopInput): Decision<PreflopInput> {
   return decisionOf(verdictOf, input, factorsFor(input));
@@ -51,11 +61,12 @@ export function hasDecision(situation: Situation, players: PlayerCount): boolean
  * calling costs nothing.
  */
 export function verdictOf(input: PreflopInput): Verdict {
-  const rule = rulesOf(input).find((r) => holds(r, input));
+  const read = readOf(input);
+  const rule = rulesOf(input).find((r) => holds(r, input, read));
   const free = owesNothing(input.situation);
   if (!rule) return { action: free ? 'check' : 'fold' };
   if (rule.action === 'call') return { action: free ? 'check' : 'call' };
-  const callers = valueOf(callersFactor(input), input);
+  const { callers } = read;
   return {
     action: 'raise',
     size: isRaised(input.situation) ? reraiseTo(callers) : openTo(callers),
@@ -74,16 +85,37 @@ function seatOf(heroIn: HeroIn, players: PlayerCount): HeroIn {
   return heroIn === 'smallBlind' && players === 2 ? 'nothing' : heroIn;
 }
 
-function holds(rule: Rule, input: PreflopInput): boolean {
+/** What the rules compare, read once per verdict: the hand, and each factor's value. */
+interface Read {
+  readonly hand: HandStrength;
+  readonly callers: number;
+  readonly size: RaiseSize;
+  readonly stack: StackDepth;
+  readonly raises: RaisesLevel;
+}
+
+function readOf(input: PreflopInput): Read {
+  const { situation } = input;
+  return {
+    hand: handStrength(input.hand),
+    callers:
+      callersIn(situation) ?? possibleCallers(situation.kind, input.players, input.seatsBehind)[0]!,
+    size: valueOf(SIZE, input),
+    stack: valueOf(STACK, input),
+    raises: valueOf(RAISES, input),
+  };
+}
+
+function holds(rule: Rule, input: PreflopInput, read: Read): boolean {
   return (
-    rule.hands.some((entry) => covers(entry, input.hand)) &&
+    rule.hands.some((entry) => covers(entry, read.hand)) &&
     (rule.maxBehind === undefined || input.seatsBehind <= rule.maxBehind) &&
-    (rule.minCallers === undefined || valueOf(callersFactor(input), input) >= rule.minCallers) &&
+    (rule.minCallers === undefined || read.callers >= rule.minCallers) &&
     (rule.maxSize === undefined ||
-      RAISE_SIZES.indexOf(valueOf(SIZE, input)) <= RAISE_SIZES.indexOf(rule.maxSize)) &&
-    (!rule.deep || valueOf(STACK, input) === 'deep') &&
+      RAISE_SIZES.indexOf(read.size) <= RAISE_SIZES.indexOf(rule.maxSize)) &&
+    (!rule.deep || read.stack === 'deep') &&
     (rule.raises === undefined ||
-      RAISES_LEVELS.indexOf(valueOf(RAISES, input)) >= RAISES_LEVELS.indexOf(rule.raises))
+      RAISES_LEVELS.indexOf(read.raises) >= RAISES_LEVELS.indexOf(rule.raises))
   );
 }
 
@@ -117,7 +149,7 @@ function factorsFor(input: PreflopInput): Factor<PreflopInput, unknown>[] {
 
 /** How big the raise is; one tap on "A raise" doesn't say, so a small one is assumed. */
 const SIZE: Factor<PreflopInput, RaiseSize> = {
-  id: 'size',
+  id: 'size' satisfies PreflopFactorId,
   values: RAISE_SIZES,
   ordered: true,
   fallback: 'small',
@@ -131,7 +163,7 @@ const SIZE: Factor<PreflopInput, RaiseSize> = {
 };
 
 const STACK: Factor<PreflopInput, StackDepth> = {
-  id: 'stack',
+  id: 'stack' satisfies PreflopFactorId,
   values: STACK_DEPTHS,
   ordered: true,
   fallback: DEFAULT_STACK,
@@ -144,7 +176,7 @@ const STACK: Factor<PreflopInput, StackDepth> = {
 };
 
 const RAISES: Factor<PreflopInput, RaisesLevel> = {
-  id: 'raises',
+  id: 'raises' satisfies PreflopFactorId,
   values: RAISES_LEVELS,
   ordered: true,
   fallback: DEFAULT_RAISES,
@@ -161,35 +193,50 @@ const RAISES: Factor<PreflopInput, RaisesLevel> = {
  * "Callers" assumes one; one tap on "A raise" assumes nobody called it.
  */
 function callersFactor(input: PreflopInput): Factor<PreflopInput, number> {
-  const { kind } = input.situation;
-  const least = kind === 'callers' ? 1 : 0;
-  // Every seat that acts before the player, less the raiser.
-  const before =
-    kind === 'unopened' ? 0 : input.players - 1 - input.seatsBehind - (kind === 'callers' ? 0 : 1);
-  // A count entered from a link joins the values as it is, so the answer uses it.
-  const most = Math.max(least, before, callersIn(input.situation) ?? 0);
+  const values = possibleCallers(input.situation.kind, input.players, input.seatsBehind);
   return {
-    id: 'callers',
-    values: range(least, most),
+    id: 'callers' satisfies PreflopFactorId,
+    values,
     ordered: true,
-    fallback: least,
+    fallback: values[0]!,
     get({ situation }) {
       return callersIn(situation);
     },
     set(input, callers) {
-      const { situation } = input;
-      if (situation.kind === 'callers') {
-        return { ...input, situation: { ...situation, count: callers } };
-      }
-      return isRaised(situation) ? { ...input, situation: { ...situation, callers } } : input;
+      return { ...input, situation: withCallers(input.situation, callers) };
     },
   };
 }
 
-/** Players behind: the seats the player could sit in at this table that are not blinds. */
+/**
+ * How many players can have called before the player: at least one for "Callers", and at most
+ * every seat that acts before the player, less the raiser when there is one.
+ */
+export function possibleCallers(
+  kind: SituationKind,
+  players: PlayerCount,
+  seatsBehind: number,
+): readonly number[] {
+  const before = players - 1 - seatsBehind;
+  switch (kind) {
+    case 'unopened':
+      return [0];
+    case 'callers':
+      return range(1, Math.max(1, before));
+    case 'raise':
+    case 'reraise':
+      return range(0, Math.max(0, before - 1));
+  }
+}
+
+/**
+ * Players behind, from every seat that is not a blind: the two blinds are always behind those,
+ * so the fewest is 2, and the most is everyone else. A blind's own count joins the values, as
+ * its rules don't read this factor and it is left out anyway.
+ */
 function behindFactor(input: PreflopInput): Factor<PreflopInput, number> {
   return {
-    id: 'behind',
+    id: 'behind' satisfies PreflopFactorId,
     values: range(Math.min(2, input.seatsBehind), input.players - 1),
     ordered: true,
     fallback: input.seatsBehind,

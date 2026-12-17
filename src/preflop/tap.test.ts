@@ -29,6 +29,11 @@ describe('one-tap situations', () => {
       raises: undefined,
     });
     expect(tapInput({ before: 'callers' }, undefined, button)).toBeUndefined();
+    // The big blind at 6 players: 5 seats act first, one of them the raiser.
+    const bigBlind: Table = { players: 6, dealer: 4 };
+    const raise = (callers: string) =>
+      tapInput({ before: 'raise', callers }, QJs, bigBlind)!.situation;
+    expect([raise('4'), raise('5')]).toMatchObject([{ callers: 4 }, { callers: undefined }]);
   });
 
   it('write back what a tap on a line set', () => {

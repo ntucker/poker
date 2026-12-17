@@ -38,6 +38,12 @@ export function callersIn(situation: Situation): number | undefined {
   return isRaised(situation) ? situation.callers : undefined;
 }
 
+/** The situation with `callers` players calling before the player; unopened stays as it is. */
+export function withCallers(situation: Situation, callers: number): Situation {
+  if (situation.kind === 'callers') return { ...situation, count: callers };
+  return isRaised(situation) ? { ...situation, callers } : situation;
+}
+
 /**
  * The situation of the player's next turn. Before their turn it answers as if
  * every seat still to act before them folds, so it updates as seats are

@@ -3,7 +3,7 @@ import { ACTION_LABEL } from '../../decision/ui/actionLabel';
 import { kindOf } from '../../hands/categorize';
 import { isRaised } from '../../table/situation';
 import type { RaiseSize } from '../../table/size';
-import type { PreflopInput } from '../decide';
+import type { PreflopFactorId, PreflopInput } from '../decide';
 import {
   DEEP_STACK_BLINDS,
   OPEN_BLINDS,
@@ -31,7 +31,7 @@ const RAISES_WORDS: Record<RaisesLevel, string> = {
 
 /** One value of a factor, as a condition: "the raise is bigger", "2 players called". */
 function valueWords(factor: string, value: unknown, input: PreflopInput): string {
-  switch (factor) {
+  switch (factor as PreflopFactorId) {
     case 'size':
       return sizeWords(value as RaiseSize, input);
     case 'stack':
@@ -44,8 +44,6 @@ function valueWords(factor: string, value: unknown, input: PreflopInput): string
       return callersWords(value as number, input);
     case 'behind':
       return `${value as number} ${(value as number) === 1 ? 'player' : 'players'} behind you`;
-    default:
-      throw new Error(`No words for the factor "${factor}"`);
   }
 }
 

@@ -3,8 +3,8 @@ import { seatsBehind } from '../table/position';
 import { callersIn, heroInAtStart, isRaised, type Situation } from '../table/situation';
 import { isRaiseSize } from '../table/size';
 import type { Table } from '../table/table';
-import { hasDecision, type PreflopInput } from './decide';
-import { RAISES_LEVELS, STACK_DEPTHS, type RaisesLevel, type StackDepth } from './policy';
+import { hasDecision, possibleCallers, type PreflopInput } from './decide';
+import { isRaisesLevel, isStackDepth } from './policy';
 
 /** The three one-tap answers to "What happened before you?". */
 export const ONE_TAPS = ['unopened', 'callers', 'raise'] as const;
@@ -14,16 +14,8 @@ export type OneTap = (typeof ONE_TAPS)[number];
  * The page's search params for a one-tap answer: the tap, and each input the player set by
  * tapping a line of the answer. All are optional; an unset input takes the rules' fallback.
  */
-export interface TapParams {
-  readonly before?: string;
-  readonly callers?: string;
-  readonly size?: string;
-  readonly stack?: string;
-  readonly raises?: string;
-}
-
-/** The names of the params, so a screen can clear them. */
 export const TAP_PARAMS = ['before', 'callers', 'size', 'stack', 'raises'] as const;
+export type TapParams = Readonly<Partial<Record<(typeof TAP_PARAMS)[number], string>>>;
 
 /**
  * Whether the tap can describe what happened before the player in their seat: callers and
@@ -53,19 +45,19 @@ export function tapInput(
     players: table.players,
     situation: situationOf(tap, params, table),
     seatsBehind: seatsBehind(table),
-    stack: STACK_DEPTHS.find((s): s is StackDepth => s === params.stack),
-    raises: RAISES_LEVELS.find((r): r is RaisesLevel => r === params.raises),
+    stack: isStackDepth(params.stack) ? params.stack : undefined,
+    raises: isRaisesLevel(params.raises) ? params.raises : undefined,
   };
 }
 
 function situationOf(tap: OneTap, params: TapParams, table: Table): Situation {
   const heroIn = heroInAtStart(table);
-  const callers = countOf(params.callers, table);
+  const callers = countOf(params.callers, possibleCallers(tap, table.players, seatsBehind(table)));
   switch (tap) {
     case 'unopened':
       return { kind: tap, heroIn };
     case 'callers':
-      return { kind: tap, heroIn, count: callers === 0 ? undefined : callers };
+      return { kind: tap, heroIn, count: callers };
     case 'raise':
       return {
         kind: tap,
@@ -76,12 +68,10 @@ function situationOf(tap: OneTap, params: TapParams, table: Table): Situation {
   }
 }
 
-/** A count of other players at the table, from a param. */
-function countOf(param: string | undefined, table: Table): number | undefined {
+/** A count from a param, when it is one of the possible counts. */
+function countOf(param: string | undefined, possible: readonly number[]): number | undefined {
   const count = Number(param);
-  return param && Number.isInteger(count) && count >= 0 && count < table.players
-    ? count
-    : undefined;
+  return param && possible.includes(count) ? count : undefined;
 }
 
 /** The params that open the page on `input`: what a tap on a line of the answer saves. */
