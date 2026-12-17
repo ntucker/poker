@@ -104,8 +104,8 @@ per stage, with `flop`, `turn` and `river` optional. This plan fills them.
   the number of actions the hand had when the buttons were drawn; the session refuses one whose
   number no longer matches. Without this a second tap on the check that closes the pre-flop
   round, heads-up, would land as the big blind's first check on the flop.
-- **Functions, per street.** `seatsIn`, folded and all-in status cover the whole hand. `nextToAct`, `latestActions`,
-  `lastRaise`, `canCheck` and `checkSeat` read the current street. `restFold` stops at the end of
+- **Functions, per street.** `seatsIn`, folded and all-in status cover the whole hand.
+  `nextToAct`, `latestActions`, `lastRaise`, `canCheck` and `checkSeat` read the current street. `restFold` stops at the end of
   the current street: each seat before the player folds, or checks when it owes nothing, and with
   the player folded it never runs into the next street. `situationOf` and the pre-flop answer
   read `preflop` only, forecast with a pre-flop-only `restFold`, and return `undefined` once the
