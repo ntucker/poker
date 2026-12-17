@@ -13,6 +13,9 @@ yarn export:web && yarn test:layout   # the exported site at phone and desktop s
 yarn check:native                # config plugins against Expo's Android template; regenerates android/
 ```
 
+`check:native` deletes `android/` first: a stale one keeps the old template, where a plugin anchor
+that Expo moved still matches.
+
 Where Playwright's own browser can't be downloaded, point the layout check at a local Chromium
 with `PLAYWRIGHT_CHROMIUM_PATH`.
 
