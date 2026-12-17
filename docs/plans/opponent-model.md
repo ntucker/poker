@@ -84,16 +84,28 @@ A profile is a few settings. These replace the words "raises AA, folds 72o":
 
 | Setting      | Meaning                                                                              | Default | Levels           |
 | ------------ | ------------------------------------------------------------------------------------ | ------- | ---------------- |
-| `plays`      | Share of hands put in voluntarily when nobody raised before them                     | 40%     | 25 / 40 / 60%    |
-| `raises`     | Share of hands raised when nobody raised before them, with 8 players behind          | 12%     | 5 / 12 / 22%     |
-| `positional` | How much `raises` grows with fewer players behind; 0 = not at all                    | 0.5     | 0 / 0.5 / 1      |
-| `opensTo`    | Their usual raise, in blinds                                                         | 4       | 3 / 4 / 6        |
-| `reraises`   | Share of the hands that continue facing a raise that re-raise (to 3 times the raise) | 25%     | 10 / 25 / 45%    |
+| `plays`      | Share of hands put in voluntarily when nobody raised before them                     | 37%     | 25 / 37 / 60%    |
+| `raises`     | Share of hands raised when nobody raised before them, with 8 players behind          | 6%      | 3 / 6 / 12%      |
+| `positional` | How much `raises` grows with fewer players behind; 0 = not at all                    | 0       | 0 / 0.5 / 1      |
+| `opensTo`    | Their usual raise, in blinds                                                         | 5       | 3 / 5 / 8        |
+| `reraises`   | Share of the hands that continue facing a raise that re-raise (to 3 times the raise) | 4%      | 2 / 4 / 12%      |
 | `tricky`     | Share of raises made with hands from outside the raising range                       | 5%      | 0 / 5 / 20%      |
 | `gives`      | Blinds they will lose on average and still call a raise (part 2)                     | 1 blind | 0 / 1 / 3 blinds |
 | `sticky`     | Share of the hands they hold that call any size                                      | 10%     | 0 / 10 / 30%     |
 | `afterFlop`  | How they play after the flop: folds a lot, default, pays off a lot (part 3)          | default | three policies   |
 | `likesDraws` | Which hand order they use (part 1)                                                   | default | three orders     |
+
+**Where the defaults come from.** The only published numbers for live low-stakes play found are
+PokerNews's comparison of Las Vegas $1/$2 games with online games, from tracking software
+([Donkey Poker: Low-Stakes Live Games Differ from Online](https://www.pokernews.com/strategy/donkey-poker-low-stakes-live-games-differ-online-27134.htm),
+2017): the average live player plays 37% of hands and raises 6%, plays "the same number of hands
+regardless of position", raises "to 5 BBs", and re-raises about a third as often as online
+players. The article gives 0.8% for re-raises without saying plainly that it is the live figure.
+At the default continue rule about 20% of hands continue facing a raise, so a re-raise share of 4%
+of those is 0.8% of all hands. The "a lot" levels of `raises` and `reraises` (12% and 12%) sit
+at or above the online numbers (8.5% raised, about three times the live re-raises). No
+published data was found for how often players fold to each raise size, so `gives` and `sticky`
+stay the planner's estimates (see the assumptions).
 
 The ranges in each situation follow from these settings, never from a list of hands:
 
@@ -108,9 +120,9 @@ The ranges in each situation follow from these settings, never from a list of ha
   spike measures whether taking those cards out of the deck flips any answer at 6 and 9 players,
   as `player-model.md` asks; if none flips, folds are not modeled beyond the folder leaving.
 
-Example: the default player at 9 players, under the gun (8 behind), raises the top 12% of
-hands; on the button (2 behind, m = 1.375), 16.5%. A seat set to "raises a lot" raises 22% and
-about 30%.
+Example: the default player raises the top 6% of hands from every seat, because `positional`
+is 0. A seat set to "raises a lot" and to `positional` 0.5 raises 12% under the gun (8 behind)
+and 12% × 1.375 = 16.5% on the button (2 behind, m = 1 + 0.5 × 6/8).
 
 **How this fits `player-model.md`.** That plan said a profile is a table of how likely each
 holding takes each action. The settings above generate that table: for holding h in a given
@@ -120,8 +132,8 @@ not listed. The rest of that plan maps onto numbers too:
 
 - **Per-action trust** (believe it, unsure, doubt it) is a mix t = 1, ½, 0 between the
   action's likelihood and its average rate: weight × (t × P(action | h) + (1 − t) × P(action)).
-  At t = 0 the action changes nothing. At ½ a hand that never raises keeps half its weight
-  relative to the rest, instead of dropping to zero.
+  At t = 0 the action changes nothing. At ½ a hand that never raises keeps half the weight of an
+  average hand, instead of dropping to zero.
 - **Current read** changes the range for one player for one hand. "Weaker than it looks" doubles
   `tricky` for the actions this hand. "Stronger than it looks" moves the same share of weight
   from the bottom of what they did onto the top 5% of hands, which then count as slow-played.
@@ -153,17 +165,28 @@ the two stacks; a player all-in for less gets the rest of a bet back.
 
 **The chance of continuing.** The opponent continues with
 
-> P(continue | h, s) = 1 for h in the top `sticky` share of the hands they hold
-> P(continue | h, s) = logistic((EV_call(h, s) + gives) / 1 blind) for every other h
+> P(continue | h, s) = 1 for h in the top `sticky` share of all hands
+> P(continue | h, s) = logistic((EV_call(h, s) + gives) / 1 blind) for every other h in their top
+> `plays` share
+> P(continue | h, s) = 0 for the hands outside their top `plays` share
 
 `gives` is in blinds: the default player still calls when calling loses them up to about a
 blind on average. Because a bad call loses more blinds as the raise grows, fewer hands continue
-at larger sizes. `sticky` holds the hands that call whatever the size: it is the top `sticky`
-share of the hands they hold. The logistic makes the edge soft: a hand 1 blind below the line
-still calls about a quarter of the time, as real players do.
+at larger sizes. `sticky` holds the hands that call whatever the size. A hand they would not
+play even when nobody raised does not call a raise: without that bound, a check with all-in
+shares in place of part 3 had the default player continue with 46% of all hands against a
+4-blind raise, more than the 37% they play unraised. The logistic makes the edge soft: a hand 1
+blind below the line still calls about a quarter of the time (logistic(−1) = 27%), as real
+players do.
+
+That check, with the bound, the default settings and a raiser opening the top 6%, puts the share
+of all hands that continue from the button at 27, 23, 20, 15, 11 and 10% for raises to 2.5, 4,
+5, 8 and 15 blinds and all-in at 100, and from the big blind at 31, 27, 25, 18, 11 and 10%.
+Part 3 lowers these somewhat, since it values position and later betting; piece C prints the real
+ones.
 
 Test: for every profile level and every seat, the share that continues never rises as the raise
-grows, all-in included. Piece C prints, for the default player, the share who continue at 3, 4,
+grows, all-in included, and never passes `plays`. Piece C prints, for the default player, the share who continue at 3, 4,
 6, 8, 15 blinds and all-in, for the owner to check against his table.
 
 **The player's value of each action** before the flop, with p the pot now and c the chips the
@@ -321,7 +344,7 @@ published sizes go away:
 | `OPEN_BLINDS` 4, `OPEN_PER_CALLER_BLINDS` 1                          | Best size from part 2                                         |
 | `RERAISE_TIMES` 3, `RERAISE_PER_CALLER_TIMES` 1                      | Best size from part 2                                         |
 | `DEEP_STACK_BLINDS` 80 and the short / deep levels                   | The stack where the action flips, if any, from part 3         |
-| `PLAYABILITY_CREDIT` (pair 0.15, suited 0.05)                        | Part 3 (for the hand order; the Hands tiers are open point 3) |
+| `PLAYABILITY_CREDIT` (pair 0.15, suited 0.05, connected +0.05)       | Part 3 (for the hand order; the Hands tiers are open point 3) |
 | `SMALL_RAISE_MAX_BLINDS` 5                                           | The size where the answer flips, computed per hand            |
 
 The stack becomes a number of blinds. Following "make inputs only as fine as the boundaries",
@@ -355,7 +378,8 @@ choice is close.
 
 | Assumption                                                                                      | Why it stays                                                                | How it is kept honest                                                                                              |
 | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Default settings (the profile table above)                                                      | There is no data from the owner's games yet                                 | Each is shown with its meaning; piece E learns `plays`, `raises` and `opensTo` from the walk                       |
+| Default settings (the profile table above)                                                      | They come from one 2017 article on Las Vegas $1/$2, not the owner's games   | Each is shown with its meaning; piece E learns `plays`, `raises` and `opensTo` from the walk                       |
+| `gives`, `sticky` and the 1-blind softness of the continue rule                                 | No published data on folds by raise size was found                          | Piece C prints the continue share at each size for the owner to check                                              |
 | The three opponent after-flop policies                                                          | The app records no after-flop actions yet, so it cannot learn them          | Written as tables in one file and listed in piece B's PR; piece B reports which pre-flop answers move between them |
 | The player's after-flop play is the best response to the default policy                         | The value of a pre-flop choice depends on how the player plays later        | It becomes the starting point of the app's after-flop advice, so the advice stays consistent                       |
 | Bet 2/3 pot, raise 3 times, strength classes at 5 / 15 / 30 / 50%                               | A smaller set of choices keeps the simulation fast                          | Piece B reruns with bets of 1/2 and 1 pot and reports the answers that move                                        |
@@ -378,8 +402,8 @@ behind it (k).
 
 Dividing by Σ m(k) rather than by the hands seen takes out the effect of position, so a seat seen
 mostly on the button is not read as raising more. Example: a seat set to "raises sometimes"
-(12%) that raised 6 of 10 hands from early seats (m = 1) is estimated at
-(0.12 × 20 + 6) / (20 + 10) = 28%, past "a lot". `opensTo` is the average of its raise amounts,
+(6%) that raised 6 of 10 hands from early seats (m = 1) is estimated at
+(0.06 × 20 + 6) / (20 + 10) = 24%, past "a lot" (12%). `opensTo` is the average of its raise amounts,
 weighted the same way. The sheet says so only when the estimate moves an answer.
 
 ## Show only what changes the decision
@@ -411,7 +435,7 @@ Needs A. `src/opponents/math/afterFlop.ts`: strength classes, the three opponent
 player's best-response policy, and the simulation; `scripts/after-flop.ts` writes the tables;
 the three hand orders of part 1. The sanity tests of part 3 pass before anything else lands.
 **This PR waits for the owner**: its description shows, for about 20 hands from AA to 72o, the
-value per pot in and out of position against a random hand and against a top-12% raiser, at 10
+value per pot in and out of position against a random hand and against the default raiser (top 6%), at 10
 and 40 pots behind, and the three opponent policy tables. Spikes: run time (target under one
 core-hour), file sizes, the multiway average-band error, and bet sizes of 1/2 and 1 pot.
 
@@ -442,9 +466,9 @@ Order: A, then B, then C; D and E side by side after C.
 
 Each point says what merging this plan decides when you leave it as it is.
 
-1. The default settings in part 1's table are the planner's estimate of a loose casual table
-   (40% of hands played, 12% raised from early seats, raises to 4 blinds). Merging uses them
-   until piece E's counts replace them at your table.
+1. The default settings in part 1's table come from the one published live sample found (Las
+   Vegas $1/$2: 37% of hands played, 6% raised, raises to 5 blinds, few re-raises). Merging uses
+   them until piece E's counts replace them at your table.
 2. The three opponent after-flop policies are the planner's. Merging approves the method (fixed
    policies by board-relative class, the player's best response); piece B shows the tables and
    waits for you.
