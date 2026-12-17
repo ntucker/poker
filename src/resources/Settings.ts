@@ -3,6 +3,7 @@ import { Endpoint, Entity } from '@data-client/endpoint';
 import { DEFAULT_PLAYABILITY_WEIGHT, isPlayabilityWeight } from '../hands/tiers';
 import { DEFAULT_PLAYERS, isPlayerCount, type PlayerCount } from '../players/players';
 import { loadSaved, save } from '../storage/device';
+import { loadForPlayers, TableSession, withPlayers } from './TableSession';
 
 /** Choices the player makes once and every screen shares, saved on the device. */
 export class Settings extends Entity {
@@ -49,21 +50,28 @@ export const getSettings = new Endpoint(async () => withId(current()), {
   dataExpiryLength: Infinity,
 });
 
-/** Set the player count, shown at once and saved on the device. */
+/**
+ * Set the player count, shown at once and saved on the device. The table is
+ * set up for the new count in the same step, so no screen shows a table for
+ * the old one.
+ */
 export const setPlayers = new Endpoint(
   async ({ players }: { players: PlayerCount }) => {
     const next = { ...current(), players };
     save(SAVED, next);
-    return withId(next);
+    return { settings: withId(next), table: loadForPlayers(players) };
   },
   {
-    schema: Settings,
+    schema: { settings: Settings, table: TableSession },
     name: 'setPlayers',
     sideEffect: true,
     getOptimisticResponse(snap, { players }) {
       const known = snap.get(Settings, { id: 'device' });
       const { playabilityWeight } = known ?? DEFAULT_SETTINGS;
-      return withId({ players, playabilityWeight });
+      return {
+        settings: withId({ players, playabilityWeight }),
+        table: withPlayers(snap.get(TableSession, { id: 'table' }), players),
+      };
     },
   },
 );
