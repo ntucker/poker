@@ -5,6 +5,7 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 import { brandColor } from './src/brand/palette';
 import { interDefinitions } from './src/theme/fonts';
+import { withSystemBarsFollowScheme } from './plugins/withSystemBarsFollowScheme';
 
 /**
  * The site's path on its host: `/poker` on GitHub Pages, and
@@ -12,7 +13,10 @@ import { interDefinitions } from './src/theme/fonts';
  */
 const baseUrl = process.env.EXPO_BASE_URL ?? '';
 
-export default ({ config }: ConfigContext): ExpoConfig => ({
+export default ({ config }: ConfigContext): ExpoConfig =>
+  withSystemBarsFollowScheme(appConfig(config));
+
+const appConfig = (config: ConfigContext['config']): ExpoConfig => ({
   ...config,
   name: 'Outs',
   slug: 'outs',
