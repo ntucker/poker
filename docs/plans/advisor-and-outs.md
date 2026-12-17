@@ -352,10 +352,14 @@ Two owners, as decided in the player-model plan.
   otherwise. With a third player still in, the screen shows no chip and says the answer covers
   two players. Test: a three-way river gets no single-bettor answer.
 - The player's exact hole cards are needed to score: the river state picks them with
-  `CardPicker` (the rank-only `hand` param cannot tell a flush). The bettor is picked with one
-  tap on a seat. The board uses `exactCards` and `CardPicker`.
-- Tests: a stronger hand never needs a larger N; a higher `bluffsBig` level never raises N; at
-  a 40% win chance (exact N 1.5) a price of 1.6 calls and 1.4 folds.
+  `CardPicker` (the rank-only `hand` param cannot tell a flush). The bettor is the one other
+  player the walk leaves in, else picked under "Which seat bet?" in the answer (a tap on a seat
+  opens its sheet), asked only while `bluffsBig` flips the answer. The board uses `exactCards`
+  and `CardPicker`.
+- Tests: against one fixed range, a stronger hand never needs a larger N (with the player's own
+  cards removed from the range, blockers can make a stronger hand need slightly more: A♠K♠ over
+  A♠A♥ on a king-high board); a higher `bluffsBig` level never raises N; at a 40% win chance
+  (exact N 1.5) a price of 1.6 calls and 1.4 folds.
 
 ### Screens and navigation
 
@@ -434,8 +438,8 @@ device check.
 
 Needs B and G. `src/postflop/`, `bluffsBig`, and the river state on `/table`. **This PR does
 not autoland: it waits for the person.** Its description lists the policy constants. Spikes:
-the 30% value share against about ten reference boards, and the cost of scoring 990 holdings per
-`decide` call on Android.
+the 30% value share against about ten reference boards, and the cost of scoring 990 holdings on
+Android (once per deal; each `decide` call reuses the scores).
 
 ## Open points for the owner
 

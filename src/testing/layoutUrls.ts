@@ -15,4 +15,9 @@ export const LAYOUT_URLS: readonly string[] = [
   '/table?hand=QQ&before=raise',
   '/table?hand=QQ&before=raise&raiser=4',
   '/table?hand=AKo&before=callers&callers=2',
+  '/table?street=river',
+  '/table?street=river&hole=AhQd&board=Kh7h2c4d9s',
+  '/table?street=river&hole=AhQd&board=Kh7h2c4d9s&twoLeft=no',
+  '/table?street=river&hole=AhQd&board=Kh7h2c4d9s&twoLeft=yes&pot=3',
+  '/table?street=river&hole=AhQd&board=Kh7h2c4d9s&twoLeft=yes&bettor=3&pot=3',
 ];
