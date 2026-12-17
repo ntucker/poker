@@ -20,14 +20,7 @@ import {
   type RaisesLevel,
   type StackDepth,
 } from './policy';
-import {
-  covers,
-  handStrength,
-  rulesFor,
-  type HandStrength,
-  type Rule,
-  type SituationKind,
-} from './rules';
+import { covers, handStrength, rulesFor, type HandStrength, type Rule } from './rules';
 
 /**
  * Everything a pre-flop answer reads: the hand, the table, what happened before the player,
@@ -197,7 +190,7 @@ const RAISES: Factor<PreflopInput, RaisesLevel> = {
  * "Callers" assumes one; one tap on "A raise" assumes nobody called it.
  */
 function callersFactor(input: PreflopInput): Factor<PreflopInput, number> {
-  const values = possibleCallers(input.situation.kind, input.players, input.seatsBehind);
+  const values = possibleCallers(input.situation, input.players, input.seatsBehind);
   return {
     id: 'callers' satisfies PreflopFactorId,
     values,
@@ -213,15 +206,17 @@ function callersFactor(input: PreflopInput): Factor<PreflopInput, number> {
 }
 
 /**
- * How many players can have called before the player: at least one for "Callers", and at most
- * every seat that acts before the player, less the raiser when there is one.
+ * How many players can have called: at least one for "Callers". On the first round that is at
+ * most every seat that acts before the player; once the player has called or raised, the seats
+ * behind them have had their turn too. The raiser is never one of them.
  */
 export function possibleCallers(
-  kind: SituationKind,
+  { kind, heroIn }: Pick<Situation, 'kind' | 'heroIn'>,
   players: PlayerCount,
   seatsBehind: number,
 ): readonly number[] {
-  const before = players - 1 - seatsBehind;
+  const hasActed = heroIn === 'called' || heroIn === 'raised';
+  const before = players - 1 - (hasActed ? 0 : seatsBehind);
   switch (kind) {
     case 'unopened':
       return [0];

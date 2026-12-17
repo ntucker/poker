@@ -52,7 +52,10 @@ export function tapInput(
 
 function situationOf(tap: OneTap, params: TapParams, table: Table): Situation {
   const heroIn = heroInAtStart(table);
-  const callers = countOf(params.callers, possibleCallers(tap, table.players, seatsBehind(table)));
+  const callers = countOf(
+    params.callers,
+    possibleCallers({ kind: tap, heroIn }, table.players, seatsBehind(table)),
+  );
   switch (tap) {
     case 'unopened':
       return { kind: tap, heroIn };

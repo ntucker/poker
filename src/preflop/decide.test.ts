@@ -256,4 +256,16 @@ describe('the pre-flop answer', () => {
     const behind = decision.factors.find((f) => f.factor.id === 'behind')!;
     expect(behind.factor.values.at(-1)).toBe(5);
   });
+
+  it('counts the seats behind the player among the callers once the player has raised', () => {
+    const decision = decidePreflop({
+      hand: hand('QQ'),
+      players: 9,
+      situation: { kind: 'reraise', heroIn: 'raised', size: 'small', callers: 4 },
+      seatsBehind: 6,
+    });
+    const callers = decision.factors.find((f) => f.factor.id === 'callers')!;
+    expect(callers.factor.values.at(-1)).toBe(7);
+    expect(callers.value).toBe(4);
+  });
 });
