@@ -1,16 +1,31 @@
-import type { FactorResult } from '../decision/decision';
+import type { Decision, FactorResult } from '../decision/decision';
 import type { Hand } from '../hands/cards';
-import { lastRaise, type HandState, type PlayedTable } from '../table/hand';
-import { canSetFactor, canSetInWalk, type PreflopInput } from './decide';
+import type { JudgedTable, SeatTraits } from '../opponents/traits';
+import type { PlayedTable } from '../table/hand';
+import { raiserIn } from '../table/situation';
+import { seatsBefore } from '../table/position';
+import { canSetFactor, decidePreflop, isRaiserTrait, type PreflopInput } from './decide';
 import { walkInput } from './input';
 import { TAP_PARAMS, tapInput, tapParams, type PageParams, type TapParams } from './tap';
+
+/** What a tap on a line of the answer saves: page params, and a trait of the raiser's seat. */
+export interface FlipSave {
+  readonly params: Partial<PageParams>;
+  readonly traits?: { readonly seat: number; readonly traits: SeatTraits };
+}
 
 /** The answer on the table screen, and what a tap on one of its lines may set. */
 export interface PreflopAnswer {
   readonly input: PreflopInput;
+  readonly decision: Decision<PreflopInput>;
+  /**
+   * The seats that may have made a one-tap raise, asked only while the raiser's habit could
+   * change the answer. `undefined` when not asked.
+   */
+  readonly whichSeat?: { readonly seats: readonly number[]; readonly chosen?: number };
   readonly canFlip: (result: FactorResult<PreflopInput, unknown>) => boolean;
-  /** The params that open the page on a flip's input. */
-  readonly paramsFor: (flipped: PreflopInput) => Partial<PageParams>;
+  /** What to save so the page opens on a flip's input. */
+  readonly saveFor: (flipped: PreflopInput) => FlipSave;
 }
 
 /**
@@ -21,31 +36,50 @@ export interface PreflopAnswer {
 export function preflopAnswer(
   params: TapParams,
   cards: Hand | undefined,
-  table: PlayedTable,
+  table: PlayedTable & JudgedTable,
 ): PreflopAnswer | undefined {
   if (table.hand.stages.preflop.length === 0) {
     const tapped = tapInput(params, cards, table);
-    if (tapped) return { input: tapped, canFlip: canSetFactor, paramsFor: tapParams };
+    if (tapped) {
+      const answer = answerOf(tapped, 'tap');
+      return { ...answer, whichSeat: whichSeat(answer, table) };
+    }
   }
   const walked = walkInput(cards, table, params);
-  if (!walked) return undefined;
+  return walked && answerOf(walked, 'walk');
+}
+
+function answerOf(input: PreflopInput, from: 'tap' | 'walk'): PreflopAnswer {
   return {
-    input: walked,
-    canFlip: canSetInWalk,
-    paramsFor: ({ stack, raises }) => ({ stack, raises }),
+    input,
+    decision: decidePreflop(input),
+    canFlip: canSetFactor(input, from),
+    saveFor(flipped) {
+      // A flip changes one factor; the raiser's habit is saved on their seat.
+      const raiser = raiserIn(flipped.situation);
+      const traits =
+        raiser !== undefined && flipped.raises !== input.raises
+          ? { seat: raiser, traits: { raises: flipped.raises } }
+          : undefined;
+      const params = from === 'tap' ? tapParams(flipped) : { stack: flipped.stack };
+      return { params, traits };
+    },
   };
 }
 
-/**
- * The params to change once the walk goes from `before` to `after`: a seat entered replaces the
- * tap, and the raiser's habit goes once the raiser does. It only clears, never writes back a
- * value read before the save, and leaves the stacks alone.
- */
-export function paramsAfterWalk(before: HandState, after: HandState): Partial<PageParams> {
-  const { stack, raises, ...tap } = clearedParams();
-  const sameRaiser = lastRaise(before)?.seat === lastRaise(after)?.seat;
-  return sameRaiser ? tap : { ...tap, raises };
+function whichSeat(
+  { input, decision }: PreflopAnswer,
+  table: JudgedTable,
+): PreflopAnswer['whichSeat'] {
+  const chosen = raiserIn(input.situation);
+  const matters = decision.factors.some((r) => isRaiserTrait(r) && r.flips.length > 0);
+  if (!matters) return undefined;
+  return { seats: seatsBefore(table), chosen };
 }
+
+const { stack: _keptOnWalk, ...walkCleared } = clearedParams();
+/** The params to clear once a seat is entered: the walk replaces the tap; the stacks stay. */
+export const PARAMS_AFTER_WALK: Partial<PageParams> = walkCleared;
 
 /** Every param, cleared. */
 export function clearedParams(): PageParams {

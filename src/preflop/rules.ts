@@ -4,7 +4,7 @@ import { parsePick, pickedHand } from '../hands/pick';
 import { winRate } from '../hands/math/winRate';
 import type { HeroIn, Situation } from '../table/situation';
 import type { RaiseSize } from '../table/size';
-import type { RaisesLevel } from './policy';
+import type { RaisesLevel } from '../opponents/traits';
 
 export type SituationKind = Situation['kind'];
 

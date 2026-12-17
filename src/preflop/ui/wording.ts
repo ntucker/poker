@@ -1,8 +1,11 @@
 import type { Verdict, Wording } from '../../decision/decision';
 import { ACTION_LABEL } from '../../decision/ui/actionLabel';
 import { kindOf } from '../../hands/categorize';
-import { isRaised } from '../../table/situation';
+import { isRaised, raiserIn } from '../../table/situation';
 import type { RaiseSize } from '../../table/size';
+import type { RaisesLevel } from '../../opponents/traits';
+import { RAISES_WORDS } from '../../opponents/ui/traitWords';
+import { seatName } from '../../table/ui/seatName';
 import type { PreflopFactorId, PreflopInput } from '../decide';
 import {
   DEEP_STACK_BLINDS,
@@ -12,7 +15,6 @@ import {
   RERAISE_TIMES,
   SMALL_RAISE_MAX_BLINDS,
   SMALL_RERAISE_MAX_TIMES,
-  type RaisesLevel,
   type StackDepth,
 } from '../policy';
 
@@ -22,12 +24,6 @@ export function verdictWords(verdict: Verdict): string {
   if (!size) return ACTION_LABEL[verdict.action];
   return 'blinds' in size ? `Raise to ${size.blinds}` : `Raise to ${size.timesTheirRaise}× theirs`;
 }
-
-const RAISES_WORDS: Record<RaisesLevel, string> = {
-  rarely: 'rarely raises',
-  sometimes: 'raises sometimes',
-  aLot: 'raises a lot',
-};
 
 /** One value of a factor, as a condition: "the raise is bigger", "2 players called". */
 function valueWords(factor: string, value: unknown, input: PreflopInput): string {
@@ -39,7 +35,7 @@ function valueWords(factor: string, value: unknown, input: PreflopInput): string
         ? `you and the raiser each have ${DEEP_STACK_BLINDS} blinds or more`
         : `you or the raiser have under ${DEEP_STACK_BLINDS} blinds`;
     case 'raises':
-      return `the raiser ${RAISES_WORDS[value as RaisesLevel]}`;
+      return `${raiserName(input)} ${RAISES_WORDS.phrase[value as RaisesLevel]}`;
     case 'callers':
       return callersWords(value as number, input);
     case 'behind':
@@ -47,6 +43,12 @@ function valueWords(factor: string, value: unknown, input: PreflopInput): string
     default:
       throw new Error(`No words for the factor "${factor}"`);
   }
+}
+
+/** The raiser by seat once it is known: "seat 4", else "the raiser". */
+function raiserName(input: PreflopInput): string {
+  const raiser = raiserIn(input.situation);
+  return raiser === undefined ? 'the raiser' : seatName(raiser).toLowerCase();
 }
 
 /**

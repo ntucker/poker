@@ -8,18 +8,17 @@ import {
 } from '../decision/decision';
 import type { Hand } from '../hands/cards';
 import type { PlayerCount } from '../players/players';
-import { callersIn, isRaised, withCallers, type HeroIn, type Situation } from '../table/situation';
-import { RAISE_SIZES, type RaiseSize } from '../table/size';
 import {
-  DEFAULT_RAISES,
-  DEFAULT_STACK,
-  openTo,
-  RAISES_LEVELS,
-  reraiseTo,
-  STACK_DEPTHS,
-  type RaisesLevel,
-  type StackDepth,
-} from './policy';
+  callersIn,
+  isRaised,
+  raiserIn,
+  withCallers,
+  type HeroIn,
+  type Situation,
+} from '../table/situation';
+import { RAISE_SIZES, type RaiseSize } from '../table/size';
+import { RAISES, RAISES_LEVELS, traitFactor, type RaisesLevel } from '../opponents/traits';
+import { DEFAULT_STACK, openTo, reraiseTo, STACK_DEPTHS, type StackDepth } from './policy';
 import { covers, handStrength, rulesFor, type HandStrength, type Rule } from './rules';
 
 /**
@@ -33,26 +32,33 @@ export interface PreflopInput {
   /** Players still to act after the player. */
   readonly seatsBehind: number;
   readonly stack?: StackDepth;
-  /** How often the raiser raises; only read when there is a raise. */
+  /** How often the raiser raises, as the player set it on the raiser's seat; read only for a raise. */
   readonly raises?: RaisesLevel;
 }
 
 /** The ids of the factors a pre-flop answer can list, for the words and the screen. */
 export type PreflopFactorId = 'size' | 'stack' | 'raises' | 'callers' | 'behind';
 
-/** Whether a tap can set this factor: all but the players behind, which come from the table. */
-export function canSetFactor(result: FactorResult<PreflopInput, unknown>): boolean {
-  return (result.factor.id as PreflopFactorId) !== 'behind';
+/**
+ * A check of each line of the answer to `input`: whether a tap on it can set its factor. From the
+ * one tap: all but the players behind, which come from the table. From the seat walk: only what
+ * the walk doesn't say, the stacks and the raiser's habit. Either way the raiser's habit is set on
+ * the raiser's seat, so only once that seat is known.
+ */
+export function canSetFactor(
+  input: PreflopInput,
+  from: 'tap' | 'walk',
+): (result: FactorResult<PreflopInput, unknown>) => boolean {
+  return (result) => {
+    if (isRaiserTrait(result)) return raiserIn(input.situation) !== undefined;
+    const id = result.factor.id as PreflopFactorId;
+    return from === 'tap' ? id !== 'behind' : id === 'stack';
+  };
 }
 
-/**
- * Whether a tap on a line of an answer from the seat walk can set its factor: only what the
- * walk doesn't say, the stacks and the raiser's habit. The callers, the raise size and the
- * players behind come from the seats entered.
- */
-export function canSetInWalk(result: FactorResult<PreflopInput, unknown>): boolean {
-  const id = result.factor.id as PreflopFactorId;
-  return id === 'stack' || id === 'raises';
+/** Whether a factor is a trait of the raiser's seat, saved on that seat rather than the page. */
+export function isRaiserTrait({ factor }: FactorResult<PreflopInput, unknown>): boolean {
+  return factor.id === RAISES.id;
 }
 
 /** The answer: what to do, and each input that changes it. */
@@ -109,7 +115,7 @@ function readOf(input: PreflopInput): Read {
     callers: valueOf(callersFactor(input), input),
     size: valueOf(SIZE, input),
     stack: valueOf(STACK, input),
-    raises: valueOf(RAISES, input),
+    raises: valueOf(RAISES_FACTOR, input),
   };
 }
 
@@ -144,7 +150,7 @@ function factorsFor(input: PreflopInput): Factor<PreflopInput, unknown>[] {
   const factors = [
     isRaised(input.situation) && SIZE,
     reads('deep') && STACK,
-    reads('raises') && RAISES,
+    reads('raises') && RAISES_FACTOR,
     (reads('minCallers') || raisesAny) && callersFactor(input),
     reads('maxBehind') && behindFactor(input),
   ] as const;
@@ -182,18 +188,12 @@ const STACK: Factor<PreflopInput, StackDepth> = {
   },
 };
 
-const RAISES: Factor<PreflopInput, RaisesLevel> = {
-  id: 'raises' satisfies PreflopFactorId,
-  values: RAISES_LEVELS,
-  ordered: true,
-  fallback: DEFAULT_RAISES,
-  get(input) {
-    return input.raises;
-  },
-  set(input, raises) {
-    return { ...input, raises };
-  },
-};
+/** How often the raiser raises: their seat's trait. */
+const RAISES_FACTOR = traitFactor<PreflopInput, RaisesLevel>(
+  RAISES,
+  (input) => input.raises,
+  (input, raises) => ({ ...input, raises }),
+);
 
 /**
  * Players who called before the player: the limpers, or those who called the raise. One tap on

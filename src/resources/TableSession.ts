@@ -1,5 +1,12 @@
 import { Endpoint, Entity } from '@data-client/endpoint';
 
+import {
+  NO_TRAITS,
+  traitsFrom,
+  withTraits,
+  type SeatTraits,
+  type TableTraits,
+} from '../opponents/traits';
 import { DEFAULT_PLAYERS, isPlayerCount, type PlayerCount } from '../players/players';
 import { loadSaved, save } from '../storage/device';
 import { act, handFrom, NEW_HAND, restFold, undo, type HandState, type Move } from '../table/hand';
@@ -12,35 +19,45 @@ export class TableSession extends Entity implements Table {
   readonly players: PlayerCount = DEFAULT_PLAYERS;
   readonly dealer: number = HERO;
   readonly hand: HandState = NEW_HAND;
+  /** How the player judges each other seat; kept from hand to hand. */
+  readonly traits: TableTraits = NO_TRAITS;
 
   static key = 'TableSession';
 }
 
-type Saved = Pick<TableSession, 'players' | 'dealer' | 'hand'>;
+type Saved = Pick<TableSession, 'players' | 'dealer' | 'hand' | 'traits'>;
 
 const SAVED = 'table';
 
-const withId = ({ players, dealer, hand }: Saved) => ({
-  id: 'table' as const,
-  players,
-  dealer,
-  hand,
-});
+const withId = (saved: Saved) => ({ id: 'table' as const, ...saved });
 
 function stored(): Saved {
   const saved = loadSaved(SAVED) as Partial<Record<keyof Saved, unknown>> | undefined;
   const players = isPlayerCount(saved?.players) ? saved.players : DEFAULT_PLAYERS;
   const dealer = isSeat({ players }, saved?.dealer) ? saved.dealer : HERO;
-  return { players, dealer, hand: handFrom(saved?.hand, { players, dealer }) };
+  return {
+    players,
+    dealer,
+    hand: handFrom(saved?.hand, { players, dealer }),
+    traits: traitsFrom(saved?.traits, { players }),
+  };
 }
 
 /**
  * The session for a table of `players`. A different count than the session was
  * set up for, or no session yet, starts over: the dealer button returns to the
  * player and the hand is cleared, since seats and betting order no longer match.
+ * The traits of the seats the table keeps stay.
  */
 export function fitToPlayers(session: Saved | undefined, players: PlayerCount) {
-  return withId(session?.players === players ? session : { players, dealer: HERO, hand: NEW_HAND });
+  if (session?.players === players) return withId(session);
+  return withId({
+    ...session,
+    players,
+    dealer: HERO,
+    hand: NEW_HAND,
+    traits: traitsFrom(session?.traits, { players }),
+  });
 }
 
 /** The saved session made to fit `players`; saves it when that changed it. */
@@ -117,3 +134,13 @@ export const foldRest = sessionChange('foldRest', (session) => ({
   ...session,
   hand: restFold(session.hand, session),
 }));
+
+/** Set how the player judges another seat; a trait set to undefined goes back to its fallback. */
+export const setTraits = sessionChange(
+  'setTraits',
+  (session, { seat, traits }: { seat: number; traits: SeatTraits }) => {
+    if (!isSeat(session, seat) || seat === HERO)
+      throw new RangeError(`No other player in seat ${seat} at a table of ${session.players}.`);
+    return { ...session, traits: withTraits(session.traits, seat, traits) };
+  },
+);

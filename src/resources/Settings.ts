@@ -8,7 +8,11 @@ import { fitToPlayers, loadForPlayers, TableSession } from './TableSession';
 /** Choices the player makes once and every screen shares, saved on the device. */
 export class Settings extends Entity {
   readonly id = 'device';
-  /** Players dealt in at the player's table. */
+  /**
+   * Players dealt in at the player's table. The saved table must always match it, so anything
+   * that writes it goes through `loadForPlayers` or `fitToPlayers` (as `setPlayers` does), which
+   * refit the table in the same step.
+   */
   readonly players: PlayerCount = DEFAULT_PLAYERS;
   /**
    * How much a hand's playability counts next to its win rate when ranking
