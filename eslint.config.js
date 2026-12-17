@@ -36,6 +36,7 @@ module.exports = defineConfig([
       'no-restricted-imports': [
         'error',
         {
+          // Repeated: this rule's options here replace the ones set for all files above.
           paths: statusBarPaths,
           patterns: [
             {

@@ -5,28 +5,26 @@ const ADDITIONS = [
   {
     tag: 'imports',
     anchor: /^import android\.os\.Bundle$/,
-    offset: 1,
     code: `import android.content.res.Configuration
 import androidx.core.view.WindowInsetsControllerCompat`,
   },
   {
     tag: 'launch',
     anchor: /^\s*super\.onCreate\(/,
-    offset: 1,
     code: '    matchSystemBarsToScheme()',
   },
   {
     tag: 'methods',
     anchor: /^class MainActivity\b/,
-    offset: 1,
     code: `  override fun onConfigurationChanged(newConfig: Configuration) {
     super.onConfigurationChanged(newConfig)
     matchSystemBarsToScheme()
   }
 
   private fun matchSystemBarsToScheme() {
+    // Dark unless the device says light, as useScheme decides.
     val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-    val light = night != Configuration.UI_MODE_NIGHT_YES
+    val light = night == Configuration.UI_MODE_NIGHT_NO
     WindowInsetsControllerCompat(window, window.decorView).run {
       isAppearanceLightStatusBars = light
       isAppearanceLightNavigationBars = light
@@ -52,17 +50,22 @@ export const withSystemBarsFollowScheme: ConfigPlugin = (config) =>
     if (activity.modResults.language !== 'kt') {
       throw new Error('withSystemBarsFollowScheme expects a Kotlin MainActivity.');
     }
-    activity.modResults.contents = ADDITIONS.reduce(
-      (src, { tag, anchor, offset, code }) =>
-        CodeGenerator.mergeContents({
-          src,
-          newSrc: code,
-          anchor,
-          offset,
-          tag: `system-bars-follow-scheme-${tag}`,
-          comment: '//',
-        }).contents,
-      activity.modResults.contents,
-    );
+    activity.modResults.contents = addSystemBarsCode(activity.modResults.contents);
     return activity;
   });
+
+/** MainActivity's Kotlin with the code above added; running it again changes nothing. */
+export function addSystemBarsCode(mainActivity: string): string {
+  return ADDITIONS.reduce(
+    (src, { tag, anchor, code }) =>
+      CodeGenerator.mergeContents({
+        src,
+        newSrc: code,
+        anchor,
+        offset: 1,
+        tag: `system-bars-follow-scheme-${tag}`,
+        comment: '//',
+      }).contents,
+    mainActivity,
+  );
+}

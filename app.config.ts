@@ -13,9 +13,10 @@ import { withSystemBarsFollowScheme } from './plugins/withSystemBarsFollowScheme
  */
 const baseUrl = process.env.EXPO_BASE_URL ?? '';
 
-export default ({ config }: ConfigContext): ExpoConfig => withSystemBarsFollowScheme(outs(config));
+export default ({ config }: ConfigContext): ExpoConfig =>
+  withSystemBarsFollowScheme(appConfig(config));
 
-const outs = (config: ConfigContext['config']): ExpoConfig => ({
+const appConfig = (config: ConfigContext['config']): ExpoConfig => ({
   ...config,
   name: 'Outs',
   slug: 'outs',
