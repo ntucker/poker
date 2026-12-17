@@ -84,8 +84,7 @@ Brief:
 >    doesn't work, a crash or console error from this change, unreadable or overlapping UI, or
 >    behavior the contract contradicts.
 > 4. Every point Bugbot or the sign-off reviewer made on the PR is fixed, or answered with a reason you
->    agree with after checking the code; otherwise it blocks. A fix that cuts what the contract asks
->    for falls under step 2.
+>    agree with after checking the code; otherwise it blocks.
 > 5. Bugs at the interfaces (inputs the contract allows but the code mishandles, stale state, work
 >    that never stops, swallowed errors) block only if a user would hit them.
 >
