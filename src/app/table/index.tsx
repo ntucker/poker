@@ -16,7 +16,7 @@ import { SeatWalk } from '../../preflop/ui/SeatWalk';
 import { SituationButtons } from '../../preflop/ui/SituationButtons';
 import { preflopWording } from '../../preflop/ui/wording';
 import { foldRest, newHand, recordAction, undoAction } from '../../resources/TableSession';
-import { act, restFold, undo, type HandState } from '../../table/hand';
+import type { HandState } from '../../table/hand';
 import { SeatedTable } from '../../table/ui/SeatedTable';
 import { useTable } from '../../table/ui/useTable';
 import { SectionLabel } from '../../ui/SectionLabel';
@@ -38,9 +38,10 @@ export default function TableScreen() {
   // the last one. The stacks carry over.
   const restartTap = (before?: OneTap) =>
     router.setParams({ ...clearedParams(), before, stack: params.stack });
-  const changeWalk = (after: HandState, change: Promise<unknown>) => {
-    router.setParams(paramsAfterWalk(params, hand, after));
-    return change;
+  // The params follow the hand as the session saved it.
+  const changeWalk = async (change: Promise<{ readonly hand: HandState }>) => {
+    const after = await change;
+    router.setParams(paramsAfterWalk(params, hand, after.hand));
   };
   // The one place the cards are cleared, once the button has moved on. Moving the button by
   // hand clears only the actions, since the cards were dealt all the same.
@@ -72,9 +73,9 @@ export default function TableScreen() {
       <SeatWalk
         table={table}
         disabled={!ready}
-        onMove={(move) => changeWalk(act(hand, table, move), ctrl.fetch(recordAction, move))}
-        onRestFold={() => changeWalk(restFold(hand, table), ctrl.fetch(foldRest))}
-        onUndo={() => changeWalk(undo(hand), ctrl.fetch(undoAction))}
+        onMove={(move) => changeWalk(ctrl.fetch(recordAction, move))}
+        onRestFold={() => changeWalk(ctrl.fetch(foldRest))}
+        onUndo={() => changeWalk(ctrl.fetch(undoAction))}
       />
       {answer && (
         <AnswerPanel

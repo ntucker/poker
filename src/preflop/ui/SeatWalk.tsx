@@ -28,11 +28,11 @@ export function SeatWalk({ table, disabled, onMove, onRestFold, onUndo }: SeatWa
   const brand = useBrand();
   const { hand } = table;
   const actions = hand.stages.preflop;
-  // Asking a raise's size belongs to the turn it was asked on: a seat entered, undo, a new hand
-  // or a new table each make another turn, which ends it.
-  const turn = `${table.players}/${table.dealer}/${actions.length}`;
-  const [sizingTurn, setSizingTurn] = useState<string>();
-  const sizing = sizingTurn === turn;
+  // Asking a raise's size belongs to the table as it was when Raise was tapped: any change to
+  // it (a seat entered, undo, a new hand, the dealer moved, another player count) makes a new
+  // saved table, which ends it.
+  const [sizingFor, setSizingFor] = useState<PlayedTable>();
+  const sizing = sizingFor === table;
   const next = disabled ? undefined : nextToAct(hand, table);
   const over = !disabled && next === undefined;
   const reraise = lastRaise(hand) !== undefined;
@@ -56,13 +56,13 @@ export function SeatWalk({ table, disabled, onMove, onRestFold, onUndo }: SeatWa
                 key={move}
                 label={ACTION_LABEL[move === 'call' && canCheck(hand, table) ? 'check' : move]}
                 disabled={next === undefined}
-                onPress={() => (move === 'raise' ? setSizingTurn(turn) : onMove({ kind: move }))}
+                onPress={() => (move === 'raise' ? setSizingFor(table) : onMove({ kind: move }))}
               />
             ))}
       </View>
       <View style={styles.row}>
         {sizing ? (
-          <Button variant="ghost" onPress={() => setSizingTurn(undefined)}>
+          <Button variant="ghost" onPress={() => setSizingFor(undefined)}>
             Back
           </Button>
         ) : (

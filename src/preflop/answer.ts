@@ -25,16 +25,17 @@ export function preflopAnswer(
   cards: Hand | undefined,
   table: PlayedTable,
 ): PreflopAnswer | undefined {
-  const tapped = table.hand.stages.preflop.length === 0 && tapInput(params, cards, table);
-  if (tapped) return { input: tapped, canFlip: canSetFactor, paramsFor: tapParams };
+  if (table.hand.stages.preflop.length === 0) {
+    const tapped = tapInput(params, cards, table);
+    if (tapped) return { input: tapped, canFlip: canSetFactor, paramsFor: tapParams };
+  }
   const walked = walkInput(cards, table, params);
-  return (
-    walked && {
-      input: walked,
-      canFlip: canSetInWalk,
-      paramsFor: ({ stack, raises }) => ({ stack, raises }),
-    }
-  );
+  if (!walked) return undefined;
+  return {
+    input: walked,
+    canFlip: canSetInWalk,
+    paramsFor: ({ stack, raises }) => ({ stack, raises }),
+  };
 }
 
 /**

@@ -78,6 +78,7 @@ function Seat({ seat, dealer, acted, next, at, onPress }: SeatProps) {
   const hero = seat === HERO;
   const kind = acted?.kind;
   const [raiseFace, raiseInk] = CHIP_COLORS.raise;
+  const [callFace] = CHIP_COLORS.play;
   return (
     <Pressable
       role="button"
@@ -95,7 +96,7 @@ function Seat({ seat, dealer, acted, next, at, onPress }: SeatProps) {
             ? { backgroundColor: brand('accent') }
             : { backgroundColor: brand('felt'), borderColor: brand('line'), borderWidth: 1.5 },
           kind === 'raise' && { backgroundColor: brand(raiseFace), borderColor: brand(raiseFace) },
-          kind === 'call' && { borderColor: brand(CHIP_COLORS.play[0]), borderWidth: 2.5 },
+          kind === 'call' && { borderColor: brand(callFace), borderWidth: 2.5 },
           kind === 'fold' && styles.folded,
           // The ring is in the text colour, so it stands apart from a raiser's chip colour.
           next && {
