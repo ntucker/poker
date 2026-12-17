@@ -1,6 +1,6 @@
 import { cardsOf, handIndex, type Hand } from '../cards';
 import { HOLDINGS, HOLDINGS_OF_HAND } from '../holdings';
-import { add, cardNumber, dealt, scoreOf, type Dealt } from './evaluate';
+import { add, cardNumber, dealt, scoreWith } from './evaluate';
 
 /**
  * The share of the pot `hand` takes when everyone sees all five board cards,
@@ -26,31 +26,23 @@ export function winShares(
   const opponents = maxPlayers - 1;
   const needed = 5 + 2 * opponents;
   const board = dealt();
-  const seat = dealt();
+  const scratch = dealt();
   const won = new Float64Array(opponents);
   for (let t = 0; t < trials; t++) {
     shuffleFront(deck, needed, deck.length, random);
     board.fill(0);
     for (let i = 0; i < 5; i++) add(board, deck[i]!);
-    const me = scoreWith(seat, board, mine[0], mine[1]);
+    const me = scoreWith(scratch, board, mine[0], mine[1]);
     // Walk the opponents in seat order; each prefix is one table size.
     let sharing = 1;
     for (let o = 0; o < opponents; o++) {
-      const theirs = scoreWith(seat, board, deck[5 + 2 * o]!, deck[6 + 2 * o]!);
+      const theirs = scoreWith(scratch, board, deck[5 + 2 * o]!, deck[6 + 2 * o]!);
       if (theirs > me) break;
       if (theirs === me) sharing++;
       won[o]! += 1 / sharing;
     }
   }
   return Array.from(won, (w) => w / trials);
-}
-
-/** The score of two hole cards on a board, using `seat` as scratch space. */
-function scoreWith(seat: Dealt, board: Dealt, a: number, b: number): number {
-  seat.set(board);
-  add(seat, a);
-  add(seat, b);
-  return scoreOf(seat);
 }
 
 /**
@@ -108,7 +100,7 @@ export function simulateHeadsUp(
   const pick = <T>(list: readonly T[]) => list[Math.floor(random() * list.length)]!;
   const deck = new Int8Array(52);
   const board = dealt();
-  const seat = dealt();
+  const scratch = dealt();
   let won = 0;
   for (let t = 0; t < trials; t++) {
     const [a, b] = HOLDINGS[pick(mine)]!;
@@ -123,8 +115,8 @@ export function simulateHeadsUp(
     shuffleFront(deck, 5, left, random);
     board.fill(0);
     for (let i = 0; i < 5; i++) add(board, deck[i]!);
-    const me = scoreWith(seat, board, a, b);
-    const them = scoreWith(seat, board, c, d);
+    const me = scoreWith(scratch, board, a, b);
+    const them = scoreWith(scratch, board, c, d);
     won += me > them ? 1 : me === them ? 0.5 : 0;
   }
   return won / trials;

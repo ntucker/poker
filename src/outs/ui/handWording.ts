@@ -1,4 +1,4 @@
-import type { Wording } from '../../decision/decision';
+import type { Action, Wording } from '../../decision/decision';
 import { ACTION_LABEL } from '../../decision/ui/actionLabel';
 import type { Category } from '../../hands/math/evaluate';
 import type { OutGroup } from '../count';
@@ -33,6 +33,18 @@ export function multipleText(multiple: number): string {
   return String(Number(multiple.toFixed(3)));
 }
 
+/** The row for a pot the player entered: "Pot 3× your call". */
+export function potRowWords(multiple: number): string {
+  return `Pot ${multipleText(multiple)}× your call`;
+}
+
+/** The line for the pot where the answer turns to `action`, on the side where it holds. */
+export function potFlipWords(action: Action, multiple: number): string {
+  return action === 'call'
+    ? `Call when the pot is ${multipleText(multiple)}× your call or more`
+    : `Fold when the pot is ${multipleText(multiple)}× your call or less`;
+}
+
 /**
  * My hand's words, for the deal's groups of outs. The player entered the price, so the lines
  * name the pots, in tenths, where the answer changes; the exact break-even sits behind the info
@@ -45,9 +57,7 @@ export function handWording(groups: readonly OutGroup[]): Wording<DrawInput> {
     },
     factor(result) {
       const value = result.value as number;
-      return result.factor.id === 'winningOuts'
-        ? `If all ${value} outs win`
-        : `Pot ${multipleText(value)}× your call`;
+      return result.factor.id === 'winningOuts' ? `If all ${value} outs win` : potRowWords(value);
     },
     flip(result, flip) {
       const value = flip.value as number;
@@ -55,9 +65,7 @@ export function handWording(groups: readonly OutGroup[]): Wording<DrawInput> {
       if (result.factor.id === 'winningOuts') {
         return `${action} if only the ${groupsWords(groupsUpTo(groups, value))} win`;
       }
-      return flip.verdict.action === 'call'
-        ? `Call when the pot is ${multipleText(value)}× your call or more`
-        : `Fold when the pot is ${multipleText(value)}× your call or less`;
+      return potFlipWords(flip.verdict.action, value);
     },
     detail(decision) {
       const needed = decision.detail.find((fact) => fact.id === 'needed')!.value;
