@@ -157,9 +157,7 @@ function factorsFor(input: PreflopInput): PreflopFactor<unknown>[] {
     (reads('minCallers') || raisesAny) && callersFactor(input),
     reads('maxBehind') && behindFactor(input),
   ];
-  return factors.filter(
-    (factor): factor is PreflopFactor<unknown> => factor !== false && factor.values.length > 1,
-  );
+  return factors.filter((factor) => factor !== false).filter((factor) => factor.values.length > 1);
 }
 
 /** How big the raise is; one tap on "A raise" doesn't say, so a small one is assumed. */

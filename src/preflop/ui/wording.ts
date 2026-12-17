@@ -40,6 +40,9 @@ function valueWords(factor: PreflopFactorId, value: unknown, input: PreflopInput
       return callersWords(value as number, input);
     case 'behind':
       return `${value as number} ${(value as number) === 1 ? 'player' : 'players'} behind you`;
+    default:
+      // Unreachable while ids are typed; fails loudly if a cast lets another through.
+      throw new Error(`No words for the factor "${factor satisfies never}"`);
   }
 }
 
