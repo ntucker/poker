@@ -10,9 +10,10 @@
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..');
+/** Top-level folders the copy leaves out: generated, or not needed by prebuild. */
 const LEFT_OUT = new Set([
   '.git',
   'node_modules',
@@ -26,11 +27,13 @@ const LEFT_OUT = new Set([
   'test-results',
 ]);
 
+// Ctrl-C or a cancelled job signals prebuild too; listening keeps Node alive to delete the copy.
+for (const signal of ['SIGINT', 'SIGTERM'] as const) process.on(signal, () => {});
 const copy = mkdtempSync(join(tmpdir(), 'outs-check-native-'));
 try {
   cpSync(ROOT, copy, {
     recursive: true,
-    filter: (source) => source === ROOT || !LEFT_OUT.has(basename(source)),
+    filter: (source) => dirname(source) !== ROOT || !LEFT_OUT.has(basename(source)),
   });
   // A junction on Windows, which needs no special permission.
   symlinkSync(join(ROOT, 'node_modules'), join(copy, 'node_modules'), 'junction');
