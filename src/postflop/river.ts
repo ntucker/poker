@@ -56,7 +56,7 @@ export interface RiverState {
 export function riverState(
   params: BetParams,
   showdown: Showdown | undefined,
-  table: PlayedTable & JudgedTable,
+  { table, ready }: { readonly table: PlayedTable & JudgedTable; readonly ready: boolean },
 ): RiverState {
   const others = seatsIn(table.hand, table).filter((seat) => seat !== HERO);
   const twoLeft: TwoLeft =
@@ -80,7 +80,8 @@ export function riverState(
               multiple: potOf(params.pot),
               bluffsBig: bettor === undefined ? undefined : table.traits[bettor]?.bluffsBig,
             },
-            bettor,
+            // Until the saved table is read, nothing is saved on a seat.
+            ready ? bettor : undefined,
             others,
           )
         : undefined,
@@ -89,6 +90,7 @@ export function riverState(
 
 function betAnswer(
   input: FacingBetInput,
+  /** The seat a flip of the habit is saved on; none while there is none to save it on. */
   bettor: number | undefined,
   others: readonly number[],
 ): BetAnswer {

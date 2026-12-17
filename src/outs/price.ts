@@ -35,11 +35,16 @@ export function potOf(text: string | undefined): number | undefined {
 /** The pot multiples a slider offers: half a call apart, finer than chips are counted at a table. */
 export const POT_STEP = 0.5;
 
+/** `multiple` rounded up to a pot the slider offers. */
+export function upToPotStep(multiple: number): number {
+  return Math.ceil(multiple / POT_STEP) * POT_STEP;
+}
+
 /**
  * The pots a slider offers, in half calls from 1: up to 20, or further, with room past
  * `highest` (a break-even of a one- or two-out draw, or a price from a link), never past `MAX_POT`.
  */
 export function potSteps(highest: number): readonly number[] {
-  const top = Math.min(MAX_POT, Math.max(20, Math.ceil(highest / POT_STEP) * POT_STEP + 2));
+  const top = Math.min(MAX_POT, Math.max(20, upToPotStep(highest) + 2));
   return Array.from({ length: (top - 1) / POT_STEP + 1 }, (_, i) => 1 + i * POT_STEP);
 }

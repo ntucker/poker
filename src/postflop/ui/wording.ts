@@ -3,7 +3,7 @@ import { ACTION_LABEL } from '../../decision/ui/actionLabel';
 import { rowWords } from '../../decision/ui/rowWords';
 import { BLUFFS_BIG, type BluffsBigLevel } from '../../opponents/traits';
 import { BLUFFS_BIG_WORDS } from '../../opponents/ui/traitWords';
-import { POT_STEP } from '../../outs/price';
+import { upToPotStep } from '../../outs/price';
 import { POT_MEANS } from '../../outs/ui/quickWording';
 import { potFlipWords, potRowWords } from '../../outs/ui/handWording';
 import { seatName } from '../../table/ui/seatName';
@@ -28,7 +28,7 @@ export function neededWords(needed: number): string {
   // A pot holds at least the call, so a call that needs no more always pays.
   if (needed <= 1) return 'Call: any pot pays for it.';
   const rounded = roundedMultiple(needed);
-  const shown = rounded >= needed ? rounded : Math.ceil(needed / POT_STEP) * POT_STEP;
+  const shown = rounded >= needed ? rounded : upToPotStep(needed);
   return `Call when the pot is about ${shown}× your call or more.`;
 }
 

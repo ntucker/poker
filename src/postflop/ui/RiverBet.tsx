@@ -26,7 +26,8 @@ export function RiverBet({ table, ready }: TableState) {
   const router = useRouter();
   const cards = useDealParams();
   const deal = dealOf(cards.hole, cards.board, [RIVER_BOARD]);
-  // Scored on its own, so a change to the pot or the seats doesn't score the deal again.
+  // Scored apart from the rest, so the React Compiler keeps it while only the cards stay the
+  // same: a change to the pot or the seats doesn't score the deal again.
   const showdown = deal && showdownOf(deal);
   const state = riverState(
     {
@@ -35,7 +36,7 @@ export function RiverBet({ table, ready }: TableState) {
       pot: useSearchParam('pot'),
     },
     showdown,
-    table,
+    { table, ready },
   );
   return (
     <>
@@ -49,7 +50,7 @@ export function RiverBet({ table, ready }: TableState) {
       {deal && state.twoLeft === 'no' && (
         <Note>No answer with more players in: it covers a bet when only you two are left.</Note>
       )}
-      {state.answer && <BetAnswerPanel answer={state.answer} bettor={state.bettor} ready={ready} />}
+      {state.answer && <BetAnswerPanel answer={state.answer} bettor={state.bettor} />}
     </>
   );
 }
@@ -82,16 +83,7 @@ function TwoLeftQuestion({
 }
 
 /** The pot on a slider, then the answer: what pot calls until it is set, the action once it is. */
-function BetAnswerPanel({
-  answer,
-  bettor,
-  ready,
-}: {
-  answer: BetAnswer;
-  bettor: number | undefined;
-  /** Whether the table is the saved one; until it is, nothing is saved on a seat. */
-  ready: boolean;
-}) {
+function BetAnswerPanel({ answer, bettor }: { answer: BetAnswer; bettor: number | undefined }) {
   const ctrl = useController();
   const router = useRouter();
   const { input, decision, steps, needed, whichSeat } = answer;
@@ -109,7 +101,7 @@ function BetAnswerPanel({
             if ('traits' in save) ctrl.fetch(setTraits, save.traits);
             else router.setParams(save);
           }}
-          canFlip={(result) => ready && answer.canFlip(result)}
+          canFlip={answer.canFlip}
         >
           {whichSeat && (
             <WhichSeat

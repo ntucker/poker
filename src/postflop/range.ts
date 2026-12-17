@@ -46,8 +46,8 @@ export function showdownOf({ hole, board }: Deal): Showdown {
 export function scorer(board: readonly Card[]): (a: number, b: number) => number {
   const boardHand = dealt();
   for (const card of board) add(boardHand, cardNumber(card));
-  const seat = dealt();
-  return (a, b) => scoreWith(seat, boardHand, a, b);
+  const scratch = dealt();
+  return (a, b) => scoreWith(scratch, boardHand, a, b);
 }
 
 /** The score, by `score`, of every two cards not among `seen`, strongest first. */
