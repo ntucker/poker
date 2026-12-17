@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import type { Action } from '../decision/decision';
-import { CHART, type Hand } from '../hands/cards';
+import { HANDS, type Hand } from '../hands/cards';
 import { kindOf } from '../hands/categorize';
 import { PLAYER_COUNTS, type PlayerCount } from '../players/players';
 import type { HeroIn, Situation } from '../table/situation';
@@ -11,7 +11,6 @@ import { RAISES_LEVELS } from '../opponents/traits';
 import { STACK_DEPTHS } from './policy';
 import { handFromCode, strength } from './rules';
 
-const HANDS = CHART.flat();
 const hand = handFromCode;
 
 /** Every situation the player can face before the flop with a choice to make. */

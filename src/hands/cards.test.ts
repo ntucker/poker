@@ -5,7 +5,7 @@ import { cardsOf, CHART, dealTwo, handIndex, handKey, handOf, handOfCards, HANDS
 describe('cards', () => {
   it('draws a hand as two cards that keep its suitedness', () => {
     for (const name of ['T9s', 'J8o', '77']) {
-      const hand = CHART.flat().find((h) => handKey(h) === name)!;
+      const hand = HANDS.find((h) => handKey(h) === name)!;
       expect(handKey(handOfCards(...cardsOf(hand)))).toBe(name);
     }
   });

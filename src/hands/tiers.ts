@@ -1,4 +1,4 @@
-import { CHART, dealsOf, handKey, TOTAL_DEALS, type Hand } from './cards';
+import { dealsOf, HANDS, handKey, TOTAL_DEALS, type Hand } from './cards';
 import { playability } from './math/playability';
 import { winRate, winRateError } from './math/winRate';
 import type { PlayerCount } from '../players/players';
@@ -56,17 +56,15 @@ export function separation(above: Ranked, below: Ranked): number {
 
 /** Every hand ranked by win rate raised by its weighted playability, strongest first. */
 function rankHands({ players, playabilityWeight }: TierOptions): Ranked[] {
-  return CHART.flat()
-    .map((hand) => {
-      const credit = 1 + playabilityWeight * playability(hand);
-      return {
-        name: handKey(hand),
-        deals: dealsOf(hand),
-        strength: winRate(hand, players) * credit,
-        error: winRateError(hand, players) * credit,
-      };
-    })
-    .sort((a, b) => b.strength - a.strength);
+  return HANDS.map((hand) => {
+    const credit = 1 + playabilityWeight * playability(hand);
+    return {
+      name: handKey(hand),
+      deals: dealsOf(hand),
+      strength: winRate(hand, players) * credit,
+      error: winRateError(hand, players) * credit,
+    };
+  }).sort((a, b) => b.strength - a.strength);
 }
 
 /**
