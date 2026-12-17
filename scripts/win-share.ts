@@ -8,14 +8,13 @@
  * Each hand draws from its own seeded stream, so the same trial count writes
  * the same file however the work is split across processes.
  */
-import { spawn } from 'node:child_process';
-import { availableParallelism } from 'node:os';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { CHART, handKey } from '../src/hands/cards';
 import { seededRandom, winShares } from '../src/hands/math/simulate';
 import { PLAYER_COUNTS } from '../src/players/players';
+import { partOf, runParts, trialsArg } from './parts';
 
 const SEED = 20261210;
 const HANDS = CHART.flat();
@@ -38,32 +37,7 @@ function runPart(trials: number, part: number, parts: number) {
 }
 
 async function runAll(trials: number) {
-  const parts = availableParallelism();
-  const outputs = await Promise.all(
-    Array.from({ length: parts }, (_, part) => {
-      const child = spawn(
-        process.execPath,
-        [...process.execArgv, __filename, String(trials), `--part`, `${part}/${parts}`],
-        { stdio: ['ignore', 'pipe', 'inherit'] },
-      );
-      let out = '';
-      child.stdout.on('data', (chunk: Buffer) => (out += chunk));
-      // 'close' waits for the part's output to drain; 'exit' can come first.
-      return new Promise<string>((resolve, reject) =>
-        child.on('close', (code) =>
-          code === 0 ? resolve(out) : reject(new Error(`part ${part} failed`)),
-        ),
-      );
-    }),
-  );
-  const byName = new Map<string, number[]>(
-    outputs.flatMap((out) =>
-      out
-        .trim()
-        .split('\n')
-        .map((line) => JSON.parse(line)),
-    ),
-  );
+  const byName = new Map((await runParts(__filename, [String(trials)])) as [string, number[]][]);
   // One line per hand, in chart order, so a diff shows which hands moved.
   const rows = HANDS.map((hand) => {
     const name = handKey(hand);
@@ -78,15 +52,7 @@ async function runAll(trials: number) {
   console.log(`Wrote ${file}`);
 }
 
-const trials = Number(process.argv[2] ?? 10_000_000);
-if (!Number.isInteger(trials) || trials < 1) {
-  console.error(`trials must be a whole number above 0, not ${process.argv[2]}`);
-  process.exit(1);
-}
-const partArg = process.argv.indexOf('--part');
-if (partArg > 0) {
-  const [part, parts] = process.argv[partArg + 1]!.split('/').map(Number) as [number, number];
-  runPart(trials, part, parts);
-} else {
-  void runAll(trials);
-}
+const trials = trialsArg(process.argv, 10_000_000);
+const part = partOf(process.argv);
+if (part) runPart(trials, ...part);
+else void runAll(trials);

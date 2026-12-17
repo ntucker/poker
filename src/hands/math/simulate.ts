@@ -1,4 +1,5 @@
 import { cardsOf, type Hand } from '../cards';
+import { handIndex, HOLDINGS, HOLDINGS_OF_HAND } from '../holdings';
 import { add, cardNumber, dealt, scoreOf, type Dealt } from './evaluate';
 
 /**
@@ -17,9 +18,7 @@ export function winShares(
   trials: number,
   random: () => number,
 ): number[] {
-  if (!Number.isInteger(trials) || trials < 1) {
-    throw new RangeError(`trials must be a whole number above 0, not ${trials}`);
-  }
+  checkTrials(trials);
   // One of the hand's 4 to 12 deals: the high card in spades, the low card beside it.
   const [high, low] = cardsOf(hand);
   const mine = [cardNumber(high), cardNumber(low)] as const;
@@ -97,4 +96,53 @@ export function seededRandom(seed: number, key = ''): () => number {
   };
   for (let i = 0; i < 15; i++) next();
   return next;
+}
+
+/**
+ * The share of the pot `hand` takes all-in heads-up against `against`, a split counted as half:
+ * each trial deals one of each hand's holdings that share no card, then a board.
+ */
+export function simulateHeadsUp(
+  hand: Hand,
+  against: Hand,
+  trials: number,
+  random: () => number,
+): number {
+  checkTrials(trials);
+  const mine = HOLDINGS_OF_HAND[handIndex(hand)]!;
+  const theirs = HOLDINGS_OF_HAND[handIndex(against)]!;
+  const pick = <T>(list: readonly T[]) => list[Math.floor(random() * list.length)]!;
+  const deck = new Int8Array(52);
+  const board = dealt();
+  const seat = dealt();
+  let won = 0;
+  for (let t = 0; t < trials; t++) {
+    const [a, b] = HOLDINGS[pick(mine)]!;
+    let c: number, d: number;
+    do [c, d] = HOLDINGS[pick(theirs)]!;
+    while (c === a || c === b || d === a || d === b);
+    // The 48 cards left, with five shuffled to the front.
+    let left = 0;
+    for (let card = 0; card < 52; card++) {
+      if (card !== a && card !== b && card !== c && card !== d) deck[left++] = card;
+    }
+    board.fill(0);
+    for (let i = 0; i < 5; i++) {
+      const j = i + Math.floor(random() * (left - i));
+      const card = deck[j]!;
+      deck[j] = deck[i]!;
+      deck[i] = card;
+      add(board, card);
+    }
+    const me = scoreWith(seat, board, a, b);
+    const them = scoreWith(seat, board, c, d);
+    won += me > them ? 1 : me === them ? 0.5 : 0;
+  }
+  return won / trials;
+}
+
+function checkTrials(trials: number) {
+  if (!Number.isInteger(trials) || trials < 1) {
+    throw new RangeError(`trials must be a whole number above 0, not ${trials}`);
+  }
 }
