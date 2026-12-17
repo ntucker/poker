@@ -72,6 +72,8 @@ Brief:
 >      unless the contract includes the person's yes.
 >    - Any contract: a removed, skipped or weakened test, lint rule, type setting or check, or a new
 >      dependency, blocks unless the contract asks for it.
+>    - Any contract: something the contract asks for that the PR leaves out or shrinks blocks, unless the
+>      PR's `Cuts:` line names it with a link to the person's yes. A missing `Cuts:` line blocks.
 > 3. Without a preview address: build the head, run the checks `AGENTS.md` names, and use the
 >    change the way its user would (call it, run it); a failure or behavior the contract contradicts
 >    blocks. With one: open the preview with Playwright and do what the user would do with this change: every flow it
@@ -81,7 +83,8 @@ Brief:
 >    doesn't work, a crash or console error from this change, unreadable or overlapping UI, or
 >    behavior the contract contradicts.
 > 4. Every point Bugbot or the sign-off reviewer made on the PR is fixed, or answered with a reason you
->    agree with after checking the code; otherwise it blocks.
+>    agree with after checking the code; otherwise it blocks. A fix that cuts what the contract asks
+>    for falls under step 2.
 > 5. Bugs at the interfaces (inputs the contract allows but the code mishandles, stale state, work
 >    that never stops, swallowed errors) block only if a user would hit them.
 >
