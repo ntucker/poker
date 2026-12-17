@@ -74,14 +74,14 @@ review of a plan or design. Reviewers are wrong much of the time, so a finding i
 
 ## PR descriptions
 
-- A `Cuts:` line names each thing the person asked for that the PR leaves out, with a link to their yes; `Cuts: none` when there is none.
+- A `Cuts:` line names each thing the person asked for that the PR leaves out, narrows or defers, with a link to their yes; `Cuts: none` when there is none.
 - A description states what landing the PR does. Its numbers (test counts, timings, match rates) come from one measurement of the PR's final head against its base. Never report or pool runs made while iterating. Say plainly when a case shows no difference.
 - Visible UI changes include screenshots of it built and served locally as the repository's README describes. Add light and dark versions only when the change looks different between the two (colors, theme tokens, images).
 - PRs the "Device checks" value covers are checked on a device and say what was checked. Other PRs say they did not need it.
 
 ## Follow-ups
 
-Never leave a follow-up (a review finding, a nearby bug, a cleanup) dangling, and decide yourself. Fix it in the PR by default, at its cause rather than with a special case for the reported input; always fix there anything the PR made worse. Reject it only when it is wrong, with a stated reason ("Review findings"). Hand it on only when it is blocked (it needs another unmerged PR, or a goal-changing choice, secret or access only the person can give), in a different area than the PR's goal, or a redesign from an edge-case bug (below).
+Never leave a follow-up (a review finding, a nearby bug, a cleanup) dangling, and decide yourself. Fix it in the PR by default (a finding that cuts what the person asked for first needs their yes, "Review findings"), at its cause rather than with a special case for the reported input; always fix there anything the PR made worse. Reject it only when it is wrong, with a stated reason ("Review findings"). Hand it on only when it is blocked (it needs another unmerged PR, or a goal-changing choice, secret or access only the person can give), in a different area than the PR's goal, or a redesign from an edge-case bug (below).
 
 Handed-on work goes to exactly one place:
 
