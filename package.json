@@ -46,7 +46,7 @@
   },
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
+    "android": "expo run:android",
     "web": "expo start --web",
     "icons": "tsx scripts/draw-icons.ts",
     "format": "prettier --write .",
@@ -56,7 +56,8 @@
     "test": "jest",
     "export:web": "expo export --platform web",
     "test:layout": "playwright test",
-    "check": "yarn format:check && yarn lint && yarn typecheck && yarn test"
+    "check": "yarn format:check && yarn lint && yarn typecheck && yarn test",
+    "check:native": "CI=1 EXPO_OFFLINE=1 expo prebuild --platform android --no-install --clean"
   },
   "private": true,
   "packageManager": "yarn@4.19.0+sha512.2cb9e5a36f7f11f2bc6ff444830d87368d419e0d83b6a0fb6077d3e6fed0f476c9514dff4ba4d84b049bd34ef32954e550f264ad2fbbfebcba6c89e869530bba",

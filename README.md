@@ -38,7 +38,7 @@ You need Node 22 or newer. Yarn comes through Corepack.
 corepack enable
 yarn install
 yarn web          # dev server in the browser
-yarn android      # on a connected phone or emulator (needs a development build)
+yarn android      # builds and installs on a connected phone or emulator (needs the Android SDK)
 ```
 
 Run the checks CI runs:
@@ -47,6 +47,7 @@ Run the checks CI runs:
 yarn check                            # format, lint, typecheck, unit tests
 yarn export:web && yarn test:layout   # build the static site, then check its layout at phone sizes
 yarn playwright install chromium      # once, before the first layout check
+yarn check:native                     # Android config plugins against Expo's template (regenerates android/)
 ```
 
 To see the site exactly as GitHub Pages serves it, run `yarn export:web` and then

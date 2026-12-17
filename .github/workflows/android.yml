@@ -34,13 +34,7 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
       - uses: ./.github/actions/setup
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 17
-      # Saves Gradle's caches between runs, so unchanged tasks are reused.
-      - uses: gradle/actions/setup-gradle@v6
-      - run: npx expo prebuild --platform android --no-install
+      - uses: ./.github/actions/android
       - name: Build the release APK
         working-directory: android
         # Phones in use are 64-bit ARM; one architecture builds about 4x faster

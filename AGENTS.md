@@ -10,7 +10,11 @@ Run all of these before calling any task done. CI runs the same ones.
 ```sh
 yarn check                       # format:check, lint, typecheck, unit tests
 yarn export:web && yarn test:layout   # the exported site at phone and desktop sizes, dark and light
+yarn check:native                # config plugins against Expo's Android template; regenerates android/
 ```
+
+`check:native` deletes `android/` first: a stale one keeps the old template, where a plugin anchor
+that Expo moved still matches.
 
 Where Playwright's own browser can't be downloaded, point the layout check at a local Chromium
 with `PLAYWRIGHT_CHROMIUM_PATH`.
@@ -26,6 +30,8 @@ with `PLAYWRIGHT_CHROMIUM_PATH`.
   quarantined, take the newest one that isn't.
 - `android/` and `ios/` are generated and never committed: native behavior goes in
   `app.config.ts` and config plugins.
+- Config plugins live in `plugins/`. The Android status and navigation bars belong to
+  `plugins/withSystemBarsFollowScheme.ts`: don't set them with `StatusBar`.
 - Routes live in `src/app/`; everything else goes outside it. The router runs every navigation
   in a transition; `src/navigation/transitions.ts` sets that before the router loads, so keep it
   the first import in `index.ts`.
