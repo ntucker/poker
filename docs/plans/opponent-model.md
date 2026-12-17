@@ -223,7 +223,7 @@ player adds:
   answer (the raiser, when the player only calls).
 - Nobody is left: value = p + c.
 - Players are left, nobody re-raised: value = (pot after the calls) × the player's share from
-  part 3 against the ranges of every player left, at the effective stack left behind.
+  part 3 against the ranges of every player left, at the effective stack left behind after those calls.
 - Someone re-raises: the re-raiser is the first player in acting order who re-raises; the
   others are taken to fold to it. The player then calls or folds, whichever is worth more,
   against that seat heads-up, with the position between the two. The raise is capped by the
@@ -246,16 +246,28 @@ player adds:
   callers, each with its own pot and ranges; the app sums over them exactly. Each possible first
   re-raiser adds one more term.
 - Side pots are not modeled. With two or more opponents left, part 3 is read at one depth: the
-  player's chips behind, capped by the largest stack behind among the opponents left. An
-  opponent with fewer chips behind than that could go all-in and leave a side pot, which this
-  prices as if they had the full depth. The answer then still shows its action, and its line adds
-  "Rough: side pots not counted" in two cases. Always, when a side pot already exists: players
-  left have put in different amounts and one of them is all-in (all-in for 100, 100 and 20 leaves
-  60 that all three can win and 160 that only the two deep stacks can win; a test pins this
-  spot). And when one could form: an opponent left has fewer chips behind than the depth used, by
-  more than a margin piece D measures by simulating the side pots directly on its reference spots
-  and finding the shortfall below which no action changes. Every stack and every amount put in is
-  entered per seat, the player's included. Open point 6.
+  player's chips behind, capped by the largest stack behind among the opponents left. Chips
+  behind are counted after the action being priced: each player's stack minus everything it has
+  put in, including the call or raise that this answer and each caller in it commits, and the
+  depth in pots divides that by the pot after those chips go in. An opponent with fewer chips
+  behind than that depth could go all-in and leave a side pot, which this prices as if they had
+  the full depth. The answer then still shows its action, and its line adds "Rough: side pots
+  not counted" in three cases:
+  - A side pot already exists: a player left is all-in for less than another player left has
+    matched (all-in for 20 while two others have put in 100 each leaves 60 that all three can
+    win and 160 that only the two deep stacks can win; a test pins this spot). Amounts that
+    differ only because later players have not acted yet do not count: a raise to 100 that two
+    seats still have to answer is an unfinished bet, not a side pot, unless one of those seats
+    is all-in for less than 100.
+  - One could form below the player: an opponent left has fewer chips behind than the depth
+    used, by more than a margin piece D measures by simulating the side pots directly on its
+    reference spots and finding the shortfall below which no action changes.
+  - One could form above the player: the player is the short stack and two or more opponents
+    left have more chips behind than the player, by more than that margin, so they can bet into
+    a side pot the player can neither win nor lose.
+
+  Every stack and every amount put in is entered per seat, the player's included. Open point 6.
+
 - The big blind facing no raise can check: checking is valued as seeing the flop with the
   players already in, and replaces fold.
 
@@ -377,11 +389,14 @@ the few presented ranges, so it stays small. Piece B reports the real sizes; the
 
 Every table stores value per pot, never chips. The app applies the real pot and the real price
 when it answers: a caller's value is (the pot after its call, counting every earlier caller's
-chips) × the stored value − the chips it owes. So two spots that share a key but differ in dead
-money (a raise to 12 with and without earlier callers) get different call values from the same
-stored number. The key holds only what changes the stored number: the hand, the presented range
-(seat, action, size), the depth in pots and position, and the caller's policy. A test pins this
-pair of spots.
+chips) × the stored value − the chips it owes. The key holds only what changes the stored
+number: the hand, the presented range (seat, action, size), the depth in pots and position, and
+the caller's policy. Dead money changes two things: the pot the stored value is multiplied by,
+and the depth in pots it is read at, since the same chips behind are fewer pots when the pot is
+bigger. So a raise to 12 with and without earlier callers, at equal stacks, reads the table at
+two depths. Tests pin two pairs: one with stacks set so both spots have the same depth in pots,
+where the same stored number gives different call values only through the pot; and one at equal
+stacks, where the lookup uses each spot's own depth.
 
 **Which piece makes which table.** Piece B's tables do not depend on any profile: each hand
 against each hand. Besides the player's tables, piece B's script writes a working table that is
@@ -400,7 +415,8 @@ when they differ from `profile.ts`, so a change of default cannot ship stale cal
 all-in. When it is not entered, the answer uses the raiser's `opensTo` for an open and 3 times
 the raise before it for a re-raise, and the flip line names
 the amount where the answer changes ("Fold if the raise is more than 7 blinds"). The seat walk
-enters the amount with a slider. The amounts a seat raises to update its `opensTo`.
+enters the amount with a slider. Only the amounts a seat opens to (its first raise in a hand)
+update its `opensTo`; re-raise amounts do not (part 5).
 
 **`decidePreflop`.** Its verdict becomes: the value of fold (0), call and each raise size, from
 part 2; the largest wins, as above. Its `detail` is those values. The rule table and the
@@ -420,8 +436,10 @@ the answer asks which side of the computed line the stacks are on, not for an ex
 
 **Contract changes**, which piece D lists as plan deviations of `advisor-and-outs.md`:
 
-- `PreflopInput` gains the settings and the stack of each seat still in; the player's `stack`
-  and the raise size become numbers of blinds (or all-in).
+- `PreflopInput` gains, for each seat still in, its settings, its stack and the amount it has
+  put in this hand; the player's `stack`, the player's amount put in and the raise size become
+  numbers of blinds (or all-in). The amounts are what the side-pot caveat and the depth after
+  the action need.
 - The verdict gains an optional caveat that the line shows, used for "Rough: side pots not
   counted"; the action chip is always given.
 - `RaiseTo` gains an all-in form, since all-in is one of the sizes the answer can name.
@@ -458,7 +476,7 @@ choice is close.
 | Opponents read every other player as a default player                                           | They do not see anyone's settings                                           | Piece C prints the presented range per seat, action and size                                                       |
 | Opponents decide independently; multiway uses one average band; a re-raise is answered heads-up | Needed to keep the answer arithmetic                                        | Piece D compares against a direct simulation on 50 reference spots                                                 |
 | The two-step betting tree before the flop                                                       | A deeper tree costs much more                                               | Piece D compares a three-step tree on the same spots                                                               |
-| A learned setting starts as if seen over 20 hands                                               | A few hands say little; the level the player set should count for something | Piece E shows the estimate beside the hands it is based on                                                         |
+| A learned setting starts as if seen over 20 hands (20 opens for `opensTo`)                      | A few hands say little; the level the player set should count for something | Piece E shows the estimate beside the hands it is based on                                                         |
 | No rake                                                                                         | Home game                                                                   | Open point 4                                                                                                       |
 
 ## Learning a seat from what it does
@@ -482,11 +500,17 @@ behind it (k), with m from part 1 at the seat's current `positional`.
   against the formula; that m = 2 case at 20.6%; only capped hands, raising often and rarely;
   capped and uncapped mixed.
 
-Dividing by Σ m(k) rather than by the hands seen takes out the effect of position, so a seat seen
-mostly on the button is not read as raising more. Example: a seat set to "raises sometimes"
+The m(k) inside the likelihood takes out the effect of position, so a seat seen mostly on the
+button is not read as raising more: a raise from the button, where m(k) is large, counts as less
+evidence of a high x than a raise from an early seat. Example: a seat set to "raises sometimes"
 (the calibrated default; say 8%) that raised 6 of 10 hands from early seats (m = 1) is
-estimated at (0.08 × 20 + 6) / (20 + 10) = 25%, past "a lot" (12%). `opensTo` is the average of the amounts it opens to (first raises
-only; re-raise amounts do not count). The sheet says so only when the estimate moves an answer.
+estimated at (0.08 × 20 + 6) / (20 + 10) = 25%, past "a lot" (12%).
+
+- `opensTo` = (prior × 20 + the sum of the amounts it opened to) / (20 + opens), with the prior
+  as 20 opens at the level the player set. Only first raises count; re-raise amounts do not.
+  Example: a prior of 5 blinds and two opens to 10 give (100 + 20) / 22 = 5.5 blinds.
+
+The sheet shows a learned estimate only when it moves an answer.
 
 ## Show only what changes the decision
 
