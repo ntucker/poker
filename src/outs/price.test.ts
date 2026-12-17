@@ -36,5 +36,6 @@ describe('price', () => {
     // Two outs on the flop break even at 22.5.
     expect(potSteps(22.5).at(-1)).toBe(24.5);
     expect(potSteps(22.5)).toContain(22.5);
+    expect(potSteps(99).at(-1)).toBe(100);
   });
 });
