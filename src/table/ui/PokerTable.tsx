@@ -44,8 +44,13 @@ function Rim() {
   const brand = useBrand();
   return (
     <Svg width="100%" height={OVAL.height} style={StyleSheet.absoluteFill} aria-hidden>
-      <Ellipse {...rimEllipse(1)} fill={brand('felt')} stroke={brand('glow')} strokeWidth={6} />
-      <Ellipse {...rimEllipse(INSET)} fill="none" stroke={brand('line')} strokeWidth={1} />
+      <Ellipse
+        {...rimEllipse(1)}
+        fill={brand('felt')}
+        stroke={brand('glow')}
+        strokeWidth={RIM_STROKE}
+      />
+      <Ellipse {...rimEllipse(INNER_LINE)} fill="none" stroke={brand('line')} strokeWidth={1} />
     </Svg>
   );
 }
@@ -66,7 +71,7 @@ function Seat({ seat, dealer, at, onPress }: SeatProps) {
       aria-label={`${seatName(seat)}${dealer ? ', dealer' : ''}`}
       disabled={!onPress}
       onPress={onPress}
-      style={[styles.seat, placed(at, 1, OVAL.seat)]}
+      style={[styles.seat, placed(at, 1, OVAL.seat), !onPress && styles.waiting]}
     >
       <View
         style={[
@@ -103,8 +108,10 @@ function DealerButton({ at }: { at: RimPoint }) {
 }
 
 const BUTTON = 22;
-/** The inset line's size, as a share of the rim's. */
-const INSET = 0.93;
+/** The rim's width in points. */
+const RIM_STROKE = 6;
+/** The inner line's size, as a share of the rim's. */
+const INNER_LINE = 0.93;
 const DISC = 38;
 
 const styles = StyleSheet.create({
@@ -126,6 +133,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   seatText: { fontWeight: '700', fontSize: 13 },
+  // Seats wait for the saved table: shown disabled, as RankPad shows its keys.
+  waiting: { opacity: 0.35 },
   button: {
     position: 'absolute',
     width: BUTTON,
