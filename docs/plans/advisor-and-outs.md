@@ -56,10 +56,15 @@ contract between pieces; a piece does not change them without a `Plan deviations
 ```ts
 export type Action = 'fold' | 'check' | 'call' | 'bet' | 'raise';
 
-/** What to do. `size` is set for a raise: the total to raise to, in blinds. */
+/**
+ * What to do. `size` is set for a raise. An open is a total in blinds; a raise over someone
+ * else's raise is a multiple of their raise-to, so it is legal whatever that raise was (a
+ * bucket such as "small" can hold raises with different minimum re-raises).
+ */
+export type RaiseTo = { readonly blinds: number } | { readonly timesTheirRaise: number };
 export interface Verdict {
   readonly action: Action;
-  readonly size?: number;
+  readonly size?: RaiseTo;
 }
 
 /**
@@ -124,6 +129,8 @@ export function decisionOf<Input>(
   value on each side where the verdict changes. For an unordered factor it keeps every value
   that changes it.
 - Two verdicts are the same when `action` and `size` are both equal.
+- Verdicts and flip boundaries use exact values. Rounding is only for words: a rounded number
+  on screen reads as an estimate ("about 4 times") and the exact value sits in `detail`.
 - `get` and `set` are methods, not function properties, on purpose: methods are checked
   bivariantly, which is what lets a `Factor<Input, Level>` sit in a
   `readonly Factor<Input, unknown>[]` under `strict`. Code reads a value back through `Flip.input`
@@ -135,10 +142,12 @@ export function decisionOf<Input>(
   is not found; this is accepted.
 - There is no separate "condition" field. A condition the screen does not ask about is a factor
   at its fallback plus its flip. On quick pick (piece A) the pot multiple is that factor: its
-  values are the whole numbers 1 to 30, the fallback is 30, the verdict there is `call`, and the
-  flip is the largest value that folds, so the line reads "call when the pot is at least
-  (flip + 1) times your call". Where the screen has the price (pieces B and H) the pot multiple
-  is a set value, not a fallback, so the verdict is definite and a trait can flip it.
+  values run from 1 to 30 in steps of 0.1, the fallback is 30, the verdict there is `call`, and
+  the flip is the largest value that folds. The decision compares the price with the exact
+  threshold (`multipleNeeded`), so 4.2 folds a flush and 4.3 calls (exact 4.22); the line reads
+  "call when the pot is about 4 times your call". Tests pin prices on both sides of each
+  fractional threshold. Where the screen has the price (pieces B and H) the pot multiple is a
+  set value, not a fallback, so the verdict is definite and a trait can flip it.
 - Wording lives only in the feature, in its `Wording`, which it passes to the panel.
 - `AnswerPanel` (`src/decision/ui/`) draws a `Decision`: the action chip with the size, one line
   from the first factor that has a flip (factors are listed in the order the feature wants them to
@@ -160,7 +169,10 @@ export function decisionOf<Input>(
   `src/hands/math/simulate.ts` is rewritten to use it.
 - `src/hands/exactCards.ts` owns the search-param format for exact cards (hole cards and board):
   two characters per card, rank then suit, joined with no separator (`AhKd`, `Kh7h2c`), with
-  `parseCards` and `formatCards`. `src/hands/pick.ts` keeps the rank-only starting hand.
+  `parseCards` and `formatCards`. It also owns the one validation rule that URLs and pickers
+  share: no card twice across hole cards and board, two hole cards, and a board of the lengths
+  the screen supports (3 or 4 on `/outs/hand`, 5 on the river). Invalid input shows the picker,
+  never an answer. `src/hands/pick.ts` keeps the rank-only starting hand.
 - `src/hands/ui/BoardCards.tsx` draws board cards flat in a row; `src/ui/CardPicker.tsx` picks
   exact cards. Both are added to the lint list of files that may import `PlayingCard` (m5).
 
@@ -174,7 +186,8 @@ export function decisionOf<Input>(
 - `draws.ts`: six draws as data, `{ id, outs }`: `inside-straight` 4, `two-overcards` 6
   (both hole cards higher than the board), `open-ended` 8, `flush` 9, `flush-inside` 12,
   `flush-open-ended` 15. Derived, never stored:
-  - shown multiple: `Math.round((47 - outs) / outs)`, from integers (J6). Tests pin 11, 7, 5,
+  - shown multiple: `Math.round((47 - outs) / outs)`, from integers (J6), worded as an
+    estimate ("about 4"); the call or fold itself uses the exact value. Tests pin 11, 7, 5,
     4, 3, 2, and the same six with 46 unseen. Street changes no shown number for these draws,
     so quick pick has no street input.
   - one short: the shown multiple minus 1.
@@ -200,8 +213,12 @@ export function decisionOf<Input>(
 - Spike in B: a four-card board where the card completes the board's own straight or flush and
   the player's hand beats it (both gains equal; the rule above drops it). Decide whether such a
   card counts, pin one example, and say what a made pair (9♠9♦ above) shows.
-- `decideDraw(outs, multiple?)`: zero outs is `fold` with no factor. Otherwise the pot-multiple
-  factor: at its fallback on quick pick, set from the price on `/outs/hand`.
+- Outs are cards that improve the hand, not cards that win the pot: an ace for A♥9♥ on K♥7♥2♣
+  still loses to a king. The outs screens answer on the stated condition "if these cards win",
+  printed on the answer itself, and need no opponent input.
+- `decideDraw(outs, multiple?)`: the pot-multiple factor, at its fallback on quick pick and set
+  from the price on `/outs/hand`. With zero outs there is no draw to price: the screen says so
+  and shows no chip, since a hand with no outs can already be ahead.
 
 ### Table and hand state: `src/table/`
 
@@ -220,7 +237,9 @@ Two owners, as decided in the player-model plan.
   hold the full order for 2, 3 and 9 players as fixtures.
 - `size.ts` owns the type `RaiseSize = 'small' | 'big' | 'allIn'` (K5). The rules compare
   `RaiseSize` values and never a number of blinds. Which number of blinds counts as small, and
-  the size the app tells the player to raise to, are policy and live in `src/preflop/`.
+  the size the app tells the player to raise to, are policy and live in `src/preflop/`. Buckets
+  are for strategy only; a size the app tells the player is a `RaiseTo`, never derived from a
+  bucket.
 - `hand.ts`, one hand. An ordered list of actions per stage, as `player-model.md` decides; this
   plan fills only `preflop`:
 
@@ -296,7 +315,8 @@ Two owners, as decided in the player-model plan.
 - Shape tests, not opinion tests: every hand has a rule in every situation; a hand that opens
   with k players behind also opens with fewer; within a kind a higher hand never gets a weaker
   action; AA never folds; 72 offsuit never puts in more chips than it must.
-- Raise answers carry a size in blinds from `src/preflop/policy.ts`.
+- Raise answers carry a `RaiseTo` from `src/preflop/policy.ts`: blinds for an open, a multiple of
+  their raise-to over a raise, so the one-tap "A raise" needs no amount.
 
 ### Players: `src/opponents/` (piece G)
 
@@ -319,15 +339,21 @@ Two owners, as decided in the player-model plan.
   pool size and the "fold above 20" cap below are the piece's policy constants, all in this
   file and all listed in its PR.
 - The win chance is the weighted share of that range the player's hand beats; a tie counts
-  half. N is `multipleNeeded(win chance)`, rounded half up after adding 1e-9 so float error
-  cannot move it (40% must give 2, not 1). The player enters the price (pot and bet), the same
-  input as `/outs/hand`, so the pot multiple is a set value and `bluffsBig` can flip the verdict,
-  as the mockup "New: a player you have not set" shows. Above 20 the verdict is `fold`.
+  half. N is `multipleNeeded(win chance)`. Its words round half up after adding 1e-9 so float
+  error cannot move them (40% reads "about 2", not 1). The player enters the price (pot and
+  bet), the same input as `/outs/hand`, so the pot multiple is a set value and `bluffsBig` can
+  flip the verdict, as the mockup "New: a player you have not set" shows. The verdict compares
+  the price with the exact N; the rounded N is only for words. When the exact N is above 20 the
+  verdict is `fold` whatever the price: the cap is policy, not display.
+- Heads-up only. The answer is definite only when the bettor is the one other player still in:
+  from the walk when it has the stages, or confirmed with one tap ("only you two left?")
+  otherwise. With a third player still in, the screen shows no chip and says the answer covers
+  two players. Test: a three-way river gets no single-bettor answer.
 - The player's exact hole cards are needed to score: the river state picks them with
   `CardPicker` (the rank-only `hand` param cannot tell a flush). The bettor is picked with one
   tap on a seat. The board uses `exactCards` and `CardPicker`.
-- Tests: a stronger hand never needs a larger N; a higher `bluffsBig` level never raises N; the
-  40% case gives 2.
+- Tests: a stronger hand never needs a larger N; a higher `bluffsBig` level never raises N; at
+  a 40% win chance (exact N 1.5) a price of 1.6 calls and 1.4 folds.
 
 ### Screens and navigation
 
@@ -427,8 +453,9 @@ Each point says what merging this plan decides when you leave it as it is.
 7. The outs screens take no player count: the pot already counts everyone who put money in.
    Players still to act behind are not modeled. This departs from "every feature takes the
    player count" (2026-12-09); merging accepts that for outs.
-8. Piece H answers a bet on the river only. The mockup it comes from shows a flop bet, which
-   needs the cards still to come. Merging keeps the river and leaves the flop for later.
+8. Piece H answers a bet on the river, heads-up only. The mockup it comes from shows a flop
+   bet, which needs the cards still to come. Merging keeps the river and leaves the flop for
+   later.
 9. Piece H's range model (value share, bluff pool, weighting) is the planner's way of turning
    "bluffs when betting big" into a number. Merging approves that model; the numbers still wait
    for piece H's PR.
