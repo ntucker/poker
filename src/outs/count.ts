@@ -27,14 +27,22 @@ export type Outs =
 /** From here up a hand is made: the outs screens show it and price no draw. */
 const MADE = CATEGORIES.indexOf('straight');
 
+/** What pairing a hole card makes on a board that is the player's whole hand. */
+const FIRST_PAIR_MAKES: Partial<Record<Category, Category>> = {
+  'high-card': 'pair',
+  pair: 'two-pair',
+  'three-of-a-kind': 'full-house',
+};
+
 /**
  * The unseen cards that improve the player's hand, by the category each makes. A card is an out
  * when it lifts the player's hand by more categories than it lifts the board's own cards, so a
  * card that pairs the board, which every player shares, is not. Two refinements:
- * - A card that gives the player their first pair of their own (a pair, or two pair on a paired
- *   board) counts when it pairs a hole card above every board card.
+ * - A card that gives the player their first pair of their own (a pair, two pair on a paired
+ *   board, a full house on trips) counts when it pairs a hole card above every board card.
  * - A card that lifts both by the same amount still counts when it completes a straight or
- *   better that beats the one the board makes alone, as a 9 does for T♠2♦ on 5♣6♦7♥8♠.
+ *   better that beats the one the board makes alone, as a 9 does for T♠2♦ on 5♣6♦7♥8♠. Four
+ *   of a kind is left out: both are the same four, and a kicker is not an improvement.
  * Outs improve the hand; they don't promise to win the pot.
  */
 export function outsOf({ hole, board }: Deal): Outs {
@@ -43,10 +51,9 @@ export function outsOf({ hole, board }: Deal): Outs {
   if (categoryLevel(now) >= MADE) return { kind: 'made', category: categoryOf(now) };
   const boardNow = evaluate(numbers(board));
   const topOfBoard = Math.max(...board.map((card) => rankValue(card.rank)));
-  const ownPairMakes: Category =
-    categoryLevel(now) === categoryLevel(boardNow) && categoryOf(now) === 'pair'
-      ? 'two-pair'
-      : 'pair';
+  // While the board's cards are the player's whole hand, pairing a hole card makes this.
+  const ownPairMakes =
+    categoryLevel(now) === categoryLevel(boardNow) ? FIRST_PAIR_MAKES[categoryOf(now)] : 'pair';
   const byCategory = new Map<Category, Card[]>();
   for (const card of DECK) {
     if (holds(seen, card)) continue;
@@ -59,7 +66,11 @@ export function outsOf({ hole, board }: Deal): Outs {
     const out =
       category === ownPairMakes
         ? hole.some((h) => h.rank === card.rank) && rankValue(card.rank) > topOfBoard
-        : gain > boardGain || (gain === boardGain && categoryLevel(mine) >= MADE && mine > boards);
+        : gain > boardGain ||
+          (gain === boardGain &&
+            categoryLevel(mine) >= MADE &&
+            category !== 'four-of-a-kind' &&
+            mine > boards);
     if (!out) continue;
     const group = byCategory.get(category);
     if (group) group.push(card);
