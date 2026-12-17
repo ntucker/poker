@@ -31,6 +31,8 @@ export const STRENGTHS = CLASSES * 2;
 export const BLOCKED = 255;
 
 export const strengthOf = (cls: number, draws: boolean): Strength => cls * 2 + (draws ? 1 : 0);
+/** Whether a hand of class `cls` can draw on street `street` (0 flop, 1 turn, 2 river). */
+export const canDraw = (cls: number, street: number) => cls > DRAW_CLASS && street < 2;
 export const classOf = (strength: Strength): number => strength >> 1;
 export const drawsOf = (strength: Strength): boolean => (strength & 1) === 1;
 
@@ -68,8 +70,9 @@ export class FlopStrengths {
     const left = Array.from({ length: 52 }, (_, c) => c).filter((c) => !cards.includes(c));
 
     const scores = new Int32Array(TOTAL_DEALS);
-    // Rivers first: the turn's draw flags count rivers, and the flop's count turns.
-    const reachesDrawClass = new Uint8Array(52 * TOTAL_DEALS);
+    // Rivers first: the turn's draw flags count rivers, and the flop's count turns. For each
+    // turn card and holding, the rivers that put the holding in the draw class or better.
+    const riverOuts = new Uint8Array(52 * TOTAL_DEALS);
     for (const [t, turnCard] of left.entries()) {
       for (const riverCard of left.slice(t + 1)) {
         const board = [...cards, turnCard, riverCard];
@@ -79,24 +82,25 @@ export class FlopStrengths {
           this.river[offset + holding] = cls;
           this.riverScore[offset + holding] = scores[holding]!;
           if (cls <= DRAW_CLASS) {
-            reachesDrawClass[turnCard * TOTAL_DEALS + holding]!++;
-            reachesDrawClass[riverCard * TOTAL_DEALS + holding]!++;
+            riverOuts[turnCard * TOTAL_DEALS + holding]!++;
+            riverOuts[riverCard * TOTAL_DEALS + holding]!++;
           }
         });
       }
     }
-    const turnReaches = new Uint8Array(TOTAL_DEALS);
+    // For each holding, the turns that put it in the draw class or better.
+    const turnOuts = new Uint8Array(TOTAL_DEALS);
     for (const turnCard of left) {
       const live = scoreBoard([...cards, turnCard], scores);
       const offset = turnCard * TOTAL_DEALS;
       classify(live, scores, (holding, cls) => {
-        this.turn[offset + holding] = withDraw(cls, reachesDrawClass[offset + holding]!);
-        if (cls <= DRAW_CLASS) turnReaches[holding]!++;
+        this.turn[offset + holding] = withDraw(cls, riverOuts[offset + holding]!);
+        if (cls <= DRAW_CLASS) turnOuts[holding]!++;
       });
     }
     const live = scoreBoard(cards, scores);
     classify(live, scores, (holding, cls) => {
-      this.flop[holding] = withDraw(cls, turnReaches[holding]!);
+      this.flop[holding] = withDraw(cls, turnOuts[holding]!);
     });
   }
 

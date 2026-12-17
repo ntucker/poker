@@ -89,6 +89,13 @@ export function handIndex(hand: Hand): number {
   return index;
 }
 
+/** The starting hand a short code names, such as "AKs": the inverse of `handKey`. */
+export function handOfKey(key: string): Hand {
+  const index = HAND_INDEX.get(key);
+  if (index === undefined) throw new RangeError(`${key} is not a starting hand`);
+  return HANDS[index]!;
+}
+
 /** Two different cards drawn at random from a full deck. */
 export function dealTwo(random: () => number = Math.random): readonly [Card, Card] {
   const pick = (n: number) => Math.floor(random() * n);

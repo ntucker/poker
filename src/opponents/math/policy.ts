@@ -3,7 +3,7 @@
  * of a player's own hand and each betting situation, the chance of each action. A policy sees
  * only its own cards and the bets, never another player's cards.
  */
-import { classOf, DRAW_CLASS, drawsOf, STRENGTHS, type Strength } from './strength';
+import { canDraw, classOf, drawsOf, STRENGTHS, type Strength } from './strength';
 
 export const STREETS = ['flop', 'turn', 'river'] as const;
 export type Street = (typeof STREETS)[number];
@@ -52,15 +52,14 @@ export interface Habits {
 
 /**
  * Builds a policy from habits by strength: `habits(cls, draws, street)` for every class, draw
- * flag and street. It asks for `draws` true only where a hand can draw: classes below
+ * flag and street. It asks for `draws` true only where `canDraw`: classes weaker than
  * `DRAW_CLASS`, before the river.
  */
 export function policyOf(habits: (cls: number, draws: boolean, street: Street) => Habits): Policy {
   const policy = new Float64Array(POLICY_SIZE);
   STREETS.forEach((street, s) => {
     for (let strength = 0; strength < STRENGTHS; strength++) {
-      // A river hand has missed its draw and plays as its class; strong classes never draw.
-      const draws = drawsOf(strength) && street !== 'river' && classOf(strength) > DRAW_CLASS;
+      const draws = drawsOf(strength) && canDraw(classOf(strength), s);
       const chances = habits(classOf(strength), draws, street);
       SITUATIONS.forEach((situation, i) => {
         const row = chances[situation];

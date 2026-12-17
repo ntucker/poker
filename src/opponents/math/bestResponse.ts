@@ -90,6 +90,7 @@ function actionValues(
   street: number,
   reached: Map<number, Float64Array>,
 ): Float64Array {
+  // One street's keys, laid out as the policy lays out street 0's; `improved` places them.
   const values = new Float64Array(policyIndex(1, 0, 0));
   const later = street === STREETS.length - 1 ? showdownValues : streetValues(game, street + 1);
   const width = cellWidth(street);

@@ -4,7 +4,8 @@
  * `scripts/orders.ts` play the game (`game.ts`) with them; every number below is an input of the
  * tables, so each one is part of their fingerprint.
  */
-import { handKey, type Hand } from '../../hands/cards';
+import { handKey, handOfKey, type Hand } from '../../hands/cards';
+import { headsUpShare } from '../../hands/math/headsUp';
 import { BET_SIZES } from './game';
 import { policyOf, type Habits, type Policy } from './policy';
 import { CLASS_CUTS, DRAW_CLASS, DRAW_OUTS } from './strength';
@@ -153,8 +154,9 @@ export function opponentPolicy(level: AfterFlopLevel): Policy {
 }
 
 /**
- * How deals are made (`deals.ts`): `tries` per hand pair for each flop a flop family stands for,
- * so 4 tries each pair 22,100 times, from seeded streams named by the flop.
+ * How deals are made (`deals.ts`): `tries` per hand pair for every 4 flops a flop family stands
+ * for (families stand for 4, 12 or 24), so 4 tries each pair 22,100 times in all, from seeded
+ * streams named by the flop.
  */
 export const DEALS = { tries: 4, seed: 20261217 } as const;
 
@@ -224,16 +226,16 @@ export interface TableKey {
 
 /**
  * The value per flop pot of `table`'s hand against `against`, with `depth` flop pots behind:
- * read straight between the stored depths, from the all-in share `allIn` at depth 0, and as the
- * deepest stored depth beyond it.
+ * read straight between the stored depths, from the all-in share (`headsup.json`) at depth 0,
+ * and as the deepest stored depth beyond it.
  */
 export function valueAt(
   table: AfterFlopTable,
   against: Hand,
   key: TableKey,
   depth: number,
-  allIn: number,
 ): number {
+  const allIn = headsUpShare(handOfKey(table.hand), against);
   const values = table.against[handKey(against)]!;
   const at = tableOffset(key.line, key.position, key.level);
   const grid = [0, ...DEPTHS];

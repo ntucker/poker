@@ -38,8 +38,7 @@ function againstAnyHand(mine: number, key: TableKey, depth: number): number {
   let weight = 0;
   HANDS.forEach((against, theirs) => {
     const w = meetings(mine, theirs);
-    const allIn = headsUpShare(HANDS[mine]!, against);
-    total += w * valueAt(tables[mine]!, against, key, depth, allIn);
+    total += w * valueAt(tables[mine]!, against, key, depth);
     weight += w;
   });
   return total / weight;
@@ -96,16 +95,17 @@ describe('valueAt', () => {
   const key: TableKey = { line: 'unraised', position: 'inPosition', level: 'default' };
 
   it('reads the all-in share at depth 0 and straight between stored depths', () => {
-    expect(valueAt(table, kings, key, 0, 0.82)).toBe(0.82);
-    const [at4, at8] = [4, 8].map((depth) => valueAt(table, kings, key, depth, 0.82));
-    expect(valueAt(table, kings, key, 5, 0.82)).toBeCloseTo(at4! + (at8! - at4!) / 4, 12);
-    expect(valueAt(table, kings, key, 0.5, 0.82)).toBeCloseTo(
-      (0.82 + valueAt(table, kings, key, 1, 0.82)) / 2,
+    const allIn = headsUpShare(HANDS[0]!, kings);
+    expect(valueAt(table, kings, key, 0)).toBe(allIn);
+    const [at4, at8] = [4, 8].map((depth) => valueAt(table, kings, key, depth));
+    expect(valueAt(table, kings, key, 5)).toBeCloseTo(at4! + (at8! - at4!) / 4, 12);
+    expect(valueAt(table, kings, key, 0.5)).toBeCloseTo(
+      (allIn + valueAt(table, kings, key, 1)) / 2,
       12,
     );
   });
 
   it('reads anything deeper than the deepest stored depth as that depth', () => {
-    expect(valueAt(table, kings, key, 40, 0.82)).toBe(valueAt(table, kings, key, 32, 0.82));
+    expect(valueAt(table, kings, key, 40)).toBe(valueAt(table, kings, key, 32));
   });
 });

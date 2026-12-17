@@ -143,6 +143,15 @@ export function pairValues(
 }
 
 /**
+ * How much hand `theirs` weighs against hand `mine` in `range` (a weight per hand, as
+ * `handWeights` gives): the share of its holdings the range includes, times how often the two
+ * hands meet in one deck.
+ */
+export function pairWeight(range: Float64Array, mine: number, theirs: number): number {
+  return (range[theirs]! / dealsOf(HANDS[theirs]!)) * meetings(mine, theirs);
+}
+
+/**
  * Each hand's value against an opponent range (a weight per hand, as `handWeights` gives), from
  * `values` with `width` games per pair, in game `g`.
  */
@@ -155,9 +164,9 @@ export function valueAgainst(
   return Float64Array.from(HANDS, (_, mine) => {
     let total = 0;
     let weight = 0;
-    HANDS.forEach((hand, theirs) => {
+    HANDS.forEach((_, theirs) => {
       const pair = mine * HANDS.length + theirs;
-      const w = (range[theirs]! / dealsOf(hand)) * meetings(mine, theirs);
+      const w = pairWeight(range, mine, theirs);
       total += w * values[pair * width + g]!;
       weight += w;
     });
@@ -265,7 +274,9 @@ export function orderScores(
     AFTER_FLOP_LEVELS.map((level, l) => {
       const score = new Float64Array(HANDS.length);
       POSITIONS.forEach((_, p) => {
-        const [shallow, deep] = [0, 1].map((d) => against[(l * POSITIONS.length + p) * 2 + d]!);
+        const [shallow, deep] = [0, 1].map(
+          (d) => against[(l * POSITIONS.length + p) * AROUND.length + d]!,
+        );
         for (let h = 0; h < HANDS.length; h++) {
           const value = shallow![h]! + BETWEEN * (deep![h]! - shallow![h]!);
           score[h]! += value / POSITIONS.length;

@@ -8,6 +8,7 @@
  */
 import { HANDS } from '../../hands/cards';
 import { HOLDINGS, HOLDINGS_OF_HAND } from '../../hands/holdings';
+import { cardOf } from '../../hands/math/evaluate';
 import { CELLS, cellOf } from './game';
 import { BLOCKED, FlopStrengths } from './strength';
 
@@ -54,7 +55,7 @@ export function flopFamilies(): FlopFamily[] {
 function familyKey(cards: readonly number[]): number {
   let best = Infinity;
   for (const order of SUIT_ORDERS) {
-    const renamed = cards.map((card) => order[Math.floor(card / 13)]! * 13 + (card % 13));
+    const renamed = cards.map((card) => cardOf(card % 13, order[Math.floor(card / 13)]!));
     renamed.sort((x, y) => x - y);
     best = Math.min(best, (renamed[0]! * 52 + renamed[1]!) * 52 + renamed[2]!);
   }

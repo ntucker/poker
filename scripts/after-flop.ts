@@ -15,8 +15,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { dealsOf, handKey, HANDS } from '../src/hands/cards';
-import { meetings } from '../src/hands/holdings';
+import { handKey, handOfKey, HANDS } from '../src/hands/cards';
 import winShare from '../src/hands/math/win-share.json';
 import {
   AFTER_FLOP_LEVELS,
@@ -32,12 +31,13 @@ import {
 import type { Trained } from '../src/opponents/math/bestResponse';
 import type { Game } from '../src/opponents/math/game';
 import { ACTIONS, policyIndex, SITUATIONS, STREETS } from '../src/opponents/math/policy';
-import { CLASSES, DRAW_CLASS, strengthOf } from '../src/opponents/math/strength';
+import { canDraw, CLASSES, strengthOf } from '../src/opponents/math/strength';
 import {
   checkDownGame,
   gameAt,
   handWeights,
   loadDeals,
+  pairWeight,
   pairValues,
   policyKey,
   trainPolicies,
@@ -56,11 +56,14 @@ async function main() {
   if (orders.fingerprint !== fingerprint(ORDERS_INPUTS)) {
     throw new Error('orders.json is stale: run scripts/orders.ts first');
   }
-  const order = orders.orders.default!.order.map((key) => HANDS.find((h) => handKey(h) === key)!);
+  const order = orders.orders.default!.order.map(handOfKey);
   const tablesFingerprint = fingerprint(flopTablesInputs(orders.fingerprint));
 
   const deals = await loadDeals();
   const policies = trainPolicies(deals, order);
+  const stuck = [...policies].filter(([, trained]) => !trained.converged).map(([key]) => key);
+  if (stuck.length > 0)
+    throw new Error(`the player's policy did not converge: ${stuck.join(', ')}`);
   writePolicies(policies, tablesFingerprint);
 
   // Games in the tables' own layout (`tableOffset`), the check-down game last.
@@ -126,11 +129,10 @@ function checkDownAgainstWinShare(values: Float64Array, counts: Float64Array, wi
     // The weighted mean's variance: each pair's p(1 − p) over its deals, by its weight squared.
     let weight = 0;
     let variance = 0;
-    HANDS.forEach((against, theirs) => {
-      const pair = mine * HANDS.length + theirs;
-      const w = (anyHand[theirs]! / dealsOf(against)) * meetings(mine, theirs);
+    HANDS.forEach((_, theirs) => {
+      const w = pairWeight(anyHand, mine, theirs);
       weight += w;
-      variance += (w * w * p * (1 - p)) / counts[pair]!;
+      variance += (w * w * p * (1 - p)) / counts[mine * HANDS.length + theirs]!;
     });
     variance = variance / (weight * weight) + (p * (1 - p)) / winShare.trials;
     sum += (share - p) ** 2 / variance;
@@ -159,7 +161,7 @@ function writePolicies(policies: ReadonlyMap<string, Trained>, tablesFingerprint
           street,
           Object.fromEntries(
             Array.from({ length: CLASSES }, (_, cls) => cls).flatMap((cls) =>
-              (s < 2 && cls > DRAW_CLASS ? [false, true] : [false]).map((draws) => [
+              (canDraw(cls, s) ? [false, true] : [false]).map((draws) => [
                 `c${cls}${draws ? 'draw' : ''}`,
                 Object.fromEntries(
                   situations.map((situation) => {

@@ -10,9 +10,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-import { handKey, HANDS, type Hand } from '../src/hands/cards';
+import { handIndex, handKey, handOfKey, HANDS } from '../src/hands/cards';
 import { meetings } from '../src/hands/holdings';
-import { headsUpShare } from '../src/hands/math/headsUp';
 import {
   AFTER_FLOP_LEVELS,
   DEPTHS,
@@ -37,6 +36,7 @@ import {
   orderBy,
   orderScores,
   pairValues,
+  pairWeight,
   policyKey,
   trainPolicies,
   valueAgainst,
@@ -44,7 +44,7 @@ import {
 
 const OUT = join(__dirname, '../src/opponents/math');
 const SAMPLE = 'AA KK QQ TT 77 44 22 AKs AKo AQo AJs KQs QJs JTs T9s 87s 65s A5s K9o QJo J8o 72o';
-const sample = SAMPLE.split(' ').map((key) => HANDS.findIndex((hand) => handKey(hand) === key));
+const sample = SAMPLE.split(' ').map((key) => handIndex(handOfKey(key)));
 /** The raiser the sheet values hands against: the top 8% of the default order. */
 const RAISER = 0.08;
 
@@ -55,9 +55,7 @@ const tables = HANDS.map(
 const orders = JSON.parse(readFileSync(join(OUT, 'orders.json'), 'utf8')) as {
   orders: Record<string, { order: string[] }>;
 };
-const order: HandOrder = orders.orders.default!.order.map((key) =>
-  HANDS.find((hand) => handKey(hand) === key)!,
-);
+const order: HandOrder = orders.orders.default!.order.map(handOfKey);
 const anyHand = handWeights(order, { from: 0, to: 1 });
 const raiser = handWeights(order, { from: 0, to: RAISER });
 
@@ -70,11 +68,10 @@ const table = (head: readonly string[], rows: readonly (readonly (string | numbe
 function fromTables(mine: number, range: Float64Array, key: TableKey, depth: number): number {
   let total = 0;
   let weight = 0;
-  HANDS.forEach((against: Hand, theirs) => {
-    const w = (range[theirs]! / (anyHand[theirs]! || 1)) * meetings(mine, theirs);
+  HANDS.forEach((against, theirs) => {
+    const w = pairWeight(range, mine, theirs);
     if (w === 0) return;
-    const allIn = headsUpShare(HANDS[mine]!, against);
-    total += w * valueAt(tables[mine]!, against, key, depth, allIn);
+    total += w * valueAt(tables[mine]!, against, key, depth);
     weight += w;
   });
   return total / weight;
