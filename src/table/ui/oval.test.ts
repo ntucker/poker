@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { PLAYER_COUNTS } from '../../players/players';
-import { OVAL, placed, seatPoint } from './oval';
+import { OVAL, placed, rimEllipse, seatPoint } from './oval';
 
 /** The narrowest table: a 360-point phone less the screen's 20-point margins. */
 const NARROW = 320;
@@ -40,6 +40,18 @@ describe('placed', () => {
       expect(box.right).toBeLessThanOrEqual(NARROW);
       expect(box.top).toBeGreaterThanOrEqual(0);
       expect(box.bottom).toBeLessThanOrEqual(OVAL.height);
+    }
+  });
+
+  it('centres every seat on the drawn rim', () => {
+    const rim = rimEllipse(1);
+    const rx = (parseFloat(rim.rx) / 100) * NARROW;
+    const cx = (parseFloat(rim.cx) / 100) * NARROW;
+    for (let seat = 0; seat < 9; seat++) {
+      const box = target(seat, 9, NARROW);
+      const x = (box.left + box.right) / 2 - cx;
+      const y = (box.top + box.bottom) / 2 - rim.cy;
+      expect((x / rx) ** 2 + (y / rim.ry) ** 2).toBeCloseTo(1);
     }
   });
 });

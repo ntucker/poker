@@ -31,6 +31,11 @@ export function handParam(hand: Hand): string {
   return handKey(hand);
 }
 
+/** A whole starting hand as a pick, as if both ranks had been tapped. */
+export function pickOf(hand: Hand): Pick {
+  return { ranks: [hand.high, hand.low], suited: hand.suited };
+}
+
 /** The starting hand once both ranks are picked. */
 export function pickedHand(pick: Pick): Hand | undefined {
   const [a, b] = pick.ranks;

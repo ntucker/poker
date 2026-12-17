@@ -83,10 +83,14 @@ function sessionChange<Params = void>(
   );
 }
 
-/** Put the dealer button on `seat`. Blinds and order change, so the hand starts over. */
+/**
+ * Put the dealer button on `seat`. Blinds and order change, so the hand starts over; on the
+ * seat that already has it, nothing changes.
+ */
 export const moveDealer = sessionChange('moveDealer', (session, { seat }: { seat: number }) => {
   if (!isSeat(session, seat))
     throw new RangeError(`No seat ${seat} at a table of ${session.players}.`);
+  if (seat === session.dealer) return session;
   return { ...session, dealer: seat, hand: NEW_HAND };
 });
 

@@ -37,6 +37,9 @@ export function SeatSheet({ seat, dealer, onDealerHere, onClose }: SeatSheetProp
             >
               {shown === dealer ? 'Has the dealer button' : 'Dealer button here'}
             </Button>
+            <Button variant="ghost" onPress={onClose}>
+              Close
+            </Button>
           </>
         )}
       </Dialog.Content>

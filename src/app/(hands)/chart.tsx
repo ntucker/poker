@@ -1,11 +1,10 @@
 import { useDLE } from '@data-client/react';
 import { Text, Tooltip } from '@reactive/silk-native';
-import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import type { Hand } from '../../hands/cards';
 import { categorize } from '../../hands/categorize';
-import { handParam, pickedHand } from '../../hands/pick';
+import { pickedHand, pickOf } from '../../hands/pick';
 import { usePickParam } from '../../hands/ui/usePickParam';
 import { TIERS } from '../../hands/tiers';
 import { ChartGrid } from '../../hands/ui/ChartGrid';
@@ -19,11 +18,10 @@ import { InfoIcon } from '../../ui/icons';
 /** Chart: all 169 starting hands coloured by tier; tap one to see why. */
 export default function Chart() {
   const brand = useBrand();
-  const router = useRouter();
   const { data } = useDLE(getSettings);
   const options = data ?? DEFAULT_SETTINGS;
-  const [pick] = usePickParam();
-  const select = (hand: Hand) => router.setParams({ hand: handParam(hand) });
+  const [pick, setPick] = usePickParam();
+  const select = (hand: Hand) => setPick(pickOf(hand));
   const chosen = pickedHand(pick);
 
   return (

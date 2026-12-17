@@ -1,16 +1,17 @@
 import { Pressable, Text } from '@reactive/silk-native';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Ellipse } from 'react-native-svg';
 
 import { useBrand } from '../../theme/useBrand';
 import { HERO, type Table } from '../table';
 import { seatName } from './seatName';
-import { OVAL, placed, seatPoint, type RimPoint } from './oval';
+import { OVAL, placed, rimEllipse, seatPoint, type RimPoint } from './oval';
 
 export interface PokerTableProps {
   readonly table: Table;
-  readonly onSeat: (seat: number) => void;
+  /** Called with the seat tapped; the seats are disabled while there is none. */
+  readonly onSeat: ((seat: number) => void) | undefined;
   /** Laid in the middle of the felt: the player's cards. */
   readonly children?: ReactNode;
 }
@@ -18,11 +19,9 @@ export interface PokerTableProps {
 /** The table seen from above: the player at the bottom, each seat a button, and the dealer button. */
 export function PokerTable({ table, onSeat, children }: PokerTableProps) {
   const seats = Array.from({ length: table.players }, (_, seat) => seat);
-  // The rim is drawn once the width is known; the seats are placed by shares of it before that.
-  const [width, setWidth] = useState<number>();
   return (
-    <View style={styles.area} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
-      {width !== undefined && <Rim width={width} />}
+    <View style={styles.area}>
+      <Rim />
       <View pointerEvents="box-none" style={styles.middle}>
         {children}
       </View>
@@ -32,7 +31,7 @@ export function PokerTable({ table, onSeat, children }: PokerTableProps) {
           seat={seat}
           dealer={seat === table.dealer}
           at={seatPoint(seat, table.players)}
-          onPress={() => onSeat(seat)}
+          onPress={onSeat && (() => onSeat(seat))}
         />
       ))}
       <DealerButton at={seatPoint(table.dealer, table.players)} />
@@ -40,30 +39,13 @@ export function PokerTable({ table, onSeat, children }: PokerTableProps) {
   );
 }
 
-/** The felt inside the rim that the seats sit on, with an inset line. */
-function Rim({ width }: { width: number }) {
+/** The felt the seats sit round: the rim, and an inset line inside it. */
+function Rim() {
   const brand = useBrand();
-  const rx = OVAL.across * width;
   return (
-    <Svg width={width} height={OVAL.height} style={StyleSheet.absoluteFill} aria-hidden>
-      <Ellipse
-        cx={width / 2}
-        cy={OVAL.height / 2}
-        rx={rx}
-        ry={OVAL.down}
-        fill={brand('felt')}
-        stroke={brand('glow')}
-        strokeWidth={RIM}
-      />
-      <Ellipse
-        cx={width / 2}
-        cy={OVAL.height / 2}
-        rx={rx - INSET}
-        ry={OVAL.down - INSET}
-        fill="none"
-        stroke={brand('line')}
-        strokeWidth={1}
-      />
+    <Svg width="100%" height={OVAL.height} style={StyleSheet.absoluteFill} aria-hidden>
+      <Ellipse {...rimEllipse(1)} fill={brand('felt')} stroke={brand('glow')} strokeWidth={6} />
+      <Ellipse {...rimEllipse(INSET)} fill="none" stroke={brand('line')} strokeWidth={1} />
     </Svg>
   );
 }
@@ -72,7 +54,7 @@ interface SeatProps {
   readonly seat: number;
   readonly dealer: boolean;
   readonly at: RimPoint;
-  readonly onPress: () => void;
+  readonly onPress: (() => void) | undefined;
 }
 
 function Seat({ seat, dealer, at, onPress }: SeatProps) {
@@ -82,6 +64,7 @@ function Seat({ seat, dealer, at, onPress }: SeatProps) {
     <Pressable
       role="button"
       aria-label={`${seatName(seat)}${dealer ? ', dealer' : ''}`}
+      disabled={!onPress}
       onPress={onPress}
       style={[styles.seat, placed(at, 1, OVAL.seat)]}
     >
@@ -120,8 +103,8 @@ function DealerButton({ at }: { at: RimPoint }) {
 }
 
 const BUTTON = 22;
-const RIM = 6;
-const INSET = 10;
+/** The inset line's size, as a share of the rim's. */
+const INSET = 0.93;
 const DISC = 38;
 
 const styles = StyleSheet.create({

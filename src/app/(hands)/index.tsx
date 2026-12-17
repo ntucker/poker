@@ -6,7 +6,7 @@ import { StyleSheet } from 'react-native';
 import { categorize } from '../../hands/categorize';
 import { handParam, pickCards, pickedHand, withoutCard } from '../../hands/pick';
 import { HandCards } from '../../hands/ui/HandCards';
-import { RankPad } from '../../hands/ui/RankPad';
+import { HandPicker } from '../../hands/ui/HandPicker';
 import { usePickParam } from '../../hands/ui/usePickParam';
 import { VerdictPanel } from '../../hands/ui/VerdictPanel';
 import { DEFAULT_SETTINGS, getSettings } from '../../resources/Settings';
@@ -40,7 +40,7 @@ export default function Lookup() {
         </VerdictPanel>
       )}
       <SectionLabel>Pick two cards</SectionLabel>
-      <RankPad pick={pick} onChange={setPick} />
+      <HandPicker pick={pick} onChange={setPick} />
     </>
   );
 }

@@ -39,3 +39,16 @@ export function placed(at: RimPoint, share: number, size: number) {
     marginLeft: -size / 2,
   };
 }
+
+/**
+ * The rim drawn as an ellipse, `scale` of its full size, in the attributes an SVG ellipse takes:
+ * across as a share of the width, like `placed`, so it needs no measuring.
+ */
+export function rimEllipse(scale: number) {
+  return {
+    cx: '50%',
+    cy: OVAL.height / 2,
+    rx: `${OVAL.across * scale * 100}%`,
+    ry: OVAL.down * scale,
+  } as const;
+}
