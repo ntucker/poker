@@ -95,10 +95,14 @@ export function lastRaise(hand: HandState): SeatAction | undefined {
  * raised, whose call is a check.
  */
 export function canCheck(hand: HandState, table: Table): boolean {
-  return nextToAct(hand, table) === checkSeat(hand, table);
+  const seat = nextToAct(hand, table);
+  return seat !== undefined && seat === checkSeat(hand, table);
 }
 
-/** The seat whose call is a check: the big blind while nobody has raised, since it owes nothing. */
+/**
+ * The seat whose call is a check: the big blind while nobody has raised, since it owes
+ * nothing. `undefined` once someone has raised, when no seat's call is a check.
+ */
 export function checkSeat(hand: HandState, table: Table): number | undefined {
   return lastRaise(hand) ? undefined : blindsOf(table).big;
 }

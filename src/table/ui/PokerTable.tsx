@@ -24,7 +24,7 @@ export function PokerTable({ table, onSeat, children }: PokerTableProps) {
   const seats = Array.from({ length: table.players }, (_, seat) => seat);
   const acted = latestActions(table.hand);
   const next = nextToAct(table.hand, table);
-  const checks = checkSeat(table.hand, table);
+  const checker = checkSeat(table.hand, table);
   return (
     <View style={styles.area}>
       <Rim />
@@ -37,7 +37,7 @@ export function PokerTable({ table, onSeat, children }: PokerTableProps) {
           seat={seat}
           dealer={seat === table.dealer}
           acted={acted.get(seat)}
-          checks={seat === checks}
+          callIsCheck={seat === checker}
           next={seat === next}
           at={seatPoint(seat, table.players)}
           onPress={onSeat && (() => onSeat(seat))}
@@ -70,14 +70,14 @@ interface SeatProps {
   /** The seat's latest action this hand. */
   readonly acted: SeatAction | undefined;
   /** Whether a call by this seat is a check. */
-  readonly checks: boolean;
+  readonly callIsCheck: boolean;
   /** Whether it is this seat's turn. */
   readonly next: boolean;
   readonly at: RimPoint;
   readonly onPress: (() => void) | undefined;
 }
 
-function Seat({ seat, dealer, acted, checks, next, at, onPress }: SeatProps) {
+function Seat({ seat, dealer, acted, callIsCheck, next, at, onPress }: SeatProps) {
   const brand = useBrand();
   const hero = seat === HERO;
   const kind = acted?.kind;
@@ -86,7 +86,12 @@ function Seat({ seat, dealer, acted, checks, next, at, onPress }: SeatProps) {
   return (
     <Pressable
       role="button"
-      aria-label={[seatName(seat), dealer && 'dealer', actedWords(acted, checks), next && 'to act']
+      aria-label={[
+        seatName(seat),
+        dealer && 'dealer',
+        actedWords(acted, callIsCheck),
+        next && 'to act',
+      ]
         .filter(Boolean)
         .join(', ')}
       disabled={!onPress}
@@ -129,9 +134,9 @@ const ACTED_WORDS: Record<SeatAction['kind'], string> = {
   raise: 'raised',
 };
 
-function actedWords(acted: SeatAction | undefined, checks: boolean): string | undefined {
+function actedWords(acted: SeatAction | undefined, callIsCheck: boolean): string | undefined {
   if (!acted) return undefined;
-  if (checks && acted.kind === 'call') return 'checked';
+  if (callIsCheck && acted.kind === 'call') return 'checked';
   return acted.size === 'allIn' ? 'all in' : ACTED_WORDS[acted.kind];
 }
 
