@@ -87,18 +87,18 @@ than AKo (12).
 
 A profile is a few settings. These replace the words "raises AA, folds 72o":
 
-| Setting      | Meaning                                                                              | Default       | Levels           |
-| ------------ | ------------------------------------------------------------------------------------ | ------------- | ---------------- |
-| `plays`      | Share of hands put in voluntarily when nobody raised before them                     | from 37% VPIP | 25 / 37 / 60%    |
-| `raises`     | Share of hands raised when nobody raised before them, with 8 players behind          | from 6% PFR   | 3 / 6 / 12%      |
-| `positional` | How much `raises` grows with fewer players behind; 0 = not at all                    | 0             | 0 / 0.5 / 1      |
-| `opensTo`    | Their usual raise, in blinds                                                         | 5             | 3 / 5 / 8        |
-| `reraises`   | Share of the hands that continue facing a raise that re-raise (to 3 times the raise) | 4%            | 2 / 4 / 12%      |
-| `tricky`     | Share of raises made with hands from outside the raising range                       | 5%            | 0 / 5 / 20%      |
-| `gives`      | Blinds they will lose on average and still call a raise (part 2)                     | 1 blind       | 0 / 1 / 3 blinds |
-| `sticky`     | Share of all hands, the strongest, that call any size; never more than `plays`       | 10%           | 0 / 10 / 30%     |
-| `afterFlop`  | How they play after the flop: folds a lot, default, pays off a lot (part 3)          | default       | three policies   |
-| `likesDraws` | Which hand order they use (part 1)                                                   | default       | three orders     |
+| Setting      | Meaning                                                                              | Default       | Levels              |
+| ------------ | ------------------------------------------------------------------------------------ | ------------- | ------------------- |
+| `plays`      | Share of hands put in voluntarily when nobody raised before them                     | from 37% VPIP | 25% / default / 60% |
+| `raises`     | Share of hands raised when nobody raised before them, with 8 players behind          | from 6% PFR   | 3% / default / 12%  |
+| `positional` | How much `raises` grows with fewer players behind; 0 = not at all                    | 0             | 0 / 0.5 / 1         |
+| `opensTo`    | Their usual raise, in blinds                                                         | 5             | 3 / 5 / 8           |
+| `reraises`   | Share of the hands that continue facing a raise that re-raise (to 3 times the raise) | 4%            | 2 / 4 / 12%         |
+| `tricky`     | Share of raises made with hands from outside the raising range                       | 5%            | 0 / 5 / 20%         |
+| `gives`      | Blinds they will lose on average and still call a raise (part 2)                     | 1 blind       | 0 / 1 / 3 blinds    |
+| `sticky`     | Share of all hands, the strongest, that call any size; never more than `plays`       | 10%           | 0 / 10 / 30%        |
+| `afterFlop`  | How they play after the flop: folds a lot, default, pays off a lot (part 3)          | default       | three policies      |
+| `likesDraws` | Which hand order they use (part 1)                                                   | default       | three orders        |
 
 **Where the defaults come from.** The only published numbers for live low-stakes play found are
 PokerNews's comparison of Las Vegas $1/$2 games with online games, from tracking software
@@ -118,8 +118,11 @@ where nobody raised first. Its 6% (PFR) counts every pre-flop raise, re-raises i
 over all seats; `raises` counts only the first raise. So 37% and 6% are starting values, not the
 defaults themselves. Piece C deals a 9-player table many times with the default profile at every
 seat, counts the same two totals, and sets `plays` and `raises` so the totals come out at 37% and
-6%. Because a player continues against a raise only with hands inside `plays`, `plays` comes out
-at or above 37%, and `raises` a little below 6%.
+6%. The middle level of each is that calibrated default. Because a player continues against a
+raise only with hands inside `plays`, `plays` comes out at or above 37%. `raises` comes out above
+6%: PFR counts raises per hand dealt, but a seat facing an earlier raise can only re-raise, and
+re-raises are rare (about 0.8% of hands), so first raises must make up the rest of the 6% from
+fewer chances.
 
 The ranges in each situation follow from these settings, never from a list of hands:
 
@@ -134,8 +137,8 @@ The ranges in each situation follow from these settings, never from a list of ha
   spike measures whether taking those cards out of the deck flips any answer at 6 and 9 players,
   as `player-model.md` asks; if none flips, folds are not modeled beyond the folder leaving.
 
-Example: the default player raises the top 6% of hands from every seat, because `positional`
-is 0. A seat set to "raises a lot" and to `positional` 0.5 raises 12% under the gun (8 behind)
+Example: the default player raises the top `raises` share (above 6% once calibrated) from every
+seat, because `positional` is 0. A seat set to "raises a lot" and to `positional` 0.5 raises 12% under the gun (8 behind)
 and 12% × 1.375 = 16.5% on the button (2 behind, m = 1 + 0.5 × 6/8).
 
 **How this fits `player-model.md`.** That plan said a profile is a table of how likely each
@@ -419,8 +422,8 @@ behind it (k), with m from part 1 at the seat's current `positional`.
 
 Dividing by Σ m(k) rather than by the hands seen takes out the effect of position, so a seat seen
 mostly on the button is not read as raising more. Example: a seat set to "raises sometimes"
-(6%) that raised 6 of 10 hands from early seats (m = 1) is estimated at
-(0.06 × 20 + 6) / (20 + 10) = 24%, past "a lot" (12%). `opensTo` is the average of its raise amounts,
+(the calibrated default; say 8%) that raised 6 of 10 hands from early seats (m = 1) is
+estimated at (0.08 × 20 + 6) / (20 + 10) = 25%, past "a lot" (12%). `opensTo` is the average of its raise amounts,
 weighted the same way. The sheet says so only when the estimate moves an answer.
 
 ## Show only what changes the decision
@@ -452,7 +455,7 @@ Needs A. `src/opponents/math/afterFlop.ts`: strength classes, the three opponent
 player's best-response policy, and the simulation; `scripts/after-flop.ts` writes the tables;
 the three hand orders of part 1. The sanity tests of part 3 pass before anything else lands.
 **This PR waits for the owner**: its description shows, for about 20 hands from AA to 72o, the
-value per pot in and out of position against a random hand and against the default raiser (top 6%), at 10
+value per pot in and out of position against a random hand and against the default raiser (its calibrated `raises`), at 10
 and 40 pots behind, and the three opponent policy tables. Spikes: run time (target under one
 core-hour), file sizes, the multiway average-band error, and bet sizes of 1/2 and 1 pot.
 
