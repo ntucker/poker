@@ -455,7 +455,8 @@ Needs A. `src/opponents/math/afterFlop.ts`: strength classes, the three opponent
 player's best-response policy, and the simulation; `scripts/after-flop.ts` writes the tables;
 the three hand orders of part 1. The sanity tests of part 3 pass before anything else lands.
 **This PR waits for the owner**: its description shows, for about 20 hands from AA to 72o, the
-value per pot in and out of position against a random hand and against the default raiser (its calibrated `raises`), at 10
+value per pot in and out of position against a random hand and against a raiser of the top 8% (a fixed reference near the default; the
+calibrated default comes later, in piece C), at 10
 and 40 pots behind, and the three opponent policy tables. Spikes: run time (target under one
 core-hour), file sizes, the multiway average-band error, and bet sizes of 1/2 and 1 pot.
 
