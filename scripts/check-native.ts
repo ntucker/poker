@@ -16,16 +16,23 @@ const PACKAGE_JSON = join(ROOT, 'package.json');
 const ANDROID = join(ROOT, 'android');
 const SET_ASIDE = join(ROOT, 'android.check-native');
 
+/** Puts a set-aside android/ back in place of the generated one. */
+function restoreAndroid() {
+  rmSync(ANDROID, { recursive: true, force: true });
+  renameSync(SET_ASIDE, ANDROID);
+}
+
+// A run that was killed before it finished left the local android/ set aside: put it back first.
+if (existsSync(SET_ASIDE)) restoreAndroid();
+
 const packageJson = readFileSync(PACKAGE_JSON);
 const hadAndroid = existsSync(ANDROID);
-if (hadAndroid) {
-  rmSync(SET_ASIDE, { recursive: true, force: true });
-  renameSync(ANDROID, SET_ASIDE);
-}
-// Ctrl-C reaches prebuild too; without a listener Node would exit before restoring the files.
-process.on('SIGINT', () => {});
+if (hadAndroid) renameSync(ANDROID, SET_ASIDE);
+// Ctrl-C, a closed terminal or a cancelled job signals prebuild too; without listeners Node would
+// exit before restoring the files.
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, () => {});
 try {
-  const { status } = spawnSync(
+  const { status, error } = spawnSync(
     'npx',
     ['expo', 'prebuild', '--platform', 'android', '--no-install'],
     {
@@ -37,11 +44,9 @@ try {
       shell: process.platform === 'win32',
     },
   );
+  if (error) console.error(error);
   process.exitCode = status ?? 1;
 } finally {
   writeFileSync(PACKAGE_JSON, packageJson);
-  if (hadAndroid) {
-    rmSync(ANDROID, { recursive: true, force: true });
-    renameSync(SET_ASIDE, ANDROID);
-  }
+  if (hadAndroid) restoreAndroid();
 }
