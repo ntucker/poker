@@ -5,7 +5,7 @@
 export const OVAL = {
   /** The whole area, seats included. */
   height: 210,
-  /** A seat's tap target. `across` leaves half of one between the rim and each side. */
+  /** A seat's tap target. On the narrowest table (320 wide) `across` leaves half of one at each side. */
   seat: 44,
   /** The rim's half-width, as a share of the area's width. */
   across: 0.43,
