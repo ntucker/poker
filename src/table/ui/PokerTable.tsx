@@ -1,6 +1,7 @@
 import { Pressable, Text } from '@reactive/silk-native';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Svg, { Ellipse } from 'react-native-svg';
 
 import { useBrand } from '../../theme/useBrand';
 import { HERO, type Table } from '../table';
@@ -16,13 +17,12 @@ export interface PokerTableProps {
 
 /** The table seen from above: the player at the bottom, each seat a button, and the dealer button. */
 export function PokerTable({ table, onSeat, children }: PokerTableProps) {
-  const brand = useBrand();
   const seats = Array.from({ length: table.players }, (_, seat) => seat);
+  // The rim is drawn once the width is known; the seats are placed by shares of it before that.
+  const [width, setWidth] = useState<number>();
   return (
-    <View style={styles.area}>
-      <View style={[styles.oval, { backgroundColor: brand('felt'), borderColor: brand('glow') }]}>
-        <View pointerEvents="none" style={[styles.inset, { borderColor: brand('line') }]} />
-      </View>
+    <View style={styles.area} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+      {width !== undefined && <Rim width={width} />}
       <View pointerEvents="box-none" style={styles.middle}>
         {children}
       </View>
@@ -37,6 +37,34 @@ export function PokerTable({ table, onSeat, children }: PokerTableProps) {
       ))}
       <DealerButton at={seatPoint(table.dealer, table.players)} />
     </View>
+  );
+}
+
+/** The felt inside the rim that the seats sit on, with an inset line. */
+function Rim({ width }: { width: number }) {
+  const brand = useBrand();
+  const rx = OVAL.across * width;
+  return (
+    <Svg width={width} height={OVAL.height} style={StyleSheet.absoluteFill} aria-hidden>
+      <Ellipse
+        cx={width / 2}
+        cy={OVAL.height / 2}
+        rx={rx}
+        ry={OVAL.down}
+        fill={brand('felt')}
+        stroke={brand('glow')}
+        strokeWidth={RIM}
+      />
+      <Ellipse
+        cx={width / 2}
+        cy={OVAL.height / 2}
+        rx={rx - INSET}
+        ry={OVAL.down - INSET}
+        fill="none"
+        stroke={brand('line')}
+        strokeWidth={1}
+      />
+    </Svg>
   );
 }
 
@@ -92,20 +120,12 @@ function DealerButton({ at }: { at: RimPoint }) {
 }
 
 const BUTTON = 22;
+const RIM = 6;
+const INSET = 10;
 const DISC = 38;
 
 const styles = StyleSheet.create({
   area: { height: OVAL.height },
-  oval: {
-    position: 'absolute',
-    left: `${(0.5 - OVAL.across) * 100}%`,
-    right: `${(0.5 - OVAL.across) * 100}%`,
-    top: OVAL.height / 2 - OVAL.down,
-    bottom: OVAL.height / 2 - OVAL.down,
-    borderRadius: 9999,
-    borderWidth: 5,
-  },
-  inset: { position: 'absolute', inset: 6, borderRadius: 9999, borderWidth: 1 },
   middle: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   seat: {
     position: 'absolute',
