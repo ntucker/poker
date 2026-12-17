@@ -26,9 +26,9 @@ const ADDITIONS = [
   }
 
   private fun matchSystemBarsToScheme() {
-    // Dark unless the device says light, as useScheme decides.
+    // Light unless the device says night, as React Native's Appearance (and so useScheme) decides.
     val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-    val light = night == Configuration.UI_MODE_NIGHT_NO
+    val light = night != Configuration.UI_MODE_NIGHT_YES
     WindowInsetsControllerCompat(window, window.decorView).run {
       isAppearanceLightStatusBars = light
       isAppearanceLightNavigationBars = light

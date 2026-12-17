@@ -31,11 +31,11 @@ describe('addSystemBarsCode', () => {
     expect(added).toMatch(/super\.onCreate\(null\)\n.*\n {4}matchSystemBarsToScheme\(\)\n/);
   });
 
-  it('matches them again on each configuration change, light only when the device says so', () => {
+  it('matches them again on each configuration change, dark only when the device says night', () => {
     expect(added).toMatch(
       /class MainActivity : ReactActivity\(\) \{\n.*\n {2}override fun onConfigurationChanged/,
     );
-    expect(added).toContain('val light = night == Configuration.UI_MODE_NIGHT_NO');
+    expect(added).toContain('val light = night != Configuration.UI_MODE_NIGHT_YES');
     expect(added).toContain('isAppearanceLightStatusBars = light');
     expect(added).toContain('isAppearanceLightNavigationBars = light');
   });
