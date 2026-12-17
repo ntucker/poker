@@ -9,5 +9,8 @@ runs:
         java-version: 17
     # Saves Gradle's caches between runs on main; pull requests only read them.
     - uses: gradle/actions/setup-gradle@v6
-    - run: yarn check:native
+    # yarn check:native runs this in a throwaway copy; the Gradle steps need android/ here.
+    - run: npx expo prebuild --platform android --no-install
       shell: bash
+      env:
+        EXPO_OFFLINE: 1
