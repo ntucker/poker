@@ -12,14 +12,16 @@ export const used = [StatusBar, handKey, PlayingCard];
 `;
 
 // ESLint runs in its own process: the Expo test environment breaks ESLint's module loading.
+const eslint = path.join(path.dirname(require.resolve('eslint/package.json')), 'bin/eslint.js');
+
 function bansIn(filePath: string): string[] {
-  const eslint = path.join(path.dirname(require.resolve('eslint/package.json')), 'bin/eslint.js');
-  const { stdout, stderr } = spawnSync(
+  const { stdout, stderr, error } = spawnSync(
     process.execPath,
     [eslint, '--stdin', '--stdin-filename', filePath, '--format', 'json'],
-    { cwd: __dirname, input: bannedImportsSource, encoding: 'utf8' },
+    // spawnSync blocks Jest's own timeout, so the child gets one.
+    { cwd: __dirname, input: bannedImportsSource, encoding: 'utf8', timeout: 30_000 },
   );
-  if (!stdout) throw new Error(stderr);
+  if (!stdout) throw error ?? new Error(stderr);
   const results = JSON.parse(stdout) as { messages: { ruleId: string | null }[] }[];
   return results
     .flatMap((result) => result.messages)
