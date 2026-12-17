@@ -122,6 +122,8 @@ The most solid results are mathematical or computational: two-player limit hold'
 
 ## Could mean for the app
 
+Ideas from the research agent, not decisions: nothing here is approved to build.
+
 - Use the solved/AI results as the benchmark for what strong play looks like (E1–E4). Caveat from the reviewing planner: these programs play a balanced, mixed strategy because their opponents adapt. Against opponents who do not adapt within a session, the best reply to their habits is usually a single action, which is what `docs/plans/opponent-model.md` computes. The full multi-player game is not solved (E4).
 - Show skill honestly: tell the player that results over fewer than roughly 1,500 hands mostly reflect luck, and judge decisions rather than outcomes (E6, E7).
 - Add a "session state" prompt: warn after a big loss or when playing to "get even" (E8; E9 supports the loss-sensitivity link but weakly).

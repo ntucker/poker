@@ -96,7 +96,7 @@ A profile is a few settings. These replace the words "raises AA, folds 72o":
 | `reraises`   | Share of the hands that continue facing a raise that re-raise (to 3 times the raise) | 4%            | 2 / 4 / 12%      |
 | `tricky`     | Share of raises made with hands from outside the raising range                       | 5%            | 0 / 5 / 20%      |
 | `gives`      | Blinds they will lose on average and still call a raise (part 2)                     | 1 blind       | 0 / 1 / 3 blinds |
-| `sticky`     | Share of the hands they hold that call any size                                      | 10%           | 0 / 10 / 30%     |
+| `sticky`     | Share of all hands, the strongest, that call any size; never more than `plays`       | 10%           | 0 / 10 / 30%     |
 | `afterFlop`  | How they play after the flop: folds a lot, default, pays off a lot (part 3)          | default       | three policies   |
 | `likesDraws` | Which hand order they use (part 1)                                                   | default       | three orders     |
 
@@ -202,8 +202,9 @@ Part 3 lowers these somewhat, since it values position and later betting; piece 
 ones.
 
 Test: for every profile level and every seat, the share that continues never rises as the raise
-grows, all-in included, and never passes `plays`. Piece C prints, for the default player, the share who continue at 3, 4,
-6, 8, 15 blinds and all-in, for the owner to check against his table.
+grows, all-in included, and never passes `plays`. Piece C prints, for the default player, the
+share who continue at each open size of "The best size" below, for the owner to check against his
+table.
 
 **The player's value of each action** before the flop, with p the pot now and c the chips the
 player adds:
@@ -302,7 +303,7 @@ about 10 pots.
 
 **More than one opponent.** The same policies run with every player still in, acting in seat
 order; the pot goes to the best hand among those left at the river. Multiway values are stored
-by the number of opponents (2 to 5), each opponent's range as a band of the hand order (top cut
+by the number of opponents (2 to 5), each opponent's range as a band of the default hand order (top cut
 and bottom cut, on a grid of 0, 2, 5, 8, 12, 17, 25, 35, 50, 70 and 100%), depth, the player's
 place in the acting order (first, middle, last) and the opponents' `afterFlop` policy. Six or
 more opponents use the 5-opponent values. When the opponents left in use different `afterFlop`
@@ -411,7 +412,7 @@ The seat walk (piece F of `advisor-and-outs.md`) records every pre-flop action. 
 for a seat when nobody raised before it acted. The big blind's free check does not count as
 putting chips in, although `src/table/hand.ts` records it as a call. For each counted hand the
 seat adds: one hand seen, one if it put chips in, one if it raised, and m(k) for the players
-behind it (k).
+behind it (k), with m from part 1 at the seat's current `positional`.
 
 - `plays` = (prior × 20 + chips put in) / (20 + hands seen)
 - `raises` = (prior × 20 + raised) / (20 + Σ m(k))
@@ -512,7 +513,7 @@ it. Its findings, and where this revision answers them:
   as the raise grew, and an all-in got more calls than a 4-blind raise. Answered by one price
   for all sizes and a tolerance in blinds (part 2), with a test.
 - Value was claimed to be linear in pot and stack, which fails once bets reach the stack.
-  Answered by storing value per pot at six depths.
+  Answered by storing value per pot at seven depths (part 3, "Stack depth").
 - Classes such as "two pair or better" ignored the board: on a paired board most hands are
   "two pair". Answered by board-relative classes.
 - Smaller points: the check-down test ignored folds; trust as an exponent did nothing on hands a
