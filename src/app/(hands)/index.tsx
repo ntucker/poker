@@ -21,6 +21,7 @@ import { DEFAULT_SETTINGS, getSettings } from '../../resources/Settings';
 import { useBrand } from '../../theme/useBrand';
 import { ComingSoon } from '../../ui/ComingSoon';
 import { Segmented } from '../../ui/Segmented';
+import { SectionLabel } from '../../ui/SectionLabel';
 
 /** The rank pad's two rows: A to 8, then 7 to 2. */
 const PAD = [RANKS.slice(0, 7), RANKS.slice(7)];
@@ -51,9 +52,7 @@ export default function Lookup() {
           </ComingSoon>
         </VerdictPanel>
       )}
-      <Text role="caption" style={[styles.section, { color: brand('muted') }]}>
-        Pick two cards
-      </Text>
+      <SectionLabel>Pick two cards</SectionLabel>
       <View style={styles.pad}>
         {PAD.map((row, r) => (
           <View key={r} style={styles.padRow}>
@@ -110,7 +109,6 @@ const styles = StyleSheet.create({
   later: { alignSelf: 'flex-start' },
   laterText: { fontWeight: '600' },
   laterButton: { minHeight: 44, justifyContent: 'center', opacity: 0.6 },
-  section: { fontWeight: '600', letterSpacing: 1, textTransform: 'uppercase' },
   pad: { gap: 6 },
   padRow: { flexDirection: 'row', gap: 6 },
   key: { flex: 1, height: 44 },

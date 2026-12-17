@@ -43,24 +43,24 @@ export function AnswerPanel<Input>({ decision, wording, children }: AnswerPanelP
           </Tooltip.Content>
         </Tooltip.Root>
       </View>
-      {others.map((result) => (
-        <View
-          key={result.factor.id}
-          style={[styles.row, { borderTopColor: brand('line') }]}
-          aria-disabled={result.flips.length === 0}
-        >
-          <Text
-            role="bodySm"
-            style={[
-              { color: brand(result.flips.length > 0 ? 'text' : 'muted') },
-              result.flips.length === 0 && styles.disabled,
-            ]}
+      {others.map((result) => {
+        const inert = result.flips.length === 0;
+        return (
+          <View
+            key={result.factor.id}
+            style={[styles.row, { borderTopColor: brand('line') }]}
+            aria-disabled={inert}
           >
-            {wording.factor(result)}
-          </Text>
-          <FlipLines result={result} wording={wording} />
-        </View>
-      ))}
+            <Text
+              role="bodySm"
+              style={[{ color: brand(inert ? 'muted' : 'text') }, inert && styles.disabled]}
+            >
+              {wording.factor(result)}
+            </Text>
+            <FlipLines result={result} wording={wording} />
+          </View>
+        );
+      })}
       {children}
     </Felt>
   );

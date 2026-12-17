@@ -1,5 +1,5 @@
 import { Heading, Pressable, Text } from '@reactive/silk-native';
-import { Link, usePathname, type Href } from 'expo-router';
+import { Link, type Href } from 'expo-router';
 import type { ComponentType, ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -32,7 +32,7 @@ export function AppChrome({ area, children }: { area: string; children: ReactNod
             </Text>
           </View>
           <ScrollView contentContainerStyle={styles.content}>{children}</ScrollView>
-          <BottomNav />
+          <BottomNav area={area} />
         </View>
       </SafeAreaView>
     </Backdrop>
@@ -40,22 +40,21 @@ export function AppChrome({ area, children }: { area: string; children: ReactNod
 }
 
 /** The three tools; the table isn't built yet, so it shows what is coming. */
-function BottomNav() {
+function BottomNav({ area }: { area: string }) {
   const brand = useBrand();
-  const current = usePathname().startsWith('/outs') ? 'Outs' : 'Hands';
   return (
     <View
       role="tablist"
       aria-label="Tools"
       style={[styles.nav, { borderTopColor: brand('line'), backgroundColor: brand('felt') }]}
     >
-      <Tab label="Hands" href="/" Icon={HandsIcon} current={current === 'Hands'} />
+      <Tab label="Hands" href="/" Icon={HandsIcon} current={area === 'Hands'} />
       <SoonTab
         label="Table"
         feature="the table advisor"
         icon={<PreflopIcon color={brand('muted')} />}
       />
-      <Tab label="Outs" href="/outs" Icon={OutsIcon} current={current === 'Outs'} />
+      <Tab label="Outs" href="/outs" Icon={OutsIcon} current={area === 'Outs'} />
     </View>
   );
 }

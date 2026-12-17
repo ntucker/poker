@@ -16,6 +16,7 @@ import { DEFAULT_SETTINGS, getSettings } from '../../resources/Settings';
 import { useBrand } from '../../theme/useBrand';
 import { useHydrated } from '../../theme/useHydrated';
 import { Felt } from '../../ui/Felt';
+import { SectionLabel } from '../../ui/SectionLabel';
 
 /**
  * Practice: the app deals a hand, the player taps Play, Mid or Junk, and the
@@ -136,9 +137,7 @@ function RoundOver({ round, options, onAgain }: RoundOverProps) {
         </Text>
         {missed.length > 0 && (
           <View style={styles.missed}>
-            <Text role="caption" style={[styles.section, { color: brand('muted') }]}>
-              Missed most
-            </Text>
+            <SectionLabel>Missed most</SectionLabel>
             {missed.map(({ id, record }) => {
               const kind = HAND_KINDS.find((k) => k.id === id);
               if (!kind) return null;
@@ -173,7 +172,6 @@ const styles = StyleSheet.create({
   answers: { flexDirection: 'row', justifyContent: 'space-around' },
   answer: { borderRadius: 9999 },
   missed: { gap: 8 },
-  section: { fontWeight: '600', letterSpacing: 1, textTransform: 'uppercase' },
   missedRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   missedName: { flex: 1 },
   again: { alignSelf: 'flex-start' },

@@ -6,12 +6,7 @@ export const FLOP_UNSEEN = 47;
 /** Cards the player can't see on the turn. */
 export const TURN_UNSEEN = 46;
 
-/** A draw one card short of a straight or flush, by how many unseen cards complete it. */
-export interface Draw {
-  readonly id: DrawId;
-  readonly outs: number;
-}
-
+/** Draws one card short of a straight or flush, by how many unseen cards complete each. */
 export const DRAWS = [
   { id: 'inside-straight', outs: 4 },
   // Both hole cards higher than the board: three of each rank left to pair them.
@@ -22,7 +17,8 @@ export const DRAWS = [
   { id: 'flush-open-ended', outs: 15 },
 ] as const satisfies readonly { id: string; outs: number }[];
 
-export type DrawId = (typeof DRAWS)[number]['id'];
+export type Draw = (typeof DRAWS)[number];
+export type DrawId = Draw['id'];
 
 export function drawOf(id: string | undefined): Draw | undefined {
   return DRAWS.find((draw) => draw.id === id);

@@ -16,6 +16,7 @@ import {
 } from '../../outs/draws';
 import { quickWording } from '../../outs/ui/quickWording';
 import { useBrand } from '../../theme/useBrand';
+import { SectionLabel } from '../../ui/SectionLabel';
 
 /** Each draw as the player names it. */
 const DRAW_NAME: Record<DrawId, string> = {
@@ -29,14 +30,11 @@ const DRAW_NAME: Record<DrawId, string> = {
 
 /** Quick pick: name the draw, and see the pot it takes to call, counted in calls. */
 export default function QuickPick() {
-  const brand = useBrand();
   const router = useRouter();
   const draw = drawOf(useSearchParam('draw'));
   return (
     <>
-      <Text role="caption" style={[styles.section, { color: brand('muted') }]}>
-        What are you one card short of?
-      </Text>
+      <SectionLabel>What are you one card short of?</SectionLabel>
       <View role="radiogroup" aria-label="Draw" style={styles.grid}>
         {DRAWS.map((option) => (
           <DrawKey
@@ -96,7 +94,6 @@ function allInWords(allIn: number | 'any'): string {
 }
 
 const styles = StyleSheet.create({
-  section: { fontWeight: '600', letterSpacing: 1, textTransform: 'uppercase' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   key: {
     flexBasis: '45%',
