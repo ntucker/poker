@@ -6,7 +6,8 @@ const expoConfig = require('eslint-config-expo/flat');
 // Each import ban is its own rule, `ban/<name>`: ESLint's `no-restricted-imports` under another
 // id. A block that sets a rule replaces that rule's options from earlier blocks, so bans sharing
 // one rule would drop each other; under separate ids they add up. Add a ban to `bans`, never as
-// `no-restricted-imports`.
+// `no-restricted-imports`. In an entry, `files` and `ignores` scope the ban; every other key is
+// the rule's options. eslint.config.test.ts checks that the bans fire together.
 const statusBarMessage =
   'The system bars follow the scheme natively: see plugins/withSystemBarsFollowScheme.ts.';
 
@@ -49,6 +50,8 @@ const bans = {
   },
 };
 
+// ESLint exports its built-in rules only from `use-at-your-own-risk`; if an upgrade moves them,
+// the config fails to load rather than dropping the bans.
 const restrictedImports = builtinRules.get('no-restricted-imports');
 
 module.exports = defineConfig([
