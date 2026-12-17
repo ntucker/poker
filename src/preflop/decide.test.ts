@@ -6,7 +6,7 @@ import { kindOf } from '../hands/categorize';
 import { PLAYER_COUNTS, type PlayerCount } from '../players/players';
 import type { HeroIn, Situation } from '../table/situation';
 import { RAISE_SIZES } from '../table/size';
-import { decidePreflop, hasDecision, verdictOf, type PreflopInput } from './decide';
+import { canSetFactor, decidePreflop, hasDecision, verdictOf, type PreflopInput } from './decide';
 import { RAISES_LEVELS, STACK_DEPTHS } from './policy';
 import { handFromCode, strength } from './rules';
 
@@ -231,5 +231,18 @@ describe('the pre-flop answer', () => {
     expect(decision.verdict).toEqual({ action: 'raise', size: { timesTheirRaise: 4 } });
     const raises = decision.factors.find((f) => f.factor.id === 'raises')!;
     expect(raises.flips.map((f) => [f.value, f.verdict])).toEqual([['rarely', { action: 'call' }]]);
+  });
+
+  it('lets a tap set every factor but the players behind, which come from the table', () => {
+    const decision = decidePreflop({
+      hand: hand('55'),
+      players: 9,
+      situation: { kind: 'callers', heroIn: 'nothing' },
+      seatsBehind: 4,
+    });
+    expect(decision.factors.map((f) => [f.factor.id, canSetFactor(f)])).toEqual([
+      ['callers', true],
+      ['behind', false],
+    ]);
   });
 });
