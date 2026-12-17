@@ -105,9 +105,11 @@ per stage, with `flop`, `turn` and `river` optional. This plan fills them.
   number no longer matches. Without this a second tap on the check that closes the pre-flop
   round, heads-up, would land as the big blind's first check on the flop.
 - **Functions, per street.** `seatsIn`, folded and all-in status cover the whole hand.
-  `nextToAct`, `latestActions`, `lastRaise`, `canCheck` and `checkSeat` read the current street. `restFold` stops at the end of
-  the current street: each seat before the player folds, or checks when it owes nothing, and with
-  the player folded it never runs into the next street. `situationOf` and the pre-flop answer
+  `nextToAct`, `latestActions`, `lastRaise`, `canCheck` and `checkSeat` read the current
+  street. `restFold` stops at the end of the current street: each seat it covers folds, or checks
+  when it owes nothing. While the player is still in, it covers the seats before the player. Once
+  the player has folded or is all-in, it covers every seat still to act on this street, and it
+  ends the hand if only one seat is left. `situationOf` and the pre-flop answer
   read `preflop` only, forecast with a pre-flop-only `restFold`, and return `undefined` once the
   flop has begun.
 - **Piece A changes no screen.** It adds the street-aware functions beside today's, which keep
@@ -222,7 +224,8 @@ the walk after the call; three-way, an all-in and a call with chips left plays t
 all-in raise over a bet, Raise is still offered; a call with a seat's last chips; the same
 closing move submitted twice leaves the flop waiting for its first action; the walk goes on
 after the player folds; the four-seat log above, saved by today's walk, loads unchanged; `restFold`
-stops at the street's end; a saved hand reloaded mid-turn; `situationOf` undefined on the flop
+stops at the street's end; after the player folds, Rest runs to the street's end, and a Rest that
+leaves one seat ends the hand; a saved hand reloaded mid-turn; `situationOf` undefined on the flop
 and unchanged before it.
 
 ### Piece B: the walk on screen through the river
