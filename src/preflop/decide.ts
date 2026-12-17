@@ -40,11 +40,10 @@ export interface PreflopInput {
 export type PreflopFactorId = 'size' | 'stack' | 'raises' | 'callers' | 'behind';
 
 /**
- * The check of whether a tap on a line of the answer to `input` can set its factor. From the one tap: all but
- * the players behind, which come from the table. From the seat walk: only what the walk doesn't
- * say, the stacks and the raiser's habit; the callers, the raise size and the players behind come
- * from the seats entered. Either way the raiser's habit is set on the raiser's seat, so only
- * once it is known.
+ * A check of each line of the answer to `input`: whether a tap on it can set its factor. From the
+ * one tap: all but the players behind, which come from the table. From the seat walk: only what
+ * the walk doesn't say, the stacks and the raiser's habit. Either way the raiser's habit is set on
+ * the raiser's seat, so only once that seat is known.
  */
 export function canSetFactor(
   input: PreflopInput,
