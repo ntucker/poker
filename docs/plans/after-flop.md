@@ -67,13 +67,14 @@ per stage, with `flop`, `turn` and `river` optional. This plan fills them.
   more and a bet is the first `raise` of a street. Check and Bet are words, derived from what
   the seat owes; no new kind is stored.
 - **The walk records what happened; replay decides which moves it offers.** The same rules serve
-  the buttons and the load check. A fold is not offered when nothing is owed, as
-  `src/table/betting.ts` rules. Raise is not offered when every other seat still in is all-in.
-  Without amounts the log cannot tell whether an all-in raise was big enough to reopen the
-  betting (A opens to 10, B is all-in for 15, C calls: A may not re-raise; all-in for 20, A may),
-  so after an all-in raise the walk still offers Raise and trusts the player, who saw the chips. A
-  call with a seat's last chips is entered as a call; that seat may get another turn later, as
-  before the flop today.
+  the buttons and the load check, with one exception. A fold is not offered when nothing is
+  owed, as `src/table/betting.ts` rules, but replay accepts one: today's walk offers Fold to a big
+  blind who could check, and those saved hands must still load. Raise is not offered when every
+  other seat still in is all-in. Without amounts the log cannot tell whether an all-in raise
+  was big enough to reopen the betting (A opens to 10, B is all-in for 15, C calls: A may not
+  re-raise; all-in for 20, A may), so after an all-in raise the walk still offers Raise and
+  trusts the player, who saw the chips. A call with a seat's last chips is entered as a call;
+  that seat may get another turn later, as before the flop today.
 - **Sizes after the flop.** A bet (the first raise of a street) uses the same three buckets as
   before the flop, picked in the same step: `small` (at most half the pot before it), `big`
   (more), `allIn`. The half-pot line is a constant in `src/table/size.ts`. A raise over a bet
@@ -223,9 +224,9 @@ undo across the flop; heads-up, an all-in on the flop offers Call and Fold, not 
 the walk after the call; three-way, an all-in and a call with chips left plays the turn; after an
 all-in raise over a bet, Raise is still offered; a call with a seat's last chips; the same
 closing move submitted twice leaves the flop waiting for its first action; the walk goes on
-after the player folds; the four-seat log above, saved by today's walk, loads unchanged; `restFold`
-stops at the street's end; after the player folds, Rest runs to the street's end, and a Rest that
-leaves one seat ends the hand; a saved hand reloaded mid-turn; `situationOf` undefined on the flop
+after the player folds; the four-seat log above, saved by today's walk, loads unchanged, and so
+does one where the big blind folded owing nothing; `restFold` stops at the street's end; after
+the player folds, Rest runs to the street's end, and a Rest that leaves one seat ends the hand; a saved hand reloaded mid-turn; `situationOf` undefined on the flop
 and unchanged before it.
 
 ### Piece B: the walk on screen through the river
@@ -252,7 +253,7 @@ as above, in a walked hand and on a street reached by the row. Tests: A♥9♥ o
 calls at a pot of 3 times the call and folds at 2.5 (12 outs; exact 2.92), the all-in line reading
 about 1.3, and the same chip in a walked hand and on a flop reached by the row; A♥K♥ on
 K♠7♥2♥4♣ (top pair and a flush draw) and A♠K♠ on K♥7♥2♣ show no chip; a made straight shows no
-chip; one out on the flop calls at exactly 22.5.
+chip; a gutshot (4 outs) on the turn calls at exactly 10.5 (4 × 10.5 = 42 misses).
 
 ## Open points for the owner
 
@@ -269,9 +270,9 @@ Each point says what merging this plan decides when you leave it as it is.
    you face still comes from the pot slider, which starts at 3 facing a Small bet.
    The other way, exact amounts, would let the app fill the slider but costs a number per bet.
    Merging keeps the buckets and the slider.
-4. **Spots with no answer yet** (betting first after the flop; a pair or better facing a bet on
-   the flop or turn, even with a draw; a small bet or a raise on the river) show no chip and one
-   line until the model plan answers them. Merging accepts that.
+4. **Spots with no answer yet** (betting first after the flop; a pair of your own or better
+   facing a bet on the flop or turn, even with a draw; a small bet or a raise on the river) show
+   no chip and one line until the model plan answers them. Merging accepts that.
 
 ## Cuts
 
