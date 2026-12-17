@@ -112,7 +112,7 @@ export const undoAction = sessionChange('undoAction', (session) => ({
   hand: undo(session.hand),
 }));
 
-/** Fold every seat still to act before the player (or to the end of the round). */
+/** Fold every seat still to act before the player (or to the end of the round); a big blind that owes nothing checks. */
 export const foldRest = sessionChange('foldRest', (session) => ({
   ...session,
   hand: restFold(session.hand, session),
