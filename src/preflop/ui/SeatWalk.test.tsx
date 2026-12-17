@@ -1,8 +1,10 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { useState } from 'react';
+import { Pressable, Text } from 'react-native';
 
 import { act as enter, NEW_HAND, undo, type Move, type PlayedTable } from '../../table/hand';
+import { nextHand } from '../../table/table';
 import { SeatWalk } from './SeatWalk';
 
 // Silk's index loads Reanimated, which has no native module under Jest; plain views stand in.
@@ -20,13 +22,18 @@ jest.mock('@reactive/silk-native', () => {
 function Walk({ start }: { start: PlayedTable }) {
   const [table, setTable] = useState(start);
   return (
-    <SeatWalk
-      table={table}
-      disabled={false}
-      onMove={(move: Move) => setTable({ ...table, hand: enter(table.hand, table, move) })}
-      onRestFold={jest.fn()}
-      onUndo={() => setTable({ ...table, hand: undo(table.hand) })}
-    />
+    <>
+      <Pressable onPress={() => setTable({ ...nextHand(table), hand: NEW_HAND })}>
+        <Text>New hand</Text>
+      </Pressable>
+      <SeatWalk
+        table={table}
+        disabled={false}
+        onMove={(move: Move) => setTable({ ...table, hand: enter(table.hand, table, move) })}
+        onRestFold={jest.fn()}
+        onUndo={() => setTable({ ...table, hand: undo(table.hand) })}
+      />
+    </>
   );
 }
 
@@ -42,5 +49,13 @@ describe('the seat walk', () => {
     await fireEvent.press(screen.getByText('Call')); // seat 4 again: the same count of actions
     expect(sizeShown()).toBe(false);
     expect(screen.getByText('Seat 5: what did they do?')).toBeTruthy();
+  });
+
+  it('closes the size step on a new hand, even one with nothing entered', async () => {
+    await render(<Walk start={{ players: 9, dealer: 0, hand: NEW_HAND }} />);
+    await fireEvent.press(screen.getByText('Raise'));
+    expect(screen.queryByText('All in')).not.toBeNull();
+    await fireEvent.press(screen.getByText('New hand'));
+    expect(screen.queryByText('All in')).toBeNull();
   });
 });

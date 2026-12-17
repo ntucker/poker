@@ -28,11 +28,17 @@ export function SeatWalk({ table, disabled, onMove, onRestFold, onUndo }: SeatWa
   const brand = useBrand();
   const { hand } = table;
   const actions = hand.stages.preflop;
-  // Asking a raise's size belongs to the table as it was when Raise was tapped: any change to
-  // it (a seat entered, undo, a new hand, the dealer moved, another player count) makes a new
-  // saved table, which ends it.
-  const [sizingFor, setSizingFor] = useState<PlayedTable>();
-  const sizing = sizingFor === table;
+  // The size step closes with every change the walk makes, and when the table it was opened on
+  // changes from elsewhere: a new hand or a moved dealer button, or another player count.
+  const tableKey = `${table.players}/${table.dealer}`;
+  const [sizingOn, setSizingOn] = useState<string>();
+  const sizing = sizingOn === tableKey;
+  const closing =
+    <Args extends unknown[]>(handler: (...args: Args) => void) =>
+    (...args: Args) => {
+      setSizingOn(undefined);
+      handler(...args);
+    };
   const next = disabled ? undefined : nextToAct(hand, table);
   const over = !disabled && next === undefined;
   const reraise = lastRaise(hand) !== undefined;
@@ -48,7 +54,7 @@ export function SeatWalk({ table, disabled, onMove, onRestFold, onUndo }: SeatWa
               <WalkButton
                 key={size}
                 label={sizeLabel(size, reraise)}
-                onPress={() => onMove({ kind: 'raise', size })}
+                onPress={closing(() => onMove({ kind: 'raise', size }))}
               />
             ))
           : WALK_MOVES.map((move) => (
@@ -56,13 +62,13 @@ export function SeatWalk({ table, disabled, onMove, onRestFold, onUndo }: SeatWa
                 key={move}
                 label={ACTION_LABEL[move === 'call' && canCheck(hand, table) ? 'check' : move]}
                 disabled={next === undefined}
-                onPress={() => (move === 'raise' ? setSizingFor(table) : onMove({ kind: move }))}
+                onPress={() => (move === 'raise' ? setSizingOn(tableKey) : onMove({ kind: move }))}
               />
             ))}
       </View>
       <View style={styles.row}>
         {sizing ? (
-          <Button variant="ghost" onPress={() => setSizingFor(undefined)}>
+          <Button variant="ghost" onPress={() => setSizingOn(undefined)}>
             Back
           </Button>
         ) : (
@@ -70,7 +76,7 @@ export function SeatWalk({ table, disabled, onMove, onRestFold, onUndo }: SeatWa
             variant="outline"
             size="sm"
             disabled={next === undefined || next === HERO}
-            onPress={onRestFold}
+            onPress={closing(onRestFold)}
           >
             Rest fold
           </Button>
@@ -79,7 +85,7 @@ export function SeatWalk({ table, disabled, onMove, onRestFold, onUndo }: SeatWa
           role="button"
           aria-label="Undo the last seat"
           disabled={nothingToUndo}
-          onPress={onUndo}
+          onPress={closing(onUndo)}
           style={[styles.undo, nothingToUndo && styles.off]}
         >
           <UndoIcon color={brand('text')} />

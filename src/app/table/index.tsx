@@ -16,7 +16,7 @@ import { SeatWalk } from '../../preflop/ui/SeatWalk';
 import { SituationButtons } from '../../preflop/ui/SituationButtons';
 import { preflopWording } from '../../preflop/ui/wording';
 import { foldRest, newHand, recordAction, undoAction } from '../../resources/TableSession';
-import type { HandState } from '../../table/hand';
+import type { PlayedTable } from '../../table/hand';
 import { SeatedTable } from '../../table/ui/SeatedTable';
 import { useTable } from '../../table/ui/useTable';
 import { SectionLabel } from '../../ui/SectionLabel';
@@ -39,7 +39,7 @@ export default function TableScreen() {
   const restartTap = (before?: OneTap) =>
     router.setParams({ ...clearedParams(), before, stack: params.stack });
   // The params follow the hand as the session saved it.
-  const changeWalk = async (change: Promise<{ readonly hand: HandState }>) => {
+  const changeWalk = async (change: Promise<PlayedTable>) => {
     const after = await change;
     router.setParams(paramsAfterWalk(params, hand, after.hand));
   };
