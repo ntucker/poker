@@ -1,16 +1,13 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { act, NEW_HAND, type Move } from './hand';
+import { NEW_HAND, type Move } from './hand';
 import { situationOf, withCallers } from './situation';
 import type { Table } from './table';
+import { play } from '../testing/play';
 
 const FOLD: Move = { kind: 'fold' };
 const CALL: Move = { kind: 'call' };
 const RAISE: Move = { kind: 'raise', size: 'big' };
-
-function play(table: Table, ...moves: Move[]) {
-  return moves.reduce((hand, move) => act(hand, table, move), NEW_HAND);
-}
 
 describe('the situation at the player’s turn', () => {
   it('is unopened when everyone before the player folds', () => {

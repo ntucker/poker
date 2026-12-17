@@ -31,6 +31,9 @@ export interface HandState {
 
 export const NEW_HAND: HandState = { stages: { preflop: [] } };
 
+/** A table with the hand being played on it. */
+export type PlayedTable = Table & { readonly hand: HandState };
+
 /** The pre-flop round replayed: who folded, and whose turn it is. */
 interface Round {
   readonly folded: ReadonlySet<number>;
@@ -82,21 +85,27 @@ export function latestActions(hand: HandState): ReadonlyMap<number, SeatAction> 
   return new Map(hand.stages.preflop.map((action) => [action.seat, action]));
 }
 
+/** The latest raise this round, or `undefined` while nobody has raised. */
+export function lastRaise(hand: HandState): SeatAction | undefined {
+  return hand.stages.preflop.findLast((action) => action.kind === 'raise');
+}
+
 /**
  * Whether the seat whose turn it is owes nothing to stay in: the big blind when nobody has
  * raised, whose call is a check.
  */
 export function canCheck(hand: HandState, table: Table): boolean {
-  return (
-    nextToAct(hand, table) === blindsOf(table).big &&
-    !hand.stages.preflop.some((action) => action.kind === 'raise')
-  );
+  return nextToAct(hand, table) === blindsOf(table).big && !lastRaise(hand);
 }
 
-/** The hand with `move` made by the seat whose turn it is. */
+/**
+ * The hand with `move` made by the seat whose turn it is. Once the round is over no seat has
+ * one, and the hand stays as it is: a second tap that lands before the buttons are disabled
+ * changes nothing.
+ */
 export function act(hand: HandState, table: Table, move: Move): HandState {
   const seat = nextToAct(hand, table);
-  if (seat === undefined) throw new Error('No seat has a turn: the betting round is over.');
+  if (seat === undefined) return hand;
   const action: SeatAction =
     move.kind === 'raise' && move.size
       ? { seat, kind: move.kind, size: move.size }

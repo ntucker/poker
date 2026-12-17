@@ -13,15 +13,11 @@ import {
   type Move,
 } from './hand';
 import type { Table } from './table';
+import { play } from '../testing/play';
 
 const FOLD: Move = { kind: 'fold' };
 const CALL: Move = { kind: 'call' };
 const RAISE: Move = { kind: 'raise', size: 'small' };
-
-/** The hand after `moves`, each made by the seat whose turn it is. */
-function play(table: Table, ...moves: Move[]) {
-  return moves.reduce((hand, move) => act(hand, table, move), NEW_HAND);
-}
 
 /** The seats that acted, in order. */
 const seats = (hand: typeof NEW_HAND) => hand.stages.preflop.map((a) => a.seat);
@@ -66,9 +62,9 @@ describe('a hand before the flop', () => {
     expect(nextToAct(act(hand, two, RAISE), two)).toBe(1);
   });
 
-  it('refuses a turn once the round is over', () => {
+  it('ignores a turn once the round is over', () => {
     const hand = play({ players: 2, dealer: 0 }, CALL, CALL);
-    expect(() => act(hand, { players: 2, dealer: 0 }, CALL)).toThrow();
+    expect(act(hand, { players: 2, dealer: 0 }, CALL)).toBe(hand);
   });
 
   it('undoes the last action', () => {

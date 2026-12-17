@@ -2,16 +2,17 @@ import { Button, Pressable, Text } from '@reactive/silk-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { canCheck, nextToAct, type HandState, type Move } from '../../table/hand';
+import { ACTION_LABEL } from '../../decision/ui/actionLabel';
+import { canCheck, lastRaise, nextToAct, type Move, type PlayedTable } from '../../table/hand';
 import { RAISE_SIZES, type RaiseSize } from '../../table/size';
-import { HERO, type Table } from '../../table/table';
+import { HERO } from '../../table/table';
 import { seatName } from '../../table/ui/seatName';
 import { useBrand } from '../../theme/useBrand';
 import { UndoIcon } from '../../ui/icons';
 import { smallRaiseLine } from './wording';
 
 export interface SeatWalkProps {
-  readonly table: Table & { readonly hand: HandState };
+  readonly table: PlayedTable;
   /** Nothing can be entered yet: the saved table hasn't been read. */
   readonly disabled: boolean;
   readonly onMove: (move: Move) => void;
@@ -34,7 +35,7 @@ export function SeatWalk({ table, disabled, onMove, onRestFold, onUndo }: SeatWa
   const sizing = sizingTurn === turn;
   const next = disabled ? undefined : nextToAct(hand, table);
   const over = !disabled && next === undefined;
-  const reraise = actions.some((action) => action.kind === 'raise');
+  const reraise = lastRaise(hand) !== undefined;
   const nothingToUndo = disabled || actions.length === 0;
   return (
     <View style={styles.walk}>
@@ -50,26 +51,14 @@ export function SeatWalk({ table, disabled, onMove, onRestFold, onUndo }: SeatWa
                 onPress={() => onMove({ kind: 'raise', size })}
               />
             ))
-          : [
+          : WALK_MOVES.map((move) => (
               <WalkButton
-                key="fold"
-                label="Fold"
+                key={move}
+                label={ACTION_LABEL[move === 'call' && canCheck(hand, table) ? 'check' : move]}
                 disabled={next === undefined}
-                onPress={() => onMove({ kind: 'fold' })}
-              />,
-              <WalkButton
-                key="call"
-                label={canCheck(hand, table) ? 'Check' : 'Call'}
-                disabled={next === undefined}
-                onPress={() => onMove({ kind: 'call' })}
-              />,
-              <WalkButton
-                key="raise"
-                label="Raise"
-                disabled={next === undefined}
-                onPress={() => setSizingTurn(turn)}
-              />,
-            ]}
+                onPress={() => (move === 'raise' ? setSizingTurn(turn) : onMove({ kind: move }))}
+              />
+            ))}
       </View>
       <View style={styles.row}>
         {sizing ? (
@@ -99,6 +88,9 @@ export function SeatWalk({ table, disabled, onMove, onRestFold, onUndo }: SeatWa
     </View>
   );
 }
+
+/** The three answers to "what did they do?"; a raise then asks its size. */
+const WALK_MOVES = ['fold', 'call', 'raise'] as const;
 
 function promptFor(next: number | undefined, over: boolean, sizing: boolean): string {
   if (over) return 'Betting before the flop is over';

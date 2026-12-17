@@ -1,5 +1,5 @@
 import type { Hand } from '../hands/cards';
-import type { HandState } from '../table/hand';
+import type { PlayedTable } from '../table/hand';
 import { seatsBehind } from '../table/position';
 import { situationOf, type Situation } from '../table/situation';
 import type { Table } from '../table/table';
@@ -42,11 +42,10 @@ export function preflopInput(
  * left this round.
  */
 export function walkInput(
-  hand: Hand | undefined,
-  table: Table,
-  actions: HandState,
+  cards: Hand | undefined,
+  table: PlayedTable,
   reads: SetReads,
 ): PreflopInput | undefined {
-  const situation = situationOf(actions, table);
-  return hand && situation && preflopInput(hand, table, situation, reads);
+  const situation = situationOf(table.hand, table);
+  return cards && situation && preflopInput(cards, table, situation, reads);
 }

@@ -2,16 +2,7 @@ import { Endpoint, Entity } from '@data-client/endpoint';
 
 import { DEFAULT_PLAYERS, isPlayerCount, type PlayerCount } from '../players/players';
 import { loadSaved, save } from '../storage/device';
-import {
-  act,
-  handFrom,
-  NEW_HAND,
-  nextToAct,
-  restFold,
-  undo,
-  type HandState,
-  type Move,
-} from '../table/hand';
+import { act, handFrom, NEW_HAND, restFold, undo, type HandState, type Move } from '../table/hand';
 import { HERO, isSeat, nextHand, type Table } from '../table/table';
 
 /** The player's table and the hand being played on it, saved on the device. */
@@ -109,15 +100,11 @@ export const newHand = sessionChange('newHand', (session) => ({
   hand: NEW_HAND,
 }));
 
-/**
- * Enter the turn of the seat whose turn it is. Once the round is over there is none: a second
- * tap that lands before the buttons are disabled changes nothing.
- */
-export const recordAction = sessionChange('recordAction', (session, move: Move) =>
-  nextToAct(session.hand, session) === undefined
-    ? session
-    : { ...session, hand: act(session.hand, session, move) },
-);
+/** Enter the turn of the seat whose turn it is; once the round is over, nothing changes. */
+export const recordAction = sessionChange('recordAction', (session, move: Move) => ({
+  ...session,
+  hand: act(session.hand, session, move),
+}));
 
 /** Take back the last action entered. */
 export const undoAction = sessionChange('undoAction', (session) => ({

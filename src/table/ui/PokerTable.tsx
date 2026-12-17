@@ -5,14 +5,14 @@ import Svg, { Ellipse } from 'react-native-svg';
 
 import { useBrand } from '../../theme/useBrand';
 import { CHIP_COLORS } from '../../ui/Chip';
-import { latestActions, nextToAct, type HandState, type SeatAction } from '../hand';
-import { HERO, type Table } from '../table';
+import { latestActions, nextToAct, type PlayedTable, type SeatAction } from '../hand';
+import { HERO } from '../table';
 import { seatName } from './seatName';
 import { OVAL, placed, rimEllipse, seatPoint, type RimPoint } from './oval';
 
 export interface PokerTableProps {
   /** The table and its hand: folded seats fade, and the seat to act is ringed. */
-  readonly table: Table & { readonly hand: HandState };
+  readonly table: PlayedTable;
   /** Called with the seat tapped; the seats are disabled while there is none. */
   readonly onSeat: ((seat: number) => void) | undefined;
   /** Laid in the middle of the felt: the player's cards. */
@@ -76,8 +76,7 @@ interface SeatProps {
 function Seat({ seat, dealer, acted, next, at, onPress }: SeatProps) {
   const brand = useBrand();
   const hero = seat === HERO;
-  const raised = acted?.kind === 'raise';
-  const folded = acted?.kind === 'fold';
+  const kind = acted?.kind;
   const [raiseFace, raiseInk] = CHIP_COLORS.raise;
   return (
     <Pressable
@@ -95,9 +94,9 @@ function Seat({ seat, dealer, acted, next, at, onPress }: SeatProps) {
           hero
             ? { backgroundColor: brand('accent') }
             : { backgroundColor: brand('felt'), borderColor: brand('line'), borderWidth: 1.5 },
-          raised && { backgroundColor: brand(raiseFace), borderColor: brand(raiseFace) },
-          acted?.kind === 'call' && { borderColor: brand(CHIP_COLORS.play[0]), borderWidth: 2.5 },
-          folded && styles.folded,
+          kind === 'raise' && { backgroundColor: brand(raiseFace), borderColor: brand(raiseFace) },
+          kind === 'call' && { borderColor: brand(CHIP_COLORS.play[0]), borderWidth: 2.5 },
+          kind === 'fold' && styles.folded,
           // The ring is in the text colour, so it stands apart from a raiser's chip colour.
           next && {
             borderColor: brand('text'),
@@ -109,7 +108,7 @@ function Seat({ seat, dealer, acted, next, at, onPress }: SeatProps) {
         <Text
           style={[
             styles.seatText,
-            { color: brand(raised ? raiseInk : hero ? 'onAccent' : 'muted') },
+            { color: brand(kind === 'raise' ? raiseInk : hero ? 'onAccent' : 'muted') },
           ]}
         >
           {hero ? 'You' : seat + 1}
