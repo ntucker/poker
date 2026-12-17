@@ -11,11 +11,15 @@ describe('one-tap situations', () => {
     const firstToAct: Table = { players: 9, dealer: 6 }; // the player acts first
     expect([canTap('unopened', firstToAct), canTap('callers', firstToAct)]).toEqual([true, false]);
     expect(chosenTap({ before: 'raise' }, firstToAct)).toBeUndefined();
+    // No tap reads as "Nobody in", as the walk does before any seat is entered.
+    expect(chosenTap({}, firstToAct)).toBe('unopened');
+    expect(chosenTap({ before: 'junk' }, firstToAct)).toBe('unopened');
   });
 
   it('leave the big blind no "Nobody in"', () => {
     const bigBlind: Table = { players: 9, dealer: 7 };
     expect([canTap('unopened', bigBlind), canTap('raise', bigBlind)]).toEqual([false, true]);
+    expect(chosenTap({}, bigBlind)).toBeUndefined();
   });
 
   it('build the situation from the seat, and keep only counts the table can hold', () => {

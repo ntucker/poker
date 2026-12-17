@@ -4,12 +4,15 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Ellipse } from 'react-native-svg';
 
 import { useBrand } from '../../theme/useBrand';
-import { HERO, type Table } from '../table';
+import { CHIP_COLORS } from '../../ui/Chip';
+import { checkSeat, latestActions, nextToAct, type PlayedTable, type SeatAction } from '../hand';
+import { HERO } from '../table';
 import { seatName } from './seatName';
 import { OVAL, placed, rimEllipse, seatPoint, type RimPoint } from './oval';
 
 export interface PokerTableProps {
-  readonly table: Table;
+  /** The table and its hand: folded seats fade, and the seat to act is ringed. */
+  readonly table: PlayedTable;
   /** Called with the seat tapped; the seats are disabled while there is none. */
   readonly onSeat: ((seat: number) => void) | undefined;
   /** Laid in the middle of the felt: the player's cards. */
@@ -19,6 +22,9 @@ export interface PokerTableProps {
 /** The table seen from above: the player at the bottom, each seat a button, and the dealer button. */
 export function PokerTable({ table, onSeat, children }: PokerTableProps) {
   const seats = Array.from({ length: table.players }, (_, seat) => seat);
+  const acted = latestActions(table.hand);
+  const next = nextToAct(table.hand, table);
+  const checker = checkSeat(table.hand, table);
   return (
     <View style={styles.area}>
       <Rim />
@@ -30,6 +36,9 @@ export function PokerTable({ table, onSeat, children }: PokerTableProps) {
           key={seat}
           seat={seat}
           dealer={seat === table.dealer}
+          acted={acted.get(seat)}
+          callIsCheck={seat === checker}
+          next={seat === next}
           at={seatPoint(seat, table.players)}
           onPress={onSeat && (() => onSeat(seat))}
         />
@@ -58,17 +67,33 @@ function Rim() {
 interface SeatProps {
   readonly seat: number;
   readonly dealer: boolean;
+  /** The seat's latest action this hand. */
+  readonly acted: SeatAction | undefined;
+  /** Whether a call by this seat is a check. */
+  readonly callIsCheck: boolean;
+  /** Whether it is this seat's turn. */
+  readonly next: boolean;
   readonly at: RimPoint;
   readonly onPress: (() => void) | undefined;
 }
 
-function Seat({ seat, dealer, at, onPress }: SeatProps) {
+function Seat({ seat, dealer, acted, callIsCheck, next, at, onPress }: SeatProps) {
   const brand = useBrand();
   const hero = seat === HERO;
+  const kind = acted?.kind;
+  const [raiseFace, raiseInk] = CHIP_COLORS.raise;
+  const [callFace] = CHIP_COLORS.play;
   return (
     <Pressable
       role="button"
-      aria-label={`${seatName(seat)}${dealer ? ', dealer' : ''}`}
+      aria-label={[
+        seatName(seat),
+        dealer && 'dealer',
+        actedWords(acted, callIsCheck),
+        next && 'to act',
+      ]
+        .filter(Boolean)
+        .join(', ')}
       disabled={!onPress}
       onPress={onPress}
       style={[styles.seat, placed(at, 1, OVAL.seat), !onPress && styles.disabled]}
@@ -79,14 +104,40 @@ function Seat({ seat, dealer, at, onPress }: SeatProps) {
           hero
             ? { backgroundColor: brand('accent') }
             : { backgroundColor: brand('felt'), borderColor: brand('line'), borderWidth: 1.5 },
+          kind === 'raise' && { backgroundColor: brand(raiseFace), borderColor: brand(raiseFace) },
+          kind === 'call' && { borderColor: brand(callFace), borderWidth: 2.5 },
+          kind === 'fold' && styles.folded,
+          // The ring is in the text colour, so it stands apart from a raiser's chip colour.
+          next && {
+            borderColor: brand('text'),
+            borderWidth: 3,
+            boxShadow: `0 0 0 4px ${brand('text', 0.3)}`,
+          },
         ]}
       >
-        <Text style={[styles.seatText, { color: brand(hero ? 'onAccent' : 'muted') }]}>
+        <Text
+          style={[
+            styles.seatText,
+            { color: brand(kind === 'raise' ? raiseInk : hero ? 'onAccent' : 'muted') },
+          ]}
+        >
           {hero ? 'You' : seat + 1}
         </Text>
       </View>
     </Pressable>
   );
+}
+
+const ACTED_WORDS: Record<SeatAction['kind'], string> = {
+  fold: 'folded',
+  call: 'called',
+  raise: 'raised',
+};
+
+function actedWords(acted: SeatAction | undefined, callIsCheck: boolean): string | undefined {
+  if (!acted) return undefined;
+  if (callIsCheck && acted.kind === 'call') return 'checked';
+  return acted.size === 'allIn' ? 'all in' : ACTED_WORDS[acted.kind];
 }
 
 /** The dealer button, on the felt in front of the dealer's seat. Its seat's label names it. */
@@ -129,11 +180,14 @@ const styles = StyleSheet.create({
     width: DISC,
     height: DISC,
     borderRadius: DISC,
+    // Android keeps a dashed edge once set unless every style names one.
+    borderStyle: 'solid',
     alignItems: 'center',
     justifyContent: 'center',
   },
   seatText: { fontWeight: '700', fontSize: 13 },
   disabled: { opacity: 0.35 },
+  folded: { borderStyle: 'dashed', opacity: 0.45 },
   button: {
     position: 'absolute',
     width: BUTTON,

@@ -100,7 +100,7 @@ export const newHand = sessionChange('newHand', (session) => ({
   hand: NEW_HAND,
 }));
 
-/** Enter the turn of the seat whose turn it is. */
+/** Enter the turn of the seat whose turn it is; once the round is over, nothing changes. */
 export const recordAction = sessionChange('recordAction', (session, move: Move) => ({
   ...session,
   hand: act(session.hand, session, move),
@@ -112,7 +112,7 @@ export const undoAction = sessionChange('undoAction', (session) => ({
   hand: undo(session.hand),
 }));
 
-/** Fold every seat still to act before the player (or to the end of the round). */
+/** Fold every seat still to act before the player (or to the end of the round); a big blind that owes nothing checks. */
 export const foldRest = sessionChange('foldRest', (session) => ({
   ...session,
   hand: restFold(session.hand, session),

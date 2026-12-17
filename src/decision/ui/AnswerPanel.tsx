@@ -124,7 +124,7 @@ function FlipLines<Input>({
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   words: { flex: 1, gap: 4, minWidth: 0 },
-  verdict: { fontSize: 30, fontWeight: '800' },
+  verdict: { fontSize: 30, lineHeight: 36, fontWeight: '800' },
   info: { alignSelf: 'flex-start', padding: 4 },
   row: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 8, gap: 2 },
   disabled: { opacity: 0.6 },

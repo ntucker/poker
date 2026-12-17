@@ -59,3 +59,13 @@ export function InfoIcon({ color, size = 18 }: IconProps) {
     </Svg>
   );
 }
+
+/** An arrow turning back: take back the last step. */
+export function UndoIcon({ color, size = 20 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden {...stroke(color)}>
+      <Path d="M9 5 4 10l5 5" strokeLinejoin="round" />
+      <Path d="M4 10h10a6 6 0 0 1 0 12h-3" />
+    </Svg>
+  );
+}

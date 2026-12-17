@@ -1,16 +1,25 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { act, handFrom, NEW_HAND, nextToAct, restFold, seatsIn, undo, type Move } from './hand';
+import {
+  act,
+  canCheck,
+  checkSeat,
+  handFrom,
+  latestActions,
+  NEW_HAND,
+  nextToAct,
+  restFold,
+  seatsIn,
+  undo,
+  type Move,
+} from './hand';
+import { blindsOf } from './order';
 import type { Table } from './table';
+import { play } from '../testing/play';
 
 const FOLD: Move = { kind: 'fold' };
 const CALL: Move = { kind: 'call' };
 const RAISE: Move = { kind: 'raise', size: 'small' };
-
-/** The hand after `moves`, each made by the seat whose turn it is. */
-function play(table: Table, ...moves: Move[]) {
-  return moves.reduce((hand, move) => act(hand, table, move), NEW_HAND);
-}
 
 /** The seats that acted, in order. */
 const seats = (hand: typeof NEW_HAND) => hand.stages.preflop.map((a) => a.seat);
@@ -55,9 +64,9 @@ describe('a hand before the flop', () => {
     expect(nextToAct(act(hand, two, RAISE), two)).toBe(1);
   });
 
-  it('refuses a turn once the round is over', () => {
+  it('ignores a turn once the round is over', () => {
     const hand = play({ players: 2, dealer: 0 }, CALL, CALL);
-    expect(() => act(hand, { players: 2, dealer: 0 }, CALL)).toThrow();
+    expect(act(hand, { players: 2, dealer: 0 }, CALL)).toBe(hand);
   });
 
   it('undoes the last action', () => {
@@ -79,6 +88,22 @@ describe('a hand before the flop', () => {
     const hand = restFold(play(table, RAISE), table);
     expect(seatsIn(hand, table)).toEqual([0]);
     expect(nextToAct(hand, table)).toBeUndefined();
+    // No seat has a turn, so none can check.
+    expect(canCheck(hand, table)).toBe(false);
+  });
+
+  it('makes the big blind’s call a check only while nobody has raised', () => {
+    const big = blindsOf(nine).big;
+    expect(checkSeat(play(nine, CALL), nine)).toBe(big);
+    expect(checkSeat(play(nine, RAISE), nine)).toBeUndefined();
+  });
+
+  it('checks for a big blind that owes nothing once the player has acted', () => {
+    const table: Table = { players: 9, dealer: 6 }; // the player acts first
+    const hand = restFold(play(table, CALL), table);
+    expect(latestActions(hand).get(blindsOf(table).big)?.kind).toBe('call');
+    expect(seatsIn(hand, table)).toEqual([0, blindsOf(table).big]);
+    expect(nextToAct(hand, table)).toBeUndefined();
   });
 
   it('stops at the player when a raise gives them another turn', () => {
@@ -96,5 +121,26 @@ describe('a hand before the flop', () => {
     const badSize = { stages: { preflop: [{ seat: 3, kind: 'raise', size: 'huge' }] } };
     expect(handFrom(badSize, nine)).toEqual(NEW_HAND);
     expect(handFrom('junk', nine)).toEqual(NEW_HAND);
+  });
+
+  it('keeps each seat’s latest action', () => {
+    const hand = play(nine, CALL, RAISE, ...Array<Move>(7).fill(FOLD), CALL);
+    const latest = latestActions(hand);
+    expect([latest.get(3)?.kind, latest.get(4)?.kind, latest.get(5)?.kind]).toEqual([
+      'call',
+      'raise',
+      'fold',
+    ]);
+    expect(latestActions(NEW_HAND).size).toBe(0);
+  });
+
+  it('lets only the big blind check, and only while nobody has raised', () => {
+    const limped = play(nine, ...Array<Move>(8).fill(CALL));
+    expect(nextToAct(limped, nine)).toBe(2);
+    expect(canCheck(limped, nine)).toBe(true);
+    expect(canCheck(NEW_HAND, nine)).toBe(false);
+    const raised = play(nine, RAISE, ...Array<Move>(7).fill(FOLD));
+    expect(nextToAct(raised, nine)).toBe(2);
+    expect(canCheck(raised, nine)).toBe(false);
   });
 });

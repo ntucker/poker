@@ -3,10 +3,11 @@ import { useDLE, useQuery } from '@data-client/react';
 import { DEFAULT_PLAYERS } from '../../players/players';
 import { getSettings } from '../../resources/Settings';
 import { fitToPlayers, getTableSession, TableSession } from '../../resources/TableSession';
-import type { Table } from '../table';
+import type { PlayedTable } from '../hand';
 
 export interface TableState {
-  readonly table: Table;
+  /** The table, and what each seat has done this hand. */
+  readonly table: PlayedTable;
   /**
    * Whether `table` is the saved one. Until it is, it is a stand-in to draw, and nothing may
    * change it: a change would be made to a table the player doesn't have.

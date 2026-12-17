@@ -9,39 +9,40 @@ import { HandCards } from '../../hands/ui/HandCards';
 import { HandPicker } from '../../hands/ui/HandPicker';
 import { usePickParam } from '../../hands/ui/usePickParam';
 import { useSearchParam } from '../../navigation/useSearchParam';
-import { canSetFactor, decidePreflop } from '../../preflop/decide';
-import {
-  canTap,
-  chosenTap,
-  TAP_PARAMS,
-  tapInput,
-  tapParams,
-  type OneTap,
-  type TapParams,
-} from '../../preflop/tap';
+import { clearedParams, paramsAfterWalk, preflopAnswer } from '../../preflop/answer';
+import { decidePreflop } from '../../preflop/decide';
+import { canTap, chosenTap, type OneTap, type PageParams } from '../../preflop/tap';
+import { SeatWalk } from '../../preflop/ui/SeatWalk';
 import { SituationButtons } from '../../preflop/ui/SituationButtons';
 import { preflopWording } from '../../preflop/ui/wording';
-import { newHand } from '../../resources/TableSession';
+import { foldRest, newHand, recordAction, undoAction } from '../../resources/TableSession';
+import type { PlayedTable } from '../../table/hand';
 import { SeatedTable } from '../../table/ui/SeatedTable';
 import { useTable } from '../../table/ui/useTable';
 import { SectionLabel } from '../../ui/SectionLabel';
 
 /**
  * The hand being played: the table with the dealer button, the player's two cards, what
- * happened before them in one tap, and what to do.
+ * happened before them (one tap, or seat by seat as the hand is played), and what to do.
  */
 export default function TableScreen() {
   const ctrl = useController();
   const router = useRouter();
   const { table, ready } = useTable();
+  const { hand } = table;
   const [pick, setPick] = usePickParam();
   const params = useTapParams();
-  const input = ready ? tapInput(params, pickedHand(pick), table) : undefined;
+  const answer = ready ? preflopAnswer(params, pickedHand(pick), table) : undefined;
   const can = (tap: OneTap) => ready && canTap(tap, table);
   // A new tap or a new hand starts over: the counts, the size and the raiser's habit belong to
   // the last one. The stacks carry over.
   const restartTap = (before?: OneTap) =>
-    router.setParams({ ...clearedTap(), before, stack: params.stack });
+    router.setParams({ ...clearedParams(), before, stack: params.stack });
+  // The params follow the hand as the session saved it.
+  const changeWalk = async (change: Promise<PlayedTable>) => {
+    const after = await change;
+    router.setParams(paramsAfterWalk(hand, after.hand));
+  };
   // The one place the cards are cleared, once the button has moved on. Moving the button by
   // hand clears only the actions, since the cards were dealt all the same.
   const startNewHand = async () => {
@@ -61,20 +62,29 @@ export default function TableScreen() {
       <Button variant="soft" disabled={!ready} onPress={startNewHand} style={styles.newHand}>
         New hand
       </Button>
-      {input && (
-        <AnswerPanel
-          decision={decidePreflop(input)}
-          wording={preflopWording(input)}
-          onFlip={(next) => router.setParams(tapParams(next))}
-          canFlip={canSetFactor}
+      <SectionLabel>What happened before you?</SectionLabel>
+      {hand.stages.preflop.length === 0 && (
+        <SituationButtons
+          value={ready ? chosenTap(params, table) : undefined}
+          onChange={restartTap}
+          can={can}
         />
       )}
-      <SectionLabel>What happened before you?</SectionLabel>
-      <SituationButtons
-        value={ready ? chosenTap(params, table) : undefined}
-        onChange={restartTap}
-        can={can}
+      <SeatWalk
+        table={table}
+        disabled={!ready}
+        onMove={(move) => changeWalk(ctrl.fetch(recordAction, move))}
+        onRestFold={() => changeWalk(ctrl.fetch(foldRest))}
+        onUndo={() => changeWalk(ctrl.fetch(undoAction))}
       />
+      {answer && (
+        <AnswerPanel
+          decision={decidePreflop(answer.input)}
+          wording={preflopWording(answer.input)}
+          onFlip={(next) => router.setParams(answer.paramsFor(next))}
+          canFlip={answer.canFlip}
+        />
+      )}
       <SectionLabel>Your cards</SectionLabel>
       <HandPicker pick={pick} onChange={setPick} />
     </>
@@ -82,7 +92,7 @@ export default function TableScreen() {
 }
 
 /** The one-tap params, once they may be read. */
-function useTapParams(): Record<keyof TapParams, string | undefined> {
+function useTapParams(): PageParams {
   return {
     before: useSearchParam('before'),
     callers: useSearchParam('callers'),
@@ -90,10 +100,6 @@ function useTapParams(): Record<keyof TapParams, string | undefined> {
     stack: useSearchParam('stack'),
     raises: useSearchParam('raises'),
   };
-}
-
-function clearedTap() {
-  return Object.fromEntries(TAP_PARAMS.map((name) => [name, undefined]));
 }
 
 const styles = StyleSheet.create({

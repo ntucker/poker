@@ -1,0 +1,15 @@
+// Every Jest test gets this stand-in for Silk, whose index loads Reanimated, which has no native
+// module under Jest (Reanimated's and worklets' own Jest mocks didn't get Silk to load). It holds
+// only what tests render so far; add a component here when a test renders one.
+import type { ReactNode } from 'react';
+import { Pressable, Text } from 'react-native';
+
+export { Pressable, Text };
+
+export function Button({ children, ...rest }: { children?: ReactNode }) {
+  return (
+    <Pressable {...rest}>
+      <Text>{children}</Text>
+    </Pressable>
+  );
+}

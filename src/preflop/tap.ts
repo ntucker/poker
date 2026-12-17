@@ -4,7 +4,7 @@ import { callersIn, heroInAtStart, isRaised, type Situation } from '../table/sit
 import { isRaiseSize } from '../table/size';
 import type { Table } from '../table/table';
 import { hasDecision, possibleCallers, type PreflopInput } from './decide';
-import { isRaisesLevel, isStackDepth } from './policy';
+import { preflopInput } from './input';
 
 /** The three one-tap answers to "What happened before you?". */
 export const ONE_TAPS = ['unopened', 'callers', 'raise'] as const;
@@ -17,6 +17,9 @@ export type OneTap = (typeof ONE_TAPS)[number];
 export const TAP_PARAMS = ['before', 'callers', 'size', 'stack', 'raises'] as const;
 export type TapParams = Readonly<Partial<Record<(typeof TAP_PARAMS)[number], string>>>;
 
+/** The page's params, every one named, so that setting them clears those left undefined. */
+export type PageParams = Required<Record<keyof TapParams, string | undefined>>;
+
 /**
  * Whether the tap can describe what happened before the player in their seat: callers and
  * raises need a seat that acts before them, and the big blind has no choice when nobody came in.
@@ -26,10 +29,14 @@ export function canTap(tap: OneTap, table: Table): boolean {
   return hasDecision({ kind: tap, heroIn: heroInAtStart(table) }, table.players);
 }
 
-/** The tap in the params, when it can happen in the player's seat. */
+/**
+ * The tap in the params, when it can happen in the player's seat. No tap (or one that isn't a
+ * tap) reads as "Nobody in", which is what the walk assumes before any seat is entered, so the lit
+ * button and the answer agree.
+ */
 export function chosenTap(params: TapParams, table: Table): OneTap | undefined {
-  const tap = ONE_TAPS.find((t) => t === params.before);
-  return tap && canTap(tap, table) ? tap : undefined;
+  const tap = ONE_TAPS.find((t) => t === params.before) ?? 'unopened';
+  return canTap(tap, table) ? tap : undefined;
 }
 
 /** The answer's input for the params, or `undefined` until a possible tap and a hand are set. */
@@ -39,18 +46,10 @@ export function tapInput(
   table: Table,
 ): PreflopInput | undefined {
   const tap = chosenTap(params, table);
-  if (!hand || !tap) return undefined;
-  return {
-    hand,
-    players: table.players,
-    situation: situationOf(tap, params, table),
-    seatsBehind: seatsBehind(table),
-    stack: isStackDepth(params.stack) ? params.stack : undefined,
-    raises: isRaisesLevel(params.raises) ? params.raises : undefined,
-  };
+  return hand && tap && preflopInput(hand, table, tapSituation(tap, params, table), params);
 }
 
-function situationOf(tap: OneTap, params: TapParams, table: Table): Situation {
+function tapSituation(tap: OneTap, params: TapParams, table: Table): Situation {
   const heroIn = heroInAtStart(table);
   const callers = countOf(
     params.callers,
@@ -78,9 +77,7 @@ function countOf(param: string | undefined, possible: readonly number[]): number
 }
 
 /** The params that open the page on `input`: what a tap on a line of the answer saves. */
-export function tapParams(
-  input: PreflopInput,
-): Required<Record<keyof TapParams, string | undefined>> {
+export function tapParams(input: PreflopInput): PageParams {
   const { situation } = input;
   const callers = callersIn(situation);
   return {

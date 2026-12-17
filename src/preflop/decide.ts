@@ -45,6 +45,16 @@ export function canSetFactor(result: FactorResult<PreflopInput, unknown>): boole
   return (result.factor.id as PreflopFactorId) !== 'behind';
 }
 
+/**
+ * Whether a tap on a line of an answer from the seat walk can set its factor: only what the
+ * walk doesn't say, the stacks and the raiser's habit. The callers, the raise size and the
+ * players behind come from the seats entered.
+ */
+export function canSetInWalk(result: FactorResult<PreflopInput, unknown>): boolean {
+  const id = result.factor.id as PreflopFactorId;
+  return id === 'stack' || id === 'raises';
+}
+
 /** The answer: what to do, and each input that changes it. */
 export function decidePreflop(input: PreflopInput): Decision<PreflopInput> {
   return decisionOf(verdictOf, input, factorsFor(input));
