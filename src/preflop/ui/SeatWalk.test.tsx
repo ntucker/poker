@@ -26,6 +26,9 @@ function Walk({ start }: { start: PlayedTable }) {
       <Pressable onPress={() => setTable({ ...nextHand(table), hand: NEW_HAND })}>
         <Text>New hand</Text>
       </Pressable>
+      <Pressable onPress={() => setTable({ players: 6, dealer: table.dealer, hand: NEW_HAND })}>
+        <Text>6 players</Text>
+      </Pressable>
       <SeatWalk
         table={table}
         disabled={false}
@@ -58,6 +61,13 @@ describe('the seat walk', () => {
     await fireEvent.press(screen.getByText('New hand'));
     expect(screen.queryByText('All in')).toBeNull();
     await fireEvent.press(screen.getByText('New hand')); // the button is back on seat 0
+    expect(screen.queryByText('All in')).toBeNull();
+  });
+
+  it('closes the size step when the player count changes', async () => {
+    await render(<Walk start={{ players: 9, dealer: 0, hand: NEW_HAND }} />);
+    await fireEvent.press(screen.getByText('Raise'));
+    await fireEvent.press(screen.getByText('6 players'));
     expect(screen.queryByText('All in')).toBeNull();
   });
 });

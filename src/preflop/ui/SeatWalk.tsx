@@ -28,14 +28,14 @@ export function SeatWalk({ table, disabled, onMove, onRestFold, onUndo }: SeatWa
   const brand = useBrand();
   const { hand } = table;
   const actions = hand.stages.preflop;
-  // The size step closes with every change the walk makes (each handler below), and as soon as
-  // the table changes from elsewhere: a new hand or a moved dealer button, or another player
-  // count.
+  // The size step closes when a size is picked, on Back and on undo (Rest fold is hidden while it
+  // is open), and as soon as the table changes from elsewhere: a new hand or a moved dealer
+  // button, or another player count.
   const [sizing, setSizing] = useState(false);
   const tableKey = `${table.players}/${table.dealer}`;
-  const [sizingTable, setSizingTable] = useState(tableKey);
-  if (sizingTable !== tableKey) {
-    setSizingTable(tableKey);
+  const [seenTableKey, setSeenTableKey] = useState(tableKey);
+  if (seenTableKey !== tableKey) {
+    setSeenTableKey(tableKey);
     setSizing(false);
   }
   const next = disabled ? undefined : nextToAct(hand, table);
