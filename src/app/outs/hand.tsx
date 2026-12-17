@@ -1,4 +1,4 @@
-import { Field, Input, Text } from '@reactive/silk-native';
+import { Slider, Text, useSliderMarkStyle } from '@reactive/silk-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -12,7 +12,7 @@ import { useSearchParam } from '../../navigation/useSearchParam';
 import { outsCount, outsOf, winningSteps, type OutGroup } from '../../outs/count';
 import { decideDraw, neededOn } from '../../outs/decide';
 import { unseenWith, upToTenth } from '../../outs/draws';
-import { amountOf, multipleOf } from '../../outs/price';
+import { amountOf } from '../../outs/price';
 import { CATEGORY_NAME, groupsWords, handWording, multipleText } from '../../outs/ui/handWording';
 import { useBrand } from '../../theme/useBrand';
 import { CardPicker } from '../../ui/CardPicker';
@@ -134,21 +134,18 @@ function OutsFound({ groups }: { groups: readonly OutGroup[] }) {
   );
 }
 
-/** The two amounts on the table, and the answer once both are in. */
+/** The price as the pot in calls, set on a slider, and the answer once it is set. */
 function Price({ groups, unseen }: { groups: readonly OutGroup[]; unseen: number }) {
   const brand = useBrand();
-  const multiple = multipleOf(amountOf(useSearchParam('pot')), amountOf(useSearchParam('call')));
+  const multiple = amountOf(useSearchParam('pot'));
   const outs = outsCount(groups);
+  const callsFrom = upToTenth(neededOn(outs, unseen));
   return (
     <>
-      <View style={styles.price}>
-        <Amount label="Pot" name="pot" />
-        <Amount label="Your call" name="call" />
-      </View>
+      <PotSlider multiple={multiple} callsFrom={callsFrom} />
       {multiple === undefined ? (
         <Note>
-          Call when the pot is {multipleText(upToTenth(neededOn(outs, unseen)))}× your call or more,
-          if these cards win.
+          Call when the pot is {multipleText(callsFrom)}× your call or more, if these cards win.
         </Note>
       ) : (
         <AnswerPanel
@@ -167,38 +164,60 @@ function Price({ groups, unseen }: { groups: readonly OutGroup[]; unseen: number
   );
 }
 
-/**
- * One amount read off the table, in chips or money, kept in the search param `name`: only the
- * ratio of the two amounts matters.
- */
-function Amount({ label, name }: { label: string; name: 'pot' | 'call' }) {
-  const router = useRouter();
-  const param = useSearchParam(name);
-  const [typed, setTyped] = useState<Typed>();
-  // The param trails fast typing, so the typed text shows while the param is one this field
-  // passed through; a param from anywhere else (a link, going back) replaces it.
-  const ours = typed?.params.includes(param);
+/** A line on the pot slider where the answer turns from fold to call. */
+function CallMark({ at }: { at: number }) {
+  const brand = useBrand();
+  const markStyle = useSliderMarkStyle();
   return (
-    <Field.Root style={styles.amount}>
-      <Field.Label>{label}</Field.Label>
-      <Input
-        value={(ours ? typed?.text : param) ?? ''}
-        inputMode="decimal"
-        keyboardType="decimal-pad"
-        onChangeText={(text) => {
-          const next = text || undefined;
-          setTyped({ text, params: [...(ours ? typed!.params : [param]), next] });
-          router.setParams({ [name]: next });
-        }}
-      />
-    </Field.Root>
+    <View
+      pointerEvents="none"
+      style={[styles.mark, { backgroundColor: brand('accent') }, markStyle(at, -1.5)]}
+    />
   );
 }
 
-/** What was typed in an amount, and every param value since typing began there. */
-interface Typed {
-  readonly text: string;
-  readonly params: readonly (string | undefined)[];
+/** The slider's range, in calls: past 20 only draws with one or two outs fold. */
+const POT_MIN = 1;
+const POT_MAX = 20;
+/** Half a call: finer than any player counts chips at the table. */
+const POT_STEP = 0.5;
+
+/**
+ * The pot as a multiple of the call, kept in the search param `pot`, with a mark where the
+ * answer turns to call. Unset, the thumb rests at the start and no answer shows.
+ */
+function PotSlider({ multiple, callsFrom }: { multiple?: number; callsFrom: number }) {
+  const brand = useBrand();
+  const router = useRouter();
+  // The thumb's value while it slides; the param changes once, when the slide ends.
+  const [sliding, setSliding] = useState<number>();
+  const shown = sliding ?? multiple;
+  return (
+    <View style={styles.pot}>
+      <Text role="label" style={{ color: brand('text') }}>
+        {shown === undefined
+          ? 'Slide to the pot, counted in your calls'
+          : `Pot ${multipleText(shown)}× your call`}
+      </Text>
+      <Slider
+        min={POT_MIN}
+        max={POT_MAX}
+        step={POT_STEP}
+        value={[shown ?? POT_MIN]}
+        thumbLabels={['Pot, in calls']}
+        thumbValueText={[
+          shown === undefined ? 'not set' : `${multipleText(shown)} times your call`,
+        ]}
+        onValueChange={([value]) => setSliding(value)}
+        onValueCommit={([value]) => {
+          setSliding(undefined);
+          router.setParams({ pot: String(value) });
+        }}
+      >
+        {callsFrom <= POT_MAX && <CallMark at={callsFrom} />}
+      </Slider>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -207,6 +226,6 @@ const styles = StyleSheet.create({
   count: { flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' },
   outs: { fontSize: 28, fontWeight: '800' },
   groups: { flexShrink: 1 },
-  price: { flexDirection: 'row', gap: 12 },
-  amount: { flex: 1, gap: 4 },
+  pot: { gap: 6 },
+  mark: { position: 'absolute', top: -6, bottom: -6, width: 3, borderRadius: 2 },
 });
