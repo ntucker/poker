@@ -44,6 +44,8 @@ function valueWords(factor: string, value: unknown, input: PreflopInput): string
       return callersWords(value as number, input);
     case 'behind':
       return `${value as number} ${(value as number) === 1 ? 'player' : 'players'} behind you`;
+    default:
+      throw new Error(`No words for the factor "${factor}"`);
   }
 }
 

@@ -3,6 +3,7 @@ import {
   valueOf,
   type Decision,
   type Factor,
+  type FactorResult,
   type Verdict,
 } from '../decision/decision';
 import type { Hand } from '../hands/cards';
@@ -45,6 +46,11 @@ export interface PreflopInput {
 
 /** The ids of the factors a pre-flop answer can list, for the words and the screen. */
 export type PreflopFactorId = 'size' | 'stack' | 'raises' | 'callers' | 'behind';
+
+/** Whether a tap can set this factor: all but the players behind, which come from the table. */
+export function canSetFactor(result: FactorResult<PreflopInput, unknown>): boolean {
+  return (result.factor.id as PreflopFactorId) !== 'behind';
+}
 
 /** The answer: what to do, and each input that changes it. */
 export function decidePreflop(input: PreflopInput): Decision<PreflopInput> {
@@ -95,11 +101,9 @@ interface Read {
 }
 
 function readOf(input: PreflopInput): Read {
-  const { situation } = input;
   return {
     hand: handStrength(input.hand),
-    callers:
-      callersIn(situation) ?? possibleCallers(situation.kind, input.players, input.seatsBehind)[0]!,
+    callers: valueOf(callersFactor(input), input),
     size: valueOf(SIZE, input),
     stack: valueOf(STACK, input),
     raises: valueOf(RAISES, input),
@@ -230,9 +234,9 @@ export function possibleCallers(
 }
 
 /**
- * Players behind, from every seat that is not a blind: the two blinds are always behind those,
- * so the fewest is 2, and the most is everyone else. A blind's own count joins the values, as
- * its rules don't read this factor and it is left out anyway.
+ * Players behind, from 2 (the blinds are behind every other seat) to everyone else. The rules
+ * read it only for seats that are not blinds; for a blind, whose 0 or 1 sits below that, the
+ * values start at its own count so it is one of them.
  */
 function behindFactor(input: PreflopInput): Factor<PreflopInput, number> {
   return {

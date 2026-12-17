@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { act, NEW_HAND, type Move } from './hand';
-import { situationOf } from './situation';
+import { situationOf, withCallers } from './situation';
 import type { Table } from './table';
 
 const FOLD: Move = { kind: 'fold' };
@@ -86,5 +86,22 @@ describe('the situation at the player’s turn', () => {
     // The big blind when everyone folds.
     const bigBlind: Table = { players: 9, dealer: 7 };
     expect(situationOf(play(bigBlind, ...Array<Move>(8).fill(FOLD)), bigBlind)).toBeUndefined();
+  });
+});
+
+describe('setting the callers of a situation', () => {
+  it('sets limpers, or the callers of a raise, and leaves an unopened pot as it is', () => {
+    expect(withCallers({ kind: 'callers', heroIn: 'nothing' }, 2)).toEqual({
+      kind: 'callers',
+      heroIn: 'nothing',
+      count: 2,
+    });
+    expect(withCallers({ kind: 'raise', heroIn: 'bigBlind' }, 1)).toEqual({
+      kind: 'raise',
+      heroIn: 'bigBlind',
+      callers: 1,
+    });
+    const unopened = { kind: 'unopened', heroIn: 'nothing' } as const;
+    expect(withCallers(unopened, 3)).toBe(unopened);
   });
 });

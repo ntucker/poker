@@ -3,14 +3,13 @@ import { Button } from '@reactive/silk-native';
 import { useRouter } from 'expo-router';
 import { StyleSheet } from 'react-native';
 
-import type { FactorResult } from '../../decision/decision';
 import { AnswerPanel } from '../../decision/ui/AnswerPanel';
 import { EMPTY_PICK, pickCards, pickedHand, withoutCard } from '../../hands/pick';
 import { HandCards } from '../../hands/ui/HandCards';
 import { HandPicker } from '../../hands/ui/HandPicker';
 import { usePickParam } from '../../hands/ui/usePickParam';
 import { useSearchParam } from '../../navigation/useSearchParam';
-import { decidePreflop, type PreflopFactorId, type PreflopInput } from '../../preflop/decide';
+import { canSetFactor, decidePreflop } from '../../preflop/decide';
 import {
   canTap,
   chosenTap,
@@ -26,10 +25,6 @@ import { newHand } from '../../resources/TableSession';
 import { SeatedTable } from '../../table/ui/SeatedTable';
 import { useTable } from '../../table/ui/useTable';
 import { SectionLabel } from '../../ui/SectionLabel';
-
-/** A tap sets any factor but the seats behind, which come from the table. */
-const settable = (result: FactorResult<PreflopInput, unknown>) =>
-  (result.factor.id as PreflopFactorId) !== 'behind';
 
 /**
  * The hand being played: the table with the dealer button, the player's two cards, what
@@ -71,7 +66,7 @@ export default function TableScreen() {
           decision={decidePreflop(input)}
           wording={preflopWording(input)}
           onFlip={(next) => router.setParams(tapParams(next))}
-          canFlip={settable}
+          canFlip={canSetFactor}
         />
       )}
       <SectionLabel>What happened before you?</SectionLabel>
@@ -87,7 +82,7 @@ export default function TableScreen() {
 }
 
 /** The one-tap params, once they may be read. */
-function useTapParams(): { readonly [K in keyof Required<TapParams>]: string | undefined } {
+function useTapParams(): Record<keyof TapParams, string | undefined> {
   return {
     before: useSearchParam('before'),
     callers: useSearchParam('callers'),
