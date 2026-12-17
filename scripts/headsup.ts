@@ -1,7 +1,7 @@
 /**
  * Writes src/hands/math/headsup.json: for each of the 169 starting hands, the share of the pot
- * it takes all-in heads-up against each of the 169, a split counted as half. The app only reads
- * that file.
+ * it takes all-in heads-up against each of the 169, a split counted as half. Rows and the shares
+ * in each row follow chart order (`HANDS`). The app only reads that file.
  *
  *   npx tsx scripts/headsup.ts [trials]
  *
@@ -12,8 +12,7 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { handKey } from '../src/hands/cards';
-import { HANDS } from '../src/hands/holdings';
+import { handKey, HANDS } from '../src/hands/cards';
 import { simulateHeadsUp, seededRandom } from '../src/hands/math/simulate';
 import { partOf, runParts, trialsArg } from './parts';
 
@@ -35,11 +34,9 @@ function runPart(trials: number, part: number, parts: number) {
 
 async function runAll(trials: number) {
   const shares = HANDS.map(() => HANDS.map(() => 0.5));
-  for (const [i, j, share] of (await runParts(__filename, [String(trials)])) as [
-    number,
-    number,
-    number,
-  ][]) {
+  for (const [i, j, share] of await runParts<[number, number, number]>(__filename, [
+    String(trials),
+  ])) {
     // Rounded once, so the two sides of a pair add up to exactly 1.
     const rounded = Number(share.toFixed(DIGITS));
     shares[i]![j] = rounded;
@@ -51,7 +48,6 @@ async function runAll(trials: number) {
   writeFileSync(
     file,
     `{\n  "trials": ${trials},\n  "seed": ${SEED},\n` +
-      `  "against": [${HANDS.map((hand) => `"${handKey(hand)}"`).join(', ')}],\n` +
       `  "hands": {\n${rows.join(',\n')}\n  }\n}\n`,
   );
   console.log(`Wrote ${file}`);

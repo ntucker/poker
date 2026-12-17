@@ -1,6 +1,13 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { act, legalRaises, optionsOf, preflopRound, type BettingRound } from './betting';
+import {
+  afterAction,
+  hasTurn,
+  legalRaises,
+  optionsOf,
+  preflopRound,
+  type BettingRound,
+} from './betting';
 
 /** Six seats in acting order: seats 0 to 3, then the small blind (4) and the big blind (5). */
 function sixHanded(stacks: readonly number[] = [100, 100, 100, 100, 100, 100]): BettingRound {
@@ -8,8 +15,8 @@ function sixHanded(stacks: readonly number[] = [100, 100, 100, 100, 100, 100]): 
 }
 
 /** Applies each [seat, action] in turn. */
-function play(round: BettingRound, ...steps: [number, Parameters<typeof act>[2]][]) {
-  return steps.reduce((r, [seat, action]) => act(r, seat, action), round);
+function play(round: BettingRound, ...steps: [number, Parameters<typeof afterAction>[2]][]) {
+  return steps.reduce((r, [seat, action]) => afterAction(r, seat, action), round);
 }
 
 const fold = { kind: 'fold' } as const;
@@ -30,7 +37,7 @@ describe('betting', () => {
     const opened = play(sixHanded(), [0, raise(4)]);
     expect(opened).toMatchObject({ bet: 4, fullRaise: 3 });
     expect(optionsOf(opened, 1).raise?.min).toBe(7);
-    expect(() => act(opened, 1, raise(6))).toThrow(RangeError);
+    expect(() => afterAction(opened, 1, raise(6))).toThrow(RangeError);
     // A re-raise to 10 is a full raise of 6.
     expect(play(opened, [1, raise(10)])).toMatchObject({ bet: 10, fullRaise: 6 });
   });
@@ -68,7 +75,7 @@ describe('betting', () => {
   it('gives the big blind a free check when nobody raised', () => {
     const limped = play(sixHanded(), [0, call], [1, fold], [2, fold], [3, fold], [4, call]);
     expect(optionsOf(limped, 5)).toEqual({ call: 0, raise: { min: 2, allIn: 100 } });
-    expect(() => act(limped, 5, fold)).toThrow(RangeError);
+    expect(() => afterAction(limped, 5, fold)).toThrow(RangeError);
     expect(play(limped, [5, check]).seats[5]).toMatchObject({ put: 1, actedAt: 1 });
   });
 
@@ -84,12 +91,35 @@ describe('betting', () => {
     expect(play(opened, [1, call]).seats[1]).toMatchObject({ put: 3, behind: 0 });
   });
 
+  it('gives a turn to each seat that owes chips or has not acted', () => {
+    const opened = play(sixHanded(), [0, raise(4)]);
+    expect([0, 1, 2, 3, 4, 5].map((seat) => hasTurn(opened, seat))).toEqual([
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+    ]);
+    // Everyone calls: the round is over.
+    const called = play(opened, [1, call], [2, call], [3, call], [4, call], [5, call]);
+    expect([0, 1, 2, 3, 4, 5].some((seat) => hasTurn(called, seat))).toBe(false);
+    // A seat facing a short all-in still has a turn, only to call or fold.
+    const short = play(sixHanded([100, 5, 100, 100, 100, 100]), [0, raise(4)], [1, raise(5)]);
+    expect(hasTurn(short, 0)).toBe(true);
+    // When the others fold, the last seat in has no turn.
+    const won = play(opened, [1, fold], [2, fold], [3, fold], [4, fold], [5, fold]);
+    expect(hasTurn(won, 0)).toBe(false);
+  });
+
   it('refuses an action the rules do not allow', () => {
     const opened = play(sixHanded(), [0, raise(4)]);
-    expect(() => act(opened, 1, check)).toThrow(RangeError);
-    expect(() => act(opened, 1, raise(200))).toThrow(RangeError);
+    expect(() => afterAction(opened, 1, check)).toThrow(RangeError);
+    expect(() => afterAction(opened, 1, raise(200))).toThrow(RangeError);
     const folded = play(opened, [1, fold]);
     expect(() => optionsOf(folded, 1)).toThrow(RangeError);
+    // The opener has acted and owes nothing: no turn to check again.
+    expect(() => afterAction(opened, 0, check)).toThrow(RangeError);
   });
 
   it('lets a blind short of its blind post all it has', () => {

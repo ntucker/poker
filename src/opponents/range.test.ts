@@ -1,12 +1,11 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { handOf } from '../hands/cards';
-import { HANDS } from '../hands/holdings';
+import { handOf, HANDS } from '../hands/cards';
 import { cardOf } from '../hands/math/evaluate';
 import { winRate } from '../hands/math/winRate';
 import { band, Range, topShare, type HandOrder, type PerHolding } from './range';
 
-/** A stand-in order until piece B computes the real ones: all-in share against one random hand. */
+/** A fixed hand order for these tests: all-in share against one random hand. */
 const ORDER: HandOrder = [...HANDS].sort((a, b) => winRate(b, 2) - winRate(a, 2));
 const sum = (values: PerHolding) => values.reduce((total, v) => total + v, 0);
 const highest = (range: Range) => Math.max(...range.weights);

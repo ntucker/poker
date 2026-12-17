@@ -1,17 +1,15 @@
-import { handKey, type Hand } from '../cards';
-import { handIndex } from '../holdings';
+import { handIndex, handKey, HANDS, type Hand } from '../cards';
 import data from './headsup.json';
 
-/** How many deals the simulation played for each pair of hands. */
-export const SIMULATED_DEALS = data.trials;
-
-/** Each hand's shares, one per hand it faces, in `HANDS` order (`data.against`). */
-const shares: Readonly<Record<string, readonly number[]>> = data.hands;
+/** Each hand's shares against the 169 hands, rows and columns both in `HANDS` order. */
+const shares: readonly (readonly number[])[] = HANDS.map(
+  (hand) => (data.hands as Readonly<Record<string, readonly number[]>>)[handKey(hand)]!,
+);
 
 /**
  * The share of the pot `hand` takes all-in heads-up against `against`, a split counted as half,
  * from the simulation stored in headsup.json (scripts/headsup.ts writes it).
  */
 export function headsUpShare(hand: Hand, against: Hand): number {
-  return shares[handKey(hand)]![handIndex(against)]!;
+  return shares[handIndex(hand)]![handIndex(against)]!;
 }

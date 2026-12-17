@@ -1,5 +1,5 @@
-import { cardsOf, type Hand } from '../cards';
-import { handIndex, HOLDINGS, HOLDINGS_OF_HAND } from '../holdings';
+import { cardsOf, handIndex, type Hand } from '../cards';
+import { HOLDINGS, HOLDINGS_OF_HAND } from '../holdings';
 import { add, cardNumber, dealt, scoreOf, type Dealt } from './evaluate';
 
 /**
@@ -29,13 +29,7 @@ export function winShares(
   const seat = dealt();
   const won = new Float64Array(opponents);
   for (let t = 0; t < trials; t++) {
-    // Shuffle only the cards this deal needs to the front.
-    for (let i = 0; i < needed; i++) {
-      const j = i + Math.floor(random() * (deck.length - i));
-      const card = deck[j]!;
-      deck[j] = deck[i]!;
-      deck[i] = card;
-    }
+    shuffleFront(deck, needed, deck.length, random);
     board.fill(0);
     for (let i = 0; i < 5; i++) add(board, deck[i]!);
     const me = scoreWith(seat, board, mine[0], mine[1]);
@@ -126,19 +120,29 @@ export function simulateHeadsUp(
     for (let card = 0; card < 52; card++) {
       if (card !== a && card !== b && card !== c && card !== d) deck[left++] = card;
     }
+    shuffleFront(deck, 5, left, random);
     board.fill(0);
-    for (let i = 0; i < 5; i++) {
-      const j = i + Math.floor(random() * (left - i));
-      const card = deck[j]!;
-      deck[j] = deck[i]!;
-      deck[i] = card;
-      add(board, card);
-    }
+    for (let i = 0; i < 5; i++) add(board, deck[i]!);
     const me = scoreWith(seat, board, a, b);
     const them = scoreWith(seat, board, c, d);
     won += me > them ? 1 : me === them ? 0.5 : 0;
   }
   return won / trials;
+}
+
+/** Moves `count` cards drawn at random from the first `length` of `deck` to its front. */
+function shuffleFront(
+  deck: number[] | Int8Array,
+  count: number,
+  length: number,
+  random: () => number,
+) {
+  for (let i = 0; i < count; i++) {
+    const j = i + Math.floor(random() * (length - i));
+    const card = deck[j]!;
+    deck[j] = deck[i]!;
+    deck[i] = card;
+  }
 }
 
 function checkTrials(trials: number) {

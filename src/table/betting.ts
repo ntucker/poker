@@ -14,7 +14,7 @@ export interface BettingSeat {
   /** Chips put in this round, blinds included. */
   readonly put: number;
   readonly folded: boolean;
-  /** The amount to call when the seat last acted; absent until it acts (posting a blind is not acting). */
+  /** The bet when the seat last acted; absent until it acts (posting a blind is not acting). */
   readonly actedAt?: number;
 }
 
@@ -65,14 +65,31 @@ export function preflopRound(stacks: readonly number[], blinds: Blinds): Betting
   return { seats, bet: BIG_BLIND, fullRaise: BIG_BLIND };
 }
 
-/** What `seat` may do now. Throws for a seat that has folded or is all-in. */
+/**
+ * Whether `seat` still has to act this round: it is in with chips behind, some other seat is
+ * still in, and it either owes chips or has not acted yet (the big blind's option) while
+ * another seat could still answer a raise. The round is over when no seat has a turn; which
+ * seat goes next is the acting order's to say.
+ */
+export function hasTurn(round: BettingRound, seat: number): boolean {
+  const me = round.seats[seat];
+  if (!me) throw new RangeError(`no seat ${seat}`);
+  if (me.folded || me.behind <= EPSILON) return false;
+  const others = round.seats.filter((s, i) => i !== seat && !s.folded);
+  if (others.length === 0) return false;
+  if (round.bet - me.put > EPSILON) return true;
+  return me.actedAt === undefined && others.some((s) => s.behind > EPSILON);
+}
+
+/** What `seat` may do now. Throws for a seat without a turn (`hasTurn`). */
 export function optionsOf(round: BettingRound, seat: number): BettingOptions {
   const me = seatOf(round, seat);
   const owed = round.bet - me.put;
   const call = owed > EPSILON ? Math.min(owed, me.behind) : 0;
   const allIn = me.put + me.behind;
-  return mayRaise(round, seat)
-    ? { call, raise: { min: Math.min(minRaise(round), allIn), allIn } }
+  // The least a raise reaches is the bet plus the last full raise, or all-in when short of it.
+  return mayRaise(round, seat, me)
+    ? { call, raise: { min: Math.min(round.bet + round.fullRaise, allIn), allIn } }
     : { call };
 }
 
@@ -93,9 +110,13 @@ export function legalRaises(
 }
 
 /** The round after `seat` takes `action`. Throws on an action the rules do not allow. */
-export function act(round: BettingRound, seat: number, action: BettingAction): BettingRound {
-  const me = seatOf(round, seat);
+export function afterAction(
+  round: BettingRound,
+  seat: number,
+  action: BettingAction,
+): BettingRound {
   const options = optionsOf(round, seat);
+  const me = round.seats[seat]!;
   const update = (changes: Partial<BettingSeat>, bet = round.bet, fullRaise = round.fullRaise) => ({
     seats: round.seats.map((s, i) => (i === seat ? { ...s, ...changes } : s)),
     bet,
@@ -133,26 +154,19 @@ export function act(round: BettingRound, seat: number, action: BettingAction): B
   }
 }
 
-/** The least total a raise may reach: the bet plus the last full raise. */
-function minRaise(round: BettingRound): number {
-  return round.bet + round.fullRaise;
-}
-
 /**
  * A seat may raise when it has chips beyond a call, some other seat still in has chips behind,
  * and either it has not acted yet or the bet has grown since it last acted by at least a full
  * raise. That growth counts every all-in since, so two short all-ins can reopen raising.
  */
-function mayRaise(round: BettingRound, seat: number): boolean {
-  const me = seatOf(round, seat);
+function mayRaise(round: BettingRound, seat: number, me: BettingSeat): boolean {
   if (me.put + me.behind <= round.bet + EPSILON) return false;
   if (!round.seats.some((s, i) => i !== seat && !s.folded && s.behind > EPSILON)) return false;
   return me.actedAt === undefined || round.bet - me.actedAt >= round.fullRaise - EPSILON;
 }
 
+/** The seat whose turn it is; throws when `seat` has no turn now. */
 function seatOf(round: BettingRound, seat: number): BettingSeat {
-  const me = round.seats[seat];
-  if (!me) throw new RangeError(`no seat ${seat}`);
-  if (me.folded || me.behind <= EPSILON) throw new RangeError(`seat ${seat} has no action`);
-  return me;
+  if (!hasTurn(round, seat)) throw new RangeError(`seat ${seat} has no turn now`);
+  return round.seats[seat]!;
 }

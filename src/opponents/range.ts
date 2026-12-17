@@ -1,5 +1,5 @@
-import { dealsOf, TOTAL_DEALS, type Hand } from '../hands/cards';
-import { HANDS, handIndex, HOLDINGS_OF_HAND, holdsAny } from '../hands/holdings';
+import { dealsOf, handIndex, HANDS, TOTAL_DEALS, type Hand } from '../hands/cards';
+import { HOLDINGS_OF_HAND, holdsAny } from '../hands/holdings';
 
 /**
  * The 169 starting hands, best first, by one score (part 1 of `docs/plans/opponent-model.md`),
@@ -51,7 +51,16 @@ const FLOOR = 0.001;
  * a card the player can see. Seeing an action updates it; it never changes in place.
  */
 export class Range {
-  private constructor(readonly weights: PerHolding) {}
+  readonly #weights: PerHolding;
+
+  private constructor(weights: PerHolding) {
+    this.#weights = weights;
+  }
+
+  /** A copy of the weights, so no caller can change this range. */
+  get weights(): PerHolding {
+    return this.#weights.slice();
+  }
 
   /** Every holding without a `dead` card (evaluator numbers) equally likely. */
   static random(dead: readonly number[] = []): Range {
@@ -59,12 +68,16 @@ export class Range {
     for (let holding = 0; holding < TOTAL_DEALS; holding++) {
       if (!holdsAny(holding, dead)) weights[holding] = 1;
     }
-    return new Range(normalized(weights));
+    return new Range(normalize(weights));
   }
 
   /** The chance this player holds one of the holdings `included` marks, counting parts. */
   chanceOf(included: PerHolding): number {
-    return this.weights.reduce((sum, weight, holding) => sum + weight * included[holding]!, 0);
+    let chance = 0;
+    for (let holding = 0; holding < TOTAL_DEALS; holding++) {
+      chance += this.#weights[holding]! * included[holding]!;
+    }
+    return chance;
   }
 
   /**
@@ -82,20 +95,22 @@ export class Range {
     if (trust === 0) return this;
     const average = this.chanceOf(likelihood);
     const floor = Math.max(FLOOR_OF_AVERAGE * average, FLOOR);
-    return new Range(
-      normalized(
-        this.weights.map(
-          (weight, holding) =>
-            weight * (trust * Math.max(likelihood[holding]!, floor) + (1 - trust) * average),
-        ),
-      ),
-    );
+    const weights = new Float64Array(TOTAL_DEALS);
+    for (let holding = 0; holding < TOTAL_DEALS; holding++) {
+      const seen = trust * Math.max(likelihood[holding]!, floor) + (1 - trust) * average;
+      weights[holding] = this.#weights[holding]! * seen;
+    }
+    return new Range(normalize(weights));
   }
 }
 
-function normalized(weights: PerHolding): PerHolding {
-  const total = weights.reduce((sum, weight) => sum + weight, 0);
-  return weights.map((weight) => weight / total);
+/** Scales `weights` in place to sum to 1. */
+function normalize(weights: PerHolding): PerHolding {
+  let total = 0;
+  for (let holding = 0; holding < TOTAL_DEALS; holding++) total += weights[holding]!;
+  for (let holding = 0; holding < TOTAL_DEALS; holding++)
+    weights[holding] = weights[holding]! / total;
+  return weights;
 }
 
 function checkShare(share: number) {

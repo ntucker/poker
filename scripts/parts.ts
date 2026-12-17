@@ -9,12 +9,11 @@ import { availableParallelism } from 'node:os';
 export function partOf(argv: readonly string[]): readonly [number, number] | undefined {
   const at = argv.indexOf('--part');
   if (at < 0) return undefined;
-  const [part, parts] = argv[at + 1]!.split('/').map(Number) as [number, number];
-  return [part, parts];
+  return argv[at + 1]!.split('/').map(Number) as [number, number];
 }
 
 /** Runs `script` once per core with `args` and `--part i/n`, and parses every line they print. */
-export async function runParts(script: string, args: readonly string[]): Promise<unknown[]> {
+export async function runParts<Line>(script: string, args: readonly string[]): Promise<Line[]> {
   const parts = availableParallelism();
   const outputs = await Promise.all(
     Array.from({ length: parts }, (_, part) => {
@@ -38,7 +37,7 @@ export async function runParts(script: string, args: readonly string[]): Promise
       .trim()
       .split('\n')
       .filter(Boolean)
-      .map((line) => JSON.parse(line) as unknown),
+      .map((line) => JSON.parse(line) as Line),
   );
 }
 

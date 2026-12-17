@@ -1,7 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { handKey, handOf } from '../cards';
-import { HANDS } from '../holdings';
+import { handKey, handOf, HANDS } from '../cards';
 import data from './headsup.json';
 import { headsUpShare } from './headsUp';
 import { seededRandom, simulateHeadsUp } from './simulate';
@@ -21,8 +20,10 @@ describe('headsUpShare', () => {
     }
   });
 
-  it('lists the hands faced in chart order', () => {
-    expect(data.against).toEqual(HANDS.map(handKey));
+  it('has a row for each hand, of one share per hand', () => {
+    // Object keys like "22" sort first in JavaScript, so compare them as sets.
+    expect(Object.keys(data.hands).sort()).toEqual(HANDS.map(handKey).sort());
+    expect(Object.values(data.hands).every((row) => row.length === HANDS.length)).toBe(true);
   });
 });
 
@@ -31,6 +32,17 @@ describe('simulateHeadsUp', () => {
     const run = () =>
       simulateHeadsUp(handOf('A', 'K', true), handOf('Q', 'Q', false), 500, seededRandom(3));
     expect(run()).toBe(run());
+  });
+
+  it('matches published equity for hands that differ', () => {
+    // AA against KK, averaged over suits: 81.9% (PokerStove). 20,000 deals land within 0.6 points.
+    const share = simulateHeadsUp(
+      handOf('A', 'A', false),
+      handOf('K', 'K', false),
+      20_000,
+      seededRandom(6),
+    );
+    expect(Math.abs(share - 0.819)).toBeLessThan(0.008);
   });
 
   it('splits a hand against its own kind about evenly', () => {

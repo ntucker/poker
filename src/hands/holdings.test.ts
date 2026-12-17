@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { dealsOf, handKey } from './cards';
-import { HAND_OF_HOLDING, HANDS, HOLDINGS, HOLDINGS_OF_HAND } from './holdings';
+import { dealsOf, handKey, HANDS } from './cards';
+import { HAND_OF_HOLDING, HOLDINGS, HOLDINGS_OF_HAND } from './holdings';
 import { cardOf } from './math/evaluate';
 
 describe('holdings', () => {

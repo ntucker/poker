@@ -11,13 +11,12 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { CHART, handKey } from '../src/hands/cards';
+import { handKey, HANDS } from '../src/hands/cards';
 import { seededRandom, winShares } from '../src/hands/math/simulate';
 import { PLAYER_COUNTS } from '../src/players/players';
 import { partOf, runParts, trialsArg } from './parts';
 
 const SEED = 20261210;
-const HANDS = CHART.flat();
 const MAX_PLAYERS = PLAYER_COUNTS.at(-1)!;
 // winShares returns tables of 2 up to MAX_PLAYERS, one entry each.
 if (PLAYER_COUNTS.some((n, i) => n !== i + 2))
@@ -37,7 +36,7 @@ function runPart(trials: number, part: number, parts: number) {
 }
 
 async function runAll(trials: number) {
-  const byName = new Map((await runParts(__filename, [String(trials)])) as [string, number[]][]);
+  const byName = new Map(await runParts<[string, number[]]>(__filename, [String(trials)]));
   // One line per hand, in chart order, so a diff shows which hands moved.
   const rows = HANDS.map((hand) => {
     const name = handKey(hand);
