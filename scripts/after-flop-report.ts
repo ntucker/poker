@@ -326,7 +326,7 @@ async function main() {
   const sections: [string, string][] = [
     ['Value per flop pot (default opponent)', sampleValues()],
     ['Opponent policies', opponentPolicies()],
-    ["The player's policy (two of its 60 keys sets)", playerPolicies()],
+    ["The player's policy (4 of its 60)", playerPolicies()],
     ['In-position diagnostic', inPositionDiagnostic()],
     ['Depths past 32 pots', pastDeepest(deals, policies)],
     ['Bets of 1/2 and 1 pot', otherSizes(deals)],
