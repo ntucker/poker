@@ -1,5 +1,6 @@
-import { Heading, Text } from '@reactive/silk-native';
-import type { ReactNode } from 'react';
+import { Heading, Pressable, Text } from '@reactive/silk-native';
+import { Link, type Href } from 'expo-router';
+import type { ComponentType, ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -10,11 +11,14 @@ import { Backdrop } from './Backdrop';
 import { ComingSoon } from './ComingSoon';
 import { HandsIcon, OutsIcon, PreflopIcon } from './icons';
 
+/** The app's tools, by the name on each one's tab. */
+export type Area = 'Hands' | 'Outs';
+
 /** The widest the app column grows on a desktop screen. */
 const COLUMN = 480;
 
 /** The app's frame: the logo on top, the screen's content, and the tools along the bottom. */
-export function AppChrome({ area, children }: { area: string; children: ReactNode }) {
+export function AppChrome({ area, children }: { area: Area; children: ReactNode }) {
   const scheme = useScheme();
   const brand = useBrand();
   return (
@@ -31,15 +35,15 @@ export function AppChrome({ area, children }: { area: string; children: ReactNod
             </Text>
           </View>
           <ScrollView contentContainerStyle={styles.content}>{children}</ScrollView>
-          <BottomNav />
+          <BottomNav area={area} />
         </View>
       </SafeAreaView>
     </Backdrop>
   );
 }
 
-/** The three tools. Only Hands is built; the others show what is coming. */
-function BottomNav() {
+/** The three tools; the table isn't built yet, so it shows what is coming. */
+function BottomNav({ area }: { area: Area }) {
   const brand = useBrand();
   return (
     <View
@@ -47,23 +51,37 @@ function BottomNav() {
       aria-label="Tools"
       style={[styles.nav, { borderTopColor: brand('line'), backgroundColor: brand('felt') }]}
     >
-      <View role="tab" aria-selected style={styles.navItem}>
-        <HandsIcon color={brand('accent')} />
-        <Text role="caption" style={[styles.navLabel, { color: brand('accent') }]}>
-          Hands
-        </Text>
-      </View>
+      <Tab label="Hands" href="/" Icon={HandsIcon} current={area === 'Hands'} />
       <SoonTab
-        label="Pre-flop"
-        feature="the pre-flop advisor"
+        label="Table"
+        feature="the table advisor"
         icon={<PreflopIcon color={brand('muted')} />}
       />
-      <SoonTab
-        label="Outs"
-        feature="the outs and odds tool"
-        icon={<OutsIcon color={brand('muted')} />}
-      />
+      <Tab label="Outs" href="/outs" Icon={OutsIcon} current={area === 'Outs'} />
     </View>
+  );
+}
+
+interface TabProps {
+  readonly label: string;
+  readonly href: Href;
+  readonly Icon: ComponentType<{ color: string }>;
+  readonly current: boolean;
+}
+
+/** A tool's tab: a link to it, in the accent while it is the one showing. */
+function Tab({ label, href, Icon, current }: TabProps) {
+  const brand = useBrand();
+  const color = brand(current ? 'accent' : 'muted');
+  return (
+    <Link href={href} replace asChild>
+      <Pressable role="tab" aria-selected={current} style={styles.navItem}>
+        <Icon color={color} />
+        <Text role="caption" style={[styles.navLabel, { color }]}>
+          {label}
+        </Text>
+      </Pressable>
+    </Link>
   );
 }
 

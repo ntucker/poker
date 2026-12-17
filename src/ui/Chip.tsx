@@ -5,14 +5,15 @@ import Svg, { Circle } from 'react-native-svg';
 
 import { useBrand, type BrandName } from '../theme/useBrand';
 
-/** A tier's chip, or the accent chip that marks a choice. */
-export type ChipColor = 'play' | 'mid' | 'junk' | 'accent';
+/** A tier's chip, the raise chip, or the accent chip that marks a choice. */
+export type ChipColor = 'play' | 'mid' | 'junk' | 'raise' | 'accent';
 
 /** Each chip's face colour and the ink printed on it. */
 export const CHIP_COLORS: Record<ChipColor, readonly [face: BrandName, ink: BrandName]> = {
   play: ['chipPlay', 'inkOnPlay'],
   mid: ['chipMid', 'inkOnMid'],
   junk: ['chipJunk', 'inkOnJunk'],
+  raise: ['chipRaise', 'inkOnRaise'],
   accent: ['accent', 'onAccent'],
 };
 

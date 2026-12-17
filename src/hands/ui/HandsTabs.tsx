@@ -1,6 +1,6 @@
 import { usePathname, useRouter, type Href } from 'expo-router';
 
-import { useHandParam } from './useHandParam';
+import { useSearchParam } from '../../navigation/useSearchParam';
 import { Segmented } from '../../ui/Segmented';
 
 const VIEWS = [
@@ -15,7 +15,7 @@ type View = (typeof VIEWS)[number]['value'];
 export function HandsTabs() {
   const router = useRouter();
   const pathname = usePathname();
-  const hand = useHandParam();
+  const hand = useSearchParam('hand');
   const current = VIEWS.find((view) => view.value === pathname)?.value;
   return (
     <Segmented<View>
