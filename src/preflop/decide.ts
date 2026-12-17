@@ -150,16 +150,16 @@ function factorsFor(input: PreflopInput): PreflopFactor<unknown>[] {
   const reads = (limit: keyof Rule) => rules.some((rule) => rule[limit] !== undefined);
   // The raise size grows with the callers, so any raise reads them too.
   const raisesAny = rules.some((rule) => rule.action === 'raise');
-  const factors = [
+  const factors: (PreflopFactor<unknown> | false)[] = [
     isRaised(input.situation) && SIZE,
     reads('deep') && STACK,
     reads('raises') && RAISES_FACTOR,
     (reads('minCallers') || raisesAny) && callersFactor(input),
     reads('maxBehind') && behindFactor(input),
-  ] as const;
+  ];
   return factors.filter(
-    (factor) => factor !== false && factor.values.length > 1,
-  ) as PreflopFactor<unknown>[];
+    (factor): factor is PreflopFactor<unknown> => factor !== false && factor.values.length > 1,
+  );
 }
 
 /** How big the raise is; one tap on "A raise" doesn't say, so a small one is assumed. */
@@ -193,7 +193,7 @@ const STACK: PreflopFactor<StackDepth> = {
 /** How often the raiser raises: their seat's trait. */
 const RAISES_FACTOR: PreflopFactor<RaisesLevel> = traitFactor(
   RAISES,
-  (input: PreflopInput) => input.raises,
+  (input) => input.raises,
   (input, raises) => ({ ...input, raises }),
 );
 
