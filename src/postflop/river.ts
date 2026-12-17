@@ -1,4 +1,4 @@
-import type { Decision, FactorResult } from '../decision/decision';
+import type { Decision } from '../decision/decision';
 import { BLUFFS_BIG, type JudgedTable, type SeatTraits } from '../opponents/traits';
 import { potOf, potSteps } from '../outs/price';
 import { seatsIn, type PlayedTable } from '../table/hand';
@@ -7,6 +7,7 @@ import {
   decideFacingBet,
   neededAgainst,
   type FacingBetFactorId,
+  type FacingBetFactorResult,
   type FacingBetInput,
 } from './decide';
 import type { Showdown } from './range';
@@ -42,7 +43,7 @@ export interface BetAnswer {
   readonly needed?: number;
   /** The seats to ask "Which seat bet?" about; none when not asked. */
   readonly whichSeat?: readonly number[];
-  readonly canFlip: (result: FactorResult<FacingBetInput, unknown>) => boolean;
+  readonly canFlip: (result: FacingBetFactorResult) => boolean;
   readonly saveFor: (flipped: FacingBetInput) => FlipSave;
 }
 
@@ -103,8 +104,7 @@ function betAnswer(
   const needed = Number.isFinite(exact) ? exact : undefined;
   const steps = potSteps(Math.max(needed ?? 0, input.multiple ?? 0));
   const decision = decideFacingBet(input, steps);
-  const isHabit = (result: FactorResult<FacingBetInput, unknown>) =>
-    result.factor.id === BLUFFS_BIG.id;
+  const isHabit = (result: FacingBetFactorResult) => result.factor.id === BLUFFS_BIG.id;
   const habitFlips = decision.factors.some((result) => isHabit(result) && result.flips.length > 0);
   return {
     input,
