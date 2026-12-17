@@ -237,6 +237,7 @@ export function possibleCallers(
 function behindFactor(input: PreflopInput): Factor<PreflopInput, number> {
   const { situation } = input;
   const acted = valueOf(callersFactor(input), input) + (isRaised(situation) ? 1 : 0);
+  // Never below the table's own count, so the value the answer used is always one of them.
   const most = Math.max(input.seatsBehind, input.players - 1 - acted);
   return {
     id: 'behind' satisfies PreflopFactorId,

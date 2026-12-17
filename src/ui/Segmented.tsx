@@ -63,11 +63,11 @@ export function Segmented<T extends string>({
             <Text role="label" style={[styles.text, { color: ink }]}>
               {segment.label}
             </Text>
-            {segment.note && (
+            {segment.note ? (
               <Text role="caption" style={{ color: ink }}>
                 {segment.note}
               </Text>
-            )}
+            ) : null}
           </Pressable>
         );
       })}
