@@ -32,7 +32,7 @@ jobs:
       - run: yarn test
       # Runs the config plugins against Expo's current Android template, so one whose anchor no
       # longer matches (after an Expo SDK bump) fails here, not in the APK build after merge.
-      # Last step: prebuild rewrites package.json's scripts.
+      # Last step: prebuild rewrites package.json's scripts. Offline, so Expo's servers can't fail it.
       - run: npx expo prebuild --platform android --no-install
         env:
           EXPO_OFFLINE: 1
