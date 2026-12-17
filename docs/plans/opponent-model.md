@@ -245,11 +245,14 @@ player adds:
 - With up to 8 other players, the answers without a re-raise are at most 2⁸ = 256 sets of
   callers, each with its own pot and ranges; the app sums over them exactly. Each possible first
   re-raiser adds one more term.
-- Side pots are not modeled. When two or more opponents are left and the chips each could
-  still put in fall in different depths of part 3's stored grid (so a side pot could form before
-  the river), the answer gives no computed verdict for that spot and says so ("Stacks too
-  different to price: side pots"). Piece D counts how often this happens across the snapshot;
-  open point 6.
+- Side pots are not modeled. With two or more opponents left, part 3 is read at one depth: the
+  player's chips behind, capped by the largest stack behind among the opponents left. An
+  opponent with fewer chips behind than that could go all-in and leave a side pot, which this
+  prices as if they had the full depth. The answer then still shows its action, and its line adds
+  "Rough: side pots not counted" whenever an opponent left has fewer chips behind than the depth
+  used, by more than a margin piece D measures: on its reference spots it simulates the side pots
+  directly and finds the shortfall below which no action changes. Every stack is entered per seat,
+  the player's included. Open point 6.
 - The big blind facing no raise can check: checking is valued as seeing the flop with the
   players already in, and replaces fold.
 
@@ -370,9 +373,13 @@ the few presented ranges, so it stays small. Piece B reports the real sizes; the
 80 KB per hand file and 300 KB for `calls.json`, compressed, both loaded lazily.
 
 **Which piece makes which table.** Piece B's tables do not depend on any profile: each hand
-against each hand. Presented ranges depend on the default profile, which piece C calibrates, and
-the calibration itself needs call values. So piece C computes a candidate profile's call values
-directly from piece B's hand-against-hand tables, weighted by that candidate's presented ranges,
+against each hand. Besides the player's tables, piece B's script writes a working table that is
+not shipped: each hand against each hand with both sides on opponent policies, the caller on
+each of the three and the raiser on the default, by depth and position. That is the game a call
+is priced in (part 2: the caller plays its own `afterFlop` policy against the raiser).
+Presented ranges depend on the default profile, which piece C calibrates, and the calibration
+itself needs call values. So piece C computes a candidate profile's call values from that
+working table, weighted by that candidate's presented ranges,
 while it searches for the calibrated default; then `scripts/calls.ts` writes `calls.json` for
 the chosen default. `calls.json` records the default settings it was made from, and a test fails
 when they differ from `profile.ts`, so a change of default cannot ship stale call tables.
@@ -402,8 +409,10 @@ the answer asks which side of the computed line the stacks are on, not for an ex
 
 **Contract changes**, which piece D lists as plan deviations of `advisor-and-outs.md`:
 
-- `PreflopInput` gains the settings of each seat still in, and its `stack` and the raise size
-  become numbers of blinds (or all-in).
+- `PreflopInput` gains the settings and the stack of each seat still in; the player's `stack`
+  and the raise size become numbers of blinds (or all-in).
+- The verdict gains an optional caveat that the line shows, used for "Rough: side pots not
+  counted"; the action chip is always given.
 - `RaiseTo` gains an all-in form, since all-in is one of the sizes the answer can name.
 - `hasDecision` stops reading `rulesFor`: the player has a decision whenever they owe chips or
   can raise.
@@ -448,12 +457,15 @@ seat adds: one hand seen, one if it put chips in, one if it raised, and m(k) for
 behind it (k), with m from part 1 at the seat's current `positional`.
 
 - `plays` = (prior × 20 + chips put in) / (20 + hands seen)
-- `raises` is the value that best fits the counts under the rule the model uses: the chance of
-  raising with k behind is min(`plays`, `raises` × m(k)). The prior counts as 20 hands from a
-  seat with m = 1 at the level set. When no counted hand reaches the cap, this is the closed form
-  (prior × 20 + raised) / (20 + Σ m(k)). Hands where the rule is at the cap for every candidate
-  value above the prior say nothing about `raises`, so they leave the estimate at the prior
-  rather than pulling it to `plays` ÷ m(k). Tests: only capped hands; capped and uncapped mixed.
+- `raises` is the value x in [0, `plays`] that maximizes the likelihood of the counts under the
+  rule the model uses, plus the prior:
+  Σ over counted hands of log q(k) if it raised, log(1 − q(k)) if not, with
+  q(k) = min(`plays`, x × m(k)); plus 20 × (prior × log x + (1 − prior) × log(1 − x)), the prior
+  as 20 hands at m = 1. A one-dimensional search over x finds it. When no hand's q reaches the
+  cap, the answer is close to the closed form (prior × 20 + raised) / (20 + Σ m(k)). A hand
+  whose q is capped for some x still counts: it says x is high enough to reach the cap only if
+  it raised about as often as `plays`. Tests: only capped hands, raising often and rarely; capped
+  and uncapped mixed; a check that the search and the closed form agree when nothing is capped.
 
 Dividing by Σ m(k) rather than by the hands seen takes out the effect of position, so a seat seen
 mostly on the button is not read as raising more. Example: a seat set to "raises sometimes"
@@ -536,9 +548,10 @@ Each point says what merging this plan decides when you leave it as it is.
 4. No rake. Merging assumes a home game without rake.
 5. Hand order: merging takes part 3's value against a random hand as the order every range uses,
    in three versions picked by `likesDraws`.
-6. Side pots: merging means that when stacks differ enough that a side pot could form with two or
-   more opponents, the answer says it cannot price the spot instead of guessing. Piece D reports
-   how often that happens; if often, an after-flop plan adds side pots.
+6. Side pots: merging means that when stacks differ enough that a side pot could change the
+   answer with two or more opponents, the answer still names an action but marks it "Rough: side
+   pots not counted". Piece D reports how often that happens; if often, a later plan adds side
+   pots.
 
 ## Review of the first draft (2026-12-17)
 
