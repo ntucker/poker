@@ -51,11 +51,13 @@ describe('the seat walk', () => {
     expect(screen.getByText('Seat 5: what did they do?')).toBeTruthy();
   });
 
-  it('closes the size step on a new hand, even one with nothing entered', async () => {
-    await render(<Walk start={{ players: 9, dealer: 0, hand: NEW_HAND }} />);
+  it('closes the size step on a new hand, and keeps it closed when the button comes back', async () => {
+    await render(<Walk start={{ players: 2, dealer: 0, hand: NEW_HAND }} />);
     await fireEvent.press(screen.getByText('Raise'));
     expect(screen.queryByText('All in')).not.toBeNull();
     await fireEvent.press(screen.getByText('New hand'));
+    expect(screen.queryByText('All in')).toBeNull();
+    await fireEvent.press(screen.getByText('New hand')); // the button is back on seat 0
     expect(screen.queryByText('All in')).toBeNull();
   });
 });
