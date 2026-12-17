@@ -47,7 +47,7 @@ const MULTIPLES = Array.from({ length: 291 }, (_, i) => (10 + i) / 10);
 export function potMultiple<Input extends { readonly multiple?: number }>(
   entered: number | undefined,
   steps: readonly number[],
-): Factor<Input, number> {
+): Factor<Input, number, 'potMultiple'> {
   return {
     id: 'potMultiple',
     values:

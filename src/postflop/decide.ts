@@ -15,6 +15,9 @@ export interface FacingBetInput {
   readonly bluffsBig?: BluffsBigLevel;
 }
 
+/** What can flip a river answer: how often the bettor bluffs, and the pot. */
+export type FacingBetFactorId = typeof BLUFFS_BIG.id | 'potMultiple';
+
 /**
  * The smallest pot, in calls, that pays a call against a bettor who bluffs at `level`; past
  * `MAX_MULTIPLE` no pot does.
@@ -24,10 +27,10 @@ export function neededAgainst(showdown: Showdown, level: BluffsBigLevel): number
   return needed > MAX_MULTIPLE ? Infinity : needed;
 }
 
-const bluffsBig = traitFactor<FacingBetInput, BluffsBigLevel>(
+const bluffsBig = traitFactor(
   BLUFFS_BIG,
-  (input) => input.bluffsBig,
-  (input, level) => ({ ...input, bluffsBig: level }),
+  (input: FacingBetInput) => input.bluffsBig,
+  (input: FacingBetInput, level: BluffsBigLevel) => ({ ...input, bluffsBig: level }),
 );
 
 /**
@@ -37,7 +40,7 @@ const bluffsBig = traitFactor<FacingBetInput, BluffsBigLevel>(
 export function decideFacingBet(
   input: FacingBetInput,
   potSteps: readonly number[],
-): Decision<FacingBetInput> {
+): Decision<FacingBetInput, FacingBetFactorId> {
   const pot = potMultiple<FacingBetInput>(input.multiple, potSteps);
   const decide = (at: FacingBetInput): Verdict => ({
     action:

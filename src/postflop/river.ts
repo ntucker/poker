@@ -3,7 +3,12 @@ import { BLUFFS_BIG, type JudgedTable, type SeatTraits } from '../opponents/trai
 import { potOf, potSteps } from '../outs/price';
 import { seatsIn, type PlayedTable } from '../table/hand';
 import { HERO } from '../table/table';
-import { decideFacingBet, neededAgainst, type FacingBetInput } from './decide';
+import {
+  decideFacingBet,
+  neededAgainst,
+  type FacingBetFactorId,
+  type FacingBetInput,
+} from './decide';
 import type { Showdown } from './range';
 
 /** The board length the river answers on. */
@@ -30,7 +35,7 @@ type FlipSave =
 
 export interface BetAnswer {
   readonly input: FacingBetInput;
-  readonly decision: Decision<FacingBetInput>;
+  readonly decision: Decision<FacingBetInput, FacingBetFactorId>;
   /** The pots the slider offers, in calls. */
   readonly steps: readonly number[];
   /** The exact pot that pays a call at the habit used; none when no pot does. */
