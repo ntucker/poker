@@ -64,17 +64,17 @@ setting `likesDraws` sets how much that credit counts. Shares are counted in hol
 
 A profile is a few settings. These replace the words "raises AA, folds 72o":
 
-| Setting | Meaning | Default | Levels |
-|---|---|---|---|
-| `plays` | Share of hands put in voluntarily when nobody raised (VPIP) | 40% | 25 / 40 / 60% |
-| `raises` | Share of hands raised first in (PFR) | 12% | 5 / 12 / 22% |
-| `positional` | How much `raises` grows with fewer players behind; 0 = not at all | 0.5 | 0 / 0.5 / 1 |
-| `reraises` | Share of the hands that continue facing a raise that re-raise | 25% | 10 / 25 / 45% |
-| `tricky` | Share of raises made with hands from outside the raising range | 5% | 0 / 5 / 20% |
-| `looseness` | How much worse than break-even a call they still make, 0 to 1 (part 2) | 0.3 | 0 / 0.3 / 0.6 |
-| `sticky` | Share of their range that calls any size | 10% | 0 / 10 / 30% |
-| `paysOff` | Share of their stack they put in with a strong hand that is beaten (part 3) | 30% | 15 / 30 / 60% |
-| `likesDraws` | Weight of the hit-big credit in their hand order | 1 | 0 / 1 / 2 |
+| Setting      | Meaning                                                                     | Default | Levels        |
+| ------------ | --------------------------------------------------------------------------- | ------- | ------------- |
+| `plays`      | Share of hands put in voluntarily when nobody raised (VPIP)                 | 40%     | 25 / 40 / 60% |
+| `raises`     | Share of hands raised first in (PFR)                                        | 12%     | 5 / 12 / 22%  |
+| `positional` | How much `raises` grows with fewer players behind; 0 = not at all           | 0.5     | 0 / 0.5 / 1   |
+| `reraises`   | Share of the hands that continue facing a raise that re-raise               | 25%     | 10 / 25 / 45% |
+| `tricky`     | Share of raises made with hands from outside the raising range              | 5%      | 0 / 5 / 20%   |
+| `looseness`  | How much worse than break-even a call they still make, 0 to 1 (part 2)      | 0.3     | 0 / 0.3 / 0.6 |
+| `sticky`     | Share of their range that calls any size                                    | 10%     | 0 / 10 / 30%  |
+| `paysOff`    | Share of their stack they put in with a strong hand that is beaten (part 3) | 30%     | 15 / 30 / 60% |
+| `likesDraws` | Weight of the hit-big credit in their hand order                            | 1       | 0 / 1 / 2     |
 
 The ranges in each situation follow from these settings, never from a list of hands:
 
@@ -148,13 +148,13 @@ after-flop game, stated in full so it can be tested and changed.
 
 **The after-flop game.** On each of flop, turn and river, each player's cards fall in one class:
 
-| Class | Cards |
-|---|---|
-| Air | No pair and no draw |
-| Draw | A flush draw or an open-ended straight draw (flop and turn only) |
-| Pair | A pair below top pair |
-| Top | Top pair or an overpair |
-| Strong | Two pair or better |
+| Class  | Cards                                                            |
+| ------ | ---------------------------------------------------------------- |
+| Air    | No pair and no draw                                              |
+| Draw   | A flush draw or an open-ended straight draw (flop and turn only) |
+| Pair   | A pair below top pair                                            |
+| Top    | Top pair or an overpair                                          |
+| Strong | Two pair or better                                               |
 
 - A player with Top or Strong bets 2/3 of the pot. Air folds to a bet. Draw calls. Pair calls
   on the flop, then folds. Top calls.
@@ -191,11 +191,11 @@ check-down, and `a` must equal the all-in win share in `win-share.json`. Piece B
 Expensive work runs once in scripts; the answer is arithmetic over stored tables, fast enough to
 run for every flip the answer panel tries.
 
-| File | Script | Holds |
-|---|---|---|
-| `src/hands/math/headsup.json` | `scripts/headsup.ts` | All-in win share of each of the 169 hands against each other (169 × 169) |
-| `src/opponents/math/after-flop.json` | `scripts/after-flop.ts` | `a`, `w`, `l` for each hand against range bands, by players seeing the flop (1 to 3 opponents) and position (in or out) |
-| `src/preflop/snapshot.json` | `scripts/preflop-snapshot.ts` | The default profile's answer in every situation; a test fixture and the review sheet, not read by the app |
+| File                                 | Script                        | Holds                                                                                                                   |
+| ------------------------------------ | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `src/hands/math/headsup.json`        | `scripts/headsup.ts`          | All-in win share of each of the 169 hands against each other (169 × 169)                                                |
+| `src/opponents/math/after-flop.json` | `scripts/after-flop.ts`       | `a`, `w`, `l` for each hand against range bands, by players seeing the flop (1 to 3 opponents) and position (in or out) |
+| `src/preflop/snapshot.json`          | `scripts/preflop-snapshot.ts` | The default profile's answer in every situation; a test fixture and the review sheet, not read by the app               |
 
 Range bands: heads-up, every band between two of 0, 2, 5, 8, 12, 17, 25, 35, 50, 70 and 100%
 (55 bands), since a caller's range is a band (above the raising range, below the folding
@@ -207,14 +207,14 @@ or more opponents use the 3-opponent table; piece B measures the error.
 fold (0), call and each raise size, from part 2's responses and part 3's table; the largest
 wins. Its `detail` is those values. The rule table and the published sizes go away:
 
-| Today (published) | After |
-|---|---|
-| `RULES` in `rules.ts`: which hands raise, call or fold per situation | Largest value of fold, call, raise |
-| `OPEN_BLINDS` 4, `OPEN_PER_CALLER_BLINDS` 1 | Best size from part 2 |
-| `RERAISE_TIMES` 3, `RERAISE_PER_CALLER_TIMES` 1 | Best size from part 2 |
-| `DEEP_STACK_BLINDS` 80 and the short / deep levels | The stack where the action flips, from part 3 |
-| `PLAYABILITY_CREDIT` (pair 0.15, suited 0.05) | `w` from part 3 (for the hand order; the Hands tiers are open point 3) |
-| `SMALL_RAISE_MAX_BLINDS` 5 | The size factor's flip, computed per hand |
+| Today (published)                                                    | After                                                                  |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `RULES` in `rules.ts`: which hands raise, call or fold per situation | Largest value of fold, call, raise                                     |
+| `OPEN_BLINDS` 4, `OPEN_PER_CALLER_BLINDS` 1                          | Best size from part 2                                                  |
+| `RERAISE_TIMES` 3, `RERAISE_PER_CALLER_TIMES` 1                      | Best size from part 2                                                  |
+| `DEEP_STACK_BLINDS` 80 and the short / deep levels                   | The stack where the action flips, from part 3                          |
+| `PLAYABILITY_CREDIT` (pair 0.15, suited 0.05)                        | `w` from part 3 (for the hand order; the Hands tiers are open point 3) |
+| `SMALL_RAISE_MAX_BLINDS` 5                                           | The size factor's flip, computed per hand                              |
 
 The stack becomes a number of blinds. Following "make inputs only as fine as the boundaries",
 the answer asks which side of the computed line the stacks are on ("Call if you both have at
@@ -222,15 +222,15 @@ least 60 blinds"), not for an exact count.
 
 ## What stays an assumption, and why
 
-| Assumption | Why it stays | How it is kept honest |
-|---|---|---|
-| Default settings (the profile table above) | There is no data from the owner's games yet | Each is shown in the seat sheet with its meaning; piece E updates `plays` and `raises` from the hands the seat walk records |
-| The after-flop game | Solving after-flop play is too slow for the phone and for 169 hands × 55 bands offline | It is written out in full; piece B reports which pre-flop answers move when each of its shares moves by half |
-| The player's own after-flop play (bets 2/3, pays off 30%) | The value of a pre-flop choice depends on how the player plays later | These become the app's own after-flop rules when that feature is planned, so the advice is consistent |
-| Opponents decide independently, and card removal is ignored between opponents | Needed to keep the answer arithmetic | Piece D compares against a direct simulation on 50 reference spots |
-| The two-step betting tree before the flop | A deeper tree costs much more and changes few answers | Spike in piece D |
-| The hand order used for every range | Real players rank hands differently from each other | `likesDraws` moves it; the order is one function, tested |
-| No rake | Home game | Open point 4 |
+| Assumption                                                                    | Why it stays                                                                           | How it is kept honest                                                                                                       |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Default settings (the profile table above)                                    | There is no data from the owner's games yet                                            | Each is shown in the seat sheet with its meaning; piece E updates `plays` and `raises` from the hands the seat walk records |
+| The after-flop game                                                           | Solving after-flop play is too slow for the phone and for 169 hands × 55 bands offline | It is written out in full; piece B reports which pre-flop answers move when each of its shares moves by half                |
+| The player's own after-flop play (bets 2/3, pays off 30%)                     | The value of a pre-flop choice depends on how the player plays later                   | These become the app's own after-flop rules when that feature is planned, so the advice is consistent                       |
+| Opponents decide independently, and card removal is ignored between opponents | Needed to keep the answer arithmetic                                                   | Piece D compares against a direct simulation on 50 reference spots                                                          |
+| The two-step betting tree before the flop                                     | A deeper tree costs much more and changes few answers                                  | Spike in piece D                                                                                                            |
+| The hand order used for every range                                           | Real players rank hands differently from each other                                    | `likesDraws` moves it; the order is one function, tested                                                                    |
+| No rake                                                                       | Home game                                                                              | Open point 4                                                                                                                |
 
 ## Learning a seat from what it does
 
