@@ -29,7 +29,7 @@ import {
   REFERENCE_PROFILE,
   tableOffset,
 } from '../src/opponents/math/afterFlop';
-import { pairValues, valueAgainst, type PairValues } from '../src/opponents/math/deals';
+import { handPair, pairValues, valueAgainst, type PairValues } from '../src/opponents/math/deals';
 import type { Game } from '../src/opponents/math/game';
 import { ACTIONS, policyIndex, SITUATIONS } from '../src/opponents/math/policy';
 import {
@@ -91,7 +91,7 @@ async function main() {
   mkdirSync(join(OUT, 'flop'), { recursive: true });
   HANDS.forEach((hand, mine) => {
     const rows = HANDS.map((against, theirs) => {
-      const stored = values.row(mine * HANDS.length + theirs).subarray(0, games.length);
+      const stored = values.row(handPair(mine, theirs)).subarray(0, games.length);
       const row = Array.from(stored, (v) => v.toFixed(3));
       return `    "${handKey(against)}": [${row.join(',')}]`;
     });
@@ -136,7 +136,7 @@ function checkDownAgainstWinShare(values: PairValues, g: number) {
     HANDS.forEach((_, theirs) => {
       const w = pairWeight(ANY_HAND, mine, theirs);
       weight += w;
-      variance += (w * w * p * (1 - p)) / values.counts[mine * HANDS.length + theirs]!;
+      variance += (w * w * p * (1 - p)) / values.counts[handPair(mine, theirs)]!;
     });
     variance = variance / (weight * weight) + (p * (1 - p)) / winShare.trials;
     sum += (share - p) ** 2 / variance;

@@ -139,6 +139,8 @@ function resultOf(flop: FlopStrengths, me: number, them: number, turn: number, r
 
 /** Every ordered pair of hands, player's first: pair p is `HANDS[p / 169]` against `HANDS[p % 169]`. */
 export const HAND_PAIRS = HANDS.length * HANDS.length;
+/** The pair of player hand `mine` against opponent hand `theirs` (places in `HANDS`). */
+export const handPair = (mine: number, theirs: number) => mine * HANDS.length + theirs;
 
 /**
  * The deals of every hand pair, as cells: pair p's cells are `cells[p * capacity]` on, `count[p]`
@@ -223,7 +225,7 @@ export function valueAgainst(values: PairValues, g: number, range: Float64Array)
     let weight = 0;
     HANDS.forEach((_, theirs) => {
       const w = pairWeight(range, mine, theirs);
-      total += w * values.value(mine * HANDS.length + theirs, g);
+      total += w * values.value(handPair(mine, theirs), g);
       weight += w;
     });
     return total / weight;

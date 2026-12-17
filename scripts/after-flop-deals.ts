@@ -9,7 +9,13 @@
 import { closeSync, mkdirSync, openSync, readFileSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { flopFamilies, dealCells, HAND_PAIRS, type DealCells } from '../src/opponents/math/deals';
+import {
+  flopFamilies,
+  dealCells,
+  HAND_PAIRS,
+  handPair,
+  type DealCells,
+} from '../src/opponents/math/deals';
 import { FlopStrengths } from '../src/opponents/math/strength';
 import { DEALS } from '../src/opponents/math/afterFlop';
 import { HANDS } from '../src/hands/cards';
@@ -45,7 +51,7 @@ function runPart(directory: string, part: number, parts: number) {
     const random = seededRandom(DEALS.seed, cards.join(','));
     for (let mine = 0; mine < HANDS.length; mine++) {
       for (let theirs = 0; theirs < HANDS.length; theirs++) {
-        const pair = mine * HANDS.length + theirs;
+        const pair = handPair(mine, theirs);
         dealCells(flop, mine, theirs, triesOf(weight), random, (cell) => {
           cells[pair * capacity + count[pair]!++] = cell;
         });

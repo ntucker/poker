@@ -241,7 +241,7 @@ export interface TableKey {
 
 /**
  * The depths on either side of `depth` in `grid` (ascending), and how far between them it sits;
- * beyond the deepest, that depth on both sides. Below the shallowest, `depth` has no bracket.
+ * beyond the deepest, the deepest on both sides. Below the shallowest, `depth` has no bracket.
  */
 export function depthBracket(
   depth: number,
@@ -268,10 +268,12 @@ export function valueAt(
 ): number {
   const values = table.against[handKey(against)]!;
   const at = tableOffset(key.line, key.position, key.level);
-  const valueAtDepth = (d: number) =>
-    d === 0
-      ? headsUpShare(handOfKey(table.hand), against)
-      : values[at + DEPTHS.indexOf(d as Depth)]!;
+  const valueAtDepth = (d: number) => {
+    if (d === 0) return headsUpShare(handOfKey(table.hand), against);
+    const stored = DEPTHS.indexOf(d as Depth);
+    if (stored < 0) throw new RangeError(`${d} is not a stored depth`);
+    return values[at + stored]!;
+  };
   const { lower, upper, share } = depthBracket(depth, [0, ...DEPTHS]);
   const low = valueAtDepth(lower);
   return low + share * (valueAtDepth(upper) - low);
@@ -292,7 +294,8 @@ export interface WorkingTable {
 }
 
 /**
- * The hand orders (part 1) are found by fixed-point rounds: the reference ranges need an order,
+ * The hand orders (part 1) are always trained on `REFERENCE_PROFILE`, never a calibrated
+ * profile, so calibrating later leaves them alone. They are found by fixed-point rounds: the reference ranges need an order,
  * and the order comes from values trained on those ranges. The first round's ranges use the
  * all-in share against one random hand; each later round uses the default order the round before
  * it found, until no hand crosses a reference cut or `rounds` runs out.

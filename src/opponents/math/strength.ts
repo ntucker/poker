@@ -14,7 +14,7 @@ import { add, dealt, scoreWith } from '../../hands/math/evaluate';
 export const CLASS_CUTS = [0.05, 0.2, 0.5] as const;
 /** The number of strength classes: class 0 is the strongest. */
 export const CLASSES = CLASS_CUTS.length + 1;
-/** The streets after the flop's deal, in order: strengths are worked out for each. */
+/** The streets from the flop on, in order: a holding has a strength on each. */
 export const STREETS = ['flop', 'turn', 'river'] as const;
 export type Street = (typeof STREETS)[number];
 /** The river's place in `STREETS`: no draw is left on it. */
@@ -39,7 +39,7 @@ export const BLOCKED = 255;
 
 export const strengthOf = (cls: number, draws: boolean): Strength => cls * 2 + (draws ? 1 : 0);
 /** Whether a hand of class `cls` can draw on street `street` (a place in `STREETS`). */
-export const canDraw = (cls: number, street: number) => cls > DRAW_CLASS && street !== RIVER;
+export const canDraw = (cls: number, street: number) => cls > DRAW_CLASS && street < RIVER;
 export const classOf = (strength: Strength): number => strength >> 1;
 export const drawsOf = (strength: Strength): boolean => (strength & 1) === 1;
 /** A strength's name where policies are written out: `c2` for class 2, `c2draw` drawing. */

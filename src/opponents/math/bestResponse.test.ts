@@ -2,11 +2,8 @@ import { describe, expect, it } from '@jest/globals';
 
 import { bestResponse } from './bestResponse';
 import { BET_SIZES, CELLS, cellParts, type Game } from './game';
-import { policyIndex, policyOf, SITUATIONS, type Habits } from './policy';
-import { CLASSES, strengthOf } from './strength';
-
-const RIVER = 2;
-const FIRST = SITUATIONS.indexOf('first');
+import { FIRST, policyIndex, policyOf, type Habits } from './policy';
+import { CLASSES, RIVER, strengthOf } from './strength';
 
 const policy = (habits: Partial<Habits>) =>
   policyOf(() => ({
@@ -20,7 +17,8 @@ const policy = (habits: Partial<Habits>) =>
 /** Every cell whose river showdown goes to the better river class, ties splitting. */
 const WEIGHTS = Float64Array.from({ length: CELLS }, (_, cell) => {
   const { player, opponent, result } = cellParts(cell);
-  const expected = player[RIVER] < opponent[RIVER] ? 2 : player[RIVER] === opponent[RIVER] ? 1 : 0;
+  const [mine, theirs] = [player[RIVER]!, opponent[RIVER]!];
+  const expected = mine < theirs ? 2 : mine === theirs ? 1 : 0;
   return result === expected ? 1 : 0;
 });
 

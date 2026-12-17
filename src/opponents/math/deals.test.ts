@@ -4,8 +4,20 @@ import { handIndex, handOf } from '../../hands/cards';
 import { HOLDINGS } from '../../hands/holdings';
 import { cardOf, evaluate } from '../../hands/math/evaluate';
 import { seededRandom } from '../../hands/math/simulate';
-import { cellOfDeal, cellWeights, dealCells, flopFamilies, forEachPair, HAND_PAIRS } from './deals';
-import { cellParts, RESULTS } from './game';
+import { ANY_HAND, pairWeight } from '../range';
+import {
+  cellOfDeal,
+  cellWeights,
+  dealCells,
+  flopFamilies,
+  forEachPair,
+  HAND_PAIRS,
+  handPair,
+  pairValues,
+  valueAgainst,
+} from './deals';
+import { BET_SIZES, cellParts, RESULTS, valueTable, type Game } from './game';
+import { policyOf } from './policy';
 import { FlopStrengths } from './strength';
 
 const [SPADES, HEARTS, DIAMONDS, CLUBS] = [0, 1, 2, 3];
@@ -76,18 +88,20 @@ describe('dealCells', () => {
   });
 });
 
+/** One part of `DealCells` holding `cells[pair]` for the first pairs, none for the rest. */
+const part = (cells: number[][]) => {
+  const capacity = 2;
+  const flat = new Uint32Array(HAND_PAIRS * capacity);
+  const count = new Uint32Array(HAND_PAIRS);
+  cells.forEach((own, pair) => {
+    flat.set(own, pair * capacity);
+    count[pair] = own.length;
+  });
+  return { cells: flat, count, capacity };
+};
+
 describe('forEachPair', () => {
   it('hands each pair its own cells from every part', () => {
-    const part = (cells: number[][]) => {
-      const capacity = 2;
-      const flat = new Uint32Array(HAND_PAIRS * capacity);
-      const count = new Uint32Array(HAND_PAIRS);
-      cells.forEach((own, pair) => {
-        flat.set(own, pair * capacity);
-        count[pair] = own.length;
-      });
-      return { cells: flat, count, capacity };
-    };
     const deals = [part([[7], [3, 4]]), part([[8, 9], []])];
     const seen: [number, number[]][] = [];
     forEachPair(deals, (pair, cells) => {
@@ -100,5 +114,53 @@ describe('forEachPair', () => {
     ]);
     const weights = cellWeights(deals, (pair) => (pair === 0 ? 2 : 1));
     expect([weights[7], weights[3], weights[8], weights[0]]).toEqual([2, 1, 2, 0]);
+  });
+});
+
+describe('pairValues', () => {
+  const passive = policyOf(() => ({
+    first: [1, 0],
+    facingCheck: [1, 0],
+    facingBet: [0, 1, 0],
+    facingRaise: [0, 1],
+  }));
+  const aggressive = policyOf(() => ({
+    first: [0, 1],
+    facingCheck: [0, 1],
+    facingBet: [0, 1, 0],
+    facingRaise: [0, 1],
+  }));
+  const game = (player: typeof passive): Game => ({
+    player,
+    opponent: passive,
+    playerFirst: true,
+    depth: 4,
+    sizes: BET_SIZES,
+  });
+  const games = [game(passive), game(aggressive)];
+  const tables = games.map(valueTable);
+  const deals = [part([[5], [100, 2000]]), part([[70000], []])];
+
+  it("averages each pair's deals in each game", () => {
+    const values = pairValues(deals, games);
+    expect(Array.from(values.counts.subarray(0, 3))).toEqual([2, 2, 0]);
+    tables.forEach((table, g) => {
+      expect(values.value(0, g)).toBeCloseTo((table[5]! + table[70000]!) / 2, 6);
+      expect(values.value(1, g)).toBeCloseTo((table[100]! + table[2000]!) / 2, 6);
+      expect(values.row(1)[g]).toBe(values.value(1, g));
+    });
+  });
+
+  it('weighs pairs against a range by pairWeight', () => {
+    // Only pairs 0 and 1 (hand 0 against hands 0 and 1) have deals; give every pair a value.
+    const every = Array.from({ length: HAND_PAIRS }, (_, p) => (p < 2 ? [5] : [6]));
+    const values = pairValues([part(every)], games);
+    const [w0, w1] = [0, 1].map((theirs) => pairWeight(ANY_HAND, 0, theirs));
+    const rest = Array.from({ length: 167 }, (_, i) => pairWeight(ANY_HAND, 0, i + 2)).reduce(
+      (a, b) => a + b,
+    );
+    const expected = ((w0! + w1!) * tables[0]![5]! + rest * tables[0]![6]!) / (w0! + w1! + rest);
+    expect(valueAgainst(values, 0, ANY_HAND)[0]).toBeCloseTo(expected, 6);
+    expect(handPair(1, 2)).toBe(171);
   });
 });

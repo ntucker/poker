@@ -29,6 +29,7 @@ import {
 } from '../src/opponents/math/afterFlop';
 import { forEachPair, pairValues, valueAgainst, type DealCells } from '../src/opponents/math/deals';
 import { valueTable, type BetSizes } from '../src/opponents/math/game';
+import { STREETS } from '../src/opponents/math/strength';
 import {
   ANY_HAND,
   crossing,
@@ -144,7 +145,7 @@ function playerPolicies() {
       const situations = Object.keys(policy.flop![strengths[0]!]!);
       const rows = strengths.map((s) => [
         s,
-        ...['flop', 'turn', 'river'].map((street) => {
+        ...STREETS.map((street) => {
           const actions = policy[street]?.[s];
           if (!actions) return '–';
           // A raise follows only the player's own bet; out of position, a bet to face follows

@@ -27,7 +27,13 @@ import {
   type WorkingTable,
 } from '../src/opponents/math/afterFlop';
 import { bestResponse, type Trained } from '../src/opponents/math/bestResponse';
-import { cellWeights, pairValues, valueAgainst, type DealCells } from '../src/opponents/math/deals';
+import {
+  cellWeights,
+  handPair,
+  pairValues,
+  valueAgainst,
+  type DealCells,
+} from '../src/opponents/math/deals';
 import { BET_SIZES, type BetSizes, type Game } from '../src/opponents/math/game';
 import { policyOf, type Policy } from '../src/opponents/math/policy';
 import { ANY_HAND, handWeights, type HandOrder } from '../src/opponents/range';
@@ -152,7 +158,7 @@ export async function writeWorkingTable(deals: readonly DealCells[]): Promise<vo
         Object.fromEntries(
           HANDS.map((raiser, r) => [
             handKey(raiser),
-            Array.from(values.row(c * HANDS.length + r), (v) => Number(v.toFixed(3))),
+            Array.from(values.row(handPair(c, r)), (v) => Number(v.toFixed(3))),
           ]),
         ),
       ]),
