@@ -13,13 +13,15 @@ type View = (typeof VIEWS)[number]['value'];
 export function OutsTabs() {
   const router = useRouter();
   const pathname = usePathname();
+  const current = VIEWS.find((view) => view.value === pathname)?.value;
   return (
     <Segmented<View>
       role="tab"
       label="Outs"
       segments={VIEWS}
-      value={VIEWS.find((view) => view.value === pathname)?.value}
-      onChange={(value) => router.replace(value)}
+      value={current}
+      // Tapping the open tab again keeps its cards and price.
+      onChange={(value) => value !== current && router.replace(value)}
     />
   );
 }

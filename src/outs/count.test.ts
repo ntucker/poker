@@ -41,7 +41,7 @@ describe('outsOf', () => {
     expect(total('KsQs', 'Jd7h2c')).toBe(6);
   });
 
-  it('counts no straight outs for A♠K♦ on 5♣6♦7♥8♠, where the board makes the straight', () => {
+  it('counts no straight outs for A♠K♦ on 5♣6♦7♥8♠, where the same card makes the board’s own straight', () => {
     expect(groups('AsKd', '5c6d7h8s')).toEqual(['pair: KsAhKhAdAcKc']);
   });
 

@@ -18,7 +18,7 @@ export interface RankPadProps {
 /** Thirteen rank keys in two rows, for picking cards by rank. */
 export function RankPad({ picked, disabled, onPick }: RankPadProps) {
   return (
-    <View style={styles.pad}>
+    <View role="group" aria-label="Rank" style={styles.pad}>
       {PAD.map((row, r) => (
         <View key={r} style={styles.row}>
           {row.map((rank) => (

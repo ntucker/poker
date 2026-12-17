@@ -28,10 +28,12 @@ export function BoardCards({ cards, size, onRemove }: BoardCardsProps) {
   return (
     <View style={[styles.row, { gap: width * 0.12 }]}>
       {cards.map((card, i) => {
+        // A card keeps its key when an earlier one is put back.
+        const key = card ? card.rank + card.suit : `slot ${i}`;
         const drawn = <PlayingCard card={card} width={width} />;
         return onRemove && card ? (
           <Pressable
-            key={i}
+            key={key}
             role="button"
             aria-label={`Put back the ${cardLabel(card)}`}
             onPress={() => onRemove(i)}
@@ -40,7 +42,7 @@ export function BoardCards({ cards, size, onRemove }: BoardCardsProps) {
             {drawn}
           </Pressable>
         ) : (
-          <View key={i}>{drawn}</View>
+          <View key={key}>{drawn}</View>
         );
       })}
     </View>

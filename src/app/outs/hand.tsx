@@ -5,7 +5,6 @@ import { StyleSheet, View } from 'react-native';
 
 import { AnswerPanel } from '../../decision/ui/AnswerPanel';
 import type { Card } from '../../hands/cards';
-import type { Category } from '../../hands/math/evaluate';
 import { dealOf, formatCards, parseCards, type Deal } from '../../hands/exactCards';
 import { BoardCards } from '../../hands/ui/BoardCards';
 import { HandCards } from '../../hands/ui/HandCards';
@@ -47,7 +46,7 @@ export default function MyHand() {
           <SectionLabel>Your hand</SectionLabel>
           <HandCards
             size="panel"
-            cards={[hole[0], hole[1]]}
+            cards={hole.length > 2 ? hole : [hole[0], hole[1]]}
             onRemove={(i) => setCards(without(hole, i), board)}
           />
         </View>
@@ -64,7 +63,12 @@ export default function MyHand() {
       {prompt && (
         <>
           <SectionLabel>{prompt}</SectionLabel>
-          <CardPicker taken={[...hole, ...board]} onPick={pick} />
+          {/* Keyed by the cards, so a rank picked for one slot doesn't carry over to another. */}
+          <CardPicker
+            key={formatCards([...hole, ...board])}
+            taken={[...hole, ...board]}
+            onPick={pick}
+          />
         </>
       )}
     </>
@@ -74,6 +78,8 @@ export default function MyHand() {
 /** What to pick next, or nothing once the turn is down. */
 function pickPrompt(holeCards: number, boardCards: number): string | undefined {
   if (holeCards < 2) return 'Pick your two cards';
+  // Only a link can hold more cards than this; they show above, to be put back.
+  if (holeCards > 2 || boardCards > TURN) return undefined;
   if (boardCards < FLOP) return 'Pick the flop';
   return boardCards < TURN ? 'Add the turn card' : undefined;
 }
@@ -86,14 +92,14 @@ function without(cards: readonly Card[], index: number): readonly Card[] {
 function DealAnswer({ deal }: { deal: Deal }) {
   const outs = outsOf(deal);
   if (outs.kind === 'made') {
-    return <Note>You have {CATEGORY_NAME[outs.category]}. There is nothing to draw to.</Note>;
+    return <Note>You have {CATEGORY_NAME[outs.category]}.</Note>;
   }
   if (outs.groups.length === 0) {
-    return <Note>No card improves your hand. The outs can’t say whether you are ahead.</Note>;
+    return <Note>No card improves your hand.</Note>;
   }
   return (
     <>
-      <OutsFound groups={outs.groups} holding={outs.category} />
+      <OutsFound groups={outs.groups} />
       <Price groups={outs.groups} unseen={unseenWith(deal.board.length)} />
     </>
   );
@@ -111,9 +117,8 @@ function Note({ children }: { children: React.ReactNode }) {
 }
 
 /** How many outs, what each makes, and the cards themselves. */
-function OutsFound({ groups, holding }: { groups: readonly OutGroup[]; holding: Category }) {
+function OutsFound({ groups }: { groups: readonly OutGroup[] }) {
   const brand = useBrand();
-  const made = holding !== 'high-card';
   return (
     <Felt>
       <View style={styles.count}>
@@ -125,11 +130,6 @@ function OutsFound({ groups, holding }: { groups: readonly OutGroup[]; holding: 
       {groups.map((group) => (
         <BoardCards key={group.category} size="list" cards={group.cards} />
       ))}
-      {made && (
-        <Text role="bodySm" style={{ color: brand('textSecondary') }}>
-          You have {CATEGORY_NAME[holding]} already: these are the cards that improve it.
-        </Text>
-      )}
     </Felt>
   );
 }
@@ -174,22 +174,31 @@ function Price({ groups, unseen }: { groups: readonly OutGroup[]; unseen: number
 function Amount({ label, name }: { label: string; name: 'pot' | 'call' }) {
   const router = useRouter();
   const param = useSearchParam(name);
-  // The typed text leads, so a half-typed "1." isn't replaced by the param it saves.
-  const [text, setText] = useState<string>();
+  const [typed, setTyped] = useState<Typed>();
+  // The param trails fast typing, so the typed text shows while the param is one this field
+  // passed through; a param from anywhere else (a link, going back) replaces it.
+  const ours = typed?.params.includes(param);
   return (
     <Field.Root style={styles.amount}>
       <Field.Label>{label}</Field.Label>
       <Input
-        value={text ?? param ?? ''}
+        value={(ours ? typed?.text : param) ?? ''}
         inputMode="decimal"
         keyboardType="decimal-pad"
-        onChangeText={(next) => {
-          setText(next);
-          router.setParams({ [name]: next || undefined });
+        onChangeText={(text) => {
+          const next = text || undefined;
+          setTyped({ text, params: [...(ours ? typed!.params : [param]), next] });
+          router.setParams({ [name]: next });
         }}
       />
     </Field.Root>
   );
+}
+
+/** What was typed in an amount, and every param value since typing began there. */
+interface Typed {
+  readonly text: string;
+  readonly params: readonly (string | undefined)[];
 }
 
 const styles = StyleSheet.create({

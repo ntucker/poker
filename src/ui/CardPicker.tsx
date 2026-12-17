@@ -6,7 +6,7 @@ import { SUITS, type Card, type Rank, type Suit } from '../hands/cards';
 import { holds } from '../hands/exactCards';
 import { RankPad } from '../hands/ui/RankPad';
 import { useBrand } from '../theme/useBrand';
-import { SUIT_GLYPH, SUIT_NAME } from './PlayingCard';
+import { cardLabel, SUIT_GLYPH, SUIT_NAME } from './PlayingCard';
 
 export interface CardPickerProps {
   /** Cards already dealt: they can't be picked again. */
@@ -30,6 +30,7 @@ export function CardPicker({ taken, onPick }: CardPickerProps) {
           <SuitKey
             key={suit}
             suit={suit}
+            rank={rank}
             disabled={!rank || isTaken(rank, suit)}
             onPress={() => {
               if (!rank) return;
@@ -45,16 +46,18 @@ export function CardPicker({ taken, onPick }: CardPickerProps) {
 
 interface SuitKeyProps {
   readonly suit: Suit;
+  /** The rank picked first; the key names the whole card once there is one. */
+  readonly rank: Rank | undefined;
   readonly disabled: boolean;
   readonly onPress: () => void;
 }
 
-function SuitKey({ suit, disabled, onPress }: SuitKeyProps) {
+function SuitKey({ suit, rank, disabled, onPress }: SuitKeyProps) {
   const brand = useBrand();
   return (
     <Pressable
       role="button"
-      aria-label={SUIT_NAME[suit]}
+      aria-label={rank ? cardLabel({ rank, suit }) : SUIT_NAME[suit]}
       disabled={disabled}
       onPress={onPress}
       style={[
