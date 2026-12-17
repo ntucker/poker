@@ -19,7 +19,7 @@ simulation that later advice comes from), `player-model.md` and `ux-principle.md
 
 An example first. Nathaniel holds 9♥8♥ on the button at 6 players. He walks the table before the
 flop as today: seat 3 raises, seats 4 and 5 fold, he calls, the blinds fold. Today the walk then
-stops, and PR 19's River bet switch asks for every card again. With this plan:
+stops, and the River bet switch (PR 19) asks for every card again. With this plan:
 
 1. The street row moves to **Flop**, and the walk goes on in the order of play after the flop:
    seat 3 first. Seat 3 taps **Bet**, then **Big**.
@@ -31,8 +31,9 @@ stops, and PR 19's River bet switch asks for every card again. With this plan:
    first yet, so it shows the walk buttons and says so in one line. He checks.
 4. **River**: seat 3 bets. The walk knows only the two of them are left and who bet, so piece H's
    river answer appears without asking "Only you two left?" or "Which seat bet?".
-5. After the river round, or as soon as he folds or one player is left, the walk ends and **New
-   hand** is the next step.
+5. After the river round, or as soon as one player is left, the walk ends and **New hand** is
+   the next step. If he folds earlier, the walk goes on recording the others, with no answers,
+   until he taps New hand.
 
 Every action of every street he walks is saved with the hand, as `player-model.md` decided, so
 later work can read each seat's line in the current hand (the opponent model's "presented
@@ -93,12 +94,12 @@ per stage, with `flop`, `turn` and `river` optional. This plan fills them.
 - **All-in.** An all-in seat has no more turns. A seat that faces an all-in still gets its turn
   to call or fold, even heads-up. Once a round is over and fewer than two seats still in can act,
   no more rounds are played.
-- **The walk ends** (`walkOver(hand, table)`) when the player stops being asked: one seat is
-  left, the river round is over, no more rounds can be played, or the player (seat 0) has folded
-  or is all-in, since from then nothing the walk records changes a decision of theirs (open point
-  5). It decides only what the screen offers. Replay accepts any log that follows the betting
-  order, including actions after the player folded that today's walk saves (four seats: seat 3
-  calls, the player folds, the small blind calls, the big blind checks).
+- **The walk ends** (`walkOver(hand, table)`) when one seat is left, the river round is over, or
+  no more rounds can be played. When the player (seat 0) has folded or is all-in the walk goes on,
+  since `player-model.md` records what every seat did at every stage; it shows no answers then, and
+  New hand stays one tap away. Replay accepts any log that follows the betting order, such as one
+  today's walk saves (four seats: seat 3 calls, the player folds, the small blind calls, the big
+  blind checks).
 - **A move belongs to the turn it was tapped on.** Each move, size and Rest submission carries
   the number of actions the hand had when the buttons were drawn; the session refuses one whose
   number no longer matches. Without this a second tap on the check that closes the pre-flop
@@ -219,14 +220,14 @@ a hand walked to the end at 2, 3 and 9 players; check, check, bet, fold, call; a
 undo across the flop; heads-up, an all-in on the flop offers Call and Fold, not Raise, and ends
 the walk after the call; three-way, an all-in and a call with chips left plays the turn; after an
 all-in raise over a bet, Raise is still offered; a call with a seat's last chips; the same
-closing move submitted twice leaves the flop waiting for its first action; the walk ends when
-the player folds; the four-seat log above, saved by today's walk, loads unchanged; `restFold`
+closing move submitted twice leaves the flop waiting for its first action; the walk goes on
+after the player folds; the four-seat log above, saved by today's walk, loads unchanged; `restFold`
 stops at the street's end; a saved hand reloaded mid-turn; `situationOf` undefined on the flop
 and unchanged before it.
 
 ### Piece B: the walk on screen through the river
 
-Needs A, and PR 19 merged (it reworks that PR's switch). Takes over queue item 20 (one source for
+Needs A. It reworks PR 19's switch. Takes over queue item 20 (one source for
 the player's cards). The street row as above; the board and suit pickers; the walk buttons worded
 Check or Bet when nothing is owed, then the size step; "Rest fold" or "Rest check" by what it will
 do; the walk ending into New hand; the params following the walk; the river answer reading
@@ -266,11 +267,15 @@ Each point says what merging this plan decides when you leave it as it is.
    The other way, exact amounts, would let the app fill the slider but costs a number per bet.
    Merging keeps the buckets and the slider.
 4. **Spots with no answer yet** (betting first after the flop; a pair or better facing a bet on
-   the flop or turn, even with a draw; a small bet or a raise on the river) show no chip and one line until the model plan answers
-   them. Merging accepts that.
-5. **The walk stops when you fold.** Recording the rest of the hand would teach the app how seats
-   play, but costs taps for no decision of yours this hand. Merging stops; the model plan can ask
-   for the rest when it learns from it.
+   the flop or turn, even with a draw; a small bet or a raise on the river) show no chip and one
+   line until the model plan answers them. Merging accepts that.
+
+## Cuts
+
+None. Every stage is recorded for every seat, as asked on 2026-12-10, including after the player
+folds. What this plan leaves to the model plan was already deferred with his yes when he merged
+`advisor-and-outs.md` (PR 11): reading an opponent's draw and the defend screen (its open point
+6), and profiles, the current read and per-action trust (its open point 4).
 
 ## How the plans were reconciled
 
