@@ -9,7 +9,37 @@ export function multipleNeeded(winChance: number): number {
   return (1 - winChance) / winChance;
 }
 
+/**
+ * `multipleNeeded` for a call on the next card, with `outs` of the `unseen` cards winning:
+ * misses per hit, worked from whole numbers so an exact break-even such as 42 / 4 = 10.5 stays
+ * exact.
+ */
+export function multipleNeededOn(outs: number, unseen: number): number {
+  return (unseen - outs) / outs;
+}
+
 /** The win chance a call needs to break even when the pot is `multiple` times the call. */
 export function winChanceNeeded(multiple: number): number {
   return 1 / (multiple + 1);
+}
+
+/** The largest pot a link may set, in calls: past twice the 46 a one-out flop draw needs. */
+export const MAX_POT = 100;
+
+/** A pot in calls from a search param, at least the call and at most `MAX_POT`; else nothing yet. */
+export function potOf(text: string | undefined): number | undefined {
+  const pot = Number(text);
+  return text && pot >= 1 && pot <= MAX_POT ? pot : undefined;
+}
+
+/** The pot multiples a slider offers: half a call apart, finer than chips are counted at a table. */
+export const POT_STEP = 0.5;
+
+/**
+ * The pots a slider offers, in half calls from 1: up to 20, or further, with room past
+ * `highest` (a break-even of a one- or two-out draw, or a price from a link), never past `MAX_POT`.
+ */
+export function potSteps(highest: number): readonly number[] {
+  const top = Math.min(MAX_POT, Math.max(20, Math.ceil(highest / POT_STEP) * POT_STEP + 2));
+  return Array.from({ length: (top - 1) / POT_STEP + 1 }, (_, i) => 1 + i * POT_STEP);
 }

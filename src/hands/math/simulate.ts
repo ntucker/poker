@@ -1,13 +1,5 @@
-import { rankValue, type Hand } from '../cards';
-import { add, cardOf, dealt, scoreOf, type Dealt } from './evaluate';
-
-/** One of the hand's 4 to 12 deals: the high card in spades, the low card beside it. */
-function cardsOf(hand: Hand): [number, number] {
-  return [
-    cardOf(rankValue(hand.high) - 2, 0),
-    cardOf(rankValue(hand.low) - 2, hand.suited ? 0 : 1),
-  ];
-}
+import { cardsOf, type Hand } from '../cards';
+import { add, cardNumber, dealt, scoreOf, type Dealt } from './evaluate';
 
 /**
  * The share of the pot `hand` takes when everyone sees all five board cards,
@@ -28,7 +20,9 @@ export function winShares(
   if (!Number.isInteger(trials) || trials < 1) {
     throw new RangeError(`trials must be a whole number above 0, not ${trials}`);
   }
-  const mine = cardsOf(hand);
+  // One of the hand's 4 to 12 deals: the high card in spades, the low card beside it.
+  const [high, low] = cardsOf(hand);
+  const mine = [cardNumber(high), cardNumber(low)] as const;
   const deck = Array.from({ length: 52 }, (_, i) => i).filter((c) => !mine.includes(c));
   const opponents = maxPlayers - 1;
   const needed = 5 + 2 * opponents;

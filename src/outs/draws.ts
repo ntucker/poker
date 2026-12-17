@@ -6,6 +6,19 @@ export const FLOP_UNSEEN = 47;
 /** Cards the player can't see on the turn. */
 export const TURN_UNSEEN = 46;
 
+/** Cards the player can't see with `boardCards` on the board: 47 on the flop, 46 on the turn. */
+export function unseenWith(boardCards: number): number {
+  return FLOP_UNSEEN + 3 - boardCards;
+}
+
+/**
+ * A multiple rounded up to the tenth, so words built on it never promise a call the exact rule
+ * folds. The guard keeps float error in an exact tenth (3.0000000004) from rounding it up.
+ */
+export function upToTenth(multiple: number): number {
+  return Math.ceil(multiple * 10 - 1e-9) / 10;
+}
+
 /** Draws one card short of a straight or flush, by how many unseen cards complete each. */
 export const DRAWS = [
   { id: 'inside-straight', outs: 4 },
@@ -54,6 +67,6 @@ export function allInExact(outs: number): number {
 export function allInShown(outs: number): number | 'any' {
   const exact = allInExact(outs);
   if (exact >= 2) return Math.round(exact);
-  const up = Math.ceil(exact * 10) / 10;
+  const up = upToTenth(exact);
   return up <= 1 ? 'any' : up;
 }

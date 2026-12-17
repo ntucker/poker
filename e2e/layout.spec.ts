@@ -31,6 +31,23 @@ interface Box {
   readonly bottom: number;
 }
 
+/**
+ * Makes the screen tall enough that nothing scrolls, so text below the fold is checked too and
+ * text scrolled under the tab bar doesn't read as overlapping it.
+ */
+async function showEverything(page: Page): Promise<void> {
+  const hidden = await page.evaluate(() =>
+    Math.max(
+      0,
+      ...Array.from(document.querySelectorAll('*'))
+        .filter((box) => /auto|scroll/.test(getComputedStyle(box).overflowY))
+        .map((box) => box.scrollHeight - box.clientHeight),
+    ),
+  );
+  const size = page.viewportSize();
+  if (hidden > 0 && size) await page.setViewportSize({ ...size, height: size.height + hidden });
+}
+
 /** Layout faults on the page as it is drawn now; empty when it fits. */
 async function layoutFaults(page: Page): Promise<string[]> {
   return page.evaluate(() => {
@@ -91,6 +108,7 @@ for (const path of pages) {
       await page.emulateMedia({ colorScheme });
       await page.goto(path);
       await page.waitForLoadState('networkidle');
+      await showEverything(page);
       expect(await layoutFaults(page)).toEqual([]);
     });
   }
