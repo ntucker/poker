@@ -47,7 +47,7 @@ describe('table session', () => {
     expect(await newHand()).toMatchObject({ dealer: 0, hand: NEW_HAND });
   });
 
-  it('refuses a dealer seat the table does not have', async () => {
+  it('refuses a dealer seat the table does not have and keeps the hand', async () => {
     await getTableSession({ players: 3 });
     const before = await recordAction({ kind: 'call' });
     await expect(moveDealer({ seat: 3 })).rejects.toThrow(RangeError);

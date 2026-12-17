@@ -9,7 +9,7 @@ export type HeroIn = 'nothing' | 'smallBlind' | 'bigBlind' | 'called' | 'raised'
 /**
  * What the player faces when it is their turn before the flop: the input of the
  * pre-flop rules. `count`, `size` and `callers` are optional because a one-tap
- * entry does not give them, so a reader must choose a value when one is missing.
+ * entry does not give them.
  */
 export type Situation =
   | { kind: 'unopened'; heroIn: HeroIn }
