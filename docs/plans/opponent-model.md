@@ -154,7 +154,8 @@ weight by its likelihood, so the range after "seat 4 raised from early position"
 not listed. Each action's likelihood is computed from the seat's range before that action, not
 from a fresh range: a seat that limped and then re-raises re-raises with the top `reraises`
 share of the hands that continue from its limping range. Every likelihood is also floored at 2%
-of that action's average rate, so a legal sequence the model thinks impossible still leaves a
+of that action's average rate, and never below 0.001 even when that rate is 0 (a learned
+`raises` of 0, or no hand continuing), so a legal sequence the model thinks impossible still leaves a
 range with positive, normalized weights, spread as a `tricky` action would be. A test plays a
 limp then a re-raise for a seat set to 25% `plays`, 12% `raises`, 0 `tricky` and 25% `sticky`,
 and checks the weights are finite and sum to 1. The rest of that plan maps onto numbers too:
@@ -455,19 +456,22 @@ that kind of result stops piece B, not the answers.
 
 Expensive work runs once in scripts; the answer is arithmetic over stored tables.
 
-| File                                  | Script                        | Holds                                                                                                                                                                        |
-| ------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/hands/math/headsup.json`         | `scripts/headsup.ts`          | All-in win share of each of the 169 hands against each other (169 × 169)                                                                                                     |
-| `src/opponents/math/flop/<hand>.json` | `scripts/after-flop.ts`       | For one of the player's 169 hands: share per pot against each of the 169 hands, by depth, position and opponent policy; and multiway by band, depth, acting place and policy |
-| `src/opponents/math/calls.json`       | `scripts/calls.ts` (piece C)  | For each opponent hand: share per pot against each presented range (one per seat, action and size), by depth, position and the caller's own policy                           |
-| `src/preflop/snapshot.json`           | `scripts/preflop-snapshot.ts` | The default profile's answer in every situation; a test fixture and the review sheet, not read by the app                                                                    |
+| File                                  | Script                        | Holds                                                                                                                                                                                             |
+| ------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/hands/math/headsup.json`         | `scripts/headsup.ts`          | All-in win share of each of the 169 hands against each other (169 × 169)                                                                                                                          |
+| `src/opponents/math/flop/<hand>.json` | `scripts/after-flop.ts`       | For one of the player's 169 hands: share per pot against each of the 169 hands, by pre-flop line, depth, position and opponent policy; and multiway by band, line, depth, acting place and policy |
+| `src/opponents/math/calls.json`       | `scripts/calls.ts` (piece C)  | For each opponent hand: share per pot against each presented range (one per seat, action and size), by depth, position and the caller's own policy                                                |
+| `src/preflop/snapshot.json`           | `scripts/preflop-snapshot.ts` | The default profile's answer in every situation; a test fixture and the review sheet, not read by the app                                                                                         |
 
 The player holds one hand per answer, so the app loads only that hand's file: about
-169 × 7 depths × 2 positions × 3 policies ≈ 7,000 numbers heads-up, plus about
-7 counts × 55 bands × 7 depths × 3 places × 3 policies ≈ 24,000 multiway. The
+169 × 3 lines × 7 depths × 2 positions × 3 policies ≈ 21,000 numbers heads-up, plus about
+7 counts × 55 bands × 3 lines × 7 depths × 3 places × 3 policies ≈ 73,000 multiway. The
+pre-flop line (the player raised, the player called a raise, nobody raised) is part of the key
+because the player's policy depends on it, so one hand can be worth different amounts on
+different lines. The
 opponents' side, `calls.json`, is needed for every hand an opponent might hold, but only against
 the few presented ranges, so it stays small. Piece B reports the real sizes; the target is under
-120 KB per hand file and 300 KB for `calls.json`, compressed. The files ship inside the app (the
+350 KB per hand file and 300 KB for `calls.json`, compressed. The files ship inside the app (the
 APK and the Pages build), never fetched from elsewhere, and load on demand from there. An answer
 is tied to the hand it was asked for, so a file still loading for an earlier hand can never show
 its verdict. Piece D tests a never-opened hand offline in the release APK, the real Pages base
@@ -493,7 +497,10 @@ Presented ranges depend on the default profile, which piece C calibrates, and th
 itself needs call values. So piece C computes a candidate profile's call values from that
 working table, weighted by that candidate's presented ranges,
 while it searches for the calibrated default; then `scripts/calls.ts` writes `calls.json` for
-the chosen default. Every generated file records a fingerprint of all its generator inputs (the
+the chosen default. The player's after-flop policy is trained against the default profile's
+ranges, so piece B trains it against a fixed reference profile (`plays` 37% and `raises` 6%
+taken as settings), and piece C reruns `scripts/after-flop.ts` with the calibrated default and
+ships the regenerated player tables in its own PR. Every generated file records a fingerprint of all its generator inputs (the
 policy tables, the grids, the default settings and the script version), and a test recomputes
 the fingerprints and fails on any mismatch, so no change of input can ship stale tables.
 
@@ -549,8 +556,9 @@ more than one, it asks for the amount.
   blind, the button's raise to 4 and one caller of it leave only the small blind as the caller.
   When the cutoff raises instead, the caller can be the button or the small blind: two states.
   The answer evaluates every feasible assignment. When all give the same action, size and
-  caveat, it shows that answer; otherwise it asks which seat called, in one tap, or offers the
-  seat walk. An input no assignment fits (a known small-blind raiser and a caller before the big
+  caveat, it shows that answer. Otherwise it asks about the one role whose seat separates the
+  disagreeing assignments (the raiser, a re-raiser or one caller), one tap per question, until
+  the assignments left agree, or offers the seat walk. An input no assignment fits (a known small-blind raiser and a caller before the big
   blind on the first round) is refused, and factor taps and saved inputs are held to the
   feasible assignments.
 - Chips from other folded seats, unknown to the one tap, are assumed to be 0 and become a factor
@@ -576,10 +584,14 @@ more than one, it asks for the amount.
   shown in the detail and not asked. For numeric factors (sizes, stacks), piece D inserts the
   current exact value into the candidate list, as `src/outs/decide.ts` does, so an open to 5.5
   passes the check when the list holds 5 and 6. The search candidates stay bounded: sizes are
-  the listed sizes plus the current one; stacks are 10, 20, 30, 50, 80, 100, 150 and 200 blinds
-  plus the current one. A flip found between two candidates is refined by bisection to the
-  nearest half blind before the line names it, and piece D benchmarks the complete search on a
-  spot with no flip.
+  the listed sizes plus the current one; stacks are every 5 blinds up to 50 and every 10 up to
+  200, plus the current one. A flip found between two candidates is refined by bisection to the
+  nearest half blind before the line names it. Values need not move one way with the stack (a
+  deeper stack can make a call worse), so an interval whose two ends agree is also bisected
+  when the value at either end is within 0.1 blinds of the next action's. A flip and flip back
+  narrower than one step can still be missed; piece D scans every blind from 1 to 200 on its
+  reference spots, reports how often that happens, and benchmarks the complete search on a spot
+  with no flip.
 
 The approved shape tests of `advisor-and-outs.md` piece E carry over as tests of the computed
 answer: AA never folds; 72 offsuit never puts in more chips than it must; a hand that opens with
@@ -699,7 +711,8 @@ ranges of part 1, presented ranges, the continue chance of part 2, and the likel
 holding. The trait `raises` maps onto the `raises` setting. No screen change. The PR prints the
 default player's continue shares at each size, its callers per raise beside the article's, the
 folded-cards spike, and the calibration of `plays` and `raises` to the published 37% and 6%
-(part 1), and `scripts/calls.ts` writes
+(part 1). It reruns `scripts/after-flop.ts` with the calibrated default and ships the
+regenerated player tables, and `scripts/calls.ts` writes
 `calls.json` for the calibrated default.
 
 ### Piece D: the pre-flop answer from the model
