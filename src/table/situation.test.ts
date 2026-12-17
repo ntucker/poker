@@ -65,6 +65,18 @@ describe('the situation at the player’s turn', () => {
     });
   });
 
+  it('knows the player called before a raise came back to them', () => {
+    const table: Table = { players: 9, dealer: 6 }; // the player acts first
+    const hand = play(table, CALL, RAISE);
+    expect(situationOf(hand, table)).toEqual({
+      kind: 'raise',
+      heroIn: 'called',
+      size: 'big',
+      callers: 0,
+      raiser: 1,
+    });
+  });
+
   it('is undefined when the player has no decision left', () => {
     const table: Table = { players: 9, dealer: 6 }; // the player acts first
     // Folded.

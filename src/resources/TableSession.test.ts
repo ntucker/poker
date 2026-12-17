@@ -44,6 +44,7 @@ describe('table session', () => {
     await recordAction({ kind: 'call' });
     expect((await moveDealer({ seat: 2 })).hand).toEqual(NEW_HAND);
     await recordAction({ kind: 'call' });
+    await expect(moveDealer({ seat: 3 })).rejects.toThrow(RangeError);
     expect(await newHand()).toMatchObject({ dealer: 0, hand: NEW_HAND });
   });
 

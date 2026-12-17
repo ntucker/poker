@@ -39,14 +39,14 @@ function stored(): Saved {
  * set up for, or no session yet, starts over: the dealer button returns to the
  * player and the hand is cleared, since seats and betting order no longer match.
  */
-export function withPlayers(session: Saved | undefined, players: PlayerCount) {
+export function fitToPlayers(session: Saved | undefined, players: PlayerCount) {
   return withId(session?.players === players ? session : { players, dealer: HERO, hand: NEW_HAND });
 }
 
 /** The saved session made to fit `players`; saves it when that changed it. */
 export function loadForPlayers(players: PlayerCount) {
   const saved = stored();
-  const session = withPlayers(saved, players);
+  const session = fitToPlayers(saved, players);
   if (session.players !== saved.players) save(SAVED, session);
   return session;
 }
@@ -84,11 +84,11 @@ function sessionChange<Params = void>(
 }
 
 /** Put the dealer button on `seat`. Blinds and order change, so the hand starts over. */
-export const moveDealer = sessionChange('moveDealer', (session, { seat }: { seat: number }) => ({
-  ...session,
-  dealer: seat,
-  hand: NEW_HAND,
-}));
+export const moveDealer = sessionChange('moveDealer', (session, { seat }: { seat: number }) => {
+  if (!isSeat(session, seat))
+    throw new RangeError(`No seat ${seat} at a table of ${session.players}.`);
+  return { ...session, dealer: seat, hand: NEW_HAND };
+});
 
 /** Start the next hand: the button moves one seat on and the actions are cleared. */
 export const newHand = sessionChange('newHand', (session) => ({

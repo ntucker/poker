@@ -9,8 +9,13 @@ export interface SeatAction {
   readonly size?: RaiseSize;
 }
 
-/** A turn as entered; the seat is always the one whose turn it is. */
-export type Move = Omit<SeatAction, 'seat'>;
+/**
+ * A turn as entered; the seat is always the one whose turn it is. Only a raise
+ * has a size, and an all-in is entered as a raise: a call with the last chips
+ * (a short all-in) is outside the plan.
+ */
+export type Move =
+  { readonly kind: 'fold' | 'call' } | { readonly kind: 'raise'; readonly size?: RaiseSize };
 
 /**
  * One hand: what each seat did, in order, per stage. Only `preflop` is filled
@@ -75,9 +80,10 @@ export function seatsIn(hand: HandState, table: Table): readonly number[] {
 export function act(hand: HandState, table: Table, move: Move): HandState {
   const seat = nextToAct(hand, table);
   if (seat === undefined) throw new Error('No seat has a turn: the betting round is over.');
-  const action: SeatAction = move.size
-    ? { seat, kind: move.kind, size: move.size }
-    : { seat, kind: move.kind };
+  const action: SeatAction =
+    move.kind === 'raise' && move.size
+      ? { seat, kind: move.kind, size: move.size }
+      : { seat, kind: move.kind };
   return withPreflop(hand, [...hand.stages.preflop, action]);
 }
 
