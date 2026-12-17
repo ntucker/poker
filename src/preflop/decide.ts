@@ -234,14 +234,18 @@ export function possibleCallers(
 }
 
 /**
- * Players behind, from 2 (the blinds are behind every other seat) to everyone else. The rules
- * read it only for seats that are not blinds; for a blind, whose 0 or 1 sits below that, the
- * values start at its own count so it is one of them.
+ * Players behind, from 2 (the blinds are behind every other seat) to every seat that hasn't
+ * already acted: the callers and the raiser sit before you. The rules read it only for seats
+ * that are not blinds; for a blind, whose 0 or 1 sits below 2, the values start at its own
+ * count so it is one of them.
  */
 function behindFactor(input: PreflopInput): Factor<PreflopInput, number> {
+  const { situation } = input;
+  const acted = valueOf(callersFactor(input), input) + (isRaised(situation) ? 1 : 0);
+  const most = Math.max(input.seatsBehind, input.players - 1 - acted);
   return {
     id: 'behind' satisfies PreflopFactorId,
-    values: range(Math.min(2, input.seatsBehind), input.players - 1),
+    values: range(Math.min(2, input.seatsBehind), most),
     ordered: true,
     fallback: input.seatsBehind,
     get({ seatsBehind }) {

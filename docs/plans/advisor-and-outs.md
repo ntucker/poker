@@ -309,9 +309,9 @@ Two owners, as decided in the player-model plan.
   `RaiseSize` to call, the callers needed, the stack depth needed, and how the answer moves with
   the raiser's `raises` level (default: sometimes). That last column is written and reviewed in
   piece E even though the trait is set only from piece G.
-- `decidePreflop(input)` is the pure `decide`. Its factors, all ordered: players behind, callers
-  or caller count, raise size, stack depth (two levels split at a policy number; the mockup's
-  "60 blinds" is a placeholder, `ux-principle.md`), and the raiser's `raises` level.
+- `decidePreflop(input)` is the pure `decide`. Its factors, all ordered, in the order the answer
+  leads with them (spike in E): raise size, stack depth (two levels split at a policy number),
+  the raiser's `raises` level, callers or caller count, and players behind.
 - Spikes in E: whether any rule needs the player count beyond `seatsBehind`, and which factor
   leads the line.
 - Shape tests, not opinion tests: every hand has a rule in every situation; a hand that opens

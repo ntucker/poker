@@ -6,6 +6,10 @@ import { useBrand } from '../theme/useBrand';
 export interface Segment<T extends string> {
   readonly value: T;
   readonly label: string;
+  /** A second, smaller line under the label. */
+  readonly note?: string;
+  /** This option can't be chosen right now; the others still can. */
+  readonly disabled?: boolean;
 }
 
 export interface SegmentedProps<T extends string> {
@@ -41,22 +45,29 @@ export function Segmented<T extends string>({
     >
       {segments.map((segment) => {
         const chosen = segment.value === value;
+        const ink = chosen ? brand('onAccent') : brand('muted');
         return (
           <Pressable
             key={segment.value}
             role={role}
             aria-selected={role === 'tab' ? chosen : undefined}
             aria-checked={role === 'radio' ? chosen : undefined}
-            disabled={disabled}
+            disabled={disabled || segment.disabled}
             onPress={() => onChange(segment.value)}
-            style={[styles.segment, chosen && { backgroundColor: brand('accent') }]}
+            style={[
+              styles.segment,
+              chosen && { backgroundColor: brand('accent') },
+              segment.disabled && styles.disabled,
+            ]}
           >
-            <Text
-              role="label"
-              style={[styles.text, { color: chosen ? brand('onAccent') : brand('muted') }]}
-            >
+            <Text role="label" style={[styles.text, { color: ink }]}>
               {segment.label}
             </Text>
+            {segment.note && (
+              <Text role="caption" style={{ color: ink }}>
+                {segment.note}
+              </Text>
+            )}
           </Pressable>
         );
       })}
@@ -69,6 +80,7 @@ const styles = StyleSheet.create({
   segment: {
     flex: 1,
     minHeight: 44,
+    paddingVertical: 4,
     borderRadius: 9999,
     alignItems: 'center',
     justifyContent: 'center',

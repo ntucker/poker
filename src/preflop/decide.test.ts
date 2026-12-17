@@ -245,4 +245,15 @@ describe('the pre-flop answer', () => {
       ['behind', false],
     ]);
   });
+
+  it('names only seat counts the table can have, with the callers already in front', () => {
+    const decision = decidePreflop({
+      hand: hand('99'),
+      players: 9,
+      situation: { kind: 'callers', heroIn: 'nothing', count: 3 },
+      seatsBehind: 2,
+    });
+    const behind = decision.factors.find((f) => f.factor.id === 'behind')!;
+    expect(behind.factor.values.at(-1)).toBe(5);
+  });
 });
