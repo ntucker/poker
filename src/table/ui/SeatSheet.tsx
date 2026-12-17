@@ -1,4 +1,5 @@
 import { Button, Dialog } from '@reactive/silk-native';
+import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { seatName } from './seatName';
@@ -13,6 +14,9 @@ export interface SeatSheetProps {
 
 /** What can be set on one seat, in a sheet from the bottom: for now, the dealer button. */
 export function SeatSheet({ seat, dealer, onDealerHere, onClose }: SeatSheetProps) {
+  // The sheet keeps showing the last seat while it slides away.
+  const [shown, setShown] = useState(seat);
+  if (seat !== undefined && seat !== shown) setShown(seat);
   return (
     <Dialog.Root
       open={seat !== undefined}
@@ -21,17 +25,17 @@ export function SeatSheet({ seat, dealer, onDealerHere, onClose }: SeatSheetProp
       }}
     >
       <Dialog.Content placement="bottom" style={styles.sheet}>
-        {seat !== undefined && (
+        {shown !== undefined && (
           <>
-            <Dialog.Title>{seatName(seat)}</Dialog.Title>
+            <Dialog.Title>{seatName(shown)}</Dialog.Title>
             <Button
-              disabled={seat === dealer}
+              disabled={shown === dealer}
               onPress={() => {
-                onDealerHere(seat);
+                onDealerHere(shown);
                 onClose();
               }}
             >
-              {seat === dealer ? 'Has the dealer button' : 'Dealer button here'}
+              {shown === dealer ? 'Has the dealer button' : 'Dealer button here'}
             </Button>
           </>
         )}

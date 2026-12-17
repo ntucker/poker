@@ -10,17 +10,17 @@ import { useTable } from './useTable';
 export function SeatedTable({ children }: { children?: ReactNode }) {
   const ctrl = useController();
   const table = useTable();
-  const [open, setOpen] = useState<number>();
+  const [tapped, setTapped] = useState<number>();
   return (
     <>
-      <PokerTable table={table} onSeat={setOpen}>
+      <PokerTable table={table} onSeat={setTapped}>
         {children}
       </PokerTable>
       <SeatSheet
-        seat={open}
+        seat={tapped}
         dealer={table.dealer}
         onDealerHere={(seat) => ctrl.fetch(moveDealer, { seat })}
-        onClose={() => setOpen(undefined)}
+        onClose={() => setTapped(undefined)}
       />
     </>
   );

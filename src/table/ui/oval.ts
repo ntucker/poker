@@ -5,7 +5,7 @@
 export const OVAL = {
   /** The whole area, seats included. */
   height: 210,
-  /** A seat's tap target, and so the margin the rim keeps from each edge. */
+  /** A seat's tap target. `across` leaves half of one between the rim and each side. */
   seat: 44,
   /** The rim's half-width, as a share of the area's width. */
   across: 0.43,
