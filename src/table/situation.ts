@@ -22,6 +22,28 @@ export type Situation =
       raiser?: number; // seat, when known
     };
 
+export type RaisedSituation = Exclude<Situation, { kind: 'unopened' | 'callers' }>;
+
+/** Whether someone raised before the player. */
+export function isRaised(situation: Situation): situation is RaisedSituation {
+  return situation.kind === 'raise' || situation.kind === 'reraise';
+}
+
+/**
+ * Players who called before the player, when the situation says: the limpers, or those who
+ * called the last raise.
+ */
+export function callersIn(situation: Situation): number | undefined {
+  if (situation.kind === 'callers') return situation.count;
+  return isRaised(situation) ? situation.callers : undefined;
+}
+
+/** The situation with `callers` players calling before the player; unopened stays as it is. */
+export function withCallers(situation: Situation, callers: number): Situation {
+  if (situation.kind === 'callers') return { ...situation, count: callers };
+  return isRaised(situation) ? { ...situation, callers } : situation;
+}
+
 /**
  * The situation of the player's next turn. Before their turn it answers as if
  * every seat still to act before them folds, so it updates as seats are
@@ -55,6 +77,11 @@ function heroInOf(actions: readonly SeatAction[], table: Table): HeroIn {
   const own = actions.filter((a) => a.seat === HERO).at(-1);
   if (own?.kind === 'raise') return 'raised';
   if (own?.kind === 'call') return 'called';
+  return heroInAtStart(table);
+}
+
+/** What the player has put in before anyone acts: a blind, or nothing. */
+export function heroInAtStart(table: Table): HeroIn {
   const blinds = blindsOf(table);
   if (blinds.small === HERO) return 'smallBlind';
   if (blinds.big === HERO) return 'bigBlind';

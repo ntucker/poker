@@ -1,0 +1,50 @@
+import { describe, expect, it } from '@jest/globals';
+
+import { handFromCode } from './rules';
+import { canTap, chosenTap, tapInput, tapParams } from './tap';
+import type { Table } from '../table/table';
+
+const QJs = handFromCode('QJs');
+
+describe('one-tap situations', () => {
+  it('offer callers and raises only to a seat that acts after someone', () => {
+    const firstToAct: Table = { players: 9, dealer: 6 }; // the player acts first
+    expect([canTap('unopened', firstToAct), canTap('callers', firstToAct)]).toEqual([true, false]);
+    expect(chosenTap({ before: 'raise' }, firstToAct)).toBeUndefined();
+  });
+
+  it('leave the big blind no "Nobody in"', () => {
+    const bigBlind: Table = { players: 9, dealer: 7 };
+    expect([canTap('unopened', bigBlind), canTap('raise', bigBlind)]).toEqual([false, true]);
+  });
+
+  it('build the situation from the seat, and keep only counts the table can hold', () => {
+    const button: Table = { players: 6, dealer: 0 };
+    expect(tapInput({ before: 'callers', callers: '9' }, QJs, button)).toEqual({
+      hand: QJs,
+      players: 6,
+      situation: { kind: 'callers', heroIn: 'nothing', count: undefined },
+      seatsBehind: 2,
+      stack: undefined,
+      raises: undefined,
+    });
+    expect(tapInput({ before: 'callers' }, undefined, button)).toBeUndefined();
+    // The big blind at 6 players: 5 seats act first, one of them the raiser.
+    const bigBlind: Table = { players: 6, dealer: 4 };
+    const raise = (callers: string) =>
+      tapInput({ before: 'raise', callers }, QJs, bigBlind)!.situation;
+    expect([raise('4'), raise('5')]).toMatchObject([{ callers: 4 }, { callers: undefined }]);
+  });
+
+  it('write back what a tap on a line set', () => {
+    const button: Table = { players: 9, dealer: 0 };
+    const input = tapInput({ before: 'raise', size: 'big', stack: 'short' }, QJs, button)!;
+    expect(tapParams({ ...input, raises: 'aLot' })).toEqual({
+      before: 'raise',
+      callers: undefined,
+      size: 'big',
+      stack: 'short',
+      raises: 'aLot',
+    });
+  });
+});

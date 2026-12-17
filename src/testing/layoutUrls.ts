@@ -10,4 +10,7 @@ export const LAYOUT_URLS: readonly string[] = [
   '/outs/hand?hole=9h8h&board=7h6h5c',
   '/outs/hand?hole=9s9d&board=Kh7h2c&pot=22.5',
   '/table?hand=QJs',
+  '/table?hand=QJs&before=unopened',
+  '/table?hand=55&before=raise',
+  '/table?hand=AKo&before=callers&callers=2',
 ];

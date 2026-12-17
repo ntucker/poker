@@ -1,4 +1,4 @@
-import { Text, Tooltip } from '@reactive/silk-native';
+import { Pressable, Text, Tooltip } from '@reactive/silk-native';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -13,13 +13,31 @@ export interface AnswerPanelProps<Input> {
   readonly wording: Wording<Input>;
   /** Drawn under the answer: the feature's own lines. */
   readonly children?: ReactNode;
+  /**
+   * Called with a flip's input when the player taps its line, to set that value. Without it,
+   * lines are text only.
+   */
+  readonly onFlip?: (input: Input) => void;
+  /**
+   * Whether a tap can set this factor; a factor the screen reads from elsewhere, such as the
+   * table, can't be. Every factor can when left out.
+   */
+  readonly canFlip?: (result: FactorResult<Input, unknown>) => boolean;
 }
 
 /**
  * An answer laid on felt: the action chip, the line that would change it, a row for each other
  * input that could, inputs that can't shown disabled, and the numbers behind it one tap away.
  */
-export function AnswerPanel<Input>({ decision, wording, children }: AnswerPanelProps<Input>) {
+export function AnswerPanel<Input>({
+  decision,
+  wording,
+  children,
+  onFlip,
+  canFlip = () => true,
+}: AnswerPanelProps<Input>) {
+  const flipHandler = (result: FactorResult<Input, unknown>) =>
+    canFlip(result) ? onFlip : undefined;
   const brand = useBrand();
   // Factors come in the order the feature wants them to lead.
   const lead = decision.factors.find((result) => result.flips.length > 0);
@@ -32,7 +50,7 @@ export function AnswerPanel<Input>({ decision, wording, children }: AnswerPanelP
           <Text style={[styles.verdict, { color: brand('text') }]} aria-live="polite">
             {wording.verdict(decision)}
           </Text>
-          {lead && <FlipLines result={lead} wording={wording} />}
+          {lead && <FlipLines result={lead} wording={wording} onFlip={flipHandler(lead)} />}
         </View>
         <Tooltip.Root>
           <Tooltip.Trigger style={styles.info} aria-label="The numbers behind this">
@@ -57,7 +75,7 @@ export function AnswerPanel<Input>({ decision, wording, children }: AnswerPanelP
             >
               {wording.factor(result)}
             </Text>
-            <FlipLines result={result} wording={wording} />
+            <FlipLines result={result} wording={wording} onFlip={flipHandler(result)} />
           </View>
         );
       })}
@@ -66,20 +84,41 @@ export function AnswerPanel<Input>({ decision, wording, children }: AnswerPanelP
   );
 }
 
-/** One line per value that would change the answer. */
+/** One line per value that would change the answer; a tap sets that value when it can. */
 function FlipLines<Input>({
   result,
   wording,
+  onFlip,
 }: {
   result: FactorResult<Input, unknown>;
   wording: Wording<Input>;
+  onFlip: ((input: Input) => void) | undefined;
 }) {
   const brand = useBrand();
-  return result.flips.map((flip) => (
-    <Text key={String(flip.value)} role="body" style={{ color: brand('textSecondary') }}>
-      {wording.flip(result, flip)}
-    </Text>
-  ));
+  return result.flips.map((flip) => {
+    const line = (
+      <Text
+        role="body"
+        style={
+          onFlip ? [styles.tapText, { color: brand('accent') }] : { color: brand('textSecondary') }
+        }
+      >
+        {wording.flip(result, flip)}
+      </Text>
+    );
+    return onFlip ? (
+      <Pressable
+        key={String(flip.value)}
+        role="button"
+        onPress={() => onFlip(flip.input)}
+        style={styles.tap}
+      >
+        {line}
+      </Pressable>
+    ) : (
+      <View key={String(flip.value)}>{line}</View>
+    );
+  });
 }
 
 const styles = StyleSheet.create({
@@ -89,4 +128,6 @@ const styles = StyleSheet.create({
   info: { alignSelf: 'flex-start', padding: 4 },
   row: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 8, gap: 2 },
   disabled: { opacity: 0.6 },
+  tap: { minHeight: 44, justifyContent: 'center' },
+  tapText: { fontWeight: '600' },
 });
