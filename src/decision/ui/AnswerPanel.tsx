@@ -8,9 +8,9 @@ import { InfoIcon } from '../../ui/icons';
 import type { Decision, FactorResult, Wording } from '../decision';
 import { ActionChip } from './ActionChip';
 
-export interface AnswerPanelProps<Input> {
-  readonly decision: Decision<Input>;
-  readonly wording: Wording<Input>;
+export interface AnswerPanelProps<Input, Id extends string = string> {
+  readonly decision: Decision<Input, Id>;
+  readonly wording: Wording<Input, Id>;
   /** Drawn under the answer: the feature's own lines. */
   readonly children?: ReactNode;
   /**
@@ -22,21 +22,21 @@ export interface AnswerPanelProps<Input> {
    * Whether a tap can set this factor; a factor the screen reads from elsewhere, such as the
    * table, can't be. Every factor can when left out.
    */
-  readonly canFlip?: (result: FactorResult<Input, unknown>) => boolean;
+  readonly canFlip?: (result: FactorResult<Input, unknown, Id>) => boolean;
 }
 
 /**
  * An answer laid on felt: the action chip, the line that would change it, a row for each other
  * input that could, inputs that can't shown disabled, and the numbers behind it one tap away.
  */
-export function AnswerPanel<Input>({
+export function AnswerPanel<Input, Id extends string>({
   decision,
   wording,
   children,
   onFlip,
   canFlip = () => true,
-}: AnswerPanelProps<Input>) {
-  const flipHandler = (result: FactorResult<Input, unknown>) =>
+}: AnswerPanelProps<Input, Id>) {
+  const flipHandler = (result: FactorResult<Input, unknown, Id>) =>
     canFlip(result) ? onFlip : undefined;
   const brand = useBrand();
   // Factors come in the order the feature wants them to lead.
@@ -90,13 +90,13 @@ export function AnswerPanel<Input>({
 }
 
 /** One line per value that would change the answer; a tap sets that value when it can. */
-function FlipLines<Input>({
+function FlipLines<Input, Id extends string>({
   result,
   wording,
   onFlip,
 }: {
-  result: FactorResult<Input, unknown>;
-  wording: Wording<Input>;
+  result: FactorResult<Input, unknown, Id>;
+  wording: Wording<Input, Id>;
   onFlip: ((input: Input) => void) | undefined;
 }) {
   const brand = useBrand();

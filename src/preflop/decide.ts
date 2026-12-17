@@ -38,6 +38,9 @@ export interface PreflopInput {
 
 /** The ids of the factors a pre-flop answer can list, for the words and the screen. */
 export type PreflopFactorId = 'size' | 'stack' | 'raises' | 'callers' | 'behind';
+type PreflopFactor<Value> = Factor<PreflopInput, Value, PreflopFactorId>;
+/** One line of a pre-flop answer: a factor and the values that would change it. */
+export type PreflopFactorResult = FactorResult<PreflopInput, unknown, PreflopFactorId>;
 
 /**
  * A check of each line of the answer to `input`: whether a tap on it can set its factor. From the
@@ -48,21 +51,21 @@ export type PreflopFactorId = 'size' | 'stack' | 'raises' | 'callers' | 'behind'
 export function canSetFactor(
   input: PreflopInput,
   from: 'tap' | 'walk',
-): (result: FactorResult<PreflopInput, unknown>) => boolean {
+): (result: PreflopFactorResult) => boolean {
   return (result) => {
     if (isRaiserTrait(result)) return raiserIn(input.situation) !== undefined;
-    const id = result.factor.id as PreflopFactorId;
+    const { id } = result.factor;
     return from === 'tap' ? id !== 'behind' : id === 'stack';
   };
 }
 
 /** Whether a factor is a trait of the raiser's seat, saved on that seat rather than the page. */
-export function isRaiserTrait({ factor }: FactorResult<PreflopInput, unknown>): boolean {
+export function isRaiserTrait({ factor }: PreflopFactorResult): boolean {
   return factor.id === RAISES.id;
 }
 
 /** The answer: what to do, and each input that changes it. */
-export function decidePreflop(input: PreflopInput): Decision<PreflopInput> {
+export function decidePreflop(input: PreflopInput): Decision<PreflopInput, PreflopFactorId> {
   return decisionOf(verdictOf, input, factorsFor(input));
 }
 
@@ -142,27 +145,24 @@ function owesNothing(situation: Situation): boolean {
  * player may not have entered (the raise, the stacks, the raiser, the callers) before the seat
  * they know. A factor no rule here reads, or with one possible value, is left out.
  */
-function factorsFor(input: PreflopInput): Factor<PreflopInput, unknown>[] {
+function factorsFor(input: PreflopInput): PreflopFactor<unknown>[] {
   const rules = rulesOf(input);
   const reads = (limit: keyof Rule) => rules.some((rule) => rule[limit] !== undefined);
   // The raise size grows with the callers, so any raise reads them too.
   const raisesAny = rules.some((rule) => rule.action === 'raise');
-  const factors = [
+  const factors: (PreflopFactor<unknown> | false)[] = [
     isRaised(input.situation) && SIZE,
     reads('deep') && STACK,
     reads('raises') && RAISES_FACTOR,
     (reads('minCallers') || raisesAny) && callersFactor(input),
     reads('maxBehind') && behindFactor(input),
-  ] as const;
-  return factors.filter((factor) => factor !== false && factor.values.length > 1) as Factor<
-    PreflopInput,
-    unknown
-  >[];
+  ];
+  return factors.filter((factor) => factor !== false).filter((factor) => factor.values.length > 1);
 }
 
 /** How big the raise is; one tap on "A raise" doesn't say, so a small one is assumed. */
-const SIZE: Factor<PreflopInput, RaiseSize> = {
-  id: 'size' satisfies PreflopFactorId,
+const SIZE: PreflopFactor<RaiseSize> = {
+  id: 'size',
   values: RAISE_SIZES,
   ordered: true,
   fallback: 'small',
@@ -175,8 +175,8 @@ const SIZE: Factor<PreflopInput, RaiseSize> = {
   },
 };
 
-const STACK: Factor<PreflopInput, StackDepth> = {
-  id: 'stack' satisfies PreflopFactorId,
+const STACK: PreflopFactor<StackDepth> = {
+  id: 'stack',
   values: STACK_DEPTHS,
   ordered: true,
   fallback: DEFAULT_STACK,
@@ -189,7 +189,7 @@ const STACK: Factor<PreflopInput, StackDepth> = {
 };
 
 /** How often the raiser raises: their seat's trait. */
-const RAISES_FACTOR = traitFactor<PreflopInput, RaisesLevel>(
+const RAISES_FACTOR: PreflopFactor<RaisesLevel> = traitFactor(
   RAISES,
   (input) => input.raises,
   (input, raises) => ({ ...input, raises }),
@@ -199,10 +199,10 @@ const RAISES_FACTOR = traitFactor<PreflopInput, RaisesLevel>(
  * Players who called before the player: the limpers, or those who called the raise. One tap on
  * "Callers" assumes one; one tap on "A raise" assumes nobody called it.
  */
-function callersFactor(input: PreflopInput): Factor<PreflopInput, number> {
+function callersFactor(input: PreflopInput): PreflopFactor<number> {
   const values = possibleCallers(input.situation, input.players, input.seatsBehind);
   return {
-    id: 'callers' satisfies PreflopFactorId,
+    id: 'callers',
     values,
     ordered: true,
     fallback: values[0]!,
@@ -244,13 +244,13 @@ export function possibleCallers(
  * that are not blinds; for a blind, whose 0 or 1 sits below 2, the values start at its own
  * count so it is one of them.
  */
-function behindFactor(input: PreflopInput): Factor<PreflopInput, number> {
+function behindFactor(input: PreflopInput): PreflopFactor<number> {
   const { situation } = input;
   const acted = valueOf(callersFactor(input), input) + (isRaised(situation) ? 1 : 0);
   // Never below the table's own count, so the value the answer used is always one of them.
   const most = Math.max(input.seatsBehind, input.players - 1 - acted);
   return {
-    id: 'behind' satisfies PreflopFactorId,
+    id: 'behind',
     values: range(Math.min(2, input.seatsBehind), most),
     ordered: true,
     fallback: input.seatsBehind,
