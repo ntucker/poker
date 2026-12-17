@@ -2,8 +2,27 @@
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
 
+// The system bars' style is set natively (plugins/withSystemBarsFollowScheme.ts); React Native's
+// StatusBar would set it in a way Android Modals don't copy.
+const statusBarMessage =
+  'The system bars follow the scheme natively: see plugins/withSystemBarsFollowScheme.ts.';
+const statusBarPaths = [
+  {
+    name: 'expo-status-bar',
+    message: statusBarMessage,
+  },
+  {
+    name: 'react-native',
+    importNames: ['StatusBar'],
+    message: statusBarMessage,
+  },
+];
+
 module.exports = defineConfig([
   expoConfig,
+  {
+    rules: { 'no-restricted-imports': ['error', { paths: statusBarPaths }] },
+  },
   {
     // Screens show a hand as cards through HandCards, never as a code like "T9s", and a board
     // through BoardCards.
@@ -17,6 +36,7 @@ module.exports = defineConfig([
       'no-restricted-imports': [
         'error',
         {
+          paths: statusBarPaths,
           patterns: [
             {
               group: ['**/hands/cards', '../cards', './cards'],
