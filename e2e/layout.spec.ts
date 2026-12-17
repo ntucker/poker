@@ -23,7 +23,7 @@ function withFolderSlash(url: string): string {
 
 interface Box {
   /** Which text node the box belongs to: its own lines never count as overlapping. */
-  readonly node: number;
+  readonly textNode: number;
   readonly text: string;
   readonly left: number;
   readonly top: number;
@@ -40,7 +40,7 @@ async function layoutFaults(page: Page): Promise<string[]> {
       faults.push(`page is ${document.documentElement.scrollWidth}px wide on a ${width}px screen`);
     }
     const boxes: Box[] = [];
-    let nodes = 0;
+    let textNodes = 0;
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const text = node.textContent?.trim();
@@ -53,7 +53,7 @@ async function layoutFaults(page: Page): Promise<string[]> {
       // One box per line, so a wrapped run of text beside a bold word isn't one big rectangle.
       for (const line of range.getClientRects()) {
         boxes.push({
-          node: nodes,
+          textNode: textNodes,
           text,
           left: line.left,
           top: line.top,
@@ -61,7 +61,7 @@ async function layoutFaults(page: Page): Promise<string[]> {
           bottom: line.bottom,
         });
       }
-      nodes++;
+      textNodes++;
       if (r.left < 0 || r.right > width + 0.5) faults.push(`"${text}" runs off the screen`);
       if (
         parent.scrollWidth > parent.clientWidth + 1 &&
@@ -75,7 +75,7 @@ async function layoutFaults(page: Page): Promise<string[]> {
         const a = boxes[i]!;
         const b = boxes[j]!;
         const overlap =
-          a.node !== b.node &&
+          a.textNode !== b.textNode &&
           Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
           Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
         if (overlap) faults.push(`"${a.text}" overlaps "${b.text}"`);

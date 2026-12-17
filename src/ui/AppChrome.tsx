@@ -11,11 +11,14 @@ import { Backdrop } from './Backdrop';
 import { ComingSoon } from './ComingSoon';
 import { HandsIcon, OutsIcon, PreflopIcon } from './icons';
 
+/** The app's tools, by the name on each one's tab. */
+export type Area = 'Hands' | 'Outs';
+
 /** The widest the app column grows on a desktop screen. */
 const COLUMN = 480;
 
 /** The app's frame: the logo on top, the screen's content, and the tools along the bottom. */
-export function AppChrome({ area, children }: { area: string; children: ReactNode }) {
+export function AppChrome({ area, children }: { area: Area; children: ReactNode }) {
   const scheme = useScheme();
   const brand = useBrand();
   return (
@@ -40,7 +43,7 @@ export function AppChrome({ area, children }: { area: string; children: ReactNod
 }
 
 /** The three tools; the table isn't built yet, so it shows what is coming. */
-function BottomNav({ area }: { area: string }) {
+function BottomNav({ area }: { area: Area }) {
   const brand = useBrand();
   return (
     <View
