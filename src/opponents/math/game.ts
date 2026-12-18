@@ -2,10 +2,10 @@
  * The heads-up after-flop game of part 3 of `docs/plans/opponent-model.md`, played exactly over
  * every action both policies can take. Chips are counted in pots at the flop: the flop pot is 1.
  *
- * A deal reaches the game only as a **cell**: each player's strength on the flop and turn, class
- * on the river, and who wins the showdown. Policies see nothing else, so a deal's value is the
- * value of its cell, and `valueTable` works out every cell's value once.
+ * A deal reaches the game only as its cell (`cells.ts`). Policies see nothing else, so a deal's
+ * value is the value of its cell, and `valueTable` works out every cell's value once.
  */
+import { cellWidth, pairOffset, STREET_STRENGTHS, strengthAt } from './cells';
 import {
   BET,
   CALL,
@@ -15,11 +15,12 @@ import {
   FACING_RAISE,
   FIRST,
   FOLD,
-  policyIndex,
   RAISE,
-  type Policy,
+  actionChance,
+  type SeatPolicy,
+  type Spot,
 } from './policy';
-import { CLASSES, RIVER, STREETS, STRENGTHS, strengthOf } from './strength';
+import { STREETS } from './strength';
 
 /** Bet and raise sizes: a bet is a share of the pot; a raise is to that many times the bet. */
 export interface BetSizes {
@@ -29,83 +30,17 @@ export interface BetSizes {
 /** Part 3's sizes: bets of 2/3 of the pot, raises to 3 times the bet. */
 export const BET_SIZES: BetSizes = { bet: 2 / 3, raiseTimes: 3 };
 
-/** Showdown results from the player's side: 0 loses, 1 splits, 2 wins. */
-export const RESULTS = 3;
-/** Strengths per player on each street: the river has classes only. */
-export const STREET_STRENGTHS = [STRENGTHS, STRENGTHS, CLASSES] as const;
-/** The strength of a street's strength index: on the river the index is the class. */
-export const strengthAt = (street: number, index: number) =>
-  street === RIVER ? strengthOf(index, false) : index;
-
-/**
- * The number of cells: both players' flop and turn strengths, river classes, and the result.
- * A cell is laid out flop pair, turn pair, river pair, result, the player's first in each pair.
- */
-export const CELLS = cellWidth(-1);
-
-/** How many cell parts follow `street`: later strength pairs times the results. */
-export function cellWidth(street: number): number {
-  let width = RESULTS;
-  for (let later = street + 1; later < STREETS.length; later++)
-    width *= STREET_STRENGTHS[later]! ** 2;
-  return width;
-}
-
-/** The cell of one deal. */
-export function cellOf(
-  player: readonly [number, number, number],
-  opponent: readonly [number, number, number],
-  result: number,
-): number {
-  let cell = 0;
-  for (let street = 0; street < STREETS.length; street++) {
-    const n = STREET_STRENGTHS[street]!;
-    cell = (cell * n + player[street]!) * n + opponent[street]!;
-  }
-  return cell * RESULTS + result;
-}
-
-/** The parts of a cell: each player's strengths by street (class on the river) and the result. */
-export function cellParts(cell: number): {
-  player: [number, number, number];
-  opponent: [number, number, number];
-  result: number;
-} {
-  const result = cell % RESULTS;
-  let rest = (cell - result) / RESULTS;
-  const player: number[] = [];
-  const opponent: number[] = [];
-  for (let street = STREETS.length - 1; street >= 0; street--) {
-    const n = STREET_STRENGTHS[street]!;
-    opponent.unshift(rest % n);
-    rest = Math.floor(rest / n);
-    player.unshift(rest % n);
-    rest = Math.floor(rest / n);
-  }
-  return {
-    player: player as [number, number, number],
-    opponent: opponent as [number, number, number],
-    result,
-  };
-}
-
 /** Seat 0 acts first on every street (out of position); seat 1 acts last. */
 export type Seat = 0 | 1;
 
-/** One step of a street: a seat acting in a situation, with the actions this step stands for. */
-export interface Step {
+/** One step of a street: a seat acting at a spot, with the actions this step stands for. */
+export interface Step extends Spot {
   readonly seat: Seat;
-  readonly situation: number;
   /**
    * The policy's action indices this step takes: usually one, but a call where no raise is
    * possible also takes the raise's chance.
    */
   readonly actions: readonly number[];
-  /**
-   * Facing a bet or raise: its price (the call over the pot after the call) as a share of the
-   * price at the full sizes. Below 1 only when a bet or raise was capped by the stack.
-   */
-  readonly price: number;
 }
 
 /** One way a street can be played out, and the chips each seat put in on it. */
@@ -138,6 +73,7 @@ export function streetPaths(pot: number, stack: number, sizes: BetSizes): Street
     situation,
     actions,
     price: Math.min(1, prices[situation]!),
+    canRaise,
   });
   /** What follows `bettor` betting after `before`: the other seat answers. */
   const answers = (before: Step[], bettor: Seat): StreetPath[] => {
@@ -183,44 +119,21 @@ export function streetPaths(pot: number, stack: number, sizes: BetSizes): Street
 
 /** Who plays the game: each seat's policy, and the chips behind each at the flop, in pots. */
 export interface Game {
-  readonly player: Policy;
-  readonly opponent: Policy;
+  readonly player: SeatPolicy;
+  readonly opponent: SeatPolicy;
   /** Whether the player acts first on every street (out of position). */
   readonly playerFirst: boolean;
   /** Chips behind each player at the flop, in flop pots. */
   readonly depth: number;
   readonly sizes: BetSizes;
-  /**
-   * Whether the player's policy is a habit table, as every opponent's is (see `stepChance`),
-   * rather than the trained best response, whose choices already weigh each price.
-   */
-  readonly playerHabits?: boolean;
 }
 
 /** The seat the player sits in. */
 export const playerSeat = (game: Game): Seat => (game.playerFirst ? 0 : 1);
 
-/**
- * The chance `step` happens on `street` for a seat of that strength playing `policy`. A habit
- * table's fold chances are for bets and raises at the full sizes; facing a cheaper one, capped by
- * the stack, it folds only `step.price` of that chance and calls the rest, so no player folds
- * as often to a tiny all-in as to a full raise.
- */
-export function stepChance(
-  policy: Policy,
-  street: number,
-  strength: number,
-  step: Step,
-  habits: boolean,
-): number {
-  const at = policyIndex(street, strength, step.situation);
-  let chance = 0;
-  for (const action of step.actions) chance += policy[at + action]!;
-  if (!habits || step.price === 1 || step.situation < FACING_BET) return chance;
-  const folds = policy[at + FOLD]!;
-  if (step.actions[0] === FOLD) return folds * step.price;
-  return step.actions[0] === CALL ? chance + folds * (1 - step.price) : chance;
-}
+/** The chance `step` happens on `street` for a seat of that strength playing `seat`. */
+export const stepChance = (seat: SeatPolicy, street: number, strength: number, step: Step) =>
+  actionChance(seat, street, strength, step, step.actions[0]!);
 
 /**
  * The chance of `path` on `street` when the player holds `mine` and the opponent `theirs`
@@ -240,8 +153,8 @@ export function pathChance(
     if (i === skip) return;
     chance *=
       step.seat === me
-        ? stepChance(game.player, street, mine, step, game.playerHabits ?? false)
-        : stepChance(game.opponent, street, theirs, step, true);
+        ? stepChance(game.player, street, mine, step)
+        : stepChance(game.opponent, street, theirs, step);
   });
   return chance;
 }
@@ -288,33 +201,45 @@ export function streetValues(game: Game, street: number): Tail {
 /** Values from a street that begins with `pot`, by strength pair then by `tail`'s parts. */
 function playStreet(game: Game, street: number, pot: number, tail: Tail): Float64Array {
   const n = STREET_STRENGTHS[street]!;
-  const stack = game.depth - (pot - 1) / 2;
-  const paths = streetPaths(pot, stack, game.sizes);
   const width = cellWidth(street);
   const values = new Float64Array(n * n * width);
+  forEachStreetPath(game, street, pot, (path, at, mine, theirs) => {
+    const chance = pathChance(game, street, path, mine, theirs);
+    if (chance === 0) return;
+    if (path.folder !== undefined) {
+      const value = chance * foldValue(game, pot, path);
+      for (let i = 0; i < width; i++) values[at + i]! += value;
+    } else {
+      const after = tail(potAfter(pot, path));
+      for (let i = 0; i < width; i++) values[at + i]! += chance * after[i]!;
+    }
+  });
+  return values;
+}
+
+/** The pot the next street begins with after `path`. */
+export const potAfter = (pot: number, path: StreetPath) => pot + path.put[0] + path.put[1];
+
+/**
+ * Calls `each` for every strength pair of `street` and every path of a street that begins with
+ * `pot`, with where the pair starts among the street's values (`pairOffset`) and both strengths.
+ * Both seats put in the same before the street, so each has `game.depth − (pot − 1) / 2` behind.
+ */
+export function forEachStreetPath(
+  game: Game,
+  street: number,
+  pot: number,
+  each: (path: StreetPath, at: number, mine: number, theirs: number) => void,
+) {
+  const n = STREET_STRENGTHS[street]!;
+  const paths = streetPaths(pot, game.depth - (pot - 1) / 2, game.sizes);
   for (let mine = 0; mine < n; mine++) {
     for (let theirs = 0; theirs < n; theirs++) {
-      const at = (mine * n + theirs) * width;
-      for (const path of paths) {
-        const chance = pathChance(
-          game,
-          street,
-          path,
-          strengthAt(street, mine),
-          strengthAt(street, theirs),
-        );
-        if (chance === 0) continue;
-        if (path.folder !== undefined) {
-          const value = chance * foldValue(game, pot, path);
-          for (let i = 0; i < width; i++) values[at + i]! += value;
-        } else {
-          const after = tail(pot + path.put[0] + path.put[1]);
-          for (let i = 0; i < width; i++) values[at + i]! += chance * after[i]!;
-        }
-      }
+      const at = pairOffset(street, mine, theirs);
+      for (const path of paths)
+        each(path, at, strengthAt(street, mine), strengthAt(street, theirs));
     }
   }
-  return values;
 }
 
 /** `compute` remembering each pot's result; pots come from a few exact sums, so keys repeat. */

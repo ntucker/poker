@@ -59,7 +59,7 @@ export async function loadDeals(): Promise<DealCells[]> {
   return dealsFiles(directory).map(readDeals);
 }
 
-/** A game's setup for the player in `position` at `depth`. */
+/** A game's setup for the player, on a trained policy, in `position` at `depth`. */
 export function gameAt(
   player: Policy,
   opponent: Policy,
@@ -67,7 +67,13 @@ export function gameAt(
   depth: number,
   sizes: BetSizes = BET_SIZES,
 ): Game {
-  return { player, opponent, playerFirst: position === 'outOfPosition', depth, sizes };
+  return {
+    player: { table: player, habits: false },
+    opponent: { table: opponent, habits: true },
+    playerFirst: position === 'outOfPosition',
+    depth,
+    sizes,
+  };
 }
 
 /** One trained policy of the player, and the line, depth and position it is for. */
@@ -149,7 +155,7 @@ export async function writeWorkingTable(deals: readonly DealCells[]): Promise<vo
     deals,
     games.map(({ level, position, depth }) => ({
       ...gameAt(opponentPolicy(level), opponentPolicy('default'), position, depth),
-      playerHabits: true,
+      player: { table: opponentPolicy(level), habits: true },
     })),
   );
   const table: WorkingTable = {

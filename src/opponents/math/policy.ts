@@ -92,3 +92,50 @@ export function policyOf(habits: (cls: number, draws: boolean, street: Street) =
   });
   return policy;
 }
+
+/** A seat's after-flop play: its table, and whether it is a habit table (see `actionChance`). */
+export interface SeatPolicy {
+  readonly table: Policy;
+  /**
+   * Whether the table holds habits, as every opponent's does, rather than the trained best
+   * response, whose choices already weigh each price.
+   */
+  readonly habits: boolean;
+}
+
+/** What a seat sees when it acts: the situation, and facing a bet what it costs. */
+export interface Spot {
+  readonly situation: number;
+  /**
+   * Facing a bet or raise: its price (the call over the pot after the call) as a share of the
+   * price at the full sizes. Below 1 only when a bet or raise was capped by the stack.
+   */
+  readonly price: number;
+  /** Facing a bet: whether a raise would add chips. Where it would not, a raise's chance calls. */
+  readonly canRaise: boolean;
+}
+
+/**
+ * The chance `seat` takes `action` at `spot` on `street` with `strength`. A habit table's fold
+ * chances are for bets and raises at the full sizes; facing a cheaper one, capped by the stack,
+ * it folds only `spot.price` of that chance and calls the rest, so no player folds as often to a
+ * tiny all-in as to a full raise.
+ */
+export function actionChance(
+  seat: SeatPolicy,
+  street: number,
+  strength: Strength,
+  spot: Spot,
+  action: number,
+): number {
+  const { table } = seat;
+  const at = policyIndex(street, strength, spot.situation);
+  const raiseCalls = spot.situation === FACING_BET && !spot.canRaise;
+  if (raiseCalls && action === RAISE) return 0;
+  let chance = table[at + action]!;
+  if (raiseCalls && action === CALL) chance += table[at + RAISE]!;
+  if (!seat.habits || spot.price === 1 || spot.situation < FACING_BET) return chance;
+  const folds = table[at + FOLD]!;
+  if (action === FOLD) return folds * spot.price;
+  return action === CALL ? chance + folds * (1 - spot.price) : chance;
+}
