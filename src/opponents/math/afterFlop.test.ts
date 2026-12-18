@@ -14,6 +14,7 @@ import {
   ORDERS_INPUTS,
   POSITIONS,
   REFERENCE_PROFILE,
+  referenceRanges,
   valueAgainstRange,
   valueAt,
   type AfterFlopTable,
@@ -44,10 +45,18 @@ describe('generated after-flop data', () => {
     // A changed input with tables left stale fails here: rerun scripts/orders.ts and
     // scripts/after-flop.ts.
     expect(orders.fingerprint).toBe(fingerprint(ORDERS_INPUTS));
-    const tablesFingerprint = fingerprint(flopTablesInputs(orders.fingerprint, REFERENCE_PROFILE));
+    const order = orders.orders.default!.order;
+    const tablesFingerprint = fingerprint(flopTablesInputs(order, REFERENCE_PROFILE));
     expect(index.fingerprint).toBe(tablesFingerprint);
     expect(read<{ fingerprint: string }>('player-policy.json').fingerprint).toBe(tablesFingerprint);
     for (const table of tables) expect(table.fingerprint).toBe(tablesFingerprint);
+  });
+
+  it('goes stale when the order it was trained on changes', () => {
+    // Two hands that trade places across the 8% cut change the ranges training reads.
+    const order = [...orders.orders.default!.order];
+    [order[10], order[30]] = [order[30]!, order[10]!];
+    expect(fingerprint(flopTablesInputs(order, REFERENCE_PROFILE))).not.toBe(index.fingerprint);
   });
 
   it('orders every hand once in each order', () => {
@@ -117,5 +126,19 @@ describe('depthBracket', () => {
     expect(depthBracket(4, grid)).toEqual({ lower: 4, upper: 8, share: 0 });
     expect(depthBracket(64, grid)).toEqual({ lower: 32, upper: 32, share: 0 });
     expect(() => depthBracket(0.5, DEPTHS)).toThrow(RangeError);
+  });
+});
+
+describe('referenceRanges', () => {
+  it('gives the big blind every hand it did not raise when nobody raised', () => {
+    const { raises, plays } = REFERENCE_PROFILE;
+    expect(referenceRanges('unraised', REFERENCE_PROFILE, 'outOfPosition')).toEqual({
+      player: { from: raises, to: 1 },
+      opponent: { from: raises, to: plays },
+    });
+    expect(referenceRanges('unraised', REFERENCE_PROFILE, 'inPosition')).toEqual({
+      player: { from: raises, to: plays },
+      opponent: { from: raises, to: 1 },
+    });
   });
 });

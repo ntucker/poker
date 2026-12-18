@@ -63,7 +63,9 @@ async function main() {
     throw new Error('orders.json is stale: run scripts/orders.ts first');
   }
   const order = orders.orders.default!.order.map(handOfKey);
-  const tablesFingerprint = fingerprint(flopTablesInputs(orders.fingerprint, REFERENCE_PROFILE));
+  const tablesFingerprint = fingerprint(
+    flopTablesInputs(orders.orders.default!.order, REFERENCE_PROFILE),
+  );
 
   const deals = await loadDeals();
   const policies = trainPolicies(deals, order, REFERENCE_PROFILE);
@@ -160,6 +162,10 @@ function writePolicies(policies: readonly TrainedPolicy[], tablesFingerprint: st
     out[policyName(entry)] = {
       sweeps: trained.sweeps,
       converged: trained.converged,
+      start: trained.start,
+      valueByStart: Object.fromEntries(
+        Object.entries(trained.values).map(([start, value]) => [start, Number(value.toFixed(4))]),
+      ),
       ...Object.fromEntries(
         STREETS.map((street, s) => [
           street,

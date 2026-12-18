@@ -7,7 +7,8 @@
  * the deals it weighs). The key forgets earlier streets' betting, so there is no exact backward
  * induction. Instead each sweep improves the policy street by street, river first: at every key
  * it takes the action worth most on average over the deals that reach the key, with the rest of
- * the policy held. Sweeps repeat until no key changes.
+ * the policy held. Sweeps repeat until no key changes. That finds a policy no single key can
+ * improve, which depends on where it starts, so `bestOfStarts` tries several starts.
  */
 import {
   cellWidth,
@@ -21,6 +22,7 @@ import {
   strengthAt,
   type Game,
   type StreetPath,
+  valueTable,
 } from './game';
 import { ACTIONS, MAX_ACTIONS, policyIndex, SITUATIONS, type Policy } from './policy';
 import { STREETS } from './strength';
@@ -33,6 +35,45 @@ export interface Trained {
   readonly sweeps: number;
   /** Whether the last sweep changed no key; false when `maxSweeps` ran out first. */
   readonly converged: boolean;
+}
+
+/** A trained policy, the start it came from, and every start's value on the training deals. */
+export interface TrainedFromStarts extends Trained {
+  readonly start: string;
+  /** Each start's trained policy's value per flop pot, by start name. */
+  readonly values: Readonly<Record<string, number>>;
+}
+
+/**
+ * The best response from each of `starts`, keeping the one worth most over `weights`; ties keep
+ * the earlier start.
+ */
+export function bestOfStarts(
+  game: Game,
+  weights: Float64Array,
+  starts: Readonly<Record<string, Policy>>,
+): TrainedFromStarts {
+  const values: Record<string, number> = {};
+  let best: TrainedFromStarts | undefined;
+  for (const [start, player] of Object.entries(starts)) {
+    const trained = bestResponse({ ...game, player }, weights);
+    values[start] = policyValue({ ...game, player: trained.policy }, weights);
+    if (!best || values[start] > best.values[best.start]!) best = { ...trained, start, values };
+  }
+  if (!best) throw new RangeError('training needs at least one start');
+  return best;
+}
+
+/** The player's average value per flop pot in `game` over deals weighted by `weights`. */
+export function policyValue(game: Game, weights: Float64Array): number {
+  const values = valueTable(game);
+  let total = 0;
+  let weight = 0;
+  weights.forEach((w, cell) => {
+    total += w * values[cell]!;
+    weight += w;
+  });
+  return total / weight;
 }
 
 /**

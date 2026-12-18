@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { bestResponse } from './bestResponse';
+import { bestOfStarts, bestResponse, policyValue } from './bestResponse';
 import { BET_SIZES, CELLS, cellParts, type Game } from './game';
 import { FIRST, policyIndex, policyOf, type Habits } from './policy';
 import { CLASSES, RIVER, strengthOf } from './strength';
@@ -49,5 +49,28 @@ describe('bestResponse', () => {
     expect(trained.converged).toBe(true);
     expect(riverBets(trained.policy, 0)).toBe(1);
     expect(riverBets(trained.policy, CLASSES - 1)).toBe(0);
+  });
+});
+
+describe('bestOfStarts', () => {
+  it('keeps the start whose trained policy is worth most on the training deals', () => {
+    const game: Game = {
+      player: policy({}),
+      opponent: policy({ facingBet: [0.5, 0.5, 0] }),
+      playerFirst: true,
+      depth: 8,
+      sizes: BET_SIZES,
+    };
+    const starts = {
+      checks: policy({}),
+      bets: policy({ first: [0, 1], facingCheck: [0, 1] }),
+    };
+    const best = bestOfStarts(game, WEIGHTS, starts);
+    for (const [name, start] of Object.entries(starts)) {
+      const trained = bestResponse({ ...game, player: start }, WEIGHTS);
+      const value = policyValue({ ...game, player: trained.policy }, WEIGHTS);
+      expect(best.values[name]).toBe(value);
+      expect(best.values[best.start]).toBeGreaterThanOrEqual(value);
+    }
   });
 });

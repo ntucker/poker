@@ -11,9 +11,11 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 import { handIndex, handKey, handOfKey, HANDS } from '../src/hands/cards';
-import { meetings } from '../src/hands/holdings';
+import { HOLDINGS, meetings } from '../src/hands/holdings';
+import { seededRandom } from '../src/hands/math/simulate';
 import {
   AFTER_FLOP_LEVELS,
+  DEALS,
   DEPTHS,
   LINES,
   OPPONENT_HABITS,
@@ -27,9 +29,16 @@ import {
   type Position,
   type TableKey,
 } from '../src/opponents/math/afterFlop';
-import { forEachPair, pairValues, valueAgainst, type DealCells } from '../src/opponents/math/deals';
+import {
+  dealCells,
+  flopFamilies,
+  forEachPair,
+  pairValues,
+  valueAgainst,
+  type DealCells,
+} from '../src/opponents/math/deals';
 import { valueTable, type BetSizes } from '../src/opponents/math/game';
-import { STREETS } from '../src/opponents/math/strength';
+import { FlopStrengths, STREETS } from '../src/opponents/math/strength';
 import { anyHand, crossing, handWeights, orderBy, type HandOrder } from '../src/opponents/range';
 import {
   gameAt,
@@ -293,6 +302,104 @@ function noise(deals: readonly DealCells[], policies: readonly TrainedPolicy[]) 
   );
 }
 
+/** Hand pairs whose holdings differ by suits: blockers and shared flush suits. */
+const SUIT_PAIRS = [
+  ['AKs', 'QJs'],
+  ['AKs', 'AQs'],
+  ['AA', 'KK'],
+  ['KK', 'AKs'],
+  ['T9s', '87s'],
+  ['AKo', 'KQo'],
+] as const;
+
+/** The suits of two holdings as letters in order of first appearance, such as "ab/ab". */
+function suitPattern(mine: number, theirs: number): string {
+  const names = new Map<number, string>();
+  const name = (card: number) => {
+    const suit = Math.floor(card / 13);
+    if (!names.has(suit)) names.set(suit, 'abcd'[names.size]!);
+    return names.get(suit)!;
+  };
+  const [a, b] = HOLDINGS[mine]!;
+  const [c, d] = HOLDINGS[theirs]!;
+  return `${name(a)}${name(b)}/${name(c)}${name(d)}`;
+}
+
+/**
+ * The error of counting a hand's holdings as equal (part 3): for hand pairs where suits matter,
+ * the value of each suit pattern of the two holdings beside the pooled value the tables store,
+ * all-in and with the player's unraised in-position policy at 8 and 32 pots. Deals on every
+ * fifth flop family, 10 tries per flop.
+ */
+function suitError(policies: readonly TrainedPolicy[]) {
+  const depths = [8, 32] as const;
+  const tablesAt = depths.map((depth) =>
+    valueTable(
+      gameAt(
+        policyFor(policies, 'unraised', depth, 'inPosition'),
+        opponentPolicy('default'),
+        'inPosition',
+        depth,
+      ),
+    ),
+  );
+  const pairs = SUIT_PAIRS.map(([mine, theirs]) => ({
+    mine: handIndex(handOfKey(mine)),
+    theirs: handIndex(handOfKey(theirs)),
+    // Per suit pattern: deals, then sums of the all-in share and the value at each depth.
+    sums: new Map<string, number[]>(),
+  }));
+  const random = seededRandom(DEALS.seed, 'suit-error');
+  flopFamilies()
+    .filter((_, i) => i % 5 === 0)
+    .forEach(({ cards, weight }) => {
+      const flop = new FlopStrengths(cards);
+      for (const { mine, theirs, sums } of pairs) {
+        dealCells(flop, mine, theirs, weight * 10, random, (cell, deal) => {
+          const key = suitPattern(deal.mine, deal.theirs);
+          const sum = sums.get(key) ?? [0, 0, 0, 0];
+          sum[0]! += 1;
+          sum[1]! += (cell % 3) / 2;
+          tablesAt.forEach((values, d) => (sum[2 + d]! += values[cell]!));
+          sums.set(key, sum);
+        });
+      }
+    });
+  const rows: string[][] = [];
+  let largest = [0, 0, 0];
+  for (const { mine, theirs, sums } of pairs) {
+    const all = [...sums.values()].reduce((a, b) => a.map((x, i) => x + b[i]!));
+    const pooled = all.slice(1).map((x) => x / all[0]!);
+    for (const [pattern, sum] of [...sums].sort(([a], [b]) => a.localeCompare(b))) {
+      const means = sum.slice(1).map((x) => x / sum[0]!);
+      largest = largest.map((most, i) => Math.max(most, Math.abs(means[i]! - pooled[i]!)));
+      rows.push([
+        `${handKey(HANDS[mine]!)} v ${handKey(HANDS[theirs]!)}`,
+        pattern,
+        `${sum[0]} (${Math.round((100 * sum[0]!) / all[0]!)}%)`,
+        ...means.map(
+          (m, i) =>
+            `${m.toFixed(3)} (${m - pooled[i]! >= 0 ? '+' : ''}${(m - pooled[i]!).toFixed(3)})`,
+        ),
+      ]);
+    }
+  }
+  return (
+    table(
+      [
+        'Pair',
+        'Suits (player/opponent)',
+        'Deals (share)',
+        'All-in share (vs pooled)',
+        'Value at 8 pots (vs pooled)',
+        'Value at 32 pots (vs pooled)',
+      ],
+      rows,
+    ) +
+    `\n\nLargest gap from the pooled value: ${largest[0]!.toFixed(3)} all-in, ${largest[1]!.toFixed(3)} pots at 8 pots behind, ${largest[2]!.toFixed(3)} pots at 32.`
+  );
+}
+
 function fileSizes() {
   const files = readdirSync(join(OUT, 'flop')).filter((f) => f !== 'index.json');
   const sizes = files.map((f) => {
@@ -316,6 +423,7 @@ async function main() {
     ['Depths past 32 pots', pastDeepest(deals, policies)],
     ['Bets of 1/2 and 1 pot', otherSizes(deals)],
     ['Dealing noise (standard error, pots)', noise(deals, policies)],
+    ['Suits and blockers (error of pooling holdings)', suitError(policies)],
     ['File sizes', fileSizes()],
   ];
   console.log(sections.map(([title, body]) => `### ${title}\n\n${body}`).join('\n\n'));

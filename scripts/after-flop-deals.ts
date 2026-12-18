@@ -4,7 +4,8 @@
  * so one set serves training, every table and every spike. They are cached under
  * node_modules/.cache, keyed by the fingerprint of what makes them.
  *
- *   (run by afterFlopModel.ts, once per core, with --part i/n)
+ *   (run by afterFlopModel.ts, once per core, with --part i/n; each part deals every n-th
+ *   shard of `DEALS.shards`)
  */
 import { closeSync, mkdirSync, openSync, readFileSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
@@ -22,16 +23,20 @@ import { HANDS } from '../src/hands/cards';
 import { seededRandom } from '../src/hands/math/simulate';
 import { partOf } from './parts';
 
-/** The cache file of part `part` of `parts` in `directory`. */
-function dealsFile(directory: string, part: number, parts: number): string {
-  return join(directory, `part-${part}-of-${parts}.bin`);
+/** The cache file of shard `shard` in `directory`. */
+function dealsFile(directory: string, shard: number): string {
+  return join(directory, `shard-${shard}-of-${DEALS.shards}.bin`);
 }
 
-/** Reads one part's cells back. */
+/** Reads one shard's cells back, checking that the file holds all of them. */
 export function readDeals(file: string): DealCells {
   const bytes = readFileSync(file);
   const words = new Uint32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
   const capacity = words[0]!;
+  const expected = 4 * (1 + HAND_PAIRS + HAND_PAIRS * capacity);
+  if (bytes.byteLength !== expected) {
+    throw new Error(`${file} holds ${bytes.byteLength} bytes, not ${expected}: delete the cache`);
+  }
   return {
     capacity,
     count: words.subarray(1, 1 + HAND_PAIRS),
@@ -39,9 +44,15 @@ export function readDeals(file: string): DealCells {
   };
 }
 
-/** Worker: deals on every n-th flop family from i, writes the cells, and prints the file. */
-function runPart(directory: string, part: number, parts: number) {
-  const families = flopFamilies().filter((_, i) => i % parts === part);
+/** Writes all of `data` to `fd`, however many writes it takes. */
+function writeAll(fd: number, data: Uint32Array) {
+  const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+  for (let at = 0; at < bytes.length;) at += writeSync(fd, bytes, at);
+}
+
+/** Deals on every flop family of `shard` and writes the cells to its file. */
+function dealShard(directory: string, shard: number): string {
+  const families = flopFamilies().filter((_, i) => i % DEALS.shards === shard);
   const triesOf = (weight: number) => (weight / 4) * DEALS.tries;
   const capacity = families.reduce((sum, { weight }) => sum + triesOf(weight), 0);
   const cells = new Uint32Array(HAND_PAIRS * capacity);
@@ -59,13 +70,20 @@ function runPart(directory: string, part: number, parts: number) {
     }
   }
   mkdirSync(directory, { recursive: true });
-  const file = dealsFile(directory, part, parts);
+  const file = dealsFile(directory, shard);
   const fd = openSync(file, 'w');
-  writeSync(fd, Uint32Array.of(capacity));
-  writeSync(fd, count);
-  writeSync(fd, cells);
+  writeAll(fd, Uint32Array.of(capacity));
+  writeAll(fd, count);
+  writeAll(fd, cells);
   closeSync(fd);
-  console.log(JSON.stringify(file));
+  return file;
+}
+
+/** Worker: deals every n-th shard from i and prints each file it wrote. */
+function runPart(directory: string, part: number, parts: number) {
+  for (let shard = part; shard < DEALS.shards; shard += parts) {
+    console.log(JSON.stringify(dealShard(directory, shard)));
+  }
 }
 
 const part = partOf(process.argv);

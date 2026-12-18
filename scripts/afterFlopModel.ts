@@ -20,13 +20,15 @@ import {
   ORDER_LINE,
   POSITIONS,
   referenceRanges,
+  startPolicy,
+  TRAINING_STARTS,
   type AfterFlopLevel,
   type Line,
   type Position,
   type ReferenceProfile,
   type WorkingTable,
 } from '../src/opponents/math/afterFlop';
-import { bestResponse, type Trained } from '../src/opponents/math/bestResponse';
+import { bestOfStarts, type TrainedFromStarts } from '../src/opponents/math/bestResponse';
 import {
   cellWeights,
   handPair,
@@ -72,7 +74,7 @@ export interface TrainedPolicy {
   readonly line: Line;
   readonly depth: number;
   readonly position: Position;
-  readonly trained: Trained;
+  readonly trained: TrainedFromStarts;
 }
 
 /** The name `player-policy.json` keeps a policy under. */
@@ -95,8 +97,7 @@ export function policyFor(
 
 /**
  * The player's policy for every line, depth and position, trained against the default opponent
- * on the ranges `profile` gives each line in `order`, starting from the default opponent's own
- * policy.
+ * on the ranges `profile` gives each line and position in `order`, from each training start.
  */
 export function trainPolicies(
   deals: readonly DealCells[],
@@ -105,19 +106,25 @@ export function trainPolicies(
   sizes: BetSizes = BET_SIZES,
 ): TrainedPolicy[] {
   const opponent = opponentPolicy('default');
+  const starts = Object.fromEntries(
+    Object.keys(TRAINING_STARTS).map((name) => [
+      name,
+      startPolicy(name as keyof typeof TRAINING_STARTS),
+    ]),
+  );
   const trained: TrainedPolicy[] = [];
   for (const line of LINES) {
-    const ranges = referenceRanges(line, profile);
-    const player = handWeights(order, ranges.player);
-    const against = handWeights(order, ranges.opponent);
-    const weights = cellWeights(
-      deals,
-      (pair) => player[Math.floor(pair / HANDS.length)]! * against[pair % HANDS.length]!,
-    );
-    for (const depth of DEPTHS) {
-      for (const position of POSITIONS) {
+    for (const position of POSITIONS) {
+      const ranges = referenceRanges(line, profile, position);
+      const player = handWeights(order, ranges.player);
+      const against = handWeights(order, ranges.opponent);
+      const weights = cellWeights(
+        deals,
+        (pair) => player[Math.floor(pair / HANDS.length)]! * against[pair % HANDS.length]!,
+      );
+      for (const depth of DEPTHS) {
         const game = gameAt(opponent, opponent, position, depth, sizes);
-        trained.push({ line, depth, position, trained: bestResponse(game, weights) });
+        trained.push({ line, depth, position, trained: bestOfStarts(game, weights, starts) });
       }
     }
   }

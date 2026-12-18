@@ -7,6 +7,7 @@
 import { handIndex, handKey, handOfKey, HANDS, type Hand } from '../../hands/cards';
 import { pairWeight, type Band } from '../range';
 import { headsUpShare } from '../../hands/math/headsUp';
+import winShare from '../../hands/math/win-share.json';
 import { BET_SIZES } from './game';
 import { policyOf, type Habits, type Policy } from './policy';
 import { CLASS_CUTS, DRAW_CLASS, DRAW_OUTS, strengthName } from './strength';
@@ -74,10 +75,17 @@ export const REFERENCE_PROFILE: ReferenceProfile = {
 /** The reference profile's shares as cuts of a hand order: every range edge it makes. */
 export const REFERENCE_CUTS = Object.values(REFERENCE_PROFILE);
 
-/** The player's and the opponent's ranges on each line, from `profile`. */
+/**
+ * The player's and the opponent's ranges on each line, from `profile`, with the player in
+ * `position`. When nobody raised, a heads-up flop always has the big blind in it, and the big
+ * blind's free check is not a voluntary play (part 1): it holds every hand it did not raise. It
+ * is out of position against a limper; a completed small blind against it is the rarer case and
+ * plays as that one.
+ */
 export function referenceRanges(
   line: Line,
   profile: ReferenceProfile,
+  position: Position,
 ): { readonly player: Band; readonly opponent: Band } {
   const { plays, raises, continues, reraises, callsReraise } = profile;
   const limps = { from: raises, to: plays };
@@ -85,9 +93,12 @@ export function referenceRanges(
   const calls = { from: reraises, to: continues };
   const reraise = { from: 0, to: reraises };
   const callsIt = { from: reraises, to: callsReraise };
+  const checks = { from: raises, to: 1 };
   switch (line) {
     case 'unraised':
-      return { player: limps, opponent: limps };
+      return position === 'outOfPosition'
+        ? { player: checks, opponent: limps }
+        : { player: limps, opponent: checks };
     case 'raisedAndCalled':
       return { player: opens, opponent: calls };
     case 'calledRaise':
@@ -167,9 +178,10 @@ export function opponentPolicy(level: AfterFlopLevel): Policy {
 /**
  * How deals are made (`deals.ts`): `tries` per hand pair for every 4 flops a flop family stands
  * for (families stand for 4, 12 or 24), so one try per flop and 22,100 tries per pair in all,
- * from seeded streams named by the flop.
+ * from seeded streams named by the flop. The cache keeps them in `shards` files of about 160 MB,
+ * however many cores deal them.
  */
-export const DEALS = { tries: 4, seed: 20261217 } as const;
+export const DEALS = { tries: 4, seed: 20261217, shards: 16 } as const;
 
 /** What the dealt cells depend on: the deals cache is keyed by its fingerprint. */
 export const DEAL_INPUTS = {
@@ -316,26 +328,54 @@ export interface WorkingTable {
 }
 
 /**
+ * The policies the player's best response starts from. Improving one key at a time stops at a
+ * policy no single key can improve, which need not be the best policy, so training starts from
+ * each of these and keeps the one worth most on its own training deals.
+ */
+export const TRAINING_STARTS = {
+  defaultOpponent: OPPONENT_HABITS.default,
+  checksAndCalls: { first: [1, 0], facingCheck: [1, 0], facingBet: [0, 1, 0], facingRaise: [0, 1] },
+  betsAndRaises: { first: [0, 1], facingCheck: [0, 1], facingBet: [0, 0, 1], facingRaise: [0, 1] },
+  even: {
+    first: [0.5, 0.5],
+    facingCheck: [0.5, 0.5],
+    facingBet: [1 / 3, 1 / 3, 1 / 3],
+    facingRaise: [0.5, 0.5],
+  },
+} as const;
+
+/** The policy a training start names. */
+export function startPolicy(name: keyof typeof TRAINING_STARTS): Policy {
+  if (name === 'defaultOpponent') return opponentPolicy('default');
+  const habits = TRAINING_STARTS[name] as Habits;
+  return policyOf(() => habits);
+}
+
+/**
  * The hand orders (part 1) are always trained on `REFERENCE_PROFILE`, never a calibrated
- * profile, so calibrating later leaves them alone. They are found by fixed-point rounds: the reference ranges need an order,
- * and the order comes from values trained on those ranges. The first round's ranges use the
- * all-in share against one random hand; each later round uses the default order the round before
+ * profile, so calibrating later leaves them alone. Evaluating a hand against a random hand picks
+ * no range from an order, but training the player's policy does, so the orders are a fixed
+ * point found in rounds: the first round's ranges come from the all-in share against one random
+ * hand (`seed`, from win-share.json); each later round uses the default order the round before
  * it found, until no hand crosses a reference cut or `rounds` runs out.
  */
 export const ORDERS_INPUTS = {
   ...GAME_INPUTS,
   reference: REFERENCE_PROFILE,
+  starts: TRAINING_STARTS,
   orderDepth: ORDER_DEPTH,
   orderLine: ORDER_LINE,
-  orders: { start: 'all-in share against one random hand', rounds: 8 },
+  orders: { seed: fingerprint(winShare.hands), rounds: 8 },
 };
 
 /**
  * Every input of the per-hand tables: the game's, the profile whose ranges train the player's
- * policy, and the hand orders those ranges are cut from.
+ * policy, the training starts, and the default hand order (as hand keys) those ranges are cut
+ * from.
  */
-export const flopTablesInputs = (ordersFingerprint: string, profile: ReferenceProfile) => ({
+export const flopTablesInputs = (order: readonly string[], profile: ReferenceProfile) => ({
   ...GAME_INPUTS,
   reference: profile,
-  orders: ordersFingerprint,
+  starts: TRAINING_STARTS,
+  order,
 });

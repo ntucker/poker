@@ -83,8 +83,10 @@ what the hand is worth seeing a flop heads-up against a random hand, as a share 
 part 3, at a 100-blind stack behind a 6-blind pot, averaged over the two positions. The setting
 `likesDraws` picks one of three such orders, computed with the opponent after-flop levels
 "folds a lot", default and "pays off a lot": the more a player expects to be paid, the higher
-pairs and suited connectors rank. Part 3 against a random hand does not depend on any order, so
-the score is not circular. Shares are counted in holdings, so AA (6 holdings) is a smaller share
+pairs and suited connectors rank. Evaluating a hand against a random hand reads no range from an order,
+but training the player's policy does (the reference ranges are bands of an order), so piece B
+finds the orders as a fixed point: rounds of training and ordering until no hand crosses a
+reference cut. Shares are counted in holdings, so AA (6 holdings) is a smaller share
 than AKo (12).
 
 A profile is a few settings. These replace the words "raises AA, folds 72o":
@@ -379,9 +381,15 @@ shares them.
   a fixed key and checks the decision does not move. The best response is trained against a
   stated **reference distribution**: for each pre-flop line, the opponents' holdings come from
   the default profile's range for that line and the player's from its own default range for that
-  line, at the stored depths and positions, with the opponents on the default policy. At each
+  line, at the stored depths and positions, with the opponents on the default policy. When
+  nobody raised, the out-of-position seat is the big blind, whose free check is not a voluntary
+  play: it holds every hand it did not raise, against the limper's band (a completed small
+  blind, the rarer case, plays as this one). At each
   key the response takes the action worth most on average over the opponent holdings consistent
-  with the bets seen. The key and the distribution matter: a 2/3-pot river bet needs about 28.6%
+  with the bets seen. Improving one key at a time can stop at a policy that no single key can
+  improve but another policy beats, so piece B trains from several starting policies, keeps the
+  one worth most on the training deals, and reports how far apart the starts end. The key and
+  the distribution matter: a 2/3-pot river bet needs about 28.6%
   to call, so one key calls if its holdings win 40% and folds if they win 20%. The policy becomes
   the starting point of the app's after-flop advice in a later plan.
 
@@ -413,8 +421,10 @@ order. A fixture with a board that plays for everyone pins this.
 
 **Stack depth.** The value per pot depends on how many pots are behind, because a capped bet is
 smaller than the policy wants. It is stored at 0 pots behind (all-in: the all-in win share), 1,
-2, 4, 8, 16 and 32 pots behind, and read between them; deeper than 32 reads as 32, which piece B
-checks changes no answer. A 100-blind stack behind a 9.5-blind pot is
+2, 4, 8, 16 and 32 pots behind, and read between them; deeper than 32 reads as 32. Piece B measured how
+much that moves values against a random hand (at most 0.04 pots at 40 pots behind, 0.14 at 64);
+whether it changes an answer is not verified, so piece D treats answers within that margin as
+near ties. A 100-blind stack behind a 9.5-blind pot is
 about 10 pots.
 
 **More than one opponent.** The same policies run with every player still in, acting in seat

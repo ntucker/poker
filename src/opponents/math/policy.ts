@@ -78,6 +78,9 @@ export function policyOf(habits: (cls: number, draws: boolean, street: Street) =
       const chances = habits(classOf(strength), draws, street);
       SITUATIONS.forEach((situation, i) => {
         const row = chances[situation];
+        if (row.some((p) => !(p >= 0 && p <= 1))) {
+          throw new RangeError(`${street} ${situation}: chances must be from 0 to 1, not ${row}`);
+        }
         const total = row.reduce((sum, p) => sum + p, 0);
         if (Math.abs(total - 1) > 1e-9) {
           throw new RangeError(`${street} ${situation}: chances add to ${total}, not 1`);
