@@ -116,9 +116,9 @@ export interface Spot {
 }
 
 /** Each situation's action places, in the order a policy lists their chances. */
-const PLACES_OF = SITUATIONS.map((situation) => ACTIONS[situation].map((_, a) => a));
+const ACTION_INDICES = SITUATIONS.map((situation) => ACTIONS[situation].map((_, a) => a));
 const FOLD_OR_CALL: readonly number[] = [FOLD, CALL];
-const ALONE = Array.from({ length: MAX_ACTIONS }, (_, a): readonly number[] => [a]);
+const SINGLE_ACTION = Array.from({ length: MAX_ACTIONS }, (_, a): readonly number[] => [a]);
 const CALL_AND_RAISE: readonly number[] = [CALL, RAISE];
 
 /** Whether `spot` faces a bet that a raise could not add chips to. */
@@ -127,7 +127,7 @@ const raiseClosed = (spot: Pick<Spot, 'situation' | 'canRaise'>) =>
 
 /** The actions a seat can take at `spot`, in table order: a raise only where it adds chips. */
 export const openActions = (spot: Pick<Spot, 'situation' | 'canRaise'>): readonly number[] =>
-  raiseClosed(spot) ? FOLD_OR_CALL : PLACES_OF[spot.situation]!;
+  raiseClosed(spot) ? FOLD_OR_CALL : ACTION_INDICES[spot.situation]!;
 
 /**
  * The table entries that taking `action` at `spot` stands for: a call where a raise is closed
@@ -136,7 +136,8 @@ export const openActions = (spot: Pick<Spot, 'situation' | 'canRaise'>): readonl
 export const creditedActions = (
   spot: Pick<Spot, 'situation' | 'canRaise'>,
   action: number,
-): readonly number[] => (raiseClosed(spot) && action === CALL ? CALL_AND_RAISE : ALONE[action]!);
+): readonly number[] =>
+  raiseClosed(spot) && action === CALL ? CALL_AND_RAISE : SINGLE_ACTION[action]!;
 
 /**
  * The chance `seat` takes `action` at `spot` on `street` with `strength`. A habit table's fold

@@ -84,7 +84,7 @@ export function streetPaths(pot: number, stack: number, sizes: BetSizes): Street
   if (stack <= 0) return [{ steps: [], folder: undefined, put: [0, 0] }];
   const { bet, raise, canRaise } = streetSizes(pot, stack, sizes);
   const { bet: share, raiseTimes: times } = sizes;
-  // Prices relative to the pot here: the full sizes' are the same with a pot of 1.
+  // Each price against the same call at the full sizes, which scale with the pot: a pot of 1.
   const prices = [
     1,
     1,

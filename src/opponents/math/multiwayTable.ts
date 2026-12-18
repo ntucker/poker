@@ -80,7 +80,7 @@ export function multiwayValueAt(values: Float32Array, key: MultiwayKey, depth: n
     return betweenDepths(
       depth,
       () => values[at]!,
-      (d) => values[at + game + d]!,
+      (depthIndex) => values[at + game + depthIndex]!,
     );
   };
   const low = atCount(lower);

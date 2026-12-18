@@ -101,7 +101,7 @@ async function main() {
     // A count between the stored ones plays the policy of the stored count below it.
     const policy = policyOf.get(
       multiwayPolicyName({
-        count: OPPONENT_COUNTS.findLast((c) => c <= seats.length)!,
+        count: OPPONENT_COUNTS[countBracket(seats.length).lower]!,
         line: spot.line,
         place: spot.place,
         depth: spot.depth,
@@ -189,15 +189,15 @@ async function main() {
       for (const level of AFTER_FLOP_LEVELS) {
         const levelShare = seats.filter((seat) => seat.level === level).length / count;
         if (levelShare === 0) continue;
-        for (const read of counts) {
+        for (const bracket of counts) {
           const value = simulate(
             hand,
-            Array.from({ length: read.count }, () => ({ weights: projectedWeights, level })),
+            Array.from({ length: bracket.count }, () => ({ weights: projectedWeights, level })),
             spot,
-            `${name} projected ${level} ${read.count}`,
+            `${name} projected ${level} ${bracket.count}`,
           );
-          mean += levelShare * read.share * value.mean;
-          variance += (levelShare * read.share * value.error) ** 2;
+          mean += levelShare * bracket.share * value.mean;
+          variance += (levelShare * bracket.share * value.error) ** 2;
         }
       }
       const gap = Math.abs(mean - direct.mean);

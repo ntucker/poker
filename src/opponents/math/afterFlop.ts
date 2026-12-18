@@ -334,13 +334,13 @@ export function valueAt(
   return betweenDepths(
     depth,
     () => headsUpShare(handOfKey(table.hand), against),
-    (d) => table.values[at + d]!,
+    (depthIndex) => table.values[at + depthIndex]!,
   );
 }
 
 /**
- * A stored value read straight between the stored depths at `depth`, from `allIn` at depth 0,
- * and as the deepest stored depth beyond it. `stored` gives the value at a place in `DEPTHS`.
+ * A value at `depth` read straight between the stored depths: `allIn` at depth 0, `stored(i)` at
+ * `DEPTHS[i]`, and the deepest stored value for any depth past the deepest.
  */
 export function betweenDepths(
   depth: number,
