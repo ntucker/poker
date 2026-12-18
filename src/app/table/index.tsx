@@ -19,8 +19,8 @@ import {
   foldRest,
   newHand,
   recordAction,
-  stampOf,
   setTraits,
+  stampOf,
   undoAction,
 } from '../../resources/TableSession';
 import { RIVER_PARAMS } from '../../postflop/river';
@@ -56,7 +56,7 @@ export default function TableScreen() {
   // hand clears only the actions, since the cards were dealt all the same. The next hand starts
   // before the flop; the stacks carry over, and so does how the player judges each seat.
   const startNewHand = async () => {
-    await ctrl.fetch(newHand);
+    await ctrl.fetch(newHand, { at: stampOf(tableState.table) });
     setPick(EMPTY_PICK);
     router.setParams({ ...clearedParams(), ...NO_RIVER, street: undefined, stack });
   };
@@ -130,7 +130,7 @@ function BeforeTheFlop({
         disabled={!ready}
         onMove={(move) => changeWalk(ctrl.fetch(recordAction, { move, at: stampOf(table) }))}
         onRestFold={() => changeWalk(ctrl.fetch(foldRest, { at: stampOf(table) }))}
-        onUndo={() => changeWalk(ctrl.fetch(undoAction))}
+        onUndo={() => changeWalk(ctrl.fetch(undoAction, { at: stampOf(table) }))}
       />
       {answer && (
         <AnswerPanel

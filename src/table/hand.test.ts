@@ -64,7 +64,8 @@ describe('a hand walked street by street', () => {
     expect(currentStreet(limped, three)).toBe('flop');
     const bet = play(three, CALL, CALL, CALL, CALL, CALL, SMALL);
     expect(words(bet, three)).toEqual({ 1: 'check', 2: 'check', 0: 'bet' });
-    expect(turnOf(bet, three)).toEqual({ seat: 1, owes: true, mayRaise: true });
+    expect(turnOf(limped, three)).toEqual({ seat: 1, owes: false, mayRaise: true, opens: true });
+    expect(turnOf(bet, three)).toEqual({ seat: 1, owes: true, mayRaise: true, opens: false });
     const called = act(act(bet, three, FOLD), three, CALL);
     expect(called.stages.flop).toEqual([
       { seat: 1, kind: 'call' },
@@ -84,7 +85,7 @@ describe('a hand walked street by street', () => {
     const hand = play(two, CALL, CALL, CALL, SMALL, { kind: 'raise' });
     expect(words(hand, two)).toEqual({ 1: 'raise', 0: 'bet' });
     expect(lastRaise(hand, two)).toEqual({ seat: 1, kind: 'raise' });
-    expect(turnOf(hand, two)).toEqual({ seat: 0, owes: true, mayRaise: true });
+    expect(turnOf(hand, two)).toMatchObject({ seat: 0, owes: true, mayRaise: true });
     expect(currentStreet(act(hand, two, CALL), two)).toBe('turn');
   });
 
@@ -130,7 +131,7 @@ describe('a hand walked street by street', () => {
 describe('all-in', () => {
   it('heads-up, an all-in bet on the flop is called or folded, and the call ends the walk', () => {
     const hand = play(two, CALL, CALL, ALL_IN);
-    expect(turnOf(hand, two)).toEqual({ seat: 0, owes: true, mayRaise: false });
+    expect(turnOf(hand, two)).toMatchObject({ seat: 0, owes: true, mayRaise: false });
     const called = act(hand, two, CALL);
     expect(walkOver(called, two)).toBe(true);
     expect(currentStreet(called, two)).toBe('flop');
@@ -154,7 +155,7 @@ describe('all-in', () => {
   it('three-way, an all-in and a call with chips left plays the turn', () => {
     const hand = play(three, CALL, CALL, CALL, ALL_IN, CALL, CALL);
     expect(currentStreet(hand, three)).toBe('turn');
-    expect(turnOf(hand, three)).toEqual({ seat: 2, owes: false, mayRaise: true });
+    expect(turnOf(hand, three)).toEqual({ seat: 2, owes: false, mayRaise: true, opens: true });
     // The all-in seat reads all-in on the turn too.
     expect(latestActions(hand, three).get(1)?.action).toEqual({
       seat: 1,
@@ -165,8 +166,8 @@ describe('all-in', () => {
 
   it('still offers Raise after an all-in raise over a bet', () => {
     const hand = play(three, CALL, CALL, CALL, SMALL, ALL_IN);
-    expect(turnOf(hand, three)).toEqual({ seat: 0, owes: true, mayRaise: true });
-    expect(turnOf(act(hand, three, CALL), three)).toEqual({
+    expect(turnOf(hand, three)).toMatchObject({ seat: 0, owes: true, mayRaise: true });
+    expect(turnOf(act(hand, three, CALL), three)).toMatchObject({
       seat: 1,
       owes: true,
       mayRaise: true,
@@ -175,7 +176,7 @@ describe('all-in', () => {
 
   it('gives a seat facing an all-in its turn when it is the only one left with chips', () => {
     const hand = play(three, CALL, CALL, CALL, ALL_IN, FOLD);
-    expect(turnOf(hand, three)).toEqual({ seat: 0, owes: true, mayRaise: false });
+    expect(turnOf(hand, three)).toMatchObject({ seat: 0, owes: true, mayRaise: false });
   });
 });
 

@@ -1,6 +1,6 @@
 import { blindsOf, postflopOrder, preflopOrder } from './order';
 import { isRaiseSize, type RaiseSize } from './size';
-import { HERO, isSeat, seatAfter, type Table } from './table';
+import { HERO, isSeat, seatAfter, seatsOf, type Table } from './table';
 
 /** The betting rounds of a hand, in order. */
 export const STREETS = ['preflop', 'flop', 'turn', 'river'] as const;
@@ -51,6 +51,8 @@ export interface Turn {
   readonly owes: boolean;
   /** Whether Raise is offered: not when every other seat still in is all-in. */
   readonly mayRaise: boolean;
+  /** Whether a raise now is the street's bet, after the flop: then it has a size. */
+  readonly opens: boolean;
 }
 
 /** An action as the table reads it, from what the seat owed when it acted. */
@@ -75,12 +77,6 @@ export function turnOf(hand: HandState, table: Table): Turn | undefined {
 /** The seat whose turn it is, or `undefined` once the walk is over. */
 export function nextToAct(hand: HandState, table: Table): number | undefined {
   return turnOf(hand, table)?.seat;
-}
-
-/** Whether the seat whose turn it is owes nothing, so its call is a check. */
-export function canCheck(hand: HandState, table: Table): boolean {
-  const turn = turnOf(hand, table);
-  return turn !== undefined && !turn.owes;
 }
 
 /**
@@ -129,11 +125,7 @@ export function lastRaise(hand: HandState, table: Table): SeatAction | undefined
 export function act(hand: HandState, table: Table, move: Move): HandState {
   const { street, actions, turn } = currentRound(replay(hand, table));
   if (!turn) return hand;
-  const bet = street !== 'preflop' && !actions.some((action) => action.kind === 'raise');
-  return withStage(hand, street, [
-    ...actions,
-    actionOf(turn.seat, move, street === 'preflop' || bet),
-  ]);
+  return withStage(hand, street, [...actions, actionOf(turn, move, street === 'preflop')]);
 }
 
 /** The hand without its last action, which may step back across a street. */
@@ -149,10 +141,11 @@ export function undo(hand: HandState): HandState {
  * left.
  */
 export function restFold(hand: HandState, table: Table): HandState {
-  const { street } = currentRound(replay(hand, table));
+  let street: Street | undefined;
   let rested = hand;
   for (;;) {
     const round = currentRound(replay(rested, table));
+    street ??= round.street;
     if (round.street !== street || !round.turn || round.turn.seat === HERO) return rested;
     rested = act(rested, table, { kind: round.turn.owes ? 'fold' : 'call' });
   }
@@ -195,6 +188,8 @@ interface Round {
   readonly words: readonly ActionWord[];
   /** `undefined` once the round is over. */
   readonly turn: Turn | undefined;
+  /** Whether fewer than two seats can still bet, so once this round is over no other is played. */
+  readonly lastRound: boolean;
 }
 
 /** A hand replayed street by street. */
@@ -218,8 +213,7 @@ function replay(hand: HandState, table: Table): Replay {
     const round = playRound(street, hand.stages[street] ?? [], table, folded, allIn);
     rounds.push(round);
     if (round.turn) return { rounds, folded, allIn, over: false };
-    const canBet = seatsOf(table).filter((seat) => !folded.has(seat) && !allIn.has(seat));
-    if (table.players - folded.size < 2 || canBet.length < 2) break;
+    if (round.lastRound) break;
   }
   return { rounds, folded, allIn, over: true };
 }
@@ -250,8 +244,10 @@ function playRound(
     // Before the flop the blinds are a bet that every seat but the big blind owes.
     return lastRaise >= 0 || (street === 'preflop' && seat !== big);
   };
+  // A raise is the street's bet when no one has raised on it, after the flop.
+  const opens = () => street !== 'preflop' && lastRaise < 0;
   const words = actions.map((action, i) => {
-    const word = wordOf(action, owes(action.seat), street === 'preflop' || lastRaise >= 0);
+    const word = wordOf(action, owes(action.seat), opens());
     lastActed.set(action.seat, i);
     if (action.kind === 'fold') folded.add(action.seat);
     if (action.kind === 'raise') lastRaise = i;
@@ -259,37 +255,41 @@ function playRound(
     return word;
   });
 
-  if (table.players - folded.size < 2) return { street, actions, words, turn: undefined };
   const canBet = seatsOf(table).filter((seat) => !folded.has(seat) && !allIn.has(seat));
+  const round = { street, actions, words, turn: undefined, lastRound: canBet.length < 2 };
+  if (table.players - folded.size < 2) return round;
   const hasTurn = (seat: number) =>
     canBet.includes(seat) && (owes(seat) || (!lastActed.has(seat) && canBet.length > 1));
   const last = actions.at(-1);
   let seat = last ? seatAfter(table, last.seat) : firstOf(street, table);
   for (let tried = 0; tried < table.players; tried++, seat = seatAfter(table, seat)) {
     if (hasTurn(seat)) {
-      const turn = { seat, owes: owes(seat), mayRaise: canBet.some((other) => other !== seat) };
-      return { street, actions, words, turn };
+      const mayRaise = canBet.some((other) => other !== seat);
+      return { ...round, turn: { seat, owes: owes(seat), mayRaise, opens: opens() } };
     }
   }
-  return { street, actions, words, turn: undefined };
+  return round;
 }
 
 function firstOf(street: Street, table: Table): number {
   return (street === 'preflop' ? preflopOrder(table) : postflopOrder(table))[0]!;
 }
 
-/** The word for `action`: a call of nothing is a check, and a raise with none before it a bet. */
-function wordOf(action: SeatAction, owed: boolean, raised: boolean): ActionWord {
+/** The word for `action`: a call of nothing is a check, and a raise that opens the street a bet. */
+function wordOf(action: SeatAction, owed: boolean, opens: boolean): ActionWord {
   if (action.kind === 'fold') return 'fold';
   if (action.kind === 'call') return owed ? 'call' : 'check';
-  return raised ? 'raise' : 'bet';
+  return opens ? 'bet' : 'raise';
 }
 
-/** The action `move` records for `seat`; `sized` says whether a raise keeps a size other than all-in. */
-function actionOf(seat: number, move: Move, sized: boolean): SeatAction {
+/**
+ * The action `move` records on `turn`. A raise keeps its size before the flop and when it is the
+ * street's bet; a raise over a bet after the flop keeps only whether it is all-in.
+ */
+function actionOf({ seat, opens }: Turn, move: Move, preflop: boolean): SeatAction {
   if (move.kind === 'call' && move.allIn) return { seat, kind: 'call', allIn: true };
   if (move.kind !== 'raise' || !move.size) return { seat, kind: move.kind };
-  return sized || move.size === 'allIn'
+  return preflop || opens || move.size === 'allIn'
     ? { seat, kind: 'raise', size: move.size }
     : { seat, kind: 'raise' };
 }
@@ -299,10 +299,6 @@ function withStage(hand: HandState, street: Street, actions: readonly SeatAction
   // A street has a list only once something happened on it, so an undo gives back the same shape.
   if (street !== 'preflop' && actions.length === 0) delete stages[street];
   return { stages: stages as HandState['stages'] };
-}
-
-function seatsOf(table: Table): number[] {
-  return Array.from({ length: table.players }, (_, seat) => seat);
 }
 
 function sameAction(a: SeatAction, b: SeatAction): boolean {

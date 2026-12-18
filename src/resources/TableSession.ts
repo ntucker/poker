@@ -32,9 +32,10 @@ export class TableSession extends Entity implements Table {
 type Saved = Pick<TableSession, 'players' | 'dealer' | 'hand' | 'handId' | 'revision' | 'traits'>;
 
 /**
- * The hand and its revision as the screen drew them. A move, a size or a Rest carries the stamp
- * of the buttons it was tapped on, and the session refuses it once the hand has changed since:
- * a second tap on the move that closes a street would otherwise land on the next one.
+ * The hand and its revision as the screen drew them. A move (with its size), a Rest, an undo or
+ * New hand carries the stamp of the buttons it was tapped on, and the session refuses it once the
+ * hand has changed since: a second tap on the move that closes a street would otherwise land on
+ * the next one.
  */
 export type HandStamp = Pick<TableSession, 'handId' | 'revision'>;
 
@@ -51,45 +52,68 @@ function stored(): Saved {
   const saved = loadSaved(SAVED) as Partial<Record<keyof Saved, unknown>> | undefined;
   const players = isPlayerCount(saved?.players) ? saved.players : DEFAULT_PLAYERS;
   const dealer = isSeat({ players }, saved?.dealer) ? saved.dealer : HERO;
-  const hand = handFrom(saved?.hand, { players, dealer });
-  const handId = typeof saved?.handId === 'string' ? saved.handId : undefined;
-  const revision = Number.isInteger(saved?.revision) ? (saved?.revision as number) : 0;
   return {
     players,
     dealer,
-    // A hand that doesn't replay starts over as a new one. One saved before hands had ids keeps
-    // its actions and gets an id.
-    ...(!hand
-      ? { hand: NEW_HAND, ...freshHand(handId) }
-      : handId
-        ? { hand, handId, revision }
-        : { hand, ...freshHand() }),
+    ...storedHand(saved, { players, dealer }),
     traits: traitsFrom(saved?.traits, { players }),
   };
 }
 
 /**
- * A new hand's id and revision. Ids are a random series, one per device until its data is cleared,
- * and the hand's number in it, so no id comes back and a link from another device or from before
- * the data was cleared never names this hand. Deriving the next id from the last keeps it the same
- * in the shown-at-once response and the saved one.
+ * The saved hand with its id and revision. One that doesn't replay starts over as a new hand; one
+ * saved before hands had ids keeps its actions and gets an id.
  */
-function freshHand(lastId?: string): HandStamp {
+function storedHand(saved: Partial<Record<keyof Saved, unknown>> | undefined, table: Table) {
+  const hand = handFrom(saved?.hand, table);
+  const handId = typeof saved?.handId === 'string' ? saved.handId : undefined;
+  if (!hand) return freshHand(handId);
+  if (!handId) return { ...freshHand(), hand };
+  const revision = Number.isInteger(saved?.revision) ? (saved?.revision as number) : 0;
+  return { hand, handId, revision };
+}
+
+type HandFields = Pick<Saved, 'hand' | 'handId' | 'revision'>;
+
+/**
+ * A new hand with no actions, its id and revision 0. An id is never used twice: it is a series
+ * drawn at random when the device has none (first launch, or after its data is cleared) and the
+ * hand's number in that series. So a link made on another device, or before the data was cleared,
+ * never names this hand. The next id comes from the last one rather than a new draw, so the
+ * response shown at once and the saved one agree.
+ */
+function freshHand(lastId?: string): HandFields {
   const [series, count] = lastId?.split(':') ?? [];
   const number = Number(count);
-  return series && Number.isInteger(number)
-    ? { handId: `${series}:${number + 1}`, revision: 0 }
-    : { handId: `${Math.random().toString(36).slice(2, 10)}:0`, revision: 0 };
+  const handId =
+    series && Number.isInteger(number)
+      ? `${series}:${number + 1}`
+      : `${Math.random().toString(36).slice(2, 10)}:0`;
+  return { hand: NEW_HAND, handId, revision: 0 };
 }
+
+/** The hand of a table drawn before the saved one is read: no change can name it. */
+const STAND_IN_HAND: HandFields = { hand: NEW_HAND, handId: '', revision: 0 };
 
 /** `session` with `hand`, one revision on; the same session when the hand did not change. */
 function withHand(session: Saved, hand: HandState): Saved {
   return hand === session.hand ? session : { ...session, hand, revision: session.revision + 1 };
 }
 
-/** Whether `at` is the stamp of `session` now. */
-function isAt(session: Saved, at: HandStamp): boolean {
-  return session.handId === at.handId && session.revision === at.revision;
+/**
+ * A change tapped on the hand as the screen drew it, `at`: once the hand has changed since, it is
+ * refused and the session stays as it is. So a second tap lands nowhere rather than on the next
+ * turn, the next street or the next hand.
+ */
+function stampedChange<Params extends object = object>(
+  name: string,
+  change: (session: Saved, params: Params) => Saved,
+) {
+  return sessionChange(name, (session, params: Params & { at: HandStamp }) =>
+    session.handId === params.at.handId && session.revision === params.at.revision
+      ? change(session, params)
+      : session,
+  );
 }
 
 /**
@@ -104,8 +128,7 @@ export function fitToPlayers(session: Saved | undefined, players: PlayerCount) {
     ...session,
     players,
     dealer: HERO,
-    hand: NEW_HAND,
-    ...freshHand(session?.handId),
+    ...(session ? freshHand(session.handId) : STAND_IN_HAND),
     traits: traitsFrom(session?.traits, { players }),
   });
 }
@@ -160,38 +183,31 @@ export const moveDealer = sessionChange('moveDealer', (session, { seat }: { seat
   if (!isSeat(session, seat))
     throw new RangeError(`No seat ${seat} at a table of ${session.players}.`);
   if (seat === session.dealer) return session;
-  return { ...session, dealer: seat, hand: NEW_HAND, ...freshHand(session.handId) };
+  return { ...session, dealer: seat, ...freshHand(session.handId) };
 });
 
 /** Start the next hand: the button moves one seat on and the actions are cleared. */
-export const newHand = sessionChange('newHand', (session) => ({
+export const newHand = stampedChange('newHand', (session) => ({
   ...nextHand(session),
-  hand: NEW_HAND,
   ...freshHand(session.handId),
 }));
 
-/**
- * Enter the turn of the seat whose turn it is. Nothing changes once the walk is over, or when
- * `at` is not the hand as it is now.
- */
-export const recordAction = sessionChange(
-  'recordAction',
-  (session, { move, at }: { move: Move; at: HandStamp }) =>
-    isAt(session, at) ? withHand(session, act(session.hand, session, move)) : session,
+/** Enter the turn of the seat whose turn it is; once the walk is over, nothing changes. */
+export const recordAction = stampedChange('recordAction', (session, { move }: { move: Move }) =>
+  withHand(session, act(session.hand, session, move)),
 );
 
 /** Take back the last action entered. */
-export const undoAction = sessionChange('undoAction', (session) =>
+export const undoAction = stampedChange('undoAction', (session) =>
   withHand(session, undo(session.hand)),
 );
 
 /**
  * Fold every seat still to act on this street before the player, or to the street's end once the
- * player has no turn coming; a seat that owes nothing checks. Nothing changes when `at` is not the
- * hand as it is now.
+ * player has no turn coming; a seat that owes nothing checks.
  */
-export const foldRest = sessionChange('foldRest', (session, { at }: { at: HandStamp }) =>
-  isAt(session, at) ? withHand(session, restFold(session.hand, session)) : session,
+export const foldRest = stampedChange('foldRest', (session) =>
+  withHand(session, restFold(session.hand, session)),
 );
 
 /** Set how the player judges another seat; a trait set to undefined goes back to its fallback. */
