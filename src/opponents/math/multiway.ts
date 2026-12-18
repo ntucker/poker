@@ -233,7 +233,13 @@ class Hand {
     if (seat !== game.player) return action;
     if (this.forced?.at === this.#decisions) action = this.forced.action;
     this.#decisions++;
-    this.decided?.({ street, strength, situation: spot.situation, canRaise: spot.canRaise, action });
+    this.decided?.({
+      street,
+      strength,
+      situation: spot.situation,
+      canRaise: spot.canRaise,
+      action,
+    });
     return action;
   }
 

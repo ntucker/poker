@@ -426,4 +426,3 @@ export const ORDERS_INPUTS = {
   orderLine: ORDER_LINE,
   orders: { firstRanges: fingerprint(winShare.hands), rounds: 8 },
 };
-
