@@ -4,7 +4,7 @@
  * opponents who all hold a band of the default hand order, by how many there are, the band, the
  * pre-flop line, the player's place in the acting order, the opponents' policy and the depth.
  */
-import { dealsOf, HANDS, TOTAL_DEALS } from '../../hands/cards';
+import { dealsOf, handIndex, TOTAL_DEALS } from '../../hands/cards';
 import { HOLDINGS_OF_HAND } from '../../hands/holdings';
 import type { Band, HandOrder, PerHolding } from '../range';
 import {
@@ -37,12 +37,13 @@ export const BANDS: readonly Band[] = BAND_GRID.flatMap((from, i) =>
 export const MULTIWAY_GAMES =
   LINES.length * PLACES.length * AFTER_FLOP_LEVELS.length * DEPTHS.length;
 /** The numbers stored for one count and band: the all-in value, then each game's. */
-const BLOCK = 1 + MULTIWAY_GAMES;
+export const MULTIWAY_BLOCK = 1 + MULTIWAY_GAMES;
 /** How many multiway numbers a hand's table holds. */
-export const MULTIWAY_VALUES = OPPONENT_COUNTS.length * BANDS.length * BLOCK;
+export const MULTIWAY_VALUES = OPPONENT_COUNTS.length * BANDS.length * MULTIWAY_BLOCK;
 
 /** Where count `count` and band `band` (places in their lists) start among the numbers. */
-export const blockOffset = (count: number, band: number) => (count * BANDS.length + band) * BLOCK;
+export const blockOffset = (count: number, band: number) =>
+  (count * BANDS.length + band) * MULTIWAY_BLOCK;
 
 /** Where a game's depths start within its block, after the all-in value. */
 export function gameOffset(line: Line, place: Place, level: AfterFlopLevel): number {
@@ -54,7 +55,7 @@ export function gameOffset(line: Line, place: Place, level: AfterFlopLevel): num
 
 /** What a multiway value is read for. */
 export interface MultiwayKey {
-  /** How many opponents are in, 2 to 8. */
+  /** How many opponents are in, from the first to the last of `OPPONENT_COUNTS`. */
   readonly opponents: number;
   /** The band every opponent holds, with both cuts on `BAND_GRID`. */
   readonly band: Band;
@@ -66,39 +67,47 @@ export interface MultiwayKey {
 /**
  * The value per flop pot of the table's hand in `key`'s spot with `depth` flop pots behind: read
  * straight between the stored depths, from the all-in value at 0, and between the stored counts
- * around `key.opponents`. A band no count of opponents can all hold has no stored value; it is
- * read as the band with its bottom cut one grid step lower, as many steps as it takes.
+ * around `key.opponents`. A band that too few holdings fill for the count has no stored value;
+ * it is read as the band with its bottom cut one grid step lower, as many steps as it takes, the
+ * same band at both counts read between.
  */
 export function multiwayValueAt(values: Float32Array, key: MultiwayKey, depth: number): number {
   const { lower, upper, share } = countBracket(key.opponents);
-  const low = atCount(values, lower, key, depth);
-  return share === 0 ? low : low + share * (atCount(values, upper, key, depth) - low);
+  const band = storedBand(values, [lower, upper], key.band);
+  const game = gameOffset(key.line, key.place, key.level);
+  const bracket = depthBracket(depth, [0, ...DEPTHS]);
+  const atCount = (count: number) => {
+    const at = blockOffset(count, band);
+    const atDepth = (d: number) =>
+      d === 0 ? values[at]! : values[at + game + DEPTHS.indexOf(d as (typeof DEPTHS)[number])]!;
+    const low = atDepth(bracket.lower);
+    return low + bracket.share * (atDepth(bracket.upper) - low);
+  };
+  const low = atCount(lower);
+  return share === 0 ? low : low + share * (atCount(upper) - low);
 }
 
-function atCount(values: Float32Array, count: number, key: MultiwayKey, depth: number): number {
-  const game = gameOffset(key.line, key.place, key.level);
-  let to = BAND_GRID.indexOf(key.band.to);
-  const from = BAND_GRID.indexOf(key.band.from);
-  if (from < 0 || to <= from)
-    throw new RangeError(`${key.band.from}–${key.band.to} is no stored band`);
+/** The place in `BANDS` of `band`, widened down the grid until every one of `counts` has values. */
+function storedBand(values: Float32Array, counts: readonly number[], band: Band): number {
+  const from = BAND_GRID.indexOf(band.from);
+  let to = BAND_GRID.indexOf(band.to);
+  if (from < 0 || to <= from) throw new RangeError(`${band.from}–${band.to} is no stored band`);
   for (; to < BAND_GRID.length; to++) {
-    const band = BANDS.findIndex((b) => b.from === BAND_GRID[from] && b.to === BAND_GRID[to]);
-    const at = blockOffset(count, band);
-    if (Number.isNaN(values[at])) continue;
-    const valueAtDepth = (d: number) =>
-      d === 0 ? values[at]! : values[at + game + DEPTHS.indexOf(d as (typeof DEPTHS)[number])]!;
-    const bracket = depthBracket(depth, [0, ...DEPTHS]);
-    const low = valueAtDepth(bracket.lower);
-    return low + bracket.share * (valueAtDepth(bracket.upper) - low);
+    const at = BANDS.findIndex((b) => b.from === BAND_GRID[from] && b.to === BAND_GRID[to]);
+    if (counts.every((c) => !Number.isNaN(values[blockOffset(c, at)]))) return at;
   }
-  throw new RangeError(`no band from ${key.band.from} holds ${OPPONENT_COUNTS[count]} opponents`);
+  throw new RangeError(
+    `no band from ${band.from} holds ${OPPONENT_COUNTS[counts.at(-1)!]} opponents`,
+  );
 }
 
 /** The places in `OPPONENT_COUNTS` around `opponents`, and how far between them it sits. */
 export function countBracket(opponents: number): { lower: number; upper: number; share: number } {
   const last = OPPONENT_COUNTS.length - 1;
   if (!(opponents >= OPPONENT_COUNTS[0]! && opponents <= OPPONENT_COUNTS[last]!)) {
-    throw new RangeError(`multiway values are for 2 to 8 opponents, not ${opponents}`);
+    throw new RangeError(
+      `multiway values are for ${OPPONENT_COUNTS[0]} to ${OPPONENT_COUNTS[last]} opponents, not ${opponents}`,
+    );
   }
   const upper = OPPONENT_COUNTS.findIndex((c) => c >= opponents);
   if (OPPONENT_COUNTS[upper] === opponents) return { lower: upper, upper, share: 0 };
@@ -144,7 +153,7 @@ function weightCuts(weights: PerHolding, order: HandOrder): [number, number] {
   let place = 0;
   for (const hand of order) {
     let weight = 0;
-    for (const holding of HOLDINGS_OF_HAND[HANDS.indexOf(hand)]!) weight += weights[holding]!;
+    for (const holding of HOLDINGS_OF_HAND[handIndex(hand)]!) weight += weights[holding]!;
     while (cuts.length < targets.length && seen + weight >= targets[cuts.length]!) {
       const into = weight === 0 ? 0 : (targets[cuts.length]! - seen) / weight;
       cuts.push((place + into * dealsOf(hand)) / TOTAL_DEALS);

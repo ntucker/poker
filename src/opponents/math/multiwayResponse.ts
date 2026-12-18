@@ -8,6 +8,9 @@
  * decision the player makes on that street, each other action is played out on the same deal,
  * and every key takes the action worth most summed over the deals that reach it. Sweeps repeat
  * until no key changes.
+ *
+ * Every key of a street switches at once, against sampled deals, so sweeps can cycle between
+ * policies instead of settling; training then keeps the policy worth most of those it saw.
  */
 import { bestOf, improved, type Trained, type TrainedFromStarts } from './bestResponse';
 import { playDeal, type Decision, type MultiwayDeal, type MultiwayGame } from './multiway';
@@ -44,13 +47,17 @@ export function multiwayBestOfStarts(
   );
 }
 
-/** The best response from the player's seat policy in `game` over `deals`. */
+/**
+ * The best response from the player's seat policy in `game` over `deals`: the fixed point, or when
+ * sweeps cycle until `maxSweeps` runs out, the policy worth most of those the sweeps passed.
+ */
 export function multiwayResponse(
   game: MultiwayGame,
   deals: readonly MultiwayDeal[],
   maxSweeps = 30,
 ): Trained {
   let policy: Policy = game.seats[game.player]!.table.slice();
+  let best = { policy, value: averageValue(game, deals) };
   for (let sweep = 1; sweep <= maxSweeps; sweep++) {
     let changed = false;
     for (let street = STREETS.length - 1; street >= 0; street--) {
@@ -62,8 +69,10 @@ export function multiwayResponse(
       }
     }
     if (!changed) return { policy, sweeps: sweep, converged: true };
+    const value = averageValue(withPlayer(game, policy), deals);
+    if (value > best.value) best = { policy, value };
   }
-  return { policy, sweeps: maxSweeps, converged: false };
+  return { policy: best.policy, sweeps: maxSweeps, converged: false };
 }
 
 /**

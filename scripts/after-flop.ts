@@ -100,10 +100,7 @@ async function main() {
   const checkDown = checkDownAgainstWinShare(values, games.length);
 
   const multiway = await loadMultiway(orders.orders.default!.order, REFERENCE_PROFILE);
-  const stuckMultiway = multiway.policies.filter((p) => !p.converged).map(multiwayPolicyName);
-  if (stuckMultiway.length > 0) {
-    throw new Error(`the multiway policy did not converge: ${stuckMultiway.join(', ')}`);
-  }
+  const cycled = multiway.policies.filter((p) => !p.converged).map(multiwayPolicyName);
   writeMultiwayPolicies(multiway.policies, tablesFingerprint);
 
   mkdirSync(join(OUT, 'flop'), { recursive: true });
@@ -132,7 +129,11 @@ async function main() {
         fingerprint: tablesFingerprint,
         dealsPerPair: { fewest: Math.min(...dealt), most: Math.max(...dealt) },
         checkDown,
-        multiway: { missingBands: multiway.missing, standardErrors: errorSummary(multiway.errors) },
+        multiway: {
+          missingBands: multiway.missing,
+          cycledPolicies: cycled,
+          standardErrors: errorSummary(multiway.errors),
+        },
       },
       null,
       2,

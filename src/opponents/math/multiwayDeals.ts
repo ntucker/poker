@@ -47,7 +47,9 @@ const TRIES = 100;
  * each of `opponents`, then a turn and river from the cards left; undefined when `mine` uses a
  * flop card or an opponent's draws keep hitting cards already dealt. Opponents draw in a random
  * order, each until its holding shares no card with the flop or the holdings before it, so no
- * opponent is favored by drawing first.
+ * opponent is favored by drawing first. Drawing seat by seat is close to, not exactly, drawing
+ * every seat at once: in a narrow range the seats drawn last take what the others left, though
+ * the random order spreads that over the seats.
  */
 export function dealCards(
   flop: FlopStrengths,

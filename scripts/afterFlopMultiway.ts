@@ -29,6 +29,8 @@ import type { Policy } from '../src/opponents/math/policy';
 import { band, type Band } from '../src/opponents/range';
 import {
   BANDS,
+  blockOffset,
+  MULTIWAY_BLOCK,
   MULTIWAY_DEALS,
   MULTIWAY_INPUTS,
   MULTIWAY_VALUES,
@@ -89,13 +91,14 @@ export function flopsByWeight(families: readonly FlopFamily[], count: number, of
   return picked;
 }
 
-const drawCache = new Map<string, HoldingDraw>();
-/** A draw from `range` cut from `order`, made once per band. */
+const drawCache = new WeakMap<readonly string[], Map<string, HoldingDraw>>();
+/** A draw from `range` cut from `order`, made once per order and band. */
 export function drawOf(order: readonly string[], range: Band): HoldingDraw {
+  let draws = drawCache.get(order);
+  if (!draws) drawCache.set(order, (draws = new Map()));
   const key = `${range.from}-${range.to}`;
-  let draw = drawCache.get(key);
-  if (!draw)
-    drawCache.set(key, (draw = holdingDraw(band(order.map(handOfKey), range.from, range.to))));
+  let draw = draws.get(key);
+  if (!draw) draws.set(key, (draw = holdingDraw(band(order.map(handOfKey), range.from, range.to))));
   return draw;
 }
 
@@ -123,6 +126,13 @@ export const valuesFile = (directory: string, part: number) =>
  * many deals were played and how many could not be dealt.
  */
 export const PART_NUMBERS = 2 * MULTIWAY_VALUES + 2 * OPPONENT_COUNTS.length * BANDS.length;
+
+/**
+ * Where a hand's sums keep count `count` and band `band`'s tally (places in their lists): deals
+ * played, then deals whose opponent seats could not all be filled.
+ */
+export const tallyOffset = (count: number, band: number) =>
+  2 * MULTIWAY_VALUES + 2 * (count * BANDS.length + band);
 
 /** The multiway part of the tables: trained policies, each hand's values, and their noise. */
 export interface Multiway {
@@ -163,7 +173,7 @@ export async function loadMultiwayPolicies(
   const inputs: MultiwayInputs = { order, profile };
   const directory = join(
     CACHE,
-    `multiway-${fingerprint({ ...GAME_INPUTS, ...MULTIWAY_INPUTS, starts: TRAINING_STARTS, ...inputs })}`,
+    `multiway-${fingerprint({ ...GAME_INPUTS, multiway: MULTIWAY_INPUTS, starts: TRAINING_STARTS, ...inputs })}`,
   );
   mkdirSync(directory, { recursive: true });
   writeFileSync(join(directory, 'inputs.json'), JSON.stringify(inputs));
@@ -205,15 +215,14 @@ function readSums(file: string): Omit<Multiway, 'policies'> {
     const sums = all.subarray(h * PART_NUMBERS, (h + 1) * PART_NUMBERS);
     const mean = new Float64Array(MULTIWAY_VALUES);
     const error = new Float64Array(MULTIWAY_VALUES);
-    const block = MULTIWAY_VALUES / (OPPONENT_COUNTS.length * BANDS.length);
     OPPONENT_COUNTS.forEach((count, c) => {
       BANDS.forEach((band, b) => {
-        const tally = 2 * MULTIWAY_VALUES + 2 * (c * BANDS.length + b);
+        const tally = tallyOffset(c, b);
         const [played, failed] = [sums[tally]!, sums[tally + 1]!];
         const none = played === 0 || failed / (played + failed) > MULTIWAY_DEALS.missingShare;
         if (none) missing.add(`${count} ${band.from}–${band.to}`);
-        const start = (c * BANDS.length + b) * block;
-        for (let i = start; i < start + block; i++) {
+        const start = blockOffset(c, b);
+        for (let i = start; i < start + MULTIWAY_BLOCK; i++) {
           const average = sums[i]! / played;
           mean[i] = none ? NaN : average;
           error[i] = none
@@ -233,12 +242,12 @@ function readSums(file: string): Omit<Multiway, 'policies'> {
  * 0.05 pots, and the largest, over every hand, count, band and game that has a value.
  */
 export function errorSummary(errors: ReadonlyMap<string, Float64Array>) {
-  const block = MULTIWAY_VALUES / (OPPONENT_COUNTS.length * BANDS.length);
   const byDepth = [0, ...DEPTHS].map(() => [] as number[]);
   for (const error of errors.values()) {
     error.forEach((e, i) => {
       if (Number.isNaN(e)) return;
-      const within = i % block;
+      // Within a block: the all-in value, then each game's depths in order (`gameOffset`).
+      const within = i % MULTIWAY_BLOCK;
       byDepth[within === 0 ? 0 : 1 + ((within - 1) % DEPTHS.length)]!.push(e);
     });
   }

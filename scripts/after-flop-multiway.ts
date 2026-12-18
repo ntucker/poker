@@ -12,7 +12,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { HANDS } from '../src/hands/cards';
-import { HOLDINGS_OF_HAND } from '../src/hands/holdings';
+import { HOLDINGS, HOLDINGS_OF_HAND } from '../src/hands/holdings';
 import { seededRandom } from '../src/hands/math/simulate';
 import {
   AFTER_FLOP_LEVELS,
@@ -52,6 +52,7 @@ import {
   TRAINING_GROUPS,
   valuesFile,
   type MultiwayInputs,
+  tallyOffset,
   type TrainedLine,
 } from './afterFlopMultiway';
 import { partOf } from './parts';
@@ -165,9 +166,12 @@ function values(directory: string, part: number, parts: number) {
           const random = seededRandom(MULTIWAY_DEALS.seed, `${stratum} ${family.cards.join(',')}`);
           const opponents = Array<HoldingDraw>(count).fill(drawOf(order, range));
           const block = blockOffset(c, b);
-          const tally = 2 * MULTIWAY_VALUES + 2 * (c * BANDS.length + b);
+          const tally = tallyOffset(c, b);
           for (let i = 0; i < draws; i++) {
             const mine = holdings[Math.floor(random() * holdings.length)]!;
+            // A holding on the flop is a deal this flop never has; only seats left unfilled count
+            // against the band.
+            if (onFlop(flop, mine)) continue;
             const dealt = dealCards(flop, mine, opponents, random);
             if (!dealt) {
               out[tally + 1]!++;
@@ -191,6 +195,12 @@ function values(directory: string, part: number, parts: number) {
   hands.forEach((h, i) => all.set(sums.get(h)!, i * PART_NUMBERS));
   writeFileSync(file, all);
   console.log(JSON.stringify(file));
+}
+
+/** Whether `holding` uses a card of `flop`. */
+function onFlop(flop: FlopStrengths, holding: number): boolean {
+  const [a, b] = HOLDINGS[holding]!;
+  return flop.cards.includes(a) || flop.cards.includes(b);
 }
 
 /** Adds `value` to the sum at `at` and its square to the sum of squares. */

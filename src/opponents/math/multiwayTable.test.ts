@@ -88,6 +88,19 @@ describe('multiwayValueAt', () => {
     holes[blockOffset(c, wider) + gameOffset(key.line, key.place, key.level)] = -7;
     expect(multiwayValueAt(holes, { ...key, opponents: 8, band: narrow }, 1)).toBe(-7);
   });
+
+  it('reads between counts in one band, widened for the count that needs it', () => {
+    const narrow = { from: 0, to: BAND_GRID[1]! };
+    const b = BANDS.findIndex((x) => x.from === narrow.from && x.to === narrow.to);
+    const wider = BANDS.findIndex((x) => x.from === 0 && x.to === BAND_GRID[2]);
+    const [four, six] = [OPPONENT_COUNTS.indexOf(4), OPPONENT_COUNTS.indexOf(6)];
+    const holes = values.slice();
+    holes.fill(NaN, blockOffset(six, b), blockOffset(six, b + 1));
+    holes[blockOffset(four, b)] = 100; // the narrow band at 4, which 5 must not read
+    holes[blockOffset(four, wider)] = 2;
+    holes[blockOffset(six, wider)] = 4;
+    expect(multiwayValueAt(holes, { ...key, opponents: 5, band: narrow }, 0)).toBe(3);
+  });
 });
 
 describe('countBracket', () => {

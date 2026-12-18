@@ -52,6 +52,9 @@ describe('generated after-flop data', () => {
     const tablesFingerprint = fingerprint(flopTablesInputs(order, REFERENCE_PROFILE));
     expect(index.fingerprint).toBe(tablesFingerprint);
     expect(read<{ fingerprint: string }>('player-policy.json').fingerprint).toBe(tablesFingerprint);
+    expect(read<{ fingerprint: string }>('multiway-policy.json').fingerprint).toBe(
+      tablesFingerprint,
+    );
     tables.forEach((table, h) => {
       expect(table.fingerprint).toBe(tablesFingerprint);
       expect(table.hand).toBe(handKey(HANDS[h]!));
