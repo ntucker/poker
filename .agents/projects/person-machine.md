@@ -22,3 +22,8 @@ the results to the PR.
    `sdk.dir=C:/Users/natma/AppData/Local/Android/Sdk`.
 4. `cd android && ./gradlew app:assembleRelease -PreactNativeArchitectures=x86_64`.
 5. `adb install` the APK on the running emulator (`adb devices`) and drive it with `uiautomator`.
+
+Git for Windows there has no GitHub sign-in; WSL's `gh` does. Push from WSL:
+`wsl -e bash -lc "cd /mnt/c/<repo> && git -c credential.helper= -c credential.helper='!gh auth git-credential' push"`.
+The card-model spike in
+`C:\Users\natma\src\spikes\cards` has the export scripts for the camera's ONNX and TFLite files.
