@@ -225,9 +225,10 @@ numbers one tap away.
   heads-up all-in at 3 times the call (both cards break even near 1.9), where the next card alone
   would say Fold (it needs about 4.2). Otherwise the chip prices the next card, and when both cards
   would give the other answer at this price, that is the line that would change it, in the one-chip,
-  one-line shape of `src/decision/`: for example Fold, "Call if the bet or your call is all-in (you
-  see both cards)". The walk cannot know the player's own stack, and on a flop reached by the row it
-  cannot know whether the bet is all-in, so the line covers both.
+  one-line shape of `src/decision/`: for example Fold, "Call if you see both cards: your call is
+  all-in, or no one else can bet again". The walk cannot know the player's own stack, and on a flop
+  reached by the row it cannot know who is all-in, so the line names the condition rather than
+  guessing it.
 - **The slider follows the recorded bet.** For the first bet of a street, with k seats calling it
   in full before the player (no Call all-in before the player on this street), the price is the pot
   before the bet ÷ the bet, plus 1 + k. A Small bet (at most half the pot) makes it at least 3 + k;
@@ -235,9 +236,11 @@ numbers one tap away.
   half-call steps and both ends included (a Big bet just over half the pot is about 3 + k), and can
   still be moved past it: a player who cannot cover the whole bet gets a better price, since the
   part they cannot match comes back heads-up, and with more players in it makes a side pot this plan
-  does not price. When every price in the range gives the same chip (9 outs on the flop facing a
-  heads-up Big bet: Fold, with the all-in line above), the chip shows with the slider closed, one
-  tap away. An All-in bet, a raise, or a street reached by the row leaves the range open.
+  does not price. When every price in the range gives the same chip and the same line, the chip
+  shows with the slider closed, one tap away: a gutshot (4 outs) on the flop facing a heads-up Big
+  bet folds on one card (it needs about 10.8) and on both (about 5.1), so it shows Fold with no
+  line. With 9 outs the both-cards answer turns to Call near 1.9, inside the range, so the slider
+  stays open. An All-in bet, a raise, or a street reached by the row leaves the range open.
 - **Exact break-even.** Verdicts compare with integer counts (pot × outs against call × misses),
   not with a rounded multiple: `allInExact(1)` returns 22.50000000000003 today.
 
@@ -285,12 +288,12 @@ Needs B, and queue item 19 (the pot price, its factor, slider and words moved in
 outs counting and `decideDraw` stay in `src/outs/`). The flop and turn answer for a draw, as above,
 in a walked hand and on a street reached by the row. Tests: on a flop reached by the row (no
 recorded size), A♥9♥ on K♥7♥2♣ calls at a pot of 3 times the call, and at 2.5 folds with the line
-"Call if the bet or your call is all-in" (12 outs; the next card breaks even at 35/12, about 2.92);
-9♥8♥ on K♥7♥2♣ facing a heads-up all-in in a walked hand calls at 3, and on a flop reached by the
-row at 3 shows Fold with that all-in line; facing a Small bet the slider starts at 3; facing a
-heads-up Big bet with 9 outs, Fold with the slider closed; A♥K♥ on K♠7♥2♥4♣ (top pair and a flush
-draw) and A♠K♠ on K♥7♥2♣ show no chip; a made straight shows no chip; a gutshot (4 outs) on the turn
-calls at exactly 10.5 (4 × 10.5 = 42 misses).
+"Call if you see both cards" (12 outs; the next card breaks even at 35/12, about 2.92); 9♥8♥ on
+K♥7♥2♣ facing a heads-up all-in in a walked hand calls at 3, and on a flop reached by the row at 3
+shows Fold with that all-in line; facing a Small bet the slider starts at 3; facing a heads-up Big
+bet, a gutshot shows Fold with the slider closed and 9 outs keep it open; A♥K♥ on K♠7♥2♥4♣ (top pair
+and a flush draw) and A♠K♠ on K♥7♥2♣ show no chip; a made straight shows no chip; a gutshot (4 outs)
+on the turn calls at exactly 10.5 (4 × 10.5 = 42 misses).
 
 ## Open points for the owner
 
