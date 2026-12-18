@@ -1,7 +1,7 @@
-import { sameCard, type Card } from '../hands/cards';
-import type { CardRead, CardSighting } from './reader';
+import type { Card } from '../hands/cards';
+import { holds } from '../hands/exactCards';
 
-/** How many of the latest frames must see a card before it counts as read. */
+/** How many of the latest looks must see a card before it counts as read. */
 export interface VoteRule {
   readonly frames: number;
   readonly needed: number;
@@ -14,8 +14,8 @@ export interface VoteRule {
 export const DEFAULT_VOTE: VoteRule = { frames: 5, needed: 3 };
 
 /**
- * Turns frame-by-frame sightings into steady reads: a card is read once it shows up in enough
- * of the latest frames, and then only once.
+ * Turns look-by-look sightings into steady reads: a card is read once it shows up in enough
+ * of the latest looks, and then only once.
  */
 export class CardVotes {
   private readonly recent: (readonly Card[])[] = [];
@@ -23,18 +23,16 @@ export class CardVotes {
 
   constructor(private readonly rule: VoteRule = DEFAULT_VOTE) {}
 
-  /** Adds one frame's sightings; returns the cards this frame made steady, in sighting order. */
-  add(sightings: readonly CardSighting[]): CardRead[] {
-    this.recent.push(sightings.map((s) => s.card));
+  /** Adds one look's cards; returns the cards this look made steady. */
+  add(seen: readonly Card[]): Card[] {
+    this.recent.push(seen);
     if (this.recent.length > this.rule.frames) this.recent.shift();
-    const reads: CardRead[] = [];
-    for (const { card } of sightings) {
-      if (this.read.some((done) => sameCard(done, card))) continue;
-      const seen = this.recent.filter((frame) => frame.some((c) => sameCard(c, card))).length;
-      if (seen < this.rule.needed) continue;
-      this.read.push(card);
-      reads.push({ card, confidence: seen / this.recent.length });
-    }
-    return reads;
+    const steady = seen.filter(
+      (card) =>
+        !holds(this.read, card) &&
+        this.recent.filter((look) => holds(look, card)).length >= this.rule.needed,
+    );
+    this.read.push(...steady);
+    return steady;
   }
 }

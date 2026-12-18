@@ -23,9 +23,3 @@ export function cameraStateText(state: CameraState): string {
       return `The camera stopped: ${state.message}`;
   }
 }
-
-/**
- * Looks at most this often. Cards sit still, so a few looks a second read them; more would
- * only heat the phone.
- */
-export const LOOK_EVERY_MS = 300;

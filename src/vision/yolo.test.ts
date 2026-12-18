@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import type { Card } from '../hands/cards';
-import { sightingsOfYolo } from './yolo';
+import { cardsOfYolo } from './yolo';
 
 const CLASSES: Card[] = [
   { rank: 'A', suit: 's' },
@@ -15,16 +15,14 @@ function output(boxes: number, scores: number[][]): Float32Array {
   return Float32Array.from(rows.flat());
 }
 
-describe('sightingsOfYolo', () => {
-  it('counts a card seen in two corners once, at its best score', () => {
+describe('cardsOfYolo', () => {
+  it('counts a card seen in two corners once', () => {
     const tensor = output(3, [
       [0.7, 0.1, 0.9],
       [0, 0, 0],
       [0, 0, 0],
     ]);
-    expect(sightingsOfYolo(tensor, CLASSES, 0.5)).toEqual([
-      { card: { rank: 'A', suit: 's' }, score: expect.closeTo(0.9, 5) },
-    ]);
+    expect(cardsOfYolo(tensor, CLASSES, 0.5)).toEqual([{ rank: 'A', suit: 's' }]);
   });
 
   it('keeps every card over the score and drops the rest', () => {
@@ -33,13 +31,13 @@ describe('sightingsOfYolo', () => {
       [0.6, 0],
       [0, 0.55],
     ]);
-    expect(sightingsOfYolo(tensor, CLASSES, 0.5).map((s) => s.card)).toEqual([
+    expect(cardsOfYolo(tensor, CLASSES, 0.5)).toEqual([
       { rank: '9', suit: 'h' },
       { rank: '6', suit: 'h' },
     ]);
   });
 
   it('refuses an output of the wrong shape', () => {
-    expect(() => sightingsOfYolo(new Float32Array(10), CLASSES, 0.5)).toThrow(RangeError);
+    expect(() => cardsOfYolo(new Float32Array(10), CLASSES, 0.5)).toThrow(RangeError);
   });
 });

@@ -1,33 +1,29 @@
-import { CARD_MODEL } from '../model';
-import type { CardSighting } from '../reader';
-import { ONNX_MODEL_URL, ORT_URL } from './files';
+import type { Card } from '../../hands/cards';
 import type { FromWorker, ToWorker } from './messages';
 
 interface Waiter {
-  readonly resolve: (sightings: readonly CardSighting[]) => void;
+  readonly resolve: (cards: readonly Card[]) => void;
   readonly reject: (error: Error) => void;
 }
 
-/** The card model running in a Web Worker: frames go in, sightings come back. */
+/** The card model running in a Web Worker: frames go in, cards come back. */
 export class WorkerCardDetector {
   private next = 0;
   private readonly waiting = new Map<number, Waiter>();
-  /** Set once the worker has crashed: every read after it fails at once. */
-  private crashed: Error | undefined;
+  /** Why the worker stopped, once it has: every read after that fails at once. */
+  private stopped: Error | undefined;
 
   private constructor(private readonly worker: Worker) {
     worker.addEventListener('message', ({ data }: MessageEvent<FromWorker>) => {
       if (data.type === 'loaded' || data.id === undefined) return;
       const waiter = this.waiting.get(data.id);
       this.waiting.delete(data.id);
-      if (data.type === 'sightings') waiter?.resolve(data.sightings);
+      if (data.type === 'cards') waiter?.resolve(data.cards);
       else waiter?.reject(new Error(data.message));
     });
-    worker.addEventListener('error', (event) => {
-      this.crashed = new Error(event.message || 'The card reader crashed');
-      for (const waiter of this.waiting.values()) waiter.reject(this.crashed);
-      this.waiting.clear();
-    });
+    worker.addEventListener('error', (event) =>
+      this.stop(new Error(event.message || 'The card reader crashed')),
+    );
   }
 
   /** Starts the worker and loads the model into it; resolves once it can read. */
@@ -35,7 +31,7 @@ export class WorkerCardDetector {
     const worker = new Worker(new URL('./detector.worker', window.location.href));
     const loaded = new Promise<void>((resolve, reject) => {
       const onMessage = ({ data }: MessageEvent<FromWorker>) => {
-        if (data.type === 'sightings') return;
+        if (data.type === 'cards') return;
         worker.removeEventListener('message', onMessage);
         if (data.type === 'loaded') resolve();
         else reject(new Error(data.message));
@@ -43,14 +39,7 @@ export class WorkerCardDetector {
       worker.addEventListener('message', onMessage);
       worker.addEventListener('error', (event) => reject(new Error(event.message)));
     });
-    send(worker, {
-      type: 'load',
-      ortUrl: new URL(ORT_URL, window.location.href).href,
-      modelUrl: new URL(ONNX_MODEL_URL, window.location.href).href,
-      classes: CARD_MODEL.classes,
-      inputSize: CARD_MODEL.inputSize,
-      minScore: CARD_MODEL.minScore,
-    });
+    worker.postMessage({ type: 'load' } satisfies ToWorker);
     try {
       await loaded;
     } catch (error) {
@@ -60,28 +49,31 @@ export class WorkerCardDetector {
     return new WorkerCardDetector(worker);
   }
 
-  /** Reads one frame, which moves to the worker; resolves with the cards it found. */
-  detect(frame: ImageBitmap): Promise<readonly CardSighting[]> {
-    if (this.crashed) {
+  /** Whether the worker still runs; a crashed one is replaced on the next load. */
+  get alive(): boolean {
+    return !this.stopped;
+  }
+
+  /**
+   * Reads one frame, already cropped and scaled to the model's square. The frame moves to the
+   * worker; resolves with the cards it found.
+   */
+  detect(frame: ImageBitmap): Promise<readonly Card[]> {
+    if (this.stopped) {
       frame.close();
-      return Promise.reject(this.crashed);
+      return Promise.reject(this.stopped);
     }
     const id = this.next++;
     return new Promise((resolve, reject) => {
       this.waiting.set(id, { resolve, reject });
-      send(this.worker, { type: 'detect', id, frame }, [frame]);
+      this.worker.postMessage({ type: 'detect', id, frame } satisfies ToWorker, [frame]);
     });
   }
 
-  /** Stops the worker; reads still waiting fail. */
-  close() {
+  private stop(reason: Error) {
     this.worker.terminate();
-    this.crashed ??= new Error('The card reader closed');
-    for (const waiter of this.waiting.values()) waiter.reject(this.crashed);
+    this.stopped ??= reason;
+    for (const waiter of this.waiting.values()) waiter.reject(this.stopped);
     this.waiting.clear();
   }
-}
-
-function send(worker: Worker, message: ToWorker, transfer: Transferable[] = []) {
-  worker.postMessage(message, transfer);
 }

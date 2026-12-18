@@ -82,7 +82,7 @@ export function DealPicker({ hole, board, setCards, boardCards }: DealPickerProp
           </View>
           {watching && (
             // A card put back by hand isn't read again while the camera stays open.
-            <CardCamera onRead={(reads) => add(reads.map((read) => read.card))} />
+            <CardCamera onRead={add} />
           )}
           {/* Keyed by the cards, so a rank picked for one slot doesn't carry over to another. */}
           <CardPicker key={formatCards(taken)} taken={taken} onPick={(card) => add([card])} />

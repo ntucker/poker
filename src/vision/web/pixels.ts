@@ -5,14 +5,14 @@ export function centreSquare(width: number, height: number) {
 }
 
 /**
- * RGBA pixels as the model's input: three planes (red, green, blue), each value scaled to 0..1.
+ * Writes RGBA pixels into `planes` as the model's input: three planes (red, green, blue), each
+ * value scaled to 0..1. `planes` holds three values per pixel.
  */
-export function planesOf(rgba: Uint8ClampedArray, pixels: number): Float32Array {
-  const planes = new Float32Array(pixels * 3);
+export function writePlanes(rgba: Uint8ClampedArray, planes: Float32Array) {
+  const pixels = planes.length / 3;
   for (let i = 0; i < pixels; i++) {
     planes[i] = rgba[i * 4]! / 255;
     planes[pixels + i] = rgba[i * 4 + 1]! / 255;
     planes[2 * pixels + i] = rgba[i * 4 + 2]! / 255;
   }
-  return planes;
 }

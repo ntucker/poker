@@ -24,6 +24,12 @@ export interface CardModel {
   readonly minScore: number;
 }
 
+/**
+ * The camera looks at most this often. Cards sit still, so a few looks a second read them;
+ * more would only heat the phone.
+ */
+export const LOOK_EVERY_MS = 300;
+
 export const CARD_MODEL: CardModel = {
   classes: info.names.map(cardOfName),
   inputSize: 416,

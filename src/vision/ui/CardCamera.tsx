@@ -6,13 +6,13 @@ import { Camera, useCameraPermission, useFrameOutput } from 'react-native-vision
 import { useResizer } from 'react-native-vision-camera-resizer';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { CARD_MODEL } from '../model';
-import type { CardSighting } from '../reader';
+import { CARD_MODEL, LOOK_EVERY_MS } from '../model';
+import type { Card } from '../../hands/cards';
 import { useCardVotes } from '../useCardVotes';
-import { sightingsOfYolo } from '../yolo';
+import { cardsOfYolo } from '../yolo';
 import type { CardCameraProps } from './cameraProps';
 import { CameraFrame } from './CameraFrame';
-import { LOOK_EVERY_MS, type CameraState } from './cameraState';
+import type { CameraState } from './cameraState';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- Metro bundles it as an asset.
 const MODEL_FILE: number = require('../../../assets/models/cards.tflite');
@@ -21,8 +21,8 @@ const { classes, inputSize, minScore } = CARD_MODEL;
 
 /**
  * The phone's back camera. Each look runs on the camera's own thread: the frame is scaled to
- * the model's square on the GPU, the TensorFlow Lite model reads it, and only the sightings
- * come back to the app, so the screen never waits on the model.
+ * the model's square on the GPU, the TensorFlow Lite model reads it, and only the
+ * cards come back to the app, so the screen never waits on the model.
  */
 export function CardCamera({ onRead }: CardCameraProps) {
   const { hasPermission, canRequestPermission, requestPermission } = useCameraPermission();
@@ -40,8 +40,8 @@ export function CardCamera({ onRead }: CardCameraProps) {
   });
   const see = useCardVotes(onRead);
   const [lookState, setLookState] = useState<CameraState>({ kind: 'reading' });
-  const look = (sightings: readonly CardSighting[], seconds: number) => {
-    see(sightings);
+  const look = (seen: readonly Card[], seconds: number) => {
+    see(seen);
     setLookState({ kind: 'reading', secondsPerLook: seconds });
   };
   const fail = (message: string) => setLookState({ kind: 'failed', message });
@@ -64,8 +64,8 @@ export function CardCamera({ onRead }: CardCameraProps) {
       try {
         resized = scale.resize(frame);
         const [output] = tflite.runSync([resized.getPixelBuffer()]);
-        const sightings = sightingsOfYolo(new Float32Array(output!), classes, minScore);
-        scheduleOnRN(look, sightings, (Date.now() - started) / 1000);
+        const seen = cardsOfYolo(new Float32Array(output!), classes, minScore);
+        scheduleOnRN(look, seen, (Date.now() - started) / 1000);
       } catch (error) {
         scheduleOnRN(fail, String(error));
       } finally {
