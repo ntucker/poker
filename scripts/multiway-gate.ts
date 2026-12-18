@@ -5,14 +5,17 @@
  *
  *   npx tsx scripts/multiway-gate.ts      (after scripts/after-flop.ts has trained the policies)
  *
- * Three kinds of spot, each with every opponent count stored, a line, a place and a depth drawn
- * at random:
+ * Four kinds of spot, each with a line, a place and a depth drawn at random:
  *
  * - soft: every opponent's band believed with trust ½ (part 1): half its weight in the band,
  *   half spread over every hand;
  * - differing: each opponent holds its own band of the grid;
  * - mixed: one band, but each opponent on its own `afterFlop` level, against the average of the
- *   levels' values that the app reads.
+ *   levels' values that the app reads;
+ * - between: one band and level, but 5 or 7 opponents, read straight between the stored counts
+ *   around it, against a direct simulation that plays the policy of the stored count below.
+ *
+ * The first three use a stored count of opponents.
  *
  * The answer compared is a call: worth taking when the value per flop pot passes the price (the
  * call over the pot after it). Each spot is priced at 0.05, 0.10, …, 0.50. Both sides are
@@ -38,7 +41,13 @@ import { flopFamilies } from '../src/opponents/math/deals';
 import { BET_SIZES } from '../src/opponents/math/game';
 import { playDeal, type MultiwayGame } from '../src/opponents/math/multiway';
 import { dealCards, holdingDraw, seatDeal } from '../src/opponents/math/multiwayDeals';
-import { BANDS, OPPONENT_COUNTS, projectedBand } from '../src/opponents/math/multiwayTable';
+import {
+  BANDS,
+  countBracket,
+  MULTIWAY_DEALS,
+  OPPONENT_COUNTS,
+  projectedBand,
+} from '../src/opponents/math/multiwayTable';
 import { FlopStrengths } from '../src/opponents/math/strength';
 import { band, type PerHolding } from '../src/opponents/range';
 import { flopsByWeight, loadMultiwayPolicies, multiwayPolicyName } from './afterFlopMultiway';
@@ -48,8 +57,17 @@ const SPOTS_PER_KIND = 40;
 const DEALS = 20_000;
 const FLOPS = 200;
 const PRICES = Array.from({ length: 10 }, (_, i) => (i + 1) * 0.05);
-const KINDS = ['soft', 'differing', 'mixed'] as const;
+const KINDS = ['soft', 'differing', 'mixed', 'between'] as const;
+/** The share of a kind's answers that may change beyond noise before the kind is rough (plan: 1 in 20). */
+const ROUGH_SHARE = 1 / 20;
 type Kind = (typeof KINDS)[number];
+
+/** Where a reference spot is played. */
+interface ReferenceSpot {
+  readonly line: (typeof LINES)[number];
+  readonly place: (typeof PLACES)[number];
+  readonly depth: number;
+}
 
 /** One seat's range and level in a reference spot. */
 interface Seat {
@@ -70,16 +88,17 @@ async function main() {
   const flops = flopsByWeight(flopFamilies(), FLOPS, 0.25).map(
     ({ cards }) => new FlopStrengths(cards),
   );
-  const random = seededRandom(20261218, 'gate');
+  const random = seededRandom(MULTIWAY_DEALS.seed, 'gate');
   const pick = <T>(list: readonly T[]) => list[Math.floor(random() * list.length)]!;
 
   /** The player's average value with `hand` against `seats`, over the same flops each time. */
-  const simulate = (hand: number, seats: readonly Seat[], spot: Spot, stream: string) => {
+  const simulate = (hand: number, seats: readonly Seat[], spot: ReferenceSpot, stream: string) => {
     const draws = seats.map((seat) => holdingDraw(seat.weights));
     const player = opponentsBefore(spot.place, seats.length);
+    // A count between the stored ones plays the policy of the stored count below it.
     const policy = policyOf.get(
       multiwayPolicyName({
-        count: seats.length,
+        count: OPPONENT_COUNTS.findLast((c) => c <= seats.length)!,
         line: spot.line,
         place: spot.place,
         depth: spot.depth,
@@ -95,7 +114,7 @@ async function main() {
       depth: spot.depth,
       sizes: BET_SIZES,
     };
-    const deals = seededRandom(20261218, stream);
+    const deals = seededRandom(MULTIWAY_DEALS.seed, stream);
     const holdings = HOLDINGS_OF_HAND[hand]!;
     let total = 0;
     let squares = 0;
@@ -114,11 +133,6 @@ async function main() {
     return { mean, error: Math.sqrt((squares / played - mean ** 2) / played) };
   };
 
-  interface Spot {
-    readonly line: (typeof LINES)[number];
-    readonly place: (typeof PLACES)[number];
-    readonly depth: number;
-  }
   const report: Record<
     Kind,
     { spots: number; answers: number; changed: number; beyondNoise: number; largestGap: number }
@@ -129,9 +143,9 @@ async function main() {
 
   for (const kind of KINDS) {
     for (let s = 0; s < SPOTS_PER_KIND; s++) {
-      const count = pick(OPPONENT_COUNTS);
+      const count = kind === 'between' ? pick([5, 7]) : pick(OPPONENT_COUNTS);
       const hand = Math.floor(random() * HANDS.length);
-      const spot: Spot = { line: pick(LINES), place: pick(PLACES), depth: pick(DEPTHS) };
+      const spot: ReferenceSpot = { line: pick(LINES), place: pick(PLACES), depth: pick(DEPTHS) };
       const wide = BANDS.filter((b) => b.to - b.from >= 0.2);
       const seats: Seat[] = Array.from({ length: count }, () => ({
         weights: band(order, 0, 1),
@@ -147,11 +161,14 @@ async function main() {
           const { from, to } = pick(wide);
           seats[i] = { weights: band(order, from, to), level: 'default' };
         });
-      } else {
+      } else if (kind === 'mixed') {
         const { from, to } = pick(wide);
         seats.forEach(
           (_, i) => (seats[i] = { weights: band(order, from, to), level: pick(AFTER_FLOP_LEVELS) }),
         );
+      } else {
+        const { from, to } = pick(wide);
+        seats.forEach((_, i) => (seats[i] = { weights: band(order, from, to), level: 'default' }));
       }
       const name = `${kind} ${s}`;
       const direct = simulate(hand, seats, spot, `${name} direct`);
@@ -162,19 +179,27 @@ async function main() {
         order,
       );
       const projectedWeights = band(order, projected.from, projected.to);
+      // A count between the stored ones is read straight between its neighbours.
+      const { lower, upper, share: upperShare } = countBracket(count);
+      const counts = [
+        { count: OPPONENT_COUNTS[lower]!, share: 1 - upperShare },
+        { count: OPPONENT_COUNTS[upper]!, share: upperShare },
+      ].filter((c) => c.share > 0);
       let mean = 0;
       let variance = 0;
       for (const level of AFTER_FLOP_LEVELS) {
-        const share = seats.filter((seat) => seat.level === level).length / count;
-        if (share === 0) continue;
-        const read = simulate(
-          hand,
-          seats.map(() => ({ weights: projectedWeights, level })),
-          spot,
-          `${name} projected ${level}`,
-        );
-        mean += share * read.mean;
-        variance += (share * read.error) ** 2;
+        const levelShare = seats.filter((seat) => seat.level === level).length / count;
+        if (levelShare === 0) continue;
+        for (const read of counts) {
+          const value = simulate(
+            hand,
+            Array.from({ length: read.count }, () => ({ weights: projectedWeights, level })),
+            spot,
+            `${name} projected ${level} ${read.count}`,
+          );
+          mean += levelShare * read.share * value.mean;
+          variance += (levelShare * read.share * value.error) ** 2;
+        }
       }
       const gap = Math.abs(mean - direct.mean);
       const noise = 2 * Math.sqrt(variance + direct.error ** 2);
@@ -183,15 +208,16 @@ async function main() {
       entry.largestGap = Math.max(entry.largestGap, gap);
       for (const price of PRICES) {
         entry.answers++;
-        if (mean >= price !== direct.mean >= price) {
+        const projectedCalls = mean >= price;
+        const directCalls = direct.mean >= price;
+        if (projectedCalls !== directCalls) {
           entry.changed++;
           if (gap > noise) entry.beyondNoise++;
         }
       }
-      rows.push(
-        `${name}: ${handKey(HANDS[hand]!)} vs ${count}, ${spot.line} ${spot.place} depth ${spot.depth}, band ${projected.from}–${projected.to}: direct ${direct.mean.toFixed(3)} ± ${direct.error.toFixed(3)}, projected ${mean.toFixed(3)}`,
-      );
-      console.error(rows.at(-1));
+      const row = `${name}: ${handKey(HANDS[hand]!)} vs ${count}, ${spot.line} ${spot.place} depth ${spot.depth}, band ${projected.from}–${projected.to}: direct ${direct.mean.toFixed(3)} ± ${direct.error.toFixed(3)}, projected ${mean.toFixed(3)}`;
+      rows.push(row);
+      console.error(row);
     }
   }
   const summary = Object.fromEntries(
@@ -205,7 +231,7 @@ async function main() {
           changed,
           changedBeyondNoise: beyondNoise,
           largestGap: Number(largestGap.toFixed(3)),
-          rough: beyondNoise / answers > 1 / 20,
+          rough: beyondNoise / answers > ROUGH_SHARE,
         },
       ];
     }),

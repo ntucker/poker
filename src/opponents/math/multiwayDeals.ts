@@ -5,7 +5,7 @@
 import { TOTAL_DEALS } from '../../hands/cards';
 import { HOLDINGS } from '../../hands/holdings';
 import type { PerHolding } from '../range';
-import type { MultiwayDeal } from './multiway';
+import { winnersSharing, type MultiwayDeal } from './multiway';
 import type { FlopStrengths } from './strength';
 
 /** Draws a holding with chance proportional to its weight. */
@@ -117,12 +117,6 @@ export function seatDeal(flop: FlopStrengths, dealt: Dealt, player: number): Mul
 
 /** The player's share of the pot when every seat of `deal` sees the showdown: the all-in value. */
 export function showdownShare(deal: MultiwayDeal, player: number): number {
-  const { scores } = deal;
-  let best = -Infinity;
-  let sharing = 0;
-  for (const score of scores) {
-    if (score > best) [best, sharing] = [score, 1];
-    else if (score === best) sharing++;
-  }
-  return scores[player] === best ? 1 / sharing : 0;
+  const sharing = winnersSharing(deal.scores, player);
+  return sharing === 0 ? 0 : 1 / sharing;
 }

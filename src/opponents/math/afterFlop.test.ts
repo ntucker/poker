@@ -10,6 +10,7 @@ import {
   DEPTHS,
   fingerprint,
   LINES,
+  multiwayReferenceRanges,
   ORDERS_INPUTS,
   POSITIONS,
   REFERENCE_PROFILE,
@@ -152,6 +153,39 @@ describe('referenceRanges', () => {
     expect(referenceRanges('unraised', REFERENCE_PROFILE, 'inPosition')).toEqual({
       player: { from: raises, to: plays },
       opponent: { from: raises, to: 1 },
+    });
+  });
+});
+
+describe('multiwayReferenceRanges', () => {
+  const { raises, plays } = REFERENCE_PROFILE;
+  const bigBlind = { from: raises, to: 1 };
+  const limps = { from: raises, to: plays };
+
+  it('seats the big blind first and the rest as limpers when nobody raised', () => {
+    expect(multiwayReferenceRanges('unraised', REFERENCE_PROFILE, 'first', 3)).toEqual({
+      player: bigBlind,
+      opponents: [limps, limps, limps],
+    });
+    expect(multiwayReferenceRanges('unraised', REFERENCE_PROFILE, 'last', 3)).toEqual({
+      player: limps,
+      opponents: [bigBlind, limps, limps],
+    });
+  });
+
+  it('makes the last opponent the raiser when the player called a raise', () => {
+    const headsUp = referenceRanges('calledRaise', REFERENCE_PROFILE, 'outOfPosition');
+    expect(multiwayReferenceRanges('calledRaise', REFERENCE_PROFILE, 'middle', 3)).toEqual({
+      player: headsUp.player,
+      opponents: [headsUp.player, headsUp.player, headsUp.opponent],
+    });
+  });
+
+  it("gives every opponent the callers' range when the player raised", () => {
+    const headsUp = referenceRanges('raisedAndCalled', REFERENCE_PROFILE, 'outOfPosition');
+    expect(multiwayReferenceRanges('raisedAndCalled', REFERENCE_PROFILE, 'first', 2)).toEqual({
+      player: headsUp.player,
+      opponents: [headsUp.opponent, headsUp.opponent],
     });
   });
 });

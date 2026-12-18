@@ -141,7 +141,7 @@ export interface Multiway {
   readonly values: ReadonlyMap<string, Float64Array>;
   /** Each value's standard error, laid out as `values`. */
   readonly errors: ReadonlyMap<string, Float64Array>;
-  /** Count and band pairs with no value, as "count from–to". */
+  /** Count and band pairs with no value for at least one hand, as "count from–to". */
   readonly missing: readonly string[];
 }
 
@@ -216,11 +216,11 @@ function readSums(file: string): Omit<Multiway, 'policies'> {
     const mean = new Float64Array(MULTIWAY_VALUES);
     const error = new Float64Array(MULTIWAY_VALUES);
     OPPONENT_COUNTS.forEach((count, c) => {
-      BANDS.forEach((band, b) => {
+      BANDS.forEach((range, b) => {
         const tally = tallyOffset(c, b);
         const [played, failed] = [sums[tally]!, sums[tally + 1]!];
         const none = played === 0 || failed / (played + failed) > MULTIWAY_DEALS.missingShare;
-        if (none) missing.add(`${count} ${band.from}–${band.to}`);
+        if (none) missing.add(`${count} ${range.from}–${range.to}`);
         const start = blockOffset(c, b);
         for (let i = start; i < start + MULTIWAY_BLOCK; i++) {
           const average = sums[i]! / played;

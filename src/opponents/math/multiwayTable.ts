@@ -87,7 +87,10 @@ export function multiwayValueAt(values: Float32Array, key: MultiwayKey, depth: n
   return share === 0 ? low : low + share * (atCount(upper) - low);
 }
 
-/** The place in `BANDS` of `band`, widened down the grid until every one of `counts` has values. */
+/**
+ * The place in `BANDS` of `band`, widened down the grid until it has values at each of `counts`
+ * (places in `OPPONENT_COUNTS`).
+ */
 function storedBand(values: Float32Array, counts: readonly number[], band: Band): number {
   const from = BAND_GRID.indexOf(band.from);
   let to = BAND_GRID.indexOf(band.to);

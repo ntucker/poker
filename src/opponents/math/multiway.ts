@@ -259,15 +259,24 @@ class Hand {
     const { scores } = this.deal;
     if (this.#folded[player]) return -this.#paid;
     if (this.#left === 1) return this.#pot - this.#paid;
-    let best = -Infinity;
-    let sharing = 0;
-    for (let seat = 0; seat < scores.length; seat++) {
-      if (this.#folded[seat]) continue;
-      if (scores[seat]! > best) [best, sharing] = [scores[seat]!, 1];
-      else if (scores[seat] === best) sharing++;
-    }
-    return scores[player]! < best ? -this.#paid : this.#pot / sharing - this.#paid;
+    const sharing = winnersSharing(scores, player, this.#folded);
+    return sharing === 0 ? -this.#paid : this.#pot / sharing - this.#paid;
   }
+}
+
+/**
+ * How many seats split the pot at a showdown that `player` wins or ties, or 0 when it loses:
+ * the best score among the seats not `folded` (every seat, without it), and how many hold it.
+ */
+export function winnersSharing(scores: Int32Array, player: number, folded?: Uint8Array): number {
+  let best = -Infinity;
+  let sharing = 0;
+  for (let seat = 0; seat < scores.length; seat++) {
+    if (folded?.[seat]) continue;
+    if (scores[seat]! > best) [best, sharing] = [scores[seat]!, 1];
+    else if (scores[seat] === best) sharing++;
+  }
+  return scores[player]! < best ? 0 : sharing;
 }
 
 function sum(values: Float64Array): number {

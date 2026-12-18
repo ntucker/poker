@@ -96,7 +96,7 @@ function train(directory: string, part: number, parts: number) {
     for (const depth of DEPTHS) {
       const game = gameOf(count, place, 'default', depth, starts.defaultOpponent!);
       const trained = multiwayBestOfStarts(game, deals, starts);
-      const line_: TrainedLine = {
+      const record: TrainedLine = {
         count,
         line,
         place,
@@ -107,7 +107,7 @@ function train(directory: string, part: number, parts: number) {
         start: trained.start,
         values: trained.values,
       };
-      console.log(JSON.stringify(line_));
+      console.log(JSON.stringify(record));
     }
   }
 }
@@ -142,7 +142,7 @@ function values(directory: string, part: number, parts: number) {
       ),
     ),
   );
-  const { dealsPerBand: n } = MULTIWAY_DEALS;
+  const { dealsPerBand } = MULTIWAY_DEALS;
   const stratumName = (h: number, count: number, range: Band) =>
     `${h} ${count} ${range.from} ${range.to}`;
   // Each stratum's draws sit at evenly spread points through the flops' weights, from its offset.
@@ -166,7 +166,7 @@ function values(directory: string, part: number, parts: number) {
       OPPONENT_COUNTS.forEach((count, c) => {
         BANDS.forEach((range, b) => {
           const stratum = stratumName(h, count, range);
-          const draws = drawsIn(n, offsets.get(stratum)!, from, to, total);
+          const draws = drawsIn(dealsPerBand, offsets.get(stratum)!, from, to, total);
           if (draws === 0) return;
           const random = seededRandom(MULTIWAY_DEALS.seed, `${stratum} ${family.cards.join(',')}`);
           const opponents = Array<HoldingDraw>(count).fill(drawOf(order, range));
