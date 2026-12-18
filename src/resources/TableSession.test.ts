@@ -194,7 +194,7 @@ describe('table session', () => {
     });
   });
 
-  it('clears the actions when the dealer button moves, and keeps the hand', async () => {
+  it('clears the actions when the dealer button moves, and keeps the hand id', async () => {
     await getTableSession({ players: 3 });
     const before = await tap({ kind: 'call' });
     const moved = await moveDealer({ seat: 2 });

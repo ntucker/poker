@@ -39,10 +39,10 @@ export function NextCardPicker({ hole, board, boardCards, onCards }: NextCardPic
 }
 
 /** What to pick next, or nothing once the board is down. */
-function pickPrompt(holeCards: number, boardCards: number, most: number): string | undefined {
-  if (holeCards < 2) return 'Pick your two cards';
+function pickPrompt(held: number, down: number, most: number): string | undefined {
+  if (held < 2) return 'Pick your two cards';
   // Only a link can hold more cards than this: the cards show, to be put back.
-  if (holeCards > 2 || boardCards >= most) return undefined;
-  if (boardCards < FLOP) return 'Pick the flop';
-  return boardCards === FLOP ? 'Add the turn card' : 'Add the river card';
+  if (held > 2 || down >= most) return undefined;
+  if (down < FLOP) return 'Pick the flop';
+  return down === FLOP ? 'Add the turn card' : 'Add the river card';
 }
