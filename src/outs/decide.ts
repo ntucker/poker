@@ -36,12 +36,12 @@ export interface DrawQuery {
   readonly winningSteps?: readonly number[];
 }
 
-/** What can flip a draw's answer: the pot, and how many of the outs win, both numbers. */
+/** What can flip a draw's answer: the pot multiple, and how many of the outs win. */
 export interface DrawFactors {
   readonly potMultiple: number;
   readonly winningOuts: number;
 }
-/** A draw priced without `winningSteps` lists only the pot. */
+/** A draw priced without two or more `winningSteps` lists only the pot. */
 export type PotFactors = Pick<DrawFactors, 'potMultiple'>;
 /**
  * The break-even pot multiples behind a draw's answer: `needed` for the next card from the
@@ -76,8 +76,9 @@ function winningOuts(steps: readonly number[]): Factor<DrawInput, number, 'winni
 /**
  * The answer for a draw: call or fold at the price, and what would flip it: the pot multiple,
  * and, given `winningSteps`, how many of the outs win. With no street known it prices the flop,
- * whose multiple is the larger, so the answer is safe on the turn too. Without `winningSteps`
- * it lists only the pot, so words for the pot alone fit its answer.
+ * whose multiple is the larger, so the answer is safe on the turn too. It lists how many of the
+ * outs win only with two or more `winningSteps`, since one step leaves nothing to flip. Called
+ * without `winningSteps`, it is typed as listing only the pot, so words for the pot alone fit it.
  */
 export function decideDraw(query: DrawQuery & { readonly winningSteps?: undefined }): PotDecision;
 export function decideDraw(query: DrawQuery): DrawDecision;
@@ -99,7 +100,8 @@ export function decideDraw({
   return decisionOf<DrawInput, DrawFactors, DrawFactId>(
     decide,
     { outs, unseen, multiple },
-    winningSteps.length > 1 ? [pot, winning] : [pot],
+    // One count of winning outs leaves nothing to flip, so it is left out.
+    winning.values.length > 1 ? [pot, winning] : [pot],
     {
       needed: multipleNeededOn(outs, unseen),
       flopNeeded: multipleNeededOn(outs, FLOP_UNSEEN),

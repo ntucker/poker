@@ -75,6 +75,14 @@ describe('decideDraw', () => {
     );
   });
 
+  it('lists how many outs win only when there are two or more steps', () => {
+    const ids = (winningSteps?: readonly number[]) =>
+      decideDraw({ outs: 12, multiple: 3, winningSteps }).factors.map((f) => f.factor.id);
+    expect(ids()).toEqual(['potMultiple']);
+    expect(ids([12])).toEqual(['potMultiple']);
+    expect(ids([9, 12])).toEqual(['potMultiple', 'winningOuts']);
+  });
+
   it('keeps an exact break-even exact, and calls there', () => {
     // 4 outs on the turn: 42 misses to 4 hits.
     expect(multipleNeededOn(4, 46)).toBe(10.5);
