@@ -92,9 +92,12 @@ per stage, with `flop`, `turn` and `river` optional. This plan fills them.
   once the walk has ended, the stage where it ended (a hand won on the flop stays on the flop).
   `undo` removes the last action of the latest stage that has one, so undo steps back across a
   street.
-- **A round is over** when every seat still in and not all-in has acted since the last raise of
-  that street and owes nothing, or when one seat is left. After the flop, a street where nobody
-  bets is over once every seat still in and not all-in has checked.
+- **A round is over** when one seat is left; or when every seat still in and not all-in has acted
+  since the last raise of that street and owes nothing; or when fewer than two seats can still bet
+  and every seat that owes a call has called or folded, with no check asked of anyone (a heads-up
+  small blind who calls all-in for exactly the big blind runs the board out, while a lone seat that
+  still owes a call gets that turn). After the flop, a street where nobody bets is over once every
+  seat still in and not all-in has checked.
 - **Order after the flop** (`order.ts`, `postflopOrder`): the first seat still in after the
   dealer acts first. With two players that is the big blind, since the dealer is the small
   blind; the dealer acts last. Tests hold the order at 2, 3 and 9 players as fixtures, as
@@ -123,23 +126,26 @@ per stage, with `flop`, `turn` and `river` optional. This plan fills them.
   ends the hand if only one seat is left. `situationOf` and the pre-flop answer read `preflop`
   only, forecast with a pre-flop-only `restFold`, and return `undefined` once the flop has begun.
 - **Piece A changes no screen.** It adds the street-aware functions beside today's, which keep
-  their pre-flop meaning so the walk on screen and `PokerTable` behave as now. Piece B moves the
-  screen to the new ones and removes the old ones it no longer uses. The word shown for a seat's
-  action (Check, Bet, Call, Raise) comes from the replay at the time of that action, so after A
-  and B check and C bets, A and B still read "Check"; a seat that folded before the flop still
-  reads folded on the flop.
+  their pre-flop meaning so the walk on screen and `PokerTable` behave as now. It also keeps today's
+  save format and load check, so everything today's walk writes (a free fold, a Raise against an
+  all-in) reloads as it does today; the format version, the stricter replay and the legacy rule
+  below arrive with piece B, together with the buttons that follow them. Piece B moves the screen to
+  the new ones and removes the old ones it no longer uses. The word shown for a seat's action
+  (Check, Bet, Call, Raise) comes from the replay at the time of that action, so after A and B check
+  and C bets, A and B still read "Check"; a seat that folded before the flop still reads folded on
+  the flop.
 - **Raise amounts.** `opponent-model.md` piece D records pre-flop raise amounts in blinds and
   moves the walk's pre-flop turns to `src/table/betting.ts`. Those amounts and rules cover
   pre-flop only; after the flop the walk keeps the buckets above until the model plan says
   otherwise. Whichever of the two pieces lands second keeps the other's fields as they are, and
   adds the test that a log with amounts before the flop and buckets after it replays.
-- **Saved hands**: `TableSession` replays every stage in order on load; a log that does not
-  replay (a stage with actions before the earlier round is over, a move the rules refuse) gives a
-  new hand, as an out-of-order pre-flop action does today. Saves now carry a format version.
-  Hands saved before this plan (pre-flop only, no version) replay with today's pre-flop rules, so
-  every log today's walk accepted loads. If the new rules refuse one (heads-up, seat 0 all-in and
-  seat 1 tapping Raise, which today's walk allows), the hand loads as ended: its actions show,
-  with no walk buttons or answers, and New hand is the next step. It is never reset, and never
+- **Saved hands**: `TableSession` replays every stage in order on load; a log that does not replay
+  (a stage with actions before the earlier round is over, a move the rules refuse) gives a new hand,
+  as an out-of-order pre-flop action does today. From piece B, saves carry a format version. Hands
+  saved without one (pre-flop only, by today's walk or by piece A) replay with today's pre-flop
+  rules, so every log today's walk accepted loads. If the new rules refuse one (heads-up, seat 0
+  all-in and seat 1 tapping Raise, which today's walk allows), the hand loads as ended: its actions
+  show, with no walk buttons or answers, and New hand is the next step. It is never reset, and never
   turned into a hand the walk goes on with.
 
 ### Cards and page params
@@ -159,12 +165,13 @@ undo, a moved dealer button, a player count changed on the Hands tab, a reload):
 - **The street** of a walked hand is the walk's current stage; of an unwalked hand, the `street`
   param. Once the walk ends it stays on the street where it ended, and nothing more is asked.
   The screen derives the trims above from the street on every render, so no path can skip them.
-- **An old link.** `TableSession` numbers each hand (New hand, a moved dealer button and a
-  player count change start a new number). Once the saved table is ready, a link's cards and
-  board are dropped when its hand number does not match the saved hand, and its price (`pot`,
-  `twoLeft`, `bettor`) also when its revision does not match. So a flop link from an earlier hand
-  cannot price this one, a price from before an undo cannot price the new line, and moving to
-  the next street keeps the player's cards.
+- **An old link.** `TableSession` gives each hand a random id, never reused (New hand, a moved
+  dealer button and a player count change start a new one), so a link from another device or from
+  before the app's data was cleared never matches. Walked links are meant for this device only. Once
+  the saved table is ready, a link's cards and board are dropped when its hand id does not match the
+  saved hand, and its price (`pot`, `twoLeft`, `bettor`) also when its revision does not match. So a
+  flop link from an earlier hand cannot price this one, a price from before an undo cannot price the
+  new line, and moving to the next street keeps the player's cards.
 - **A link without `walk`** is an unwalked hand, valid while the saved hand has no seat
   actions. Once a walked hand is saved, the walk wins: a bare launch (no params) resumes it and
   asks for its cards in place, and a link without `walk` that names a street, cards or a price
@@ -196,22 +203,23 @@ undo, a moved dealer button, a player count changed on the Hands tab, a reload):
 Each answer keeps the one shape of `src/decision/`: one chip, one line that would change it,
 numbers one tap away.
 
-| The player's turn | Facing a bet                                                                                    | Nothing owed      |
-| ----------------- | ----------------------------------------------------------------------------------------------- | ----------------- |
-| Pre-flop          | As today (`src/preflop/`)                                                                       | As today          |
-| Flop, turn        | A draw: the outs answer (piece C). Otherwise no chip, one line                                  | No chip, one line |
-| River             | A big or all-in bet: piece H's answer, from the walk. A small bet or a raise: no chip, one line | No chip, one line |
+| The player's turn | Facing a bet                                                                                               | Nothing owed      |
+| ----------------- | ---------------------------------------------------------------------------------------------------------- | ----------------- |
+| Pre-flop          | As today (`src/preflop/`)                                                                                  | As today          |
+| Flop, turn        | A draw: the outs answer (piece C). Otherwise no chip, one line                                             | No chip, one line |
+| River             | A Big bet, or an All-in said to be over half the pot: piece H's answer (see below). Else no chip, one line | No chip, one line |
 
 - "One line" names what is missing, as PR 19's note does for three players: for example "No
   advice yet for betting first". It tells the player the app has not missed their turn.
 - **A draw** means the player has no pair of their own yet (no pocket pair, and no hole card
   pairing the board) and their outs include a straight or a flush group (`GOALS.md`, goal 2).
-  `outsOf` (`src/outs/count.ts`) calls every hand below a straight "drawing", and its price
-  counts only the cards that improve the hand, so for a hand that may already be winning it
-  would say Fold too often: A♥K♥ on K♠7♥2♥4♣ (top pair and a flush draw) folds a pot-sized bet
-  by the outs price yet beats K♦Q♦ on 42 of 44 rivers. Such hands get no chip. With a draw, all
-  its outs count, as on `/outs/hand`, and the answer prints its condition ("if these cards
-  win"), as `/outs/hand` does.
+  `outsOf` (`src/outs/count.ts`) calls every hand below a straight "drawing", and its price counts
+  only the cards that improve the hand, so for a hand that may already be winning it would say Fold
+  too often: A♥K♥ on K♠7♥2♥4♣ (top pair and a flush draw) folds a pot-sized bet by the outs price
+  yet beats K♦Q♦ on 42 of 44 rivers. Such hands get no chip. With a draw, all its outs count, as on
+  `/outs/hand`, and the answer prints both of its conditions: "if you need to improve, and these
+  cards win". A♥9♥ on K♥7♥2♣4♦ folds at 2 times the call on its 12 outs, though against Q♣J♠ it wins
+  on most rivers that miss; the first condition says so.
 - **River from the walk.** The bettor is the seat whose bet the player faces on the river.
   Heads-up is known from who is still in. With three or more in, piece H's rule stands: no chip,
   one line. Piece H's range models a big bet (its trait is "bluffs when betting big"), so a bet
@@ -220,27 +228,31 @@ numbers one tap away.
 - **Flop and turn with a draw (piece C).** The answer is `/outs/hand`'s: outs in groups from
   `outsOf(hole, board)`, the pot slider, the street from the walk or the row. The pot counts
   everything the player can win, as on `/outs/hand`. The chip prices the cards the player will see
-  for this call. On the flop the chip prices both cards when the walk shows every other seat still
-  in is all-in, so no one can bet again, counted as `allInExact` does: 9♥8♥ on K♥7♥2♣ calls a
-  heads-up all-in at 3 times the call (both cards break even near 1.9), where the next card alone
-  would say Fold (it needs about 4.2). Otherwise the chip prices the next card, and when both cards
-  would give the other answer at this price, that is the line that would change it, in the one-chip,
-  one-line shape of `src/decision/`: for example Fold, "Call if you see both cards: your call is
-  all-in, or no one else can bet again". The walk cannot know the player's own stack, and on a flop
-  reached by the row it cannot know who is all-in, so the line names the condition rather than
-  guessing it.
+  for this call. When a seat with chips is still to act after the player on this street, the
+  condition adds "if no one behind you raises", since a raise there can cost the call before the
+  next card. On the flop the chip prices both cards when the walk shows every other seat still in is
+  all-in, so no one can bet again, counted as `allInExact` does: 9♥8♥ on K♥7♥2♣ calls a heads-up
+  all-in at 3 times the call (both cards break even near 1.9), where the next card alone would say
+  Fold (it needs about 4.2). Otherwise the chip prices the next card, and when both cards would give
+  the other answer at this price, that is the line that would change it, in the one-chip, one-line
+  shape of `src/decision/`: for example Fold, "Call if you see both cards: your call is all-in, or
+  no one else can bet again". The walk cannot know the player's own stack, and on a flop reached by
+  the row it cannot know who is all-in, so the line names the condition rather than guessing it.
+  **Side pots.** When a seat that is all-in, on this street or an earlier one, is still in with two
+  or more others, the pots may have different players and payoffs, so the answer shows no chip and
+  one line ("No advice yet with a side pot"); the walk still records every action. Heads-up, the
+  part of a bet the caller cannot match comes back, so there is no side pot.
 - **The slider follows the recorded bet.** For the first bet of a street, with k seats calling it
   in full before the player (no Call all-in before the player on this street), the price is the pot
   before the bet ÷ the bet, plus 1 + k. A Small bet (at most half the pot) makes it at least 3 + k;
-  a Big bet makes it more than 1 + k and less than 3 + k. The slider opens on that range, with its
-  half-call steps and both ends included (a Big bet just over half the pot is about 3 + k), and can
-  still be moved past it: a player who cannot cover the whole bet gets a better price, since the
-  part they cannot match comes back heads-up, and with more players in it makes a side pot this plan
-  does not price. When every price in the range gives the same chip and the same line, the chip
-  shows with the slider closed, one tap away: a gutshot (4 outs) on the flop facing a heads-up Big
-  bet folds on one card (it needs about 10.8) and on both (about 5.1), so it shows Fold with no
-  line. With 9 outs the both-cards answer turns to Call near 1.9, inside the range, so the slider
-  stays open. An All-in bet, a raise, or a street reached by the row leaves the range open.
+  a Big bet makes it more than 1 + k and less than 3 + k. The bucket sets where the slider starts:
+  it opens on that range, with its half-call steps and both ends included (a Big bet just over half
+  the pot is about 3 + k), and can still be moved past it: a player who cannot cover the whole bet
+  gets a better price, since the part they cannot match comes back heads-up, and with more players
+  in it makes a side pot this plan does not price. The slider always shows: a short stack can make
+  the real price fall outside the range (100 in the pot, a Big bet of 75, 20 left to call: 6 times,
+  not 2⅓), so the app never decides that the price cannot change the answer. An All-in bet, a raise,
+  or a street reached by the row leaves the range open.
 - **Exact break-even.** Verdicts compare with integer counts (pot × outs against call × misses),
   not with a rounded multiple: `allInExact(1)` returns 22.50000000000003 today.
 
@@ -256,15 +268,15 @@ Needs nothing. `src/table/hand.ts`, `order.ts` (`postflopOrder`), `size.ts` (the
 walked to the end at 2, 3 and 9 players; check, check, bet, fold, call; a check-raise; undo across
 the flop; heads-up, an all-in on the flop offers Call and Fold, not Raise, and ends the walk after
 the call; heads-up, Call all-in for exactly the bet ends betting and the player gets no more turns;
-three-way, an all-in and a call with chips left plays the turn; after an all-in raise over a bet,
-Raise is still offered; the same closing move submitted twice leaves the flop waiting for its first
-action; after an undo and a different bet, a move drawn before the undo is refused; a move from the
-previous hand is refused on a new hand at the same count; the walk goes on after the player folds;
-the four-seat log above, saved by today's walk, loads unchanged, and so does one where the big blind
-folded owing nothing; a saved heads-up log of an all-in then a Raise loads as ended, not reset;
-`restFold` stops at the street's end; after the player folds, Rest runs to the street's end, and a
-Rest that leaves one seat ends the hand; a saved hand reloaded mid-turn; `situationOf` undefined on
-the flop and unchanged before it.
+heads-up, a small blind's Call all-in for exactly the big blind runs the board out with no check
+asked; three-way, an all-in and a call with chips left plays the turn; after an all-in raise over a
+bet, Raise is still offered; the same closing move submitted twice leaves the flop waiting for its
+first action; after an undo and a different bet, a move drawn before the undo is refused; a move
+from the previous hand is refused on a new hand; the walk goes on after the player folds; a free
+fold and a Raise against an all-in, written through today's walk, reload unchanged; the four-seat
+log above loads unchanged; `restFold` stops at the street's end; after the player folds, Rest runs
+to the street's end, and a Rest that leaves one seat ends the hand; a saved hand reloaded mid-turn;
+`situationOf` undefined on the flop and unchanged before it.
 
 ### Piece B: the walk on screen through the river
 
@@ -276,11 +288,13 @@ the walk; the no-answer line. Layout URLs for the streets reached by the row (th
 walked states are covered by component tests, since they live in device storage and seeding it would
 change `e2e/`. Those tests include one path across a street boundary (walk, undo, reload, resume
 with no params), the action words above (Check stays Check after a later bet; a pre-flop fold still
-shows on the flop), an old link from an earlier hand dropped; a bare launch resuming a saved walked
-turn while a link without `walk` to the same device's River is dropped; a Small river bet getting no
-chip; an All-in river bet asking "More than half the pot?". Spikes: taps per hand at 9 players with
-two seats seeing the river; whether the row, the walk and the answer fit at 360 px without scrolling
-past the answer. Android device check (new pickers and the walk).
+shows on the flop), an old link from an earlier hand dropped, and one from before the app's data was
+cleared; a saved heads-up log of an all-in then a Raise, with no format version, loads as ended, not
+reset; a bare launch resuming a saved walked turn while a link without `walk` to the same device's
+River is dropped; a Small river bet getting no chip; an All-in river bet asking "More than half the
+pot?". Spikes: taps per hand at 9 players with two seats seeing the river; whether the row, the walk
+and the answer fit at 360 px without scrolling past the answer. Android device check (new pickers
+and the walk).
 
 ### Piece C: the outs answer on the flop and turn
 
@@ -291,9 +305,11 @@ recorded size), A♥9♥ on K♥7♥2♣ calls at a pot of 3 times the call, and
 "Call if you see both cards" (12 outs; the next card breaks even at 35/12, about 2.92); 9♥8♥ on
 K♥7♥2♣ facing a heads-up all-in in a walked hand calls at 3, and on a flop reached by the row at 3
 shows Fold with that all-in line; facing a Small bet the slider starts at 3; facing a heads-up Big
-bet, a gutshot shows Fold with the slider closed and 9 outs keep it open; A♥K♥ on K♠7♥2♥4♣ (top pair
-and a flush draw) and A♠K♠ on K♥7♥2♣ show no chip; a made straight shows no chip; a gutshot (4 outs)
-on the turn calls at exactly 10.5 (4 × 10.5 = 42 misses).
+bet the slider opens below 3 and moves to 6 (a short stack); a seat with chips still to act behind
+adds "if no one behind you raises"; a pre-flop short all-in carried to a three-way flop shows no
+chip and the side-pot line, while heads-up it does not; A♥9♥ on K♥7♥2♣4♦ prints "if you need to
+improve"; A♥K♥ on K♠7♥2♥4♣ (top pair and a flush draw) and A♠K♠ on K♥7♥2♣ show no chip; a made
+straight shows no chip; a gutshot (4 outs) on the turn calls at exactly 10.5 (4 × 10.5 = 42 misses).
 
 ## Open points for the owner
 
@@ -306,15 +322,15 @@ Each point says what merging this plan decides when you leave it as it is.
    walk (one-tap buttons, or nothing entered), you tap Flop, Turn or River to get that street's
    answer, as the River bet switch does today. Merging keeps both.
 3. **Bet sizes are coarse.** Others' bets after the flop are Small (up to half the pot), Big or
-   All-in, the same step as before the flop; a raise records only whether it is all-in, and a
-   call that uses a seat's last chips is one tap on Call all-in. The price you face still comes
-   from the pot slider, limited to the range the bucket allows (at least 3 facing a heads-up
-   Small bet, under 3 facing a Big one) and closed when nothing in that range changes the
-   answer. The other way, exact amounts, would let the app fill the price but costs a number
-   per bet. Merging keeps the buckets and the slider.
+   All-in, the same step as before the flop; a raise records only whether it is all-in, and a call
+   that uses a seat's last chips is one tap on Call all-in. The price you face still comes from the
+   pot slider; the bucket sets where it starts (see "The slider follows the recorded bet"). The
+   other way, exact amounts, would let the app fill the price but costs a number per bet. Merging
+   keeps the buckets and the slider.
 4. **Spots with no answer yet** (betting first after the flop; a pair of your own or better
-   facing a bet on the flop or turn, even with a draw; a small bet or a raise on the river) show
-   no chip and one line until the model plan answers them. Merging accepts that.
+   facing a bet on the flop or turn, even with a draw; a small bet or a raise on the river; a
+   side pot with three or more in) show no chip and one line until a later plan answers them.
+   Merging accepts that.
 
 ## Cuts
 
