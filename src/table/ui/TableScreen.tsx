@@ -83,7 +83,7 @@ export function TableScreen() {
   return (
     <>
       <SeatedTable {...tableState}>
-        <View style={styles.felt}>
+        <View style={[styles.felt, afterFlop && styles.feltWithBoard]}>
           {afterFlop && (
             <BoardCards
               size="list"
@@ -99,7 +99,8 @@ export function TableScreen() {
           )}
           <HandCards
             cards={view.hole.length === 2 ? view.hole : pickCards(view.pick)}
-            size="panel"
+            // Beside the board the cards shrink to its size, so the column clears the top seats.
+            size={afterFlop ? 'inline' : 'panel'}
             // Before the flop a card gives back its rank; after it, the suits are asked again.
             onRemove={(i) => setPick(afterFlop ? view.pick : withoutCard(view.pick, i))}
           />
@@ -220,5 +221,7 @@ function useTapParams(): PageParams {
 const styles = StyleSheet.create({
   // Lifted clear of the dealer button in front of the player's seat.
   felt: { alignItems: 'center', gap: 4, marginBottom: 24 },
+  // The smaller column needs less lift to clear the dealer button.
+  feltWithBoard: { marginBottom: 12 },
   newHand: { alignSelf: 'flex-start' },
 });
