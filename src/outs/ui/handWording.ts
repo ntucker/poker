@@ -2,7 +2,7 @@ import type { Action, Wording } from '../../decision/decision';
 import { ACTION_LABEL } from '../../decision/ui/actionLabel';
 import type { Category } from '../../hands/math/evaluate';
 import type { OutGroup } from '../count';
-import type { DrawFactors, DrawInput } from '../decide';
+import type { DrawFactId, DrawFactors, DrawInput } from '../decide';
 import { POT_MEANS } from './quickWording';
 
 /** Each hand category as a player says it. */
@@ -50,7 +50,9 @@ export function potFlipWords(action: Action, multiple: number): string {
  * name the pots, in tenths, where the answer changes; the exact break-even sits behind the info
  * button.
  */
-export function handWording(groups: readonly OutGroup[]): Wording<DrawInput, DrawFactors> {
+export function handWording(
+  groups: readonly OutGroup[],
+): Wording<DrawInput, DrawFactors, DrawFactId> {
   return {
     verdict(decision) {
       return ACTION_LABEL[decision.verdict.action];
@@ -68,8 +70,7 @@ export function handWording(groups: readonly OutGroup[]): Wording<DrawInput, Dra
       },
     },
     detail(decision) {
-      const needed = decision.detail.find((fact) => fact.id === 'needed')!.value;
-      return `Breaks even at ${needed.toFixed(2)}× for the next card only. ${POT_MEANS}`;
+      return `Breaks even at ${decision.detail.needed.toFixed(2)}× for the next card only. ${POT_MEANS}`;
     },
   };
 }

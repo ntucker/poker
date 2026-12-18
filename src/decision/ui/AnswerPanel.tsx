@@ -8,9 +8,9 @@ import { InfoIcon } from '../../ui/icons';
 import { flipOf, rowOf, type AnyFactorResult, type Decision, type Wording } from '../decision';
 import { ActionChip } from './ActionChip';
 
-export interface AnswerPanelProps<Input, Values extends object> {
-  readonly decision: Decision<Input, Values>;
-  readonly wording: Wording<Input, Values>;
+export interface AnswerPanelProps<Input, Values extends object, FactId extends string> {
+  readonly decision: Decision<Input, Values, FactId>;
+  readonly wording: Wording<Input, Values, FactId>;
   /** Drawn under the answer: the feature's own lines. */
   readonly children?: ReactNode;
   /**
@@ -29,13 +29,13 @@ export interface AnswerPanelProps<Input, Values extends object> {
  * An answer laid on felt: the action chip, the line that would change it, a row for each other
  * input that could, inputs that can't shown disabled, and the numbers behind it one tap away.
  */
-export function AnswerPanel<Input, Values extends object>({
+export function AnswerPanel<Input, Values extends object, FactId extends string>({
   decision,
   wording,
   children,
   onFlip,
   canFlip = () => true,
-}: AnswerPanelProps<Input, Values>) {
+}: AnswerPanelProps<Input, Values, FactId>) {
   const flipHandler = (result: AnyFactorResult<Input, Values>) =>
     canFlip(result) ? onFlip : undefined;
   const brand = useBrand();
@@ -90,13 +90,13 @@ export function AnswerPanel<Input, Values extends object>({
 }
 
 /** One line per value that would change the answer; a tap sets that value when it can. */
-function FlipLines<Input, Values extends object>({
+function FlipLines<Input, Values extends object, FactId extends string>({
   result,
   wording,
   onFlip,
 }: {
   result: AnyFactorResult<Input, Values>;
-  wording: Wording<Input, Values>;
+  wording: Wording<Input, Values, FactId>;
   onFlip: ((input: Input) => void) | undefined;
 }) {
   const brand = useBrand();

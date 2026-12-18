@@ -43,6 +43,13 @@ export interface DrawFactors {
 }
 /** A draw priced without `winningSteps` lists only the pot. */
 export type PotFactors = Pick<DrawFactors, 'potMultiple'>;
+/**
+ * The break-even pot multiples behind a draw's answer: `needed` for the next card from the
+ * query's unseen count, `flopNeeded` and `turnNeeded` for each street whatever the query says.
+ */
+export type DrawFactId = 'needed' | 'flopNeeded' | 'turnNeeded';
+export type DrawDecision = Decision<DrawInput, DrawFactors, DrawFactId>;
+export type PotDecision = Decision<DrawInput, PotFactors, DrawFactId>;
 
 /** 1 to 30 in steps of 0.1, built from integers so each value is the literal it reads as. */
 const MULTIPLES = Array.from({ length: 291 }, (_, i) => (10 + i) / 10);
@@ -98,17 +105,15 @@ function winningOuts(steps: readonly number[]): Factor<DrawInput, number, 'winni
  * whose multiple is the larger, so the answer is safe on the turn too. Without `winningSteps`
  * it lists only the pot, so words for the pot alone fit its answer.
  */
-export function decideDraw(
-  query: DrawQuery & { readonly winningSteps?: undefined },
-): Decision<DrawInput, PotFactors>;
-export function decideDraw(query: DrawQuery): Decision<DrawInput, DrawFactors>;
+export function decideDraw(query: DrawQuery & { readonly winningSteps?: undefined }): PotDecision;
+export function decideDraw(query: DrawQuery): DrawDecision;
 export function decideDraw({
   outs,
   unseen = FLOP_UNSEEN,
   multiple,
   potSteps = MULTIPLES,
   winningSteps = [],
-}: DrawQuery): Decision<DrawInput, PotFactors> | Decision<DrawInput, DrawFactors> {
+}: DrawQuery): PotDecision | DrawDecision {
   const pot = potMultiple<DrawInput>(multiple, potSteps);
   const winning = winningOuts(winningSteps.length > 0 ? winningSteps : [outs]);
   const decide = (input: DrawInput): Verdict => ({
@@ -117,14 +122,14 @@ export function decideDraw({
         ? 'call'
         : 'fold',
   });
-  return decisionOf<DrawInput, DrawFactors>(
+  return decisionOf<DrawInput, DrawFactors, DrawFactId>(
     decide,
     { outs, unseen, multiple },
     winningSteps.length > 1 ? [pot, winning] : [pot],
-    [
-      { id: 'needed', value: multipleNeededOn(outs, unseen) },
-      { id: 'flopNeeded', value: multipleNeededOn(outs, FLOP_UNSEEN) },
-      { id: 'turnNeeded', value: multipleNeededOn(outs, TURN_UNSEEN) },
-    ],
+    {
+      needed: multipleNeededOn(outs, unseen),
+      flopNeeded: multipleNeededOn(outs, FLOP_UNSEEN),
+      turnNeeded: multipleNeededOn(outs, TURN_UNSEEN),
+    },
   );
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { flipOf, rowOf } from '../../decision/decision';
+import { flipOf } from '../../decision/decision';
 import { dealOf, parseCards } from '../../hands/exactCards';
 import { outsOf, winningSteps, type OutGroup } from '../count';
 import { decideDraw } from '../decide';

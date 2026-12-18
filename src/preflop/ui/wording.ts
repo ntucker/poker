@@ -6,7 +6,7 @@ import { isRaised, raiserIn } from '../../table/situation';
 import type { RaiseSize } from '../../table/size';
 import { RAISES_WORDS } from '../../opponents/ui/traitWords';
 import { seatName } from '../../table/ui/seatName';
-import type { PreflopFactors, PreflopInput } from '../decide';
+import type { PreflopFactId, PreflopFactors, PreflopInput } from '../decide';
 import {
   DEEP_STACK_BLINDS,
   OPEN_BLINDS,
@@ -83,7 +83,9 @@ function callersWords(count: number, input: PreflopInput): string {
  * player didn't enter it; lines name the value that changes the answer. The hand's kind and the
  * sizing rules sit behind the info button.
  */
-export function preflopWording(input: PreflopInput): Wording<PreflopInput, PreflopFactors> {
+export function preflopWording(
+  input: PreflopInput,
+): Wording<PreflopInput, PreflopFactors, PreflopFactId> {
   const kind = kindOf(input.hand);
   return {
     verdict(decision) {

@@ -47,6 +47,9 @@ export interface PreflopFactors {
   readonly behind: number;
 }
 export type PreflopFactorId = FactorId<PreflopFactors>;
+/** Pre-flop answers have no numbers behind them; their info button explains the rules. */
+export type PreflopFactId = never;
+export type PreflopDecision = Decision<PreflopInput, PreflopFactors, PreflopFactId>;
 type PreflopFactor<Id extends PreflopFactorId> = Factor<PreflopInput, PreflopFactors[Id], Id>;
 /** One line of a pre-flop answer: a factor and the values that would change it. */
 export type PreflopFactorResult = AnyFactorResult<PreflopInput, PreflopFactors>;
@@ -74,8 +77,8 @@ export function isRaiserTrait({ factor }: PreflopFactorResult): boolean {
 }
 
 /** The answer: what to do, and each input that changes it. */
-export function decidePreflop(input: PreflopInput): Decision<PreflopInput, PreflopFactors> {
-  return decisionOf(verdictOf, input, factorsFor(input));
+export function decidePreflop(input: PreflopInput): PreflopDecision {
+  return decisionOf(verdictOf, input, factorsFor(input), {});
 }
 
 /** Whether the player has a choice to make in this situation; the big blind has none unopened. */

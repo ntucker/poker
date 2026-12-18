@@ -1,4 +1,4 @@
-import { resultFor, type Decision, type Wording } from '../../decision/decision';
+import { resultFor, type Wording } from '../../decision/decision';
 import { ACTION_LABEL } from '../../decision/ui/actionLabel';
 import { rowWords } from '../../decision/ui/rowWords';
 import { BLUFFS_BIG, type BluffsBigLevel } from '../../opponents/traits';
@@ -7,7 +7,12 @@ import { upToPotStep } from '../../outs/price';
 import { POT_MEANS } from '../../outs/ui/quickWording';
 import { potFlipWords, potRowWords } from '../../outs/ui/handWording';
 import { seatName } from '../../table/ui/seatName';
-import type { FacingBetFactors, FacingBetInput } from '../decide';
+import type {
+  FacingBetDecision,
+  FacingBetFactId,
+  FacingBetFactors,
+  FacingBetInput,
+} from '../decide';
 import type { NoAdvice } from '../spot';
 import { BLUFF_POOL, BLUFF_SHARE, MAX_MULTIPLE, VALUE_SHARE } from '../range';
 
@@ -46,7 +51,7 @@ function bettorName(bettor: number | undefined): string {
  */
 export function facingBetWording(
   bettor: number | undefined,
-): Wording<FacingBetInput, FacingBetFactors> {
+): Wording<FacingBetInput, FacingBetFactors, FacingBetFactId> {
   const who = bettorName(bettor);
   const habit = (level: BluffsBigLevel) => `${who} ${BLUFFS_BIG_WORDS.phrase[level]}`;
   return {
@@ -69,18 +74,17 @@ export function facingBetWording(
   };
 }
 
-function winWords(decision: Decision<FacingBetInput, FacingBetFactors>): string {
-  const fact = (id: string) => decision.detail.find((f) => f.id === id)!.value;
-  const needed = fact('needed');
+function winWords(decision: FacingBetDecision): string {
+  const { needed, winChance } = decision.detail;
   const breakEven =
     needed > MAX_MULTIPLE
       ? `It would take a pot of ${needed.toFixed(1)}× your call; past ${MAX_MULTIPLE}× the answer is fold.`
       : `A call breaks even when the pot is ${needed.toFixed(2)}× your call.`;
-  return `You win ${percent(fact('winChance'))} against their bets. ${breakEven}`;
+  return `You win ${percent(winChance)} against their bets. ${breakEven}`;
 }
 
 /** How the range behind a big bet is built, at the level the answer used. */
-function rangeWords(decision: Decision<FacingBetInput, FacingBetFactors>): string {
+function rangeWords(decision: FacingBetDecision): string {
   const level = resultFor(decision, BLUFFS_BIG.id)!.value;
   return (
     `Their bets are the strongest ${percent(VALUE_SHARE)} of the hands they could hold, plus ` +
