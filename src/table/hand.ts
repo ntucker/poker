@@ -141,11 +141,10 @@ export function undo(hand: HandState): HandState {
  * left.
  */
 export function restFold(hand: HandState, table: Table): HandState {
-  let street: Street | undefined;
+  const { street } = currentRound(replay(hand, table));
   let rested = hand;
   for (;;) {
     const round = currentRound(replay(rested, table));
-    street ??= round.street;
     if (round.street !== street || !round.turn || round.turn.seat === HERO) return rested;
     rested = act(rested, table, { kind: round.turn.owes ? 'fold' : 'call' });
   }
@@ -189,7 +188,7 @@ interface Round {
   /** `undefined` once the round is over. */
   readonly turn: Turn | undefined;
   /** Whether fewer than two seats can still bet, so once this round is over no other is played. */
-  readonly lastRound: boolean;
+  readonly endsWalk: boolean;
 }
 
 /** A hand replayed street by street. */
@@ -213,7 +212,7 @@ function replay(hand: HandState, table: Table): Replay {
     const round = playRound(street, hand.stages[street] ?? [], table, folded, allIn);
     rounds.push(round);
     if (round.turn) return { rounds, folded, allIn, over: false };
-    if (round.lastRound) break;
+    if (round.endsWalk) break;
   }
   return { rounds, folded, allIn, over: true };
 }
@@ -256,7 +255,7 @@ function playRound(
   });
 
   const canBet = seatsOf(table).filter((seat) => !folded.has(seat) && !allIn.has(seat));
-  const round = { street, actions, words, turn: undefined, lastRound: canBet.length < 2 };
+  const round = { street, actions, words, turn: undefined, endsWalk: canBet.length < 2 };
   if (table.players - folded.size < 2) return round;
   const hasTurn = (seat: number) =>
     canBet.includes(seat) && (owes(seat) || (!lastActed.has(seat) && canBet.length > 1));

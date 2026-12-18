@@ -18,10 +18,12 @@ import { WhichSeat } from '../../table/ui/WhichSeat';
 import {
   foldRest,
   newHand,
+  movedOn,
   recordAction,
   setTraits,
   stampOf,
   undoAction,
+  type HandStamp,
 } from '../../resources/TableSession';
 import { RIVER_PARAMS } from '../../postflop/river';
 import { RiverBet } from '../../postflop/ui/RiverBet';
@@ -56,7 +58,8 @@ export default function TableScreen() {
   // hand clears only the actions, since the cards were dealt all the same. The next hand starts
   // before the flop; the stacks carry over, and so does how the player judges each seat.
   const startNewHand = async () => {
-    await ctrl.fetch(newHand, { at: stampOf(tableState.table) });
+    const at = stampOf(tableState.table);
+    if (!movedOn(await ctrl.fetch(newHand, { at }), at)) return; // a stale tap, refused
     setPick(EMPTY_PICK);
     router.setParams({ ...clearedParams(), ...NO_RIVER, street: undefined, stack });
   };
@@ -110,10 +113,10 @@ function BeforeTheFlop({
   // carry over, and so does how the player judges each seat.
   const restartTap = (before?: OneTap) =>
     router.setParams({ ...clearedParams(), before, stack: params.stack });
-  // A seat entered or taken back replaces the tap, once the session has saved it.
-  const changeWalk = async (change: Promise<unknown>) => {
-    await change;
-    router.setParams(PARAMS_AFTER_WALK);
+  // A seat entered or taken back replaces the tap, once the session has saved it; a stale tap the
+  // session refused changes nothing.
+  const changeWalk = async (change: Promise<HandStamp>, at: HandStamp) => {
+    if (movedOn(await change, at)) router.setParams(PARAMS_AFTER_WALK);
   };
   return (
     <>
@@ -128,9 +131,18 @@ function BeforeTheFlop({
       <SeatWalk
         table={table}
         disabled={!ready}
-        onMove={(move) => changeWalk(ctrl.fetch(recordAction, { move, at: stampOf(table) }))}
-        onRestFold={() => changeWalk(ctrl.fetch(foldRest, { at: stampOf(table) }))}
-        onUndo={() => changeWalk(ctrl.fetch(undoAction, { at: stampOf(table) }))}
+        onMove={(move) => {
+          const at = stampOf(table);
+          changeWalk(ctrl.fetch(recordAction, { move, at }), at);
+        }}
+        onRestFold={() => {
+          const at = stampOf(table);
+          changeWalk(ctrl.fetch(foldRest, { at }), at);
+        }}
+        onUndo={() => {
+          const at = stampOf(table);
+          changeWalk(ctrl.fetch(undoAction, { at }), at);
+        }}
       />
       {answer && (
         <AnswerPanel

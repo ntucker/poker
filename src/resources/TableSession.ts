@@ -68,7 +68,7 @@ function storedHand(saved: Partial<Record<keyof Saved, unknown>> | undefined, ta
   const hand = handFrom(saved?.hand, table);
   const handId = typeof saved?.handId === 'string' ? saved.handId : undefined;
   if (!hand) return freshHand(handId);
-  if (!handId) return { ...freshHand(), hand };
+  if (!handId) return { hand, handId: freshHand().handId, revision: 0 };
   const revision = Number.isInteger(saved?.revision) ? (saved?.revision as number) : 0;
   return { hand, handId, revision };
 }
@@ -92,8 +92,17 @@ function freshHand(lastId?: string): HandFields {
   return { hand: NEW_HAND, handId, revision: 0 };
 }
 
-/** The hand of a table drawn before the saved one is read: no change can name it. */
-const STAND_IN_HAND: HandFields = { hand: NEW_HAND, handId: '', revision: 0 };
+/** The id of a table drawn before the saved one is read; no change is accepted on it. */
+const STAND_IN_ID = '';
+const STAND_IN_HAND: HandFields = { hand: NEW_HAND, handId: STAND_IN_ID, revision: 0 };
+
+/**
+ * Whether `session` is no longer the hand `at` names: a stamped change on `at` was applied, or
+ * something else changed the hand first. False when the change was refused as stale.
+ */
+export function movedOn(session: HandStamp, at: HandStamp): boolean {
+  return session.handId !== at.handId || session.revision !== at.revision;
+}
 
 /** `session` with `hand`, one revision on; the same session when the hand did not change. */
 function withHand(session: Saved, hand: HandState): Saved {
@@ -110,7 +119,7 @@ function stampedChange<Params extends object = object>(
   change: (session: Saved, params: Params) => Saved,
 ) {
   return sessionChange(name, (session, params: Params & { at: HandStamp }) =>
-    session.handId === params.at.handId && session.revision === params.at.revision
+    params.at.handId !== STAND_IN_ID && !movedOn(session, params.at)
       ? change(session, params)
       : session,
   );

@@ -64,6 +64,7 @@ describe('a hand walked street by street', () => {
     expect(currentStreet(limped, three)).toBe('flop');
     const bet = play(three, CALL, CALL, CALL, CALL, CALL, SMALL);
     expect(words(bet, three)).toEqual({ 1: 'check', 2: 'check', 0: 'bet' });
+    // On the flop's first turn a raise is its bet; after the bet it is not.
     expect(turnOf(limped, three)).toEqual({ seat: 1, owes: false, mayRaise: true, opens: true });
     expect(turnOf(bet, three)).toEqual({ seat: 1, owes: true, mayRaise: true, opens: false });
     const called = act(act(bet, three, FOLD), three, CALL);
