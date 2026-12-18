@@ -20,7 +20,11 @@ describe('the hand facing a flop or turn bet', () => {
     expect(held('AhKh', 'Ks7h2h4c')).toEqual({ kind: 'noAdvice', why: 'pairOrBetter' });
     expect(held('AsKs', 'Kh7h2c')).toEqual({ kind: 'noAdvice', why: 'pairOrBetter' });
     expect(held('5h5d', 'Kh7h2h')).toEqual({ kind: 'noAdvice', why: 'pairOrBetter' });
-    expect(held('9h8d', 'Tc7h6s')).toEqual({ kind: 'noAdvice', why: 'pairOrBetter' }); // a straight
+  });
+
+  it('gets no answer with a straight or better already made and no pair', () => {
+    expect(held('9h8d', 'Tc7h6s')).toEqual({ kind: 'noAdvice', why: 'madeHand' });
+    expect(held('AhKh', 'Qh7h2h')).toEqual({ kind: 'noAdvice', why: 'madeHand' });
   });
 
   it('gets no answer without a straight or flush to draw to', () => {

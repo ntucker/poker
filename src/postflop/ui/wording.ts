@@ -96,6 +96,7 @@ export const NO_ADVICE_WORDS: Record<NoAdvice, string> = {
   betFirst: 'No advice yet for betting first.',
   sidePot: 'No advice yet with a side pot.',
   pairOrBetter: 'No advice yet with a pair or better of your own.',
+  madeHand: 'No advice yet with a straight or better already made.',
   noDraw: 'No advice yet without a straight or flush draw.',
   morePlayers: 'No advice with more players in: it covers a bet when only you two are left.',
   smallBet: 'No advice for a bet of half the pot or less: it covers a bigger bet.',

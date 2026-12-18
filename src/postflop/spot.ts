@@ -22,6 +22,8 @@ export type NoAdvice =
   | 'sidePot'
   /** A flop or turn bet while the player holds a pair of their own or better. */
   | 'pairOrBetter'
+  /** A flop or turn bet while the player's cards already make a straight or better. */
+  | 'madeHand'
   /** A flop or turn bet with no straight or flush to draw to. */
   | 'noDraw'
   /** A river bet with more than one other player still in. */
