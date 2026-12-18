@@ -1,14 +1,15 @@
 /**
  * Prints the review sheet of piece C of docs/plans/opponent-model.md, as Markdown: the
  * calibration, the default player's continue shares at each open size, callers per raise beside
- * the article's, the folded-cards spike, and how the trained policy would move the hand orders.
+ * the article's, the folded-cards spike, and how far the settled hand orders moved from earlier
+ * ones (an older orders.json, given as a path).
  *
- *   npx tsx scripts/profile-report.ts
+ *   npx tsx scripts/profile-report.ts [earlier-orders.json]
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { handKey, HANDS, TOTAL_DEALS } from '../src/hands/cards';
+import { handKey, handOfKey, HANDS, TOTAL_DEALS } from '../src/hands/cards';
 import {
   HAND_OF_HOLDING,
   holdingIndex,
@@ -49,6 +50,7 @@ import {
   type PerHand,
   type Profile,
 } from '../src/opponents/profile';
+import { crossedHands } from '../src/opponents/range';
 import { loadWorkingTable } from './afterFlopModel';
 import { measureProfile, workingPricer } from './profileModel';
 
@@ -324,23 +326,27 @@ function foldersAllFold(
 const pairIndex = (a: number, b: number) => (a < b ? a * 52 + b : b * 52 + a);
 
 function ordersSection(): string[] {
-  const { ordersUnderTrainedPolicy } = read<{
-    ordersUnderTrainedPolicy: Record<
-      string,
-      { handsChangingPlace: number; handsCrossingPlays: string[]; handsCrossingRaises: string[] }
-    >;
-  }>('flop/index.json');
+  const earlierFile = process.argv[2];
+  if (!earlierFile) return [];
+  type Orders = { orders: Record<string, { order: string[] }> };
+  const earlier = JSON.parse(readFileSync(earlierFile, 'utf8')) as Orders;
+  const settled = read<Orders>('orders.json');
+  const { plays, raises } = read<Calibration>('calibration.json');
+  const rows = Object.entries(settled.orders).map(([level, { order }]) => {
+    const before = earlier.orders[level]!.order.map(handOfKey);
+    const after = order.map(handOfKey);
+    const moved = after.filter((hand, i) => before[i] !== hand).length;
+    const crossing = (cut: number) => crossedHands(before, after, [cut]).map(handKey).join(', ');
+    return `| ${level} | ${moved} | ${crossing(plays) || 'none'} | ${crossing(raises) || 'none'} |`;
+  });
   return [
-    '## Hand orders under the retrained policy',
+    '## Hand orders',
     '',
-    '`orders.json` stays as piece B wrote it (trained on the reference profile). Scored with the policy trained on the calibrated default instead:',
+    `The orders, settled together with the calibration, against those in ${earlierFile}:`,
     '',
     '| Order | Hands changing place | Crossing the calibrated `plays` cut | Crossing the calibrated `raises` cut |',
     '| --- | --- | --- | --- |',
-    ...Object.entries(ordersUnderTrainedPolicy).map(
-      ([level, m]) =>
-        `| ${level} | ${m.handsChangingPlace} | ${m.handsCrossingPlays.join(', ') || 'none'} | ${m.handsCrossingRaises.join(', ') || 'none'} |`,
-    ),
+    ...rows,
     '',
   ];
 }
