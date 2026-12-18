@@ -49,9 +49,9 @@ export interface FactorResult<Input, Value, Id extends string> {
 }
 
 /**
- * The ids of a feature's factors. Here and below, `Values` maps each id to the type of its
- * values, such as `{ stack: StackDepth; callers: number }`, so a factor's value always has the
- * type its id names.
+ * The ids of a feature's factors. Here and below, `Values` maps each id a decision may list to
+ * the type of its values, such as `{ stack: StackDepth; callers: number }`, so a factor's value
+ * always has the type its id names. A decision lists only the factors that matter to it.
  */
 export type FactorId<Values extends object> = keyof Values & string;
 
