@@ -29,8 +29,8 @@ bets the pot on the river. Piece H's answer today reads seat 3's range from fixe
 seat 3's whole line: a raiser's hands, weighted by how likely each one is to bet the flop, check the
 turn and bet big on the river. A hand that would have bet the turn loses weight; a draw that missed
 keeps it. The line names the bluff share where the answer flips. For a hand that beats only bluffs,
-a pot-sized bet needs the bettor to bluff more than 1 in 3 of these bets for a call to pay
-(b ÷ (P + 2b) = 1 ÷ 3). A hand that also beats some value bets needs fewer bluffs; the model finds that share
+a pot-sized bet needs the bettor to bluff more than 1 in 3 of these bets for a call to pay (b ÷ (P +
+2b) = 1 ÷ 3). A hand that also beats some value bets needs fewer bluffs; the model finds that share
 from the hand's real win share against each part of the range.
 
 The screen keeps its shape: one action chip, one line that would change it, numbers one tap away.
@@ -80,9 +80,8 @@ drawing versus holding the best hand) made into numbers.
   `SMALL_BET_MOST_OF_POT`, half the pot; Big; All-in), and the slider gives the exact price when the
   player sets it. Part 3's policies bet one size (2/3 pot), so each opponent policy gains a split of
   its bets by size and class: strong hands and bluffs bet Big more often, medium hands and draws bet
-  Small (open point 3). An All-in counts as Small or Big by its size against the pot: from the
-  slider when set, from the river's "More than half the pot?" answer, and otherwise as Big; the risk
-  rule then applies at the stack share it takes.
+  Small (open point 3). An All-in counts as Big, from what the walk stores, so a recount of the
+  session always reads it the same way; the risk rule applies to it as a bet of the whole stack.
 - **Bluffing that depends on what the bet risks.** The share of the weakest class (the bottom half,
   no draw) that bets Big falls as the bet takes more of the bettor's chips. The rule: that chance
   times (1 − r × the share of the stack the bet risks), with r = ½ by default, so an all-in bluffs
@@ -102,9 +101,11 @@ hand takes at full rate keeps a consistency of 1. A raise before the flop, a che
 a big bet on a four-flush river scores low. Neither is a new input. The detail shows the presented
 hand as up to three kinds of hand that make sense of the line (for example "a set or better 40%, a
 flush 25%, a missed draw 35%"), each with the player's win share against it, and the consistency.
-Win shares on the flop and turn come from the spot evaluator's runouts (every turn and river card);
-only on the river do they reuse `holdingScores` and `showdownAgainst` (`src/postflop/range.ts`). The
-answer asks for the current read only when a low consistency and a read would flip it.
+Win shares on the flop and turn come from the spot evaluator's runouts (every turn and river card,
+scored as `deals.ts` scores a showdown); on the river they come from `holdingScores`
+(`src/postflop/range.ts`) over the weighted range. Not `showdownAgainst`, which splits holdings by
+piece H's retiring `VALUE_SHARE` and `BLUFF_POOL`. The answer asks for the current read only when a
+low consistency and a read would flip it.
 
 ### Valuing each action
 
@@ -154,10 +155,11 @@ line. The board is known before the player's turn, so the build can start when t
 
 Every spot `after-flop.md` leaves with "no chip, one line" gets an answer when only two players are
 in: betting first (Check or Bet, and how much), a made hand facing a bet, a raise faced on any
-street, and a small bet on the river. Part 3's game allows one raise a street, so a second raise on
-one street (a re-raise) gets no chip and one line ("No advice yet after a re-raise"); for later
-streets the re-raiser's range is updated with its raise chance facing a bet. The river answer for a
-big bet moves to the model.
+street (a raise over a bet), and a small bet on the river. This replaces `after-flop.md`'s no-chip
+rule for those spots, as its open point 4 expected. Part 3's game allows one raise a street
+(`src/opponents/math/policy.ts`), so a raise over a raise gets no chip and one line ("No advice yet
+after a re-raise") until a later piece extends the game (open point 9); for later streets, that
+seat's range is updated as for its first raise. The river answer for a big bet moves to the model.
 
 - **Chip**: the action worth most (Check, Bet, Fold, Call, Raise), and the size for Bet and Raise.
 - **One line**: the first factor that flips the action or size, in this order: the bettor's
@@ -217,6 +219,7 @@ planner's proposal.
 | `bluffsBig` levels calibrated to piece H's 10%, 22%, 40%                         | Claude: keeps the meaning he approved in piece H                                                       |
 | The model leads for draws; the line keeps the outs price                         | Claude (open point 6)                                                                                  |
 | Unwalked streets assume no earlier bets                                          | Claude (open point 7)                                                                                  |
+| No answer after a raise over a raise                                             | Claude (open point 9)                                                                                  |
 | `afterFlop` level learned from answers to bets                                   | Claude (open point 8)                                                                                  |
 
 ## Pieces
@@ -261,9 +264,9 @@ device check of answer time.
 
 Needs C and `opponent-model.md` piece B2 (item 30), which extends the game past two seats. Each
 opponent keeps its own range for narrowing. The answer values each action against those ranges
-exactly when piece D's time spike fits the budget; where it does not, it reads B2's projected bands,
-and only those answers add "Rough: ranges simplified" when B2's gate found the projection changes
-more than 1 in 20 reference answers.
+exactly when that fits the 300 ms budget of "Time", measured on a device at 2 to 8 opponents; past
+it, it reads B2's projected bands, and those answers add "Rough: ranges simplified" for the spot
+kinds B2's gate flagged, as part 3 says.
 
 ### Piece E: learning after-flop play from the walk
 
@@ -285,7 +288,8 @@ Each point says what merging this plan decides when you leave it as it is.
    Choosing every later decision exactly is slower; piece A measures how often it changes the answer
    on the turn. Merging takes the policy.
 3. **Bet sizes carry meaning.** Opponents' bets split into Small and Big by class, with planner
-   values. Piece B shows them and waits for you. Merging approves the method.
+   values; an All-in counts as Big. Piece B shows them and waits for you. Merging approves the
+   method.
 4. **Bluffing falls with risk.** An all-in bluffs half as often as a small-risk bet (r = ½). No data
    was found for this; it stays a setting piece B prints. Merging approves the rule and r = ½.
 5. **Opponents fold more to bigger bets.** Their fold chance scales with the price of the bet, up to
@@ -296,6 +300,9 @@ Each point says what merging this plan decides when you leave it as it is.
 7. **Streets reached by the row** assume nobody bet earlier, and say so. Merging accepts that.
 8. **Learning after-flop play** reads only answers to bets, since shown cards are not recorded.
    Merging accepts that.
+9. **A raise over a raise** after the flop gets no chip yet, because part 3's game allows one raise
+   a street. Extending the game to more raises would retrain the stored policy. Merging accepts the
+   gap; it is not a cut, since no answer exists for it today.
 
 ## Cuts
 
@@ -305,4 +312,5 @@ streets, and bluffing by risk; presented hand and consistency; learning after-fl
 opponent's draw (goal 2), on the Table tab. The defend screen keeps the status it has today:
 deferred, as `advisor-and-outs.md` left it when he merged that plan (PR 11). Open point 1 proposes
 the Table tab answer for reading a draw meanwhile. Three or more players come in piece D, after the
-multiway tables. Shown cards at showdown were never asked for.
+multiway tables. Shown cards at showdown were never asked for. A raise over a raise was not among
+the spots sent here, and it gets no chip today; open point 9 keeps it that way for now.
