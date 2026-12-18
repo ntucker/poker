@@ -52,6 +52,11 @@ describe('the table page’s params', () => {
     // From this device's earlier hand (New hand, a moved button), the cards go.
     expect(tableView({ ...copied, walk: 'h:3.2' }, unwalked, true).pick.ranks).toEqual([]);
     expect(tableView(copied, onFlop, true).pick.ranks).toEqual([]);
+    // A link copied on a later street keeps what any plain link keeps.
+    const river = { street: 'river', hole: 'AhQd', board: 'Kh7h2c4d9s', pot: '3', walk: 'x:0.9' };
+    expect(tableView(river, unwalked, true)).toMatchObject({ street: 'river', turn: { pot: '3' } });
+    expect(tableView(river, unwalked, true).board).toHaveLength(5);
+    // A malformed walk (no hand id) names no hand at all: dropped, as before.
     expect(tableView({ ...copied, walk: '.2' }, unwalked, true).pick.ranks).toEqual([]);
   });
 

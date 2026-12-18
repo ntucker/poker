@@ -169,14 +169,16 @@ undo, a moved dealer button, a player count changed on the Hands tab, a reload):
   dealer button and a player count change start a new one), so a link from another device or from
   before the app's data was cleared never names this device's hand. Walked links are meant for
   this device only. Once the saved table is ready, a link's cards and board are dropped when it
-  names another hand, and its price (`pot`, `twoLeft`, `bettor`) also when its revision does not
+  names another hand (except a link from another device or another series, before a seat is
+  entered: see the next point), and its price (`pot`, `twoLeft`, `bettor`) also when its revision does not
   match. So a flop link from an earlier hand cannot price this one, a price from before an undo
   cannot price the new line, and moving to the next street keeps the player's cards.
 - **A link without `walk`** is an unwalked hand, valid while the saved hand has no seat actions.
-  So is a link whose `walk` names a hand from another device, such as a copied pre-flop link
-  (Nathaniel's choice, 2026-12-18): it names nothing here. Once a walked hand is saved, the walk
-  wins: a bare launch (no params) resumes it and asks for its cards in place, and a link without `walk` that names a street, cards or a price
-  is dropped like an old link, so it cannot lend them to the walk. New hand frees the row again.
+  So is a link whose `walk` names a hand from another series of ids (another device, or this one
+  before its data was cleared), such as a copied pre-flop link (Nathaniel's choice, 2026-12-18):
+  it names nothing here. Once a walked hand is saved, the walk wins: a bare launch (no params)
+  resumes it and asks for its cards in place, and a link without `walk` that names a street,
+  cards or a price is dropped like an old link, so it cannot lend them to the walk. New hand frees the row again.
 - Before the flop the player picks ranks with `RankPad`, as today (`hand`).
 - Board cards and suits are asked for in the answer area when the player's turn needs them (a bet
   to price); before that the board slots can be filled with a tap. At the first such turn the

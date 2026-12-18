@@ -44,10 +44,13 @@ export class TableSession extends Entity implements Table {
 const HAND_FORMAT = 1;
 
 /**
- * The reader for each save format. A save without one was written by the first walk; one with a
- * format not listed here (from a newer app) is not read.
+ * The reader for each save format. A save without one (`undefined`) was written by the first walk;
+ * one with a format not listed here (from a newer app) is not read.
  */
-const READERS: ReadonlyMap<unknown, typeof handFrom> = new Map([[HAND_FORMAT, handFrom]]);
+const READERS: ReadonlyMap<unknown, typeof handFrom> = new Map([
+  [undefined, legacyHandFrom],
+  [HAND_FORMAT, handFrom],
+]);
 
 type Saved = Pick<
   TableSession,
@@ -90,7 +93,7 @@ function stored(): Saved {
  * hands had ids keeps its actions and gets an id.
  */
 function storedHand(saved: Partial<Record<keyof Saved, unknown>> | undefined, table: Table) {
-  const read = saved?.version === undefined ? legacyHandFrom : READERS.get(saved.version);
+  const read = READERS.get(saved?.version);
   const hand = read?.(saved?.hand, table);
   const handId = typeof saved?.handId === 'string' ? saved.handId : undefined;
   if (!hand) return freshHand(handId);
