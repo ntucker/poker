@@ -51,8 +51,7 @@ decision.
   point 4).
 - Pricing side pots. A short all-in is recorded (Call all-in), but the pots it splits are not
   priced.
-- The defend screen and reading an opponent's draw (`GOALS.md`, goal 2): `after-flop-advice.md`
-  answers reading a draw on the Table tab (its open point 1); the defend screen stays deferred.
+- The defend screen and reading an opponent's draw (`GOALS.md`, goal 2): `after-flop-advice.md` proposes answering reading a draw on the Table tab (its open point 1); the defend screen stays deferred.
 - Learning how a seat plays after the flop: `after-flop-advice.md` piece E. `opponent-model.md`
   piece E counts pre-flop actions only.
 - One screen that replaces the tabs (idea 10 of `ux-ideas-2026-12-16.md`, still open): the Table

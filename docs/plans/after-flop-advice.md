@@ -238,7 +238,7 @@ range's kinds after each action.
 
 Needs B and `after-flop.md` pieces B and C (items 32 and 33). The answers above in every heads-up
 spot; piece H's range constants retire, and its tests move to the model with the expected changes
-listed. **This PR waits for the owner**, because it changes answers: its description lists, for
+listed. The outs words in `src/postflop/ui/wording.ts` fold into `src/outs/ui/handWording.ts`. **This PR waits for the owner**, because it changes answers: its description lists, for
 about 30 reference spots across the streets, the old answer, the new one, and the number that
 decides it. Screenshots of betting first, a made hand facing a bet, and the river, light and dark.
 Android device check of answer time.
@@ -286,6 +286,6 @@ Each point says what merging this plan decides when you leave it as it is.
 
 None. Every spot `after-flop.md` and `opponent-model.md` sent here is answered: betting first, a
 made hand facing a bet, a raise faced, the river range from the model, ranges narrowed by earlier
-streets, and bluffing by risk; presented hand and consistency; learning after-flop play; reading an opponent's draw (goal 2), on the Table tab. Nothing is cut: the defend screen stays deferred, as `advisor-and-outs.md` left it when he merged it (PR 11), and open point 1 asks whether the Table tab answer is enough. Three or
+streets, and bluffing by risk; presented hand and consistency; learning after-flop play; reading an opponent's draw (goal 2), on the Table tab. The defend screen keeps the status it has today: deferred, as `advisor-and-outs.md` left it when he merged that plan (PR 11). Open point 1 proposes the Table tab answer for reading a draw meanwhile. Three or
 more players come in piece D, after the multiway tables. Shown cards at showdown were never asked
 for.
