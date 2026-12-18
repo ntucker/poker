@@ -86,8 +86,7 @@ drawing versus holding the best hand) made into numbers.
   actions (`GOALS.md`); its No moves the All-in to the Small share for this hand's range only, and
   the risk rule still applies at the whole stack. Piece E counts only answers to bets, so the answer
   never changes what it learns. A bet on a street reached by the row, with no bucket, takes the Big
-  share, and the line says so. Piece E counts only answers to bets, so none of this changes what it
-  learns.
+  share, and the line says so.
 - **Bluffing that depends on what the bet risks.** The share of the weakest class (the bottom half,
   no draw) that bets Big falls as the bet takes more of the bettor's chips. The rule: that chance
   times (1 − r × the share of the stack the bet risks), with r = ½ by default, so an all-in bluffs
