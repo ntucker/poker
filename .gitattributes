@@ -1,0 +1,5 @@
+# Generated data: collapsed in GitHub diffs and left out of Bugbot's PR size limit.
+src/hands/math/headsup.json linguist-generated=true
+src/opponents/math/flop/** linguist-generated=true
+src/opponents/math/orders.json linguist-generated=true
+src/opponents/math/player-policy.json linguist-generated=true
