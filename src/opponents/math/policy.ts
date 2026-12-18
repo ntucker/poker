@@ -115,7 +115,7 @@ export interface Spot {
   readonly canRaise: boolean;
 }
 
-/** Each situation's action places, in the order a policy lists their chances. */
+/** Each situation's action indices, in the order a policy lists their chances. */
 const ACTION_INDICES = SITUATIONS.map((situation) => ACTIONS[situation].map((_, a) => a));
 const FOLD_OR_CALL: readonly number[] = [FOLD, CALL];
 const SINGLE_ACTION = Array.from({ length: MAX_ACTIONS }, (_, a): readonly number[] => [a]);

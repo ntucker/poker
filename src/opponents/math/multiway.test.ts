@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { opponentPolicy } from './afterFlop';
 import { cellOf, RESULTS } from './cells';
-import { BET_SIZES, priceShare, streetSizes, valueTable, type Game } from './game';
+import { BET_SIZES, valueTable, type Game } from './game';
 import { playDeal, winnersSharing, type MultiwayDeal, type MultiwayGame } from './multiway';
 import { multiwayResponse, withPlayer } from './multiwayResponse';
 import { FIRST, policyIndex, policyOf, type Habits, type Policy, type SeatPolicy } from './policy';
@@ -146,24 +146,7 @@ describe('multiwayResponse', () => {
   });
 });
 
-describe('shared betting rules', () => {
-  it('caps the bet and raise at the stack and opens a raise only when it adds chips', () => {
-    expect(streetSizes(3, 100, BET_SIZES)).toEqual({
-      bet: 2,
-      raise: 6,
-      fullBet: 2,
-      fullRaise: 6,
-      canRaise: true,
-    });
-    expect(streetSizes(3, 2, BET_SIZES)).toMatchObject({ bet: 2, raise: 2, canRaise: false });
-  });
-
-  it('prices a capped call as a share of the full call, at most 1', () => {
-    // A 1-chip all-in into 3 costs 1/5 of the pot after the call; the full bet's 2/7.
-    expect(priceShare(1, 5, 2, 7)).toBeCloseTo(0.2 / (2 / 7));
-    expect(priceShare(2, 7, 2, 7)).toBe(1);
-  });
-
+describe('winnersSharing', () => {
   it('splits a showdown among the best live scores', () => {
     const scores = Int32Array.from([5, 9, 9, 3]);
     expect(winnersSharing(scores, 1)).toBe(2);

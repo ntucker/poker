@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { opponentPolicy } from './afterFlop';
 import { CELLS, cellOf, cellParts, RESULTS } from './cells';
-import { BET_SIZES, valueTable, type BetSizes, type Game } from './game';
+import { BET_SIZES, priceShare, streetSizes, valueTable, type BetSizes, type Game } from './game';
 import { policyOf, type Habits, type Policy } from './policy';
 import type { Street } from './strength';
 
@@ -118,5 +118,25 @@ describe('habit tables', () => {
     const values = valueTable(game(always(BETS, 'flop'), always(FOLDS), true, 1 / 3));
     // Folds take the pot of 1; calls see a showdown of a pot of 5/3 with 1/3 put in.
     expect(values[cell(2)]).toBeCloseTo(0.7 * 1 + 0.3 * (5 / 3 - 1 / 3), 12);
+  });
+});
+
+describe('street sizing', () => {
+  it('caps the bet and raise at the stack and opens a raise only when it adds chips', () => {
+    expect(streetSizes(3, 100, BET_SIZES)).toEqual({
+      bet: 2,
+      raise: 6,
+      fullBet: 2,
+      fullRaise: 6,
+      canRaise: true,
+    });
+    expect(streetSizes(3, 2, BET_SIZES)).toMatchObject({ bet: 2, raise: 2, canRaise: false });
+  });
+
+  it('prices a capped call as a share of the full call, at most 1', () => {
+    // A 1-chip all-in into 3 costs 1/5 of the pot after the call; the full bet's 2/7.
+    expect(priceShare(1, 5, 2, 7)).toBeCloseTo(0.2 / (2 / 7));
+    expect(priceShare(2, 7, 2, 7)).toBe(1);
+    expect(priceShare(3, 5, 2, 7)).toBe(1);
   });
 });

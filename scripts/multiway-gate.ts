@@ -189,15 +189,15 @@ async function main() {
       for (const level of AFTER_FLOP_LEVELS) {
         const levelShare = seats.filter((seat) => seat.level === level).length / count;
         if (levelShare === 0) continue;
-        for (const bracket of counts) {
+        for (const stored of counts) {
           const value = simulate(
             hand,
-            Array.from({ length: bracket.count }, () => ({ weights: projectedWeights, level })),
+            Array.from({ length: stored.count }, () => ({ weights: projectedWeights, level })),
             spot,
-            `${name} projected ${level} ${bracket.count}`,
+            `${name} projected ${level} ${stored.count}`,
           );
-          mean += levelShare * bracket.share * value.mean;
-          variance += (levelShare * bracket.share * value.error) ** 2;
+          mean += levelShare * stored.share * value.mean;
+          variance += (levelShare * stored.share * value.error) ** 2;
         }
       }
       const gap = Math.abs(mean - direct.mean);
