@@ -20,6 +20,7 @@ describe('getAfterFlopTable', () => {
 
   it('fails for a hand that has no table', async () => {
     await expect(getAfterFlopTable({ hand: 'T9x' })).rejects.toThrow('no after-flop table');
+    await expect(getAfterFlopTable({ hand: 'constructor' })).rejects.toThrow('no after-flop table');
   });
 
   it("fails when a hand's file holds another hand", async () => {

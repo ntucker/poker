@@ -20,7 +20,9 @@ describe('table files', () => {
   it('coarsens the unit only as far as the largest value needs', () => {
     // 70.5 pots needs a unit of 0.003 pot to fit an int16.
     const values = Float64Array.from({ length: COUNT }, (_, i) => (i === 7 ? -70.5 : i / COUNT));
-    const table = roundTrip(values);
+    const bytes = encodeTable({ fingerprint: '0123456789abcd', hand: 'T9s', values });
+    expect(new DataView(bytes.buffer).getUint16(16, true)).toBe(3);
+    const table = decodeTable(bytes);
     expect(table.values[7]).toBeCloseTo(-70.5, 2);
     table.values.forEach((v, i) => expect(Math.abs(v - values[i]!)).toBeLessThanOrEqual(0.0015));
   });
@@ -28,7 +30,7 @@ describe('table files', () => {
   it('refuses values that are not numbers', () => {
     const values = new Float64Array(COUNT);
     values[3] = NaN;
-    expect(() => roundTrip(values)).toThrow('NaN');
+    expect(() => roundTrip(values)).toThrow("T9s's values include NaN");
   });
 
   it('refuses a file that is cut short', () => {

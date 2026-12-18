@@ -236,8 +236,8 @@ export const TABLE_GAMES =
 export interface AfterFlopTable {
   readonly fingerprint: string;
   readonly hand: string;
-  /** Value per flop pot, `TABLE_GAMES` per hand against it. */
-  readonly values: Float64Array;
+  /** Value per flop pot, `TABLE_GAMES` per hand against it; 32 bits hold the file's precision. */
+  readonly values: Float32Array;
 }
 
 /**

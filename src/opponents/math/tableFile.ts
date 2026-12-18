@@ -19,20 +19,26 @@ const VALUE_COUNT = HANDS.length * TABLE_GAMES;
 const INT16_MAX = 0x7fff;
 
 /** One hand's table (`hand` is its key) as the bytes of its file. */
-export function encodeTable({ fingerprint, hand, values }: AfterFlopTable): Uint8Array {
+export function encodeTable({
+  fingerprint,
+  hand,
+  values,
+}: Omit<AfterFlopTable, 'values'> & { readonly values: ArrayLike<number> }): Uint8Array {
   if (fingerprint.length !== FINGERPRINT_LENGTH) throw new Error(`bad fingerprint ${fingerprint}`);
   if (values.length !== VALUE_COUNT) throw new Error(`${values.length} values, not ${VALUE_COUNT}`);
-  const largest = values.reduce((most, v) => Math.max(most, Math.abs(v)), 0);
+  let largest = 0;
+  for (let i = 0; i < values.length; i++) largest = Math.max(largest, Math.abs(values[i]!));
   const unit = Math.max(1, Math.ceil((largest * 1000) / INT16_MAX));
-  if (!(unit <= 0xffff)) throw new Error(`${hand}'s values reach ${largest} pots`);
+  if (Number.isNaN(largest)) throw new Error(`${hand}'s values include NaN`);
+  if (unit > 0xffff) throw new Error(`${hand}'s values reach ${largest} pots`);
   const bytes = new Uint8Array(HEADER_BYTES + 2 * VALUE_COUNT);
   const view = new DataView(bytes.buffer);
   for (let i = 0; i < FINGERPRINT_LENGTH; i++) bytes[i] = fingerprint.charCodeAt(i);
   view.setUint16(FINGERPRINT_LENGTH, handIndex(handOfKey(hand)), true);
   view.setUint16(FINGERPRINT_LENGTH + 2, unit, true);
-  values.forEach((v, i) =>
-    view.setInt16(HEADER_BYTES + 2 * i, Math.round((v * 1000) / unit), true),
-  );
+  for (let i = 0; i < values.length; i++) {
+    view.setInt16(HEADER_BYTES + 2 * i, Math.round((values[i]! * 1000) / unit), true);
+  }
   return bytes;
 }
 
@@ -47,7 +53,7 @@ export function decodeTable(bytes: Uint8Array): AfterFlopTable {
   const hand = HANDS[view.getUint16(FINGERPRINT_LENGTH, true)];
   if (!hand) throw new Error('a table file names no hand');
   const unit = view.getUint16(FINGERPRINT_LENGTH + 2, true) / 1000;
-  const values = new Float64Array(VALUE_COUNT);
+  const values = new Float32Array(VALUE_COUNT);
   for (let i = 0; i < VALUE_COUNT; i++)
     values[i] = view.getInt16(HEADER_BYTES + 2 * i, true) * unit;
   return { fingerprint, hand: handKey(hand), values };
