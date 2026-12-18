@@ -58,4 +58,14 @@ describe('table files', () => {
     bytes[0] = TABLE_FILE_VERSION + 1;
     expect(() => decodeTable(bytes)).toThrow('layout');
   });
+
+  it('refuses a file whose unit is 0', () => {
+    const bytes = encodeTable({
+      fingerprint: '0123456789abcd',
+      hand: 'AA',
+      values: new Float64Array(COUNT),
+    });
+    bytes.fill(0, 18, 20);
+    expect(() => decodeTable(bytes)).toThrow("AA's table file has no unit");
+  });
 });
