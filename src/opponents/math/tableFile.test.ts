@@ -46,6 +46,7 @@ describe('table files', () => {
       values: new Float64Array(COUNT),
     });
     expect(() => decodeTable(bytes.subarray(0, -2))).toThrow('bytes');
+    expect(() => decodeTable(bytes.subarray(0, 1))).toThrow('bytes');
   });
 
   it('refuses a file in another layout', () => {

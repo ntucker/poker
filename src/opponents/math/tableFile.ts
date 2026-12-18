@@ -54,11 +54,13 @@ export function encodeTable({
 /** The table in a file's bytes; throws when they are not a whole table file. */
 export function decodeTable(bytes: Uint8Array): AfterFlopTable {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const size = HEADER_BYTES + 2 * VALUE_COUNT;
   const version = bytes.byteLength >= 2 ? view.getUint16(0, true) : undefined;
+  if (version === undefined)
+    throw new Error(`a table file has ${size} bytes, not ${bytes.byteLength}`);
   if (version !== TABLE_FILE_VERSION) {
     throw new Error(`a table file in layout ${version}, not ${TABLE_FILE_VERSION}: rerun scripts`);
   }
-  const size = HEADER_BYTES + 2 * VALUE_COUNT;
   if (bytes.byteLength !== size) {
     throw new Error(`a table file has ${size} bytes, not ${bytes.byteLength}`);
   }
