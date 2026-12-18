@@ -3,7 +3,8 @@ import { ACTION_LABEL } from '../../decision/ui/actionLabel';
 import type { Category } from '../../hands/math/evaluate';
 import { POT_MEANS, potWords } from '../../price/ui/words';
 import type { OutGroup } from '../count';
-import type { CardsSeen, DrawFactId, DrawFactors, DrawInput } from '../decide';
+import type { DrawFactId, DrawFactors, DrawInput } from '../decide';
+import type { CardsSeen } from '../draws';
 
 /** Each hand category as a player says it. */
 export const CATEGORY_NAME: Record<Category, string> = {

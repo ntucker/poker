@@ -18,10 +18,11 @@ export function drawHeld(
   | { readonly kind: 'draw'; readonly groups: readonly OutGroup[] }
   | { readonly kind: 'noAdvice'; readonly why: Extract<NoAdvice, 'pairOrBetter' | 'noDraw'> } {
   const [a, b] = deal.hole;
-  const outs = outsOf(deal);
   const ownPair =
     a.rank === b.rank || deal.board.some((card) => card.rank === a.rank || card.rank === b.rank);
-  if (ownPair || outs.kind === 'made') return { kind: 'noAdvice', why: 'pairOrBetter' };
+  if (ownPair) return { kind: 'noAdvice', why: 'pairOrBetter' };
+  const outs = outsOf(deal);
+  if (outs.kind === 'made') return { kind: 'noAdvice', why: 'pairOrBetter' };
   return outs.groups.some((group) => DRAWN_TO.includes(group.category))
     ? { kind: 'draw', groups: outs.groups }
     : { kind: 'noAdvice', why: 'noDraw' };

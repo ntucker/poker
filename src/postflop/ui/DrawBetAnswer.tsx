@@ -34,10 +34,8 @@ export function DrawBetAnswer({ bet, view, onCards }: DrawBetAnswerProps) {
         pot={view.turn.pot}
         start={bet.start}
         cards={bet.cards}
-        maySeeBoth={bet.cards === undefined}
-        // At a table the hand may already win without improving; and once no one can bet
-        // again, no one behind can raise.
-        conditions={{ improve: true, behind: bet.behind && bet.cards !== 2 }}
+        // At a table the hand may already win without improving.
+        conditions={{ improve: true, behind: bet.behind }}
       />
       <OutsFound groups={held.groups} />
     </>

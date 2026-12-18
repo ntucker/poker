@@ -1,4 +1,4 @@
-import type { CardsSeen } from '../outs/decide';
+import type { CardsSeen } from '../outs/draws';
 import {
   act,
   allInSeats,
@@ -39,8 +39,8 @@ export interface DrawBet {
   readonly start?: number;
   /** Whether a seat with chips acts after the player on this street, so it can raise the call. */
   readonly behind: boolean;
-  /** The cards the call sees, when known: the turn's one, or both when no one else can bet. */
-  readonly cards?: CardsSeen;
+  /** The cards the call sees: the turn's one, both when no one else can bet, else `either`. */
+  readonly cards: CardsSeen | 'either';
 }
 
 /** The player's turn after the flop, as the walk recorded it. */
@@ -77,8 +77,8 @@ export function spotOf(
       kind: 'drawBet',
       bet: {
         start: startOf(streetActions(hand, table)),
-        behind: actsAfterCall(hand, table),
-        cards: street === 'turn' ? 1 : othersAllIn ? 2 : undefined,
+        behind: actsAfterCall(hand, table, street),
+        cards: street === 'turn' ? 1 : othersAllIn ? 2 : 'either',
       },
     };
   }
@@ -96,7 +96,7 @@ export function spotOf(
 
 /** A flop or turn bet on a street picked from the row: nothing about it was recorded. */
 export function rowDrawBet(street: Street): DrawBet {
-  return { behind: false, cards: street === 'flop' ? undefined : 1 };
+  return { behind: false, cards: street === 'flop' ? 'either' : 1 };
 }
 
 /**
@@ -117,12 +117,9 @@ function startOf(actions: readonly SeatAction[]): number | undefined {
 }
 
 /** Whether, after the player calls, a seat still has a turn on this street. */
-function actsAfterCall(hand: HandState, table: Table): boolean {
+function actsAfterCall(hand: HandState, table: Table, street: Street): boolean {
   const called = act(hand, table, { kind: 'call' });
-  return (
-    turnOf(called, table) !== undefined &&
-    currentStreet(called, table) === currentStreet(hand, table)
-  );
+  return turnOf(called, table) !== undefined && currentStreet(called, table) === street;
 }
 
 function noAdvice(why: NoAdvice): Spot {

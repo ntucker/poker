@@ -1,8 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { multipleNeededOn, potSteps } from '../price/price';
-import { decideDraw, neededFor } from './decide';
-import { DRAWS } from './draws';
+import { decideDraw } from './decide';
+import { DRAWS, neededFor } from './draws';
 
 describe('decideDraw', () => {
   it('calls at the assumed price and flips to fold at the largest pot that folds', () => {
@@ -97,12 +97,12 @@ describe('decideDraw', () => {
 
   it('says when seeing both cards would change the answer, and only then', () => {
     // 12 outs on the flop: 35 / 12 = 2.92 for the next card, 595 / 486 = 1.22 for both.
-    const folds = decideDraw({ outs: 12, multiple: 2.5, maySeeBoth: true });
+    const folds = decideDraw({ outs: 12, multiple: 2.5, cards: 'either' });
     expect(folds.verdict.action).toBe('fold');
     const [cards] = folds.factors;
     expect(cards!.factor.id).toBe('cardsSeen');
     expect(cards!.flips.map((flip) => [flip.value, flip.verdict.action])).toEqual([[2, 'call']]);
-    const calls = decideDraw({ outs: 12, multiple: 3, maySeeBoth: true });
+    const calls = decideDraw({ outs: 12, multiple: 3, cards: 'either' });
     expect(calls.factors.map((result) => result.factor.id)).toEqual(['potMultiple']);
   });
 

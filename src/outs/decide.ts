@@ -5,12 +5,8 @@ import {
   type Factor,
   type Verdict,
 } from '../decision/decision';
-import { choose } from '../hands/math/odds';
-import { multipleNeededOn, pays, potMultiple } from '../price/price';
-import { FLOP_UNSEEN, TURN_UNSEEN } from './draws';
-
-/** How many cards a call sees: the next one, or both the turn and the river (an all-in call). */
-export type CardsSeen = 1 | 2;
+import { pays, potMultiple } from '../price/price';
+import { FLOP_UNSEEN, neededFor, outcomes, TURN_UNSEEN, type CardsSeen } from './draws';
 
 /**
  * A draw to price: its outs, the unseen cards the next card comes from (the flop's 47 or the
@@ -41,12 +37,11 @@ export interface DrawQuery {
    */
   readonly winningSteps?: readonly number[];
   /**
-   * The cards the call sees, when known: 2 on a flop where no one else can bet again. Left out,
-   * the answer prices the next card and, when seeing both would change it, says so in a line.
+   * The cards the call sees: 2 on a flop where no one else can bet again, the next one when left
+   * out. `either` on a flop where that is not known: the answer prices the next card and, when
+   * seeing both would change it, says so in a line.
    */
-  readonly cards?: CardsSeen;
-  /** Whether the call may see both cards to come: on the flop, unless `cards` says. */
-  readonly maySeeBoth?: boolean;
+  readonly cards?: CardsSeen | 'either';
 }
 
 /**
@@ -58,7 +53,7 @@ export interface DrawFactors {
   readonly potMultiple: number;
   readonly winningOuts: number;
 }
-/** A draw priced without `winningSteps` or `maySeeBoth` lists only the pot. */
+/** A draw priced without `winningSteps` or `cards: 'either'` lists only the pot. */
 export type PotFactors = Pick<DrawFactors, 'potMultiple'>;
 /**
  * The facts behind a draw's answer. `needed` is the break-even pot multiple for the cards the
@@ -100,6 +95,8 @@ const CARDS_SEEN: Factor<DrawInput, CardsSeen, 'cardsSeen'> = {
   values: [1, 2],
   ordered: true,
   fallback: 1,
+  // A line only where it changes the answer: anywhere else it is noise.
+  onlyWhenFlips: true,
   get(input) {
     return input.cards;
   },
@@ -109,30 +106,14 @@ const CARDS_SEEN: Factor<DrawInput, CardsSeen, 'cardsSeen'> = {
 };
 
 /**
- * The deals a call wins and loses with `winning` of the `unseen` cards winning, counted whole so
- * an exact break-even stays exact: next card, one per card; both cards, one per pair of them.
- */
-function outcomes(winning: number, unseen: number, cards: CardsSeen) {
-  if (cards === 1) return { wins: winning, losses: unseen - winning };
-  const losses = choose(unseen - winning, 2);
-  return { wins: choose(unseen, 2) - losses, losses };
-}
-
-/** The pot multiple at which a call on `cards` cards with `outs` outs breaks even. */
-export function neededFor(outs: number, unseen: number, cards: CardsSeen = 1): number {
-  const { wins, losses } = outcomes(outs, unseen, cards);
-  return losses / wins;
-}
-
-/**
  * The answer for a draw: call or fold at the price, and what would flip it: the pot multiple,
  * and, given `winningSteps`, how many of the outs win. With no street known it prices the flop,
- * whose multiple is the larger, so the answer is safe on the turn too. With `maySeeBoth` it
- * also lists seeing both cards, first, but only when that changes the answer. Without either it
+ * whose multiple is the larger, so the answer is safe on the turn too. With `cards: 'either'`
+ * it also lists seeing both cards, first, where that changes the answer. Without either it
  * lists only the pot, so words for the pot alone fit its answer.
  */
 export function decideDraw(
-  query: DrawQuery & { readonly winningSteps?: undefined; readonly maySeeBoth?: false },
+  query: DrawQuery & { readonly winningSteps?: undefined; readonly cards?: CardsSeen },
 ): PotDecision;
 export function decideDraw(query: DrawQuery): DrawDecision;
 export function decideDraw({
@@ -142,7 +123,6 @@ export function decideDraw({
   potSteps = MULTIPLES,
   winningSteps = [],
   cards,
-  maySeeBoth = false,
 }: DrawQuery): PotDecision | DrawDecision {
   const pot = potMultiple<DrawInput>(multiple, potSteps);
   const winning = winningOuts(winningSteps.length > 0 ? winningSteps : [outs]);
@@ -154,27 +134,21 @@ export function decideDraw({
     );
     return { action: pays(valueOf(pot, input), wins, losses) ? 'call' : 'fold' };
   };
-  const priced = cards ?? 1;
-  const decision = decisionOf<DrawInput, DrawFactors, DrawFactId>(
+  const known = cards === 'either' ? undefined : cards;
+  const priced = valueOf(CARDS_SEEN, { outs, unseen, cards: known });
+  return decisionOf<DrawInput, DrawFactors, DrawFactId>(
     decide,
-    { outs, unseen, multiple, cards },
+    { outs, unseen, multiple, cards: known },
     [
-      ...(maySeeBoth && !cards ? [CARDS_SEEN] : []),
+      ...(cards === 'either' ? [CARDS_SEEN] : []),
       pot,
       ...(winningSteps.length > 1 ? [winning] : []),
     ],
     {
       needed: neededFor(outs, unseen, priced),
       cards: priced,
-      flopNeeded: multipleNeededOn(outs, FLOP_UNSEEN),
-      turnNeeded: multipleNeededOn(outs, TURN_UNSEEN),
+      flopNeeded: neededFor(outs, FLOP_UNSEEN),
+      turnNeeded: neededFor(outs, TURN_UNSEEN),
     },
   );
-  // Seeing both cards is a line only where it changes the answer: anywhere else it is noise.
-  return {
-    ...decision,
-    factors: decision.factors.filter(
-      (result) => result.factor.id !== 'cardsSeen' || result.flips.length > 0,
-    ),
-  };
 }

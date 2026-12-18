@@ -10,7 +10,8 @@ import { useBrand } from '../../theme/useBrand';
 import { Felt } from '../../ui/Felt';
 import { Note } from '../../ui/Note';
 import { outsCount, winningSteps, type OutGroup } from '../count';
-import { decideDraw, neededFor, type CardsSeen } from '../decide';
+import { decideDraw } from '../decide';
+import { neededFor, type CardsSeen } from '../draws';
 import { conditionWords, groupsWords, handWording, type Conditions } from './handWording';
 
 /** How many outs, what each makes, and the cards themselves. */
@@ -39,29 +40,24 @@ export interface DrawPriceProps {
   readonly pot: string | undefined;
   /** Where the slider starts while the pot is not set; unset when left out. */
   readonly start?: number;
-  /** The cards the call sees, when known; else the next card is priced. */
-  readonly cards?: CardsSeen;
-  /** Whether the call may see both cards: then a line says so where that changes the answer. */
-  readonly maySeeBoth?: boolean;
+  /**
+   * The cards the call sees; the next one when left out. `either` when it may see both: the
+   * next card is priced, and a line says so where both would change the answer.
+   */
+  readonly cards?: CardsSeen | 'either';
   /** What the answer assumes besides "these cards win". */
   readonly conditions?: Omit<Conditions, 'cardsWin'>;
 }
 
 /** The price as the pot in calls, set on a slider, and the answer once it is set. */
-export function DrawPrice({
-  groups,
-  unseen,
-  pot,
-  start,
-  cards,
-  maySeeBoth,
-  conditions,
-}: DrawPriceProps) {
+export function DrawPrice({ groups, unseen, pot, start, cards, conditions }: DrawPriceProps) {
   const brand = useBrand();
   const multiple = potOf(pot) ?? start;
   const outs = outsCount(groups);
-  const needed = neededFor(outs, unseen, cards);
+  const needed = neededFor(outs, unseen, cards === 'either' ? undefined : cards);
   const steps = potSteps(Math.max(needed, multiple ?? 0));
+  // The first price the slider offers that calls.
+  const callsFrom = steps.find((step) => step >= needed)!;
   // With more than one group, the row for how many outs win states that one.
   const line = conditionWords({ ...conditions, cardsWin: groups.length === 1 });
   return (
@@ -69,12 +65,7 @@ export function DrawPrice({
       <PotSlider multiple={multiple} steps={steps} needed={needed} />
       {multiple === undefined ? (
         <Note>
-          {/* The first price the slider offers that calls. */}
-          {potFlipWords(
-            'call',
-            steps.find((step) => step >= needed)!,
-          )}
-          , {conditionWords({ ...conditions, cardsWin: true }, 'if')}.
+          {`${potFlipWords('call', callsFrom)}, ${conditionWords({ ...conditions, cardsWin: true }, 'if')}.`}
         </Note>
       ) : (
         <AnswerPanel
@@ -85,7 +76,6 @@ export function DrawPrice({
             potSteps: steps,
             winningSteps: winningSteps(groups),
             cards,
-            maySeeBoth,
           })}
           wording={handWording(groups)}
         >
