@@ -213,7 +213,7 @@ function readInputs(directory: string): MultiwayInputs {
   return JSON.parse(readFileSync(join(directory, 'inputs.json'), 'utf8')) as MultiwayInputs;
 }
 
-const part = partOf(process.argv);
+const part = partOf(process.argv, __filename);
 if (part) {
   const [mode, directory] = process.argv.slice(2);
   if (mode === 'train') train(directory!, ...part);
