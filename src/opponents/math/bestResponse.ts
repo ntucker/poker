@@ -10,7 +10,7 @@
  * the policy held. Sweeps repeat until no key changes. That finds a policy no single key can
  * improve, which depends on where it starts, so `bestOfStarts` tries several starts.
  */
-import { cellWidth, STREET_STRENGTHS, strengthAt } from './cells';
+import { cellWidth } from './cells';
 import {
   foldValue,
   forEachStreetPath,
@@ -52,12 +52,28 @@ export function bestOfStarts(
   weights: Float64Array,
   starts: Readonly<Record<string, Policy>>,
 ): TrainedFromStarts {
+  return bestOf(
+    starts,
+    (start) => bestResponse(playing(game, start), weights),
+    (policy) => policyValue(playing(game, policy), weights),
+  );
+}
+
+/**
+ * Trains from each of `starts` and keeps the trained policy `value` rates highest; ties keep the
+ * earlier start.
+ */
+export function bestOf(
+  starts: Readonly<Record<string, Policy>>,
+  train: (start: Policy) => Trained,
+  value: (policy: Policy) => number,
+): TrainedFromStarts {
   const values: Record<string, number> = {};
   let best: (Trained & { start: string }) | undefined;
   let bestValue = -Infinity;
   for (const [start, player] of Object.entries(starts)) {
-    const trained = bestResponse(playing(game, player), weights);
-    values[start] = policyValue(playing(game, trained.policy), weights);
+    const trained = train(player);
+    values[start] = value(trained.policy);
     if (Number.isNaN(values[start])) {
       throw new RangeError(`start ${start} has no value: its training deals have no weight`);
     }
@@ -99,7 +115,7 @@ export function bestResponse(game: Game, weights: Float64Array, maxSweeps = 30):
     for (let street = STREETS.length - 1; street >= 0; street--) {
       const current = playing(game, policy);
       const action = actionValues(current, street, weightsAt(current, street, weights));
-      const next = improved(current, street, action);
+      const next = improved(policy, street, action);
       if (next) {
         policy = next;
         changed = true;
@@ -174,26 +190,24 @@ function actionValues(
   return values;
 }
 
-/** The policy with each reached key of `street` switched to its best action, or undefined. */
-function improved(game: Game, street: number, values: Float64Array): Policy | undefined {
-  const policy = game.player.table;
+/**
+ * `policy` with each reached key of `street` switched to its best action, or undefined when none
+ * gains. `values` holds one street of action values, indexed as `policyIndex(0, …)`; a key no
+ * deal reaches has none and keeps its chances.
+ */
+export function improved(policy: Policy, street: number, values: Float64Array): Policy | undefined {
   let next: Policy | undefined;
-  const n = STREET_STRENGTHS[street]!;
-  for (let index = 0; index < n; index++) {
-    const strength = strengthAt(street, index);
-    SITUATIONS.forEach((situation, s) => {
-      const key = policyIndex(0, strength, s);
-      const count = ACTIONS[situation].length;
-      const worth = Array.from(values.subarray(key, key + count));
-      const scale = Math.max(...worth.map(Math.abs));
-      if (scale === 0) return;
-      const at = policyIndex(street, strength, s);
-      const held = worth.reduce((sum, w, a) => sum + w * policy[at + a]!, 0);
-      const best = worth.indexOf(Math.max(...worth));
-      if (worth[best]! - held <= TIE * scale) return;
-      next ??= policy.slice();
-      for (let a = 0; a < MAX_ACTIONS; a++) next[at + a] = a === best ? 1 : 0;
-    });
+  for (let key = 0; key < values.length; key += MAX_ACTIONS) {
+    const situation = SITUATIONS[(key / MAX_ACTIONS) % SITUATIONS.length]!;
+    const worth = Array.from(values.subarray(key, key + ACTIONS[situation].length));
+    const scale = Math.max(...worth.map(Math.abs));
+    if (scale === 0) continue;
+    const at = policyIndex(street, 0, 0) + key;
+    const held = worth.reduce((sum, w, a) => sum + w * policy[at + a]!, 0);
+    const best = worth.indexOf(Math.max(...worth));
+    if (worth[best]! - held <= TIE * scale) continue;
+    next ??= policy.slice();
+    for (let a = 0; a < MAX_ACTIONS; a++) next[at + a] = a === best ? 1 : 0;
   }
   return next;
 }

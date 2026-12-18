@@ -1,0 +1,212 @@
+/**
+ * The multiway work of `scripts/afterFlopMultiway.ts`, run once per core with --part i/n:
+ *
+ *   train <directory>   trains every n-th group (opponent count, line, place) of the player's
+ *                       multiway policy and prints one JSON line per depth;
+ *   values <directory>  works out the sums of every n-th hand's multiway values, writes them to
+ *                       <directory>/values-<i>.bin and prints the file's name.
+ *
+ * Both read the inputs `afterFlopMultiway.ts` wrote to <directory>/inputs.json.
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { HANDS } from '../src/hands/cards';
+import { HOLDINGS_OF_HAND } from '../src/hands/holdings';
+import { seededRandom } from '../src/hands/math/simulate';
+import {
+  AFTER_FLOP_LEVELS,
+  DEPTHS,
+  LINES,
+  multiwayReferenceRanges,
+  opponentsBefore,
+  PLACES,
+  startPolicy,
+  TRAINING_STARTS,
+} from '../src/opponents/math/afterFlop';
+import { flopFamilies } from '../src/opponents/math/deals';
+import { playDeal, type MultiwayDeal } from '../src/opponents/math/multiway';
+import {
+  dealCards,
+  seatDeal,
+  showdownShare,
+  type HoldingDraw,
+} from '../src/opponents/math/multiwayDeals';
+import { multiwayBestOfStarts } from '../src/opponents/math/multiwayResponse';
+import {
+  BANDS,
+  blockOffset,
+  gameOffset,
+  MULTIWAY_DEALS,
+  MULTIWAY_VALUES,
+  OPPONENT_COUNTS,
+} from '../src/opponents/math/multiwayTable';
+import { FlopStrengths } from '../src/opponents/math/strength';
+import type { Band } from '../src/opponents/range';
+import {
+  drawOf,
+  flopsByWeight,
+  gameOf,
+  multiwayPolicyName,
+  PART_NUMBERS,
+  TRAINING_GROUPS,
+  valuesFile,
+  type MultiwayInputs,
+  type TrainedLine,
+} from './afterFlopMultiway';
+import { partOf } from './parts';
+
+/** How many of `n` evenly spread draws, offset by `offset`, land in [from, to) of `total`. */
+const drawsIn = (n: number, offset: number, from: number, to: number, total: number) =>
+  Math.ceil((to / total) * n - offset) - Math.ceil((from / total) * n - offset);
+
+function train(directory: string, part: number, parts: number) {
+  const { order, profile } = readInputs(directory);
+  const families = flopFamilies();
+  const flops = flopsByWeight(families, MULTIWAY_DEALS.trainingFlops, 0.5).map(
+    ({ cards }) => new FlopStrengths(cards),
+  );
+  const starts = Object.fromEntries(
+    Object.keys(TRAINING_STARTS).map((name) => [
+      name,
+      startPolicy(name as keyof typeof TRAINING_STARTS),
+    ]),
+  );
+  TRAINING_GROUPS.forEach(({ count, line, place }, g) => {
+    if (g % parts !== part) return;
+    const ranges = multiwayReferenceRanges(line, profile, place, count);
+    const mine = drawOf(order, ranges.player);
+    const opponents = ranges.opponents.map((range) => drawOf(order, range));
+    const random = seededRandom(MULTIWAY_DEALS.seed, `train ${count} ${line} ${place}`);
+    const seat = opponentsBefore(place, count);
+    const deals: MultiwayDeal[] = [];
+    const perFlop = MULTIWAY_DEALS.trainingDeals / flops.length;
+    for (const flop of flops) {
+      for (let i = 0; i < perFlop; i++) {
+        const dealt = dealCards(flop, mine(random), opponents, random);
+        if (dealt) deals.push(seatDeal(flop, dealt, seat));
+      }
+    }
+    for (const depth of DEPTHS) {
+      const game = gameOf(count, place, 'default', depth, starts.defaultOpponent!);
+      const trained = multiwayBestOfStarts(game, deals, starts);
+      const line_: TrainedLine = {
+        count,
+        line,
+        place,
+        depth,
+        policy: Array.from(trained.policy),
+        sweeps: trained.sweeps,
+        converged: trained.converged,
+        start: trained.start,
+        values: trained.values,
+      };
+      console.log(JSON.stringify(line_));
+    }
+  });
+}
+
+function values(directory: string, part: number, parts: number) {
+  const { order } = readInputs(directory);
+  const policies = new Map(
+    (JSON.parse(readFileSync(join(directory, 'policies.json'), 'utf8')) as TrainedLine[]).map(
+      (p) => [multiwayPolicyName(p), Float64Array.from(p.policy)],
+    ),
+  );
+  const families = flopFamilies();
+  const total = families.reduce((sum, { weight }) => sum + weight, 0);
+  const hands = HANDS.map((_, h) => h).filter((h) => h % parts === part);
+  const sums = new Map(hands.map((h) => [h, new Float64Array(PART_NUMBERS)]));
+  // Every game of each count and place, in table order within a block.
+  const games = OPPONENT_COUNTS.map((count) =>
+    PLACES.map((place) =>
+      LINES.flatMap((line) =>
+        AFTER_FLOP_LEVELS.flatMap((level) =>
+          DEPTHS.map((depth, d) => ({
+            at: gameOffset(line, place, level) + d,
+            game: gameOf(
+              count,
+              place,
+              level,
+              depth,
+              policies.get(multiwayPolicyName({ count, line, place, depth }))!,
+            ),
+          })),
+        ),
+      ),
+    ),
+  );
+  const { dealsPerBand: n } = MULTIWAY_DEALS;
+  const stratumName = (h: number, count: number, range: Band) =>
+    `${h} ${count} ${range.from} ${range.to}`;
+  // Each stratum's draws sit at evenly spread points through the flops' weights, from its offset.
+  const offsets = new Map(
+    hands.flatMap((h) =>
+      OPPONENT_COUNTS.flatMap((count) =>
+        BANDS.map((range) => {
+          const name = stratumName(h, count, range);
+          return [name, seededRandom(MULTIWAY_DEALS.seed, name)()] as const;
+        }),
+      ),
+    ),
+  );
+  let from = 0;
+  for (const family of families) {
+    const to = from + family.weight;
+    const flop = new FlopStrengths(family.cards);
+    for (const h of hands) {
+      const out = sums.get(h)!;
+      const holdings = HOLDINGS_OF_HAND[h]!;
+      OPPONENT_COUNTS.forEach((count, c) => {
+        BANDS.forEach((range, b) => {
+          const stratum = stratumName(h, count, range);
+          const draws = drawsIn(n, offsets.get(stratum)!, from, to, total);
+          if (draws === 0) return;
+          const random = seededRandom(MULTIWAY_DEALS.seed, `${stratum} ${family.cards.join(',')}`);
+          const opponents = Array<HoldingDraw>(count).fill(drawOf(order, range));
+          const block = blockOffset(c, b);
+          const tally = 2 * MULTIWAY_VALUES + 2 * (c * BANDS.length + b);
+          for (let i = 0; i < draws; i++) {
+            const mine = holdings[Math.floor(random() * holdings.length)]!;
+            const dealt = dealCards(flop, mine, opponents, random);
+            if (!dealt) {
+              out[tally + 1]!++;
+              continue;
+            }
+            out[tally]!++;
+            PLACES.forEach((place, p) => {
+              const seat = opponentsBefore(place, count);
+              const deal = seatDeal(flop, dealt, seat);
+              if (p === 0) add(out, block, showdownShare(deal, seat));
+              for (const { at, game } of games[c]![p]!) add(out, block + at, playDeal(game, deal));
+            });
+          }
+        });
+      });
+    }
+    from = to;
+  }
+  const file = valuesFile(directory, part);
+  const all = new Float64Array(hands.length * PART_NUMBERS);
+  hands.forEach((h, i) => all.set(sums.get(h)!, i * PART_NUMBERS));
+  writeFileSync(file, all);
+  console.log(JSON.stringify(file));
+}
+
+/** Adds `value` to the sum at `at` and its square to the sum of squares. */
+function add(out: Float64Array, at: number, value: number) {
+  out[at]! += value;
+  out[MULTIWAY_VALUES + at]! += value * value;
+}
+
+function readInputs(directory: string): MultiwayInputs {
+  return JSON.parse(readFileSync(join(directory, 'inputs.json'), 'utf8')) as MultiwayInputs;
+}
+
+const part = partOf(process.argv);
+if (part) {
+  const [mode, directory] = process.argv.slice(2);
+  if (mode === 'train') train(directory!, ...part);
+  else if (mode === 'values') values(directory!, ...part);
+  else throw new Error(`unknown mode ${mode}`);
+}

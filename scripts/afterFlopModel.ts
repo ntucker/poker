@@ -44,7 +44,7 @@ import { dealsFiles, readDeals } from './after-flop-deals';
 import { runParts } from './parts';
 
 /** Where generated data that does not ship is kept between runs. */
-const CACHE = join(__dirname, '../node_modules/.cache/outs-after-flop');
+export const CACHE = join(__dirname, '../node_modules/.cache/outs-after-flop');
 
 /** Every hand pair's deals, from the cache or dealt now on every core (a few minutes). */
 export async function loadDeals(): Promise<DealCells[]> {

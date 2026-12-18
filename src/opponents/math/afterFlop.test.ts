@@ -9,7 +9,6 @@ import {
   depthBracket,
   DEPTHS,
   fingerprint,
-  flopTablesInputs,
   LINES,
   ORDERS_INPUTS,
   POSITIONS,
@@ -21,7 +20,7 @@ import {
   type TableKey,
 } from './afterFlop';
 import { FLOP_FILES } from './flop/files';
-import { decodeTable } from './tableFile';
+import { decodeTable, flopTablesInputs } from './tableFile';
 import { anyHand } from '../range';
 
 const read = <T>(file: string) => JSON.parse(readFileSync(join(__dirname, file), 'utf8')) as T;

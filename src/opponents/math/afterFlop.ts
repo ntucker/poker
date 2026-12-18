@@ -110,6 +110,48 @@ export function referenceRanges(
   }
 }
 
+/** The player's place in the acting order after the flop, with two or more opponents. */
+export const PLACES = ['first', 'middle', 'last'] as const;
+export type Place = (typeof PLACES)[number];
+
+/** How many opponents act before the player in `place`, with `opponents` of them. */
+export function opponentsBefore(place: Place, opponents: number): number {
+  if (place === 'first') return 0;
+  return place === 'last' ? opponents : Math.floor(opponents / 2);
+}
+
+/**
+ * The player's and each opponent's range on `line` with `opponents` opponents, the opponents in
+ * acting order, as `referenceRanges` gives them heads-up. When nobody raised, the seat acting
+ * first after the flop is the big blind, holding every hand it did not raise, and the rest
+ * limped. When the player called a raise or a re-raise, the raiser is the opponent acting last;
+ * the other opponents called it, as the player did.
+ */
+export function multiwayReferenceRanges(
+  line: Line,
+  profile: ReferenceProfile,
+  place: Place,
+  opponents: number,
+): { readonly player: Band; readonly opponents: readonly Band[] } {
+  const callers = referenceRanges(line, profile, 'outOfPosition');
+  switch (line) {
+    case 'unraised': {
+      const { player: checks, opponent: limps } = callers;
+      if (place === 'first') return { player: checks, opponents: Array(opponents).fill(limps) };
+      return { player: limps, opponents: [checks, ...Array(opponents - 1).fill(limps)] };
+    }
+    case 'raisedAndCalled':
+    case 'reraised':
+      return { player: callers.player, opponents: Array(opponents).fill(callers.opponent) };
+    case 'calledRaise':
+    case 'calledReraise':
+      return {
+        player: callers.player,
+        opponents: [...Array(opponents - 1).fill(callers.player), callers.opponent],
+      };
+  }
+}
+
 /**
  * The hand order is part 3's value against a random hand at a 100-blind stack behind a 6-blind
  * pot, in flop pots, on the line where nobody raised (the ranges carry no information).
@@ -238,6 +280,8 @@ export interface AfterFlopTable {
   readonly hand: string;
   /** Value per flop pot, `TABLE_GAMES` per hand against it; 32 bits hold the file's precision. */
   readonly values: Float32Array;
+  /** Value per flop pot against several opponents, laid out as `multiwayTable.ts` says. */
+  readonly multiway: Float32Array;
 }
 
 /**
@@ -383,14 +427,3 @@ export const ORDERS_INPUTS = {
   orders: { firstRanges: fingerprint(winShare.hands), rounds: 8 },
 };
 
-/**
- * Every input of the per-hand tables: the game's, the profile whose ranges train the player's
- * policy, the training starts, and the default hand order (as hand keys) those ranges are cut
- * from.
- */
-export const flopTablesInputs = (order: readonly string[], profile: ReferenceProfile) => ({
-  ...GAME_INPUTS,
-  reference: profile,
-  starts: TRAINING_STARTS,
-  order,
-});
