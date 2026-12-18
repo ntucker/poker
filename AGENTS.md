@@ -65,6 +65,10 @@ with `PLAYWRIGHT_CHROMIUM_PATH`.
   `flop/`) is fingerprinted from its input data, not its code. A change to how
   `src/opponents/math/` deals, classes, plays or trains must raise `AFTER_FLOP_VERSION` and rerun
   `scripts/orders.ts` then `scripts/after-flop.ts`, or the staleness test stays green.
+- Camera card reading (`src/vision/`) runs one model exported twice: `public/models/cards.onnx`
+  for the web and `assets/models/cards.tflite` (input 416) for Android, with the class names in
+  `assets/models/cards.json`; swap the three together. The web loads ONNX Runtime from
+  `public/ort/`, symlinks into `node_modules` that `scripts/publish-pages.sh` copies with `cp -L`.
 - Tests sit beside the code and import `describe`, `it` and `expect` from `@jest/globals`.
 
 When you work out a non-obvious procedure or trap, write it down briefly in the same task: in
