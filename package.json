@@ -9,7 +9,9 @@
     "@reactive/silk-native": "file:./vendor/silk-native.tgz",
     "babel-plugin-react-compiler": "^1.0.0",
     "expo": "~58.1.1",
+    "expo-asset": "~58.0.21",
     "expo-constants": "~58.0.16",
+    "expo-file-system": "~58.0.16",
     "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
     "expo-linking": "~58.0.17",
@@ -73,7 +75,10 @@
     ],
     "transformIgnorePatterns": [
       "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|react-native-svg|@reactive/.*|@data-client/.*)"
-    ]
+    ],
+    "transform": {
+      "^.+\\.bin$": "jest-expo/src/preset/assetFileTransformer.js"
+    }
   },
   "version": "1.0.0"
 }

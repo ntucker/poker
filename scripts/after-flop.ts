@@ -1,8 +1,9 @@
 /**
  * Writes the after-flop tables of part 3 of docs/plans/opponent-model.md:
  *
- * - src/opponents/math/flop/<hand>.json: for one of the player's 169 hands, its value per flop
- *   pot against each of the 169 hands, by pre-flop line, position, opponent level and depth;
+ * - src/opponents/math/flop/<hand>.bin: for one of the player's 169 hands, its value per flop
+ *   pot against each of the 169 hands, by pre-flop line, position, opponent level and depth
+ *   (`src/opponents/math/tableFile.ts`), and flop/files.ts, which bundles them for the app;
  * - src/opponents/math/flop/index.json: the fingerprint and the sanity checks of the run;
  * - src/opponents/math/player-policy.json: the player's frozen policy by information key;
  * - the working table piece C prices calls with (not shipped; see `loadWorkingTable`).
@@ -39,6 +40,7 @@ import {
   strengthName,
   strengthOf,
 } from '../src/opponents/math/strength';
+import { encodeTable } from '../src/opponents/math/tableFile';
 import { anyHand, pairWeight } from '../src/opponents/range';
 import {
   checkDownGame,
@@ -92,17 +94,19 @@ async function main() {
 
   mkdirSync(join(OUT, 'flop'), { recursive: true });
   HANDS.forEach((hand, mine) => {
-    const rows = HANDS.map((against, theirs) => {
-      const stored = values.row(handPair(mine, theirs)).subarray(0, games.length);
-      const row = Array.from(stored, (v) => v.toFixed(3));
-      return `    "${handKey(against)}": [${row.join(',')}]`;
+    const table = new Float64Array(HANDS.length * games.length);
+    HANDS.forEach((_, theirs) => {
+      table.set(
+        values.row(handPair(mine, theirs)).subarray(0, games.length),
+        theirs * games.length,
+      );
     });
     writeFileSync(
-      join(OUT, 'flop', `${handKey(hand)}.json`),
-      `{\n  "fingerprint": "${tablesFingerprint}",\n  "hand": "${handKey(hand)}",\n` +
-        `  "against": {\n${rows.join(',\n')}\n  }\n}\n`,
+      join(OUT, 'flop', `${handKey(hand)}.bin`),
+      encodeTable(tablesFingerprint, mine, table),
     );
   });
+  writeFileSync(join(OUT, 'flop', 'files.ts'), filesModule());
   const dealt = Array.from(values.counts);
   writeFileSync(
     join(OUT, 'flop', 'index.json'),
@@ -118,6 +122,19 @@ async function main() {
   );
   await writeWorkingTable(deals);
   console.error(`Done in ${((Date.now() - started) / 1000).toFixed(0)} s`);
+}
+
+/**
+ * The module that names every hand's file to the bundler, so each ships as an asset that the app
+ * loads only when it needs that hand.
+ */
+function filesModule() {
+  const lines = HANDS.map(handKey).map((key) => `  '${key}': require('./${key}.bin'),`);
+  return (
+    `// Written by scripts/after-flop.ts: each hand's table file, as a bundled asset.\n` +
+    `/* eslint-disable @typescript-eslint/no-require-imports */\n` +
+    `export const FLOP_FILES: Readonly<Record<string, number>> = {\n${lines.join('\n')}\n};\n`
+  );
 }
 
 /**

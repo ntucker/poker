@@ -20,6 +20,8 @@ import {
   type AfterFlopTable,
   type TableKey,
 } from './afterFlop';
+import { FLOP_FILES } from './flop/files';
+import { decodeTable } from './tableFile';
 import { anyHand } from '../range';
 
 const read = <T>(file: string) => JSON.parse(readFileSync(join(__dirname, file), 'utf8')) as T;
@@ -30,7 +32,9 @@ const index = read<{
   fingerprint: string;
   checkDown: { sumOfSquaredScores: number; limit: number };
 }>('flop/index.json');
-const tables = HANDS.map((hand) => read<AfterFlopTable>(`flop/${handKey(hand)}.json`));
+const tables: AfterFlopTable[] = HANDS.map((hand) =>
+  decodeTable(readFileSync(join(__dirname, 'flop', `${handKey(hand)}.bin`))),
+);
 
 const KEYS: TableKey[] = LINES.flatMap((line) =>
   POSITIONS.flatMap((position) => AFTER_FLOP_LEVELS.map((level) => ({ line, position, level }))),
@@ -49,7 +53,14 @@ describe('generated after-flop data', () => {
     const tablesFingerprint = fingerprint(flopTablesInputs(order, REFERENCE_PROFILE));
     expect(index.fingerprint).toBe(tablesFingerprint);
     expect(read<{ fingerprint: string }>('player-policy.json').fingerprint).toBe(tablesFingerprint);
-    for (const table of tables) expect(table.fingerprint).toBe(tablesFingerprint);
+    tables.forEach((table, h) => {
+      expect(table.fingerprint).toBe(tablesFingerprint);
+      expect(table.hand).toBe(handKey(HANDS[h]!));
+    });
+  });
+
+  it('bundles a file for every hand', () => {
+    expect(Object.keys(FLOP_FILES).sort()).toEqual(HANDS.map(handKey).sort());
   });
 
   it('goes stale when the order it was trained on changes', () => {

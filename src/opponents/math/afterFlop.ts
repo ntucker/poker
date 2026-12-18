@@ -4,7 +4,7 @@
  * `scripts/orders.ts` play the game (`game.ts`) with them; every number below is an input of the
  * tables, so each one is part of their fingerprint.
  */
-import { handIndex, handKey, handOfKey, HANDS, type Hand } from '../../hands/cards';
+import { handIndex, handOfKey, HANDS, type Hand } from '../../hands/cards';
 import { pairWeight, type Band } from '../range';
 import { headsUpShare } from '../../hands/math/headsUp';
 import winShare from '../../hands/math/win-share.json';
@@ -221,16 +221,24 @@ export function fingerprint(inputs: unknown): string {
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(14, '0');
 }
 
+/** How many values a hand's table holds against each hand: one per line, position, level and depth. */
+export const TABLE_GAMES =
+  LINES.length * POSITIONS.length * AFTER_FLOP_LEVELS.length * DEPTHS.length;
+
 /**
- * One hand's after-flop table, as `scripts/after-flop.ts` writes `flop/<hand>.json`: for each
- * hand against it, value per flop pot by line, position, opponent level and depth, laid out in
- * that order with depths fastest.
+ * One hand's after-flop table, as `scripts/after-flop.ts` writes `flop/<hand>.bin` (`tableFile.ts`):
+ * for each hand against it in `HANDS` order, value per flop pot by line, position, opponent level
+ * and depth, laid out in that order with depths fastest, in multiples of `unit` pots.
  */
 export interface AfterFlopTable {
   readonly fingerprint: string;
   readonly hand: string;
-  readonly against: Readonly<Record<string, readonly number[]>>;
+  readonly unit: number;
+  readonly values: Int16Array;
 }
+
+/** The layout of a table's file (`tableFile.ts`), part of the tables' fingerprint. */
+export const TABLE_FILE = { header: ['fingerprint', 'hand', 'unit'], values: 'int16le' } as const;
 
 /**
  * Where a table's values for one line, position and level start among a hand's numbers. The
@@ -278,13 +286,12 @@ export function valueAt(
   key: TableKey,
   depth: number,
 ): number {
-  const values = table.against[handKey(against)]!;
-  const at = tableOffset(key.line, key.position, key.level);
+  const at = handIndex(against) * TABLE_GAMES + tableOffset(key.line, key.position, key.level);
   const valueAtDepth = (d: number) => {
     if (d === 0) return headsUpShare(handOfKey(table.hand), against);
     const stored = DEPTHS.indexOf(d as Depth);
     if (stored < 0) throw new RangeError(`${d} is not a stored depth`);
-    return values[at + stored]!;
+    return table.values[at + stored]! * table.unit;
   };
   const { lower, upper, share } = depthBracket(depth, [0, ...DEPTHS]);
   const low = valueAtDepth(lower);
@@ -378,11 +385,12 @@ export const ORDERS_INPUTS = {
 
 /**
  * Every input of the per-hand tables: the game's, the profile whose ranges train the player's
- * policy, the training starts, and the default hand order (as hand keys) those ranges are cut
- * from.
+ * policy, the training starts, the default hand order (as hand keys) those ranges are cut from,
+ * and the layout of their files.
  */
 export const flopTablesInputs = (order: readonly string[], profile: ReferenceProfile) => ({
   ...GAME_INPUTS,
+  file: TABLE_FILE,
   reference: profile,
   starts: TRAINING_STARTS,
   order,

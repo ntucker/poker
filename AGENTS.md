@@ -65,6 +65,10 @@ with `PLAYWRIGHT_CHROMIUM_PATH`.
   `flop/`) is fingerprinted from its input data, not its code. A change to how
   `src/opponents/math/` deals, classes, plays or trains must raise `AFTER_FLOP_VERSION` and rerun
   `scripts/orders.ts` then `scripts/after-flop.ts`, or the staleness test stays green.
+- Each hand's after-flop table ships as a binary asset (`flop/<hand>.bin`, laid out in
+  `src/opponents/math/tableFile.ts`) that the app loads only when it needs that hand, through
+  `getAfterFlopTable`. Metro bundles `.bin` as an asset (`metro.config.js`); a static import of
+  the data would put all 169 tables in the app's code.
 - Tests sit beside the code and import `describe`, `it` and `expect` from `@jest/globals`.
 
 When you work out a non-obvious procedure or trap, write it down briefly in the same task: in
