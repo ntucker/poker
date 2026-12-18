@@ -82,11 +82,10 @@ drawing versus holding the best hand) made into numbers.
   its bets by size and class: strong hands and bluffs bet Big more often, medium hands and draws bet
   Small (open point 3). An All-in (the walk's `allIn` bucket) takes the Big share, with the risk
   rule applied at the whole stack, so it needs no third split and a recount of the session always
-  reads it the same way. `after-flop.md`'s question "More than half the pot?" stays: its No moves an
-  All-in to the Small share for this hand's range, and the question is now asked on any street, only
-  when its answer flips the action (`GOALS.md`). A bet on a street reached by the row, with no
-  bucket, takes the Big share, and the line says so. Piece E counts only answers to bets, so none of
-  this changes what it learns.
+  reads it the same way. On the river, `after-flop.md`'s question "More than half the pot?" stays as
+  that plan has it, and its No moves the All-in to the Small share for this hand's range. A bet on a
+  street reached by the row, with no bucket, takes the Big share, and the line says so. Piece E
+  counts only answers to bets, so none of this changes what it learns.
 - **Bluffing that depends on what the bet risks.** The share of the weakest class (the bottom half,
   no draw) that bets Big falls as the bet takes more of the bettor's chips. The rule: that chance
   times (1 − r × the share of the stack the bet risks), with r = ½ by default, so an all-in bluffs
@@ -226,8 +225,8 @@ planner's proposal.
 | The model leads for draws; the line keeps the outs price                         | Claude (open point 6)                                                                                  |
 | Unwalked streets assume no earlier bets                                          | Claude (open point 7)                                                                                  |
 | No answer after a raise over a raise                                             | Claude (open point 9)                                                                                  |
-
-| `afterFlop` level learned from answers to bets | Claude (open point 8) |
+| `afterFlop` level learned from answers to bets                                   | Claude (open point 8)                                                                                  |
+| All-in takes the Big share; unwalked bets take Big                               | Claude (open point 3)                                                                                  |
 
 ## Pieces
 
@@ -295,8 +294,9 @@ Each point says what merging this plan decides when you leave it as it is.
    Choosing every later decision exactly is slower; piece A measures how often it changes the answer
    on the turn. Merging takes the policy.
 3. **Bet sizes carry meaning.** Opponents' bets split into Small and Big by class, with planner
-   values; an All-in counts as Big. Piece B shows them and waits for you. Merging approves the
-   method.
+   values; an All-in counts as Big (Small on the river when you answer No to "More than half the
+   pot?"), and a bet on a street reached by the row, with no bucket, counts as Big. Piece B shows
+   them and waits for you. Merging approves the method.
 4. **Bluffing falls with risk.** An all-in bluffs half as often as a small-risk bet (r = ½). No data
    was found for this; it stays a setting piece B prints. Merging approves the rule and r = ½.
 5. **Opponents fold more to bigger bets.** Their fold chance scales with the price of the bet, up to
@@ -313,7 +313,7 @@ Each point says what merging this plan decides when you leave it as it is.
 
 ## Cuts
 
-None of what you asked for. Every spot `after-flop.md` and `opponent-model.md` sent here is answered: betting first, a
+None. Every spot `after-flop.md` and `opponent-model.md` sent here is answered: betting first, a
 made hand facing a bet, a raise faced, the river range from the model, ranges narrowed by earlier
 streets, and bluffing by risk; presented hand and consistency; learning after-flop play; reading an
 opponent's draw (goal 2), on the Table tab. The defend screen keeps the status it has today:
