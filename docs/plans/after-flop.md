@@ -219,21 +219,23 @@ numbers one tap away.
   by the row keeps PR 19's flow, which assumes a big bet and says so.
 - **Flop and turn with a draw (piece C).** The answer is `/outs/hand`'s: outs in groups from
   `outsOf(hole, board)`, the pot slider, the street from the walk or the row. The pot counts
-  everything the player can win, as on `/outs/hand`. The chip prices the cards the player will
-  see for this call. On the flop, when the walk knows the call closes all betting (the bettor or
-  the player is all-in and no other seat could act after), that is both cards, counted as
-  `allInExact` does: 9♥8♥ on K♥7♥2♣ calls an all-in at 3 times the call (both cards break even
-  near 1.9), where the next card alone would say Fold (it needs about 4.2). Otherwise the chip
-  prices the next card. On a flop reached by the row the app does not know whether the bet is
-  all-in: when the two prices give the same answer at the chosen price, the chip shows; when
-  they differ, the answer asks "Is it all-in?" once and answers for that.
-- **The slider follows the recorded bet.** For the first bet of a street, with k seats calling
-  it before the player, the price is the pot before the bet ÷ the bet, plus 1 + k. A Small bet
-  (at most half the pot) makes it at least 3 + k; a Big bet makes it more than 1 + k and less
-  than 3 + k. The slider spans only that range, and when the answer is the same across it (9
-  outs on the flop facing a heads-up Big bet: Fold at any price in range), the chip shows
-  without a slider. An All-in bet, a raise, or a street reached by the row leaves the slider
-  whole.
+  everything the player can win, as on `/outs/hand`. The chip prices the cards the player will see
+  for this call. On the flop the chip prices both cards when the walk shows every other seat still
+  in is all-in, so no one can bet again, counted as `allInExact` does: 9♥8♥ on K♥7♥2♣ calls a
+  heads-up all-in at 3 times the call (both cards break even near 1.9), where the next card alone
+  would say Fold (it needs about 4.2). Otherwise the walk cannot know whether the call puts the
+  player all-in, or, on a flop reached by the row, whether the bet is all-in: when the two prices
+  give the same answer at the chosen price, the chip shows; when they differ, the answer asks "Will
+  you see both cards?" (yes when the call is all-in) once and answers for that.
+- **The slider follows the recorded bet.** For the first bet of a street, with k seats calling it
+  in full before the player (no Call all-in before the player on this street), the price is the pot
+  before the bet ÷ the bet, plus 1 + k. A Small bet (at most half the pot) makes it at least 3 + k;
+  a Big bet makes it more than 1 + k and less than 3 + k. The slider keeps its half-call steps from
+  that range, ends included (a Big bet just over half the pot is about 3 + k), so a step only rounds
+  the price as it does today; and when the answer is the same across it (9 outs on the flop facing a
+  heads-up Big bet: Fold at any price in range), the chip shows without a slider. An All-in bet, a
+  raise, or a street reached by the row leaves the slider whole. A player who cannot cover the whole
+  bet faces a side pot, which this plan does not price.
 - **Exact break-even.** Verdicts compare with integer counts (pot × outs against call × misses),
   not with a rounded multiple: `allInExact(1)` returns 22.50000000000003 today.
 
@@ -280,12 +282,13 @@ past the answer. Android device check (new pickers and the walk).
 Needs B, and queue item 19 (the pot price, its factor, slider and words moved into a neutral module;
 outs counting and `decideDraw` stay in `src/outs/`). The flop and turn answer for a draw, as above,
 in a walked hand and on a street reached by the row. Tests: on a flop reached by the row (no
-recorded size), A♥9♥ on K♥7♥2♣ calls at a pot of 3 times the call, and at 2.5 asks "Is it all-in?"
-and folds on No (12 outs; the next card breaks even at 35/12, about 2.92); 9♥8♥ on K♥7♥2♣ facing a
-heads-up all-in in a walked hand calls at 3, and on a flop reached by the row at 3 asks "Is it
-all-in?"; facing a Small bet the slider starts at 3; facing a heads-up Big bet with 9 outs, Fold
-with no slider; A♥K♥ on K♠7♥2♥4♣ (top pair and a flush draw) and A♠K♠ on K♥7♥2♣ show no chip; a made
-straight shows no chip; a gutshot (4 outs) on the turn calls at exactly 10.5 (4 × 10.5 = 42 misses).
+recorded size), A♥9♥ on K♥7♥2♣ calls at a pot of 3 times the call, and at 2.5 asks "Will you see
+both cards?" and folds on No (12 outs; the next card breaks even at 35/12, about 2.92); 9♥8♥ on
+K♥7♥2♣ facing a heads-up all-in in a walked hand calls at 3, and on a flop reached by the row at 3
+asks "Will you see both cards?"; facing a Small bet the slider starts at 3; facing a heads-up Big
+bet with 9 outs, Fold with no slider; A♥K♥ on K♠7♥2♥4♣ (top pair and a flush draw) and A♠K♠ on
+K♥7♥2♣ show no chip; a made straight shows no chip; a gutshot (4 outs) on the turn calls at exactly
+10.5 (4 × 10.5 = 42 misses).
 
 ## Open points for the owner
 
