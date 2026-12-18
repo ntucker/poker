@@ -4,11 +4,11 @@ import { Asset } from 'expo-asset';
 import { loadTensorflowModel, type TfliteModel } from 'react-native-fast-tflite';
 import { useSharedValue } from 'react-native-reanimated';
 import { Camera, useCameraPermission, useFrameOutput } from 'react-native-vision-camera';
-import { useResizer } from 'react-native-vision-camera-resizer';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { CARD_MODEL, LOOK_EVERY_MS } from '../model';
 import type { Card } from '../../hands/cards';
+import { squareInput } from '../pixels';
 import { useCardVotes } from '../useCardVotes';
 import { cardsOfYolo } from '../yolo';
 import type { CardCameraProps } from './cameraProps';
@@ -62,10 +62,10 @@ function useCardModel(): ModelState {
 }
 
 /**
- * The phone's back camera. Each look runs on the camera's own thread: the camera turns the
- * frame upright (a CPU frame, since GPU frames can't be turned), the resizer scales it to the
- * model's square on the GPU, the TensorFlow Lite model reads it, and only the cards come back
- * to the app, so the screen never waits on the model.
+ * The phone's back camera. Each look runs on the camera's own thread: the camera hands over an
+ * upright RGB frame, its centred square is scaled to the model's input, the TensorFlow Lite
+ * model reads it, and only the cards come back to the app, so the screen never waits on the
+ * model. Scaling runs on the CPU: the GPU resizer failed on every frame on the Android emulator.
  */
 export function CardCamera({ onRead }: CardCameraProps) {
   const { hasPermission, canRequestPermission, requestPermission } = useCameraPermission();
@@ -73,14 +73,6 @@ export function CardCamera({ onRead }: CardCameraProps) {
     if (canRequestPermission) void requestPermission();
   }, [canRequestPermission, requestPermission]);
   const modelState = useCardModel();
-  const resizer = useResizer({
-    width: inputSize,
-    height: inputSize,
-    channelOrder: 'rgb',
-    dataType: 'float32',
-    scaleMode: 'cover',
-    pixelLayout: 'interleaved',
-  });
   const see = useCardVotes(onRead);
   const [lookState, setLookState] = useState<CameraState>({ kind: 'reading' });
   const look = (seen: readonly Card[], seconds: number) => {
@@ -90,34 +82,43 @@ export function CardCamera({ onRead }: CardCameraProps) {
   const fail = (message: string) => setLookState({ kind: 'failed', message });
   const lastLook = useSharedValue(0);
   const tflite = modelState.state === 'loaded' ? modelState.model : undefined;
-  const scale = resizer.resizer;
   const frames = useFrameOutput({
-    // The model reads cards upright. The camera can only turn CPU buffers, not GPU ones.
-    pixelFormat: 'yuv',
+    // The model reads cards upright, and the camera can only turn CPU frames, not GPU ones.
+    pixelFormat: 'rgb',
     enablePhysicalBufferRotation: true,
     onFrame(frame) {
       'worklet';
       const started = Date.now();
-      if (!tflite || !scale || started - lastLook.value < LOOK_EVERY_MS) {
+      if (!tflite || started - lastLook.value < LOOK_EVERY_MS) {
         frame.dispose();
         return;
       }
       lastLook.value = started;
-      let resized: ReturnType<typeof scale.resize> | undefined;
       try {
-        resized = scale.resize(frame);
-        const [output] = tflite.runSync([resized.getPixelBuffer()]);
+        if (frame.pixelFormat !== 'rgb-rgba-8-bit' && frame.pixelFormat !== 'rgb-bgra-8-bit') {
+          throw new Error(`The camera sent ${frame.pixelFormat} frames, not RGB`);
+        }
+        const input = squareInput(
+          {
+            bytes: new Uint8Array(frame.getPixelBuffer()),
+            width: frame.width,
+            height: frame.height,
+            bytesPerRow: frame.bytesPerRow,
+            order: frame.pixelFormat === 'rgb-rgba-8-bit' ? 'rgba' : 'bgra',
+          },
+          inputSize,
+        );
+        const [output] = tflite.runSync([input.buffer]);
         const seen = cardsOfYolo(new Float32Array(output!), classes, minScore);
         scheduleOnRN(look, seen, (Date.now() - started) / 1000);
       } catch (error) {
         scheduleOnRN(fail, String(error));
       } finally {
-        resized?.dispose();
         frame.dispose();
       }
     },
   });
-  const state = cameraState(hasPermission, canRequestPermission, modelState, resizer, lookState);
+  const state = cameraState(hasPermission, canRequestPermission, modelState, lookState);
   return (
     <CameraFrame state={state}>
       {hasPermission && (
@@ -126,6 +127,8 @@ export function CardCamera({ onRead }: CardCameraProps) {
           isActive
           outputs={[frames]}
           resizeMode="cover"
+          // A TextureView: Android's overscroll stretch crashed drawing over the default SurfaceView.
+          implementationMode="compatible"
           style={StyleSheet.absoluteFill}
         />
       )}
@@ -137,12 +140,10 @@ function cameraState(
   hasPermission: boolean,
   canRequestPermission: boolean,
   model: ModelState,
-  resizer: ReturnType<typeof useResizer>,
   lookState: CameraState,
 ): CameraState {
   if (!hasPermission) return canRequestPermission ? { kind: 'starting' } : { kind: 'blocked' };
   if (model.state === 'error') return { kind: 'failed', message: model.error.message };
-  if (resizer.state === 'error') return { kind: 'failed', message: resizer.error.message };
-  if (model.state === 'loading' || resizer.state === 'loading') return { kind: 'loading' };
+  if (model.state === 'loading') return { kind: 'loading' };
   return lookState;
 }

@@ -3,7 +3,7 @@ import { useEffect, useState, type RefObject } from 'react';
 import type { Card } from '../../hands/cards';
 import { CARD_MODEL, LOOK_EVERY_MS } from '../model';
 import type { CameraState } from '../ui/cameraState';
-import { centreSquare } from './pixels';
+import { centreSquare } from '../pixels';
 import { WorkerCardDetector } from './WorkerCardDetector';
 
 /**

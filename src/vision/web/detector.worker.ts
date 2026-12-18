@@ -9,7 +9,7 @@ import type { InferenceSession, Tensor } from 'onnxruntime-web';
 import { CARD_MODEL } from '../model';
 import { cardsOfYolo } from '../yolo';
 import type { FromWorker, ToWorker } from './messages';
-import { writePlanes } from './pixels';
+import { writePlanes } from '../pixels';
 
 declare const self: DedicatedWorkerGlobalScope & { ort: typeof import('onnxruntime-web') };
 

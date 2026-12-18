@@ -6275,19 +6275,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"expo-build-properties@npm:~58.0.12":
-  version: 58.0.12
-  resolution: "expo-build-properties@npm:58.0.12"
-  dependencies:
-    "@expo/schema-utils": "npm:^58.0.3"
-    resolve-from: "npm:^5.0.0"
-    semver: "npm:^7.7.4"
-  peerDependencies:
-    expo: "*"
-  checksum: 10c0/a1d0ccc688daf412d2b26538f6b799963136bfb6a5230c39fb9c679df2e13ec8fddf535af7fcabec566a696fb7495df53e1d1bb4e3374aa0b93e0d17bf8462e7
-  languageName: node
-  linkType: hard
-
 "expo-constants@npm:~58.0.16":
   version: 58.0.16
   resolution: "expo-constants@npm:58.0.16"
@@ -9982,7 +9969,6 @@ __metadata:
     eslint-config-expo: "npm:^58.0.4"
     expo: "npm:~58.1.1"
     expo-asset: "npm:~58.0.21"
-    expo-build-properties: "npm:~58.0.12"
     expo-constants: "npm:~58.0.16"
     expo-font: "npm:~58.0.12"
     expo-haptics: "npm:~58.0.8"
@@ -10007,7 +9993,6 @@ __metadata:
     react-native-screens: "npm:~4.30.1"
     react-native-svg: "npm:15.16.0"
     react-native-vision-camera: "npm:^5.2.5"
-    react-native-vision-camera-resizer: "npm:^5.2.5"
     react-native-vision-camera-worklets: "npm:^5.2.5"
     react-native-web: "npm:~0.21.4"
     react-native-worklets: "npm:0.13.0"
@@ -10614,21 +10599,6 @@ __metadata:
     react: "*"
     react-native: "*"
   checksum: 10c0/8196b9f9fae75643a58c61c3411a2121d65d33c9ddd447f9cf2cba8e7131e45b621e34950b3e1918788ee4137ee034e7ae59f960cb85e79561b180d9bfb31539
-  languageName: node
-  linkType: hard
-
-"react-native-vision-camera-resizer@npm:^5.2.5":
-  version: 5.2.5
-  resolution: "react-native-vision-camera-resizer@npm:5.2.5"
-  peerDependencies:
-    react: "*"
-    react-native: "*"
-    react-native-nitro-modules: ">=0.37.2"
-    react-native-vision-camera: "*"
-  peerDependenciesMeta:
-    react-native-nitro-modules:
-      optional: true
-  checksum: 10c0/a37532d1f98bd4053d7ef221e24c8ff4a15e815491e025fffb2baf6bc7672700663f721f092d65007532e33d3f91c9e3080ecb0e536953179b3f2438e1d48e23
   languageName: node
   linkType: hard
 
