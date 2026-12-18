@@ -4,7 +4,7 @@ import { flipOf } from '../../decision/decision';
 import { dealOf, parseCards } from '../../hands/exactCards';
 import { outsOf, winningSteps, type OutGroup } from '../count';
 import { decideDraw } from '../decide';
-import { conditionWords, groupsWords, handWording } from './handWording';
+import { bothCardsWords, conditionWords, groupsWords, handWording } from './handWording';
 
 /** The groups of outs for A♥9♥ on K♥7♥2♣: 9 for a flush, 3 for a pair. */
 function aceNineGroups(): readonly OutGroup[] {
@@ -45,5 +45,14 @@ describe('conditionWords', () => {
       'if you need to improve, these cards win, and no one behind you raises',
     );
     expect(conditionWords({})).toBeUndefined();
+  });
+});
+
+describe('bothCardsWords', () => {
+  it('names the pot that pays when the call sees both cards, and when it does', () => {
+    expect(bothCardsWords(1.5)).toBe(
+      'Call when the pot is 1.5× your call or more if you see both cards: your call is all-in, ' +
+        'or no one else can bet again',
+    );
   });
 });

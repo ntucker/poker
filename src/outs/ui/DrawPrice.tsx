@@ -5,14 +5,20 @@ import { AnswerPanel } from '../../decision/ui/AnswerPanel';
 import { BoardCards } from '../../hands/ui/BoardCards';
 import { potOf, potSteps, settledPot, type PotRange } from '../../price/price';
 import { PotSlider } from '../../price/ui/PotSlider';
-import { multipleText, potFlipWords } from '../../price/ui/words';
+import { potFlipWords } from '../../price/ui/words';
 import { useBrand } from '../../theme/useBrand';
 import { Felt } from '../../ui/Felt';
 import { Note } from '../../ui/Note';
 import { outsCount, winningSteps, type OutGroup } from '../count';
 import { decideDraw } from '../decide';
 import { neededFor, pricedCards, type CardsSeen } from '../draws';
-import { conditionWords, groupsWords, handWording, type Conditions } from './handWording';
+import {
+  bothCardsWords,
+  conditionWords,
+  groupsWords,
+  handWording,
+  type Conditions,
+} from './handWording';
 
 /** How many outs, what each makes, and the cards themselves. */
 export function OutsFound({ groups }: { groups: readonly OutGroup[] }) {
@@ -59,11 +65,13 @@ export function DrawPrice({ groups, unseen, pot, pots, cards, conditions }: Draw
   const needed = neededFor(outs, unseen, pricedCards(cards));
   // A call that may see both cards has a second break-even, which its own line names.
   const bothNeeded = cards === 'either' ? neededFor(outs, unseen, 2) : undefined;
-  const multiple =
-    potOf(pot) ?? (pots && settledPot(pots, bothNeeded ? [needed, bothNeeded] : [needed]));
+  const breakEvens = bothNeeded === undefined ? [needed] : [needed, bothNeeded];
+  const multiple = potOf(pot) ?? (pots && settledPot(pots, breakEvens));
+  // Both cards never need more than the next one, so `needed` bounds every break-even here.
   const steps = potSteps(Math.max(needed, multiple ?? 0));
-  // The first price the slider offers that calls, on the priced cards and on both.
-  const callsFrom = (breakEven: number) => steps.find((step) => step >= breakEven)!;
+  /** The first pot the slider offers that pays a call at `breakEven`, and the bet allows. */
+  const firstCallingPot = (breakEven: number) =>
+    steps.find((step) => step >= Math.max(breakEven, pots?.low ?? 0))!;
   // With more than one group, the row for how many outs win states that one.
   const line = conditionWords({ ...conditions, cardsWin: groups.length === 1 });
   return (
@@ -71,8 +79,12 @@ export function DrawPrice({ groups, unseen, pot, pots, cards, conditions }: Draw
       <PotSlider multiple={multiple} steps={steps} needed={needed} />
       {multiple === undefined ? (
         <Note>
-          {`${potFlipWords('call', callsFrom(needed))}, ${conditionWords({ ...conditions, cardsWin: true }, 'if')}.`}
-          {bothNeeded !== undefined && ` ${bothCardsWords(callsFrom(bothNeeded))}`}
+          {[
+            `${potFlipWords('call', firstCallingPot(needed))}, ${conditionWords({ ...conditions, cardsWin: true }, 'if')}.`,
+            ...(bothNeeded === undefined
+              ? []
+              : [`${bothCardsWords(firstCallingPot(bothNeeded))}.`]),
+          ].join(' ')}
         </Note>
       ) : (
         <AnswerPanel
@@ -95,11 +107,6 @@ export function DrawPrice({ groups, unseen, pot, pots, cards, conditions }: Draw
       )}
     </>
   );
-}
-
-/** Where a call that sees both cards starts to pay, before the pot is set. */
-function bothCardsWords(multiple: number): string {
-  return `${multipleText(multiple)}× is enough if you see both cards.`;
 }
 
 const styles = StyleSheet.create({

@@ -274,7 +274,8 @@ describe('the table screen', () => {
       saveTable(2, facing('big'));
       await open('/table?hole=Ah9h&board=Kh7h2c&walk=saved:3.7');
       await prompt(
-        'Call when the pot is 3× your call or more, if you need to improve, and these cards win. 1.5× is enough if you see both cards.',
+        'Call when the pot is 3× your call or more, if you need to improve, and these cards win. ' +
+          'Call when the pot is 1.5× your call or more if you see both cards: your call is all-in, or no one else can bet again.',
       );
     });
 

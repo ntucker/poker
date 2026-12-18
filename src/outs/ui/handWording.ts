@@ -1,7 +1,7 @@
 import type { Wording } from '../../decision/decision';
 import { ACTION_LABEL } from '../../decision/ui/actionLabel';
 import type { Category } from '../../hands/math/evaluate';
-import { POT_MEANS, potWords } from '../../price/ui/words';
+import { POT_MEANS, potFlipWords, potWords } from '../../price/ui/words';
 import type { OutGroup } from '../count';
 import type { DrawFactId, DrawFactors, DrawInput } from '../decide';
 import type { CardsSeen } from '../draws';
@@ -41,9 +41,7 @@ export function handWording(
     factors: {
       cardsSeen: {
         row: (result) => CARDS_SEEN_WORDS[result.value],
-        flip: (_result, flip) =>
-          `${ACTION_LABEL[flip.verdict.action]} if you see both cards: ` +
-          'your call is all-in, or no one else can bet again',
+        flip: (_result, flip) => `${ACTION_LABEL[flip.verdict.action]} ${IF_BOTH_CARDS}`,
       },
       potMultiple: potWords(),
       winningOuts: {
@@ -86,6 +84,14 @@ export function conditionWords(
   if (clauses.length === 0) return undefined;
   const last = clauses.pop()!;
   return `${lead} ${clauses.length > 0 ? `${clauses.join(', ')}, and ${last}` : last}`;
+}
+
+/** When a call sees both cards to come, as the lines that depend on it say. */
+const IF_BOTH_CARDS = 'if you see both cards: your call is all-in, or no one else can bet again';
+
+/** The pot where a call that sees both cards starts to pay, said before the pot is set. */
+export function bothCardsWords(multiple: number): string {
+  return `${potFlipWords('call', multiple)} ${IF_BOTH_CARDS}`;
 }
 
 /** The cards a call sees, as a row reads. */
