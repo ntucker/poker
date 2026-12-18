@@ -89,8 +89,8 @@ export interface PotRange {
 /**
  * The pot to price when the player has set none: an end of `range` where every pot in it gives
  * the same answer, or `undefined` when any of the answer's break-evens falls inside it, so only
- * the player's pot can say. Below `low` they all call at every pot in the range; above `high`
- * they all fold.
+ * the player's pot can say. When every break-even is at or below `low`, every pot in the range
+ * calls; when every one is above `high`, every pot folds.
  */
 export function settledPot(range: PotRange, breakEvens: readonly number[]): number | undefined {
   if (breakEvens.every((needed) => needed <= range.low)) return range.low;

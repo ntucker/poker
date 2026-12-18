@@ -5,7 +5,7 @@ import { AnswerPanel } from '../../decision/ui/AnswerPanel';
 import { BoardCards } from '../../hands/ui/BoardCards';
 import { potOf, potSteps, settledPot, type PotRange } from '../../price/price';
 import { PotSlider } from '../../price/ui/PotSlider';
-import { potFlipWords } from '../../price/ui/words';
+import { multipleText, potFlipWords } from '../../price/ui/words';
 import { useBrand } from '../../theme/useBrand';
 import { Felt } from '../../ui/Felt';
 import { Note } from '../../ui/Note';
@@ -57,12 +57,13 @@ export function DrawPrice({ groups, unseen, pot, pots, cards, conditions }: Draw
   const brand = useBrand();
   const outs = outsCount(groups);
   const needed = neededFor(outs, unseen, pricedCards(cards));
-  // A call that may see both cards has a second break-even: its line is part of the answer too.
-  const breakEvens = cards === 'either' ? [needed, neededFor(outs, unseen, 2)] : [needed];
-  const multiple = potOf(pot) ?? (pots && settledPot(pots, breakEvens));
+  // A call that may see both cards has a second break-even, which its own line names.
+  const bothNeeded = cards === 'either' ? neededFor(outs, unseen, 2) : undefined;
+  const multiple =
+    potOf(pot) ?? (pots && settledPot(pots, bothNeeded ? [needed, bothNeeded] : [needed]));
   const steps = potSteps(Math.max(needed, multiple ?? 0));
-  // The first price the slider offers that calls.
-  const callsFrom = steps.find((step) => step >= needed)!;
+  // The first price the slider offers that calls, on the priced cards and on both.
+  const callsFrom = (breakEven: number) => steps.find((step) => step >= breakEven)!;
   // With more than one group, the row for how many outs win states that one.
   const line = conditionWords({ ...conditions, cardsWin: groups.length === 1 });
   return (
@@ -70,7 +71,8 @@ export function DrawPrice({ groups, unseen, pot, pots, cards, conditions }: Draw
       <PotSlider multiple={multiple} steps={steps} needed={needed} />
       {multiple === undefined ? (
         <Note>
-          {`${potFlipWords('call', callsFrom)}, ${conditionWords({ ...conditions, cardsWin: true }, 'if')}.`}
+          {`${potFlipWords('call', callsFrom(needed))}, ${conditionWords({ ...conditions, cardsWin: true }, 'if')}.`}
+          {bothNeeded !== undefined && ` ${bothCardsWords(callsFrom(bothNeeded))}`}
         </Note>
       ) : (
         <AnswerPanel
@@ -93,6 +95,11 @@ export function DrawPrice({ groups, unseen, pot, pots, cards, conditions }: Draw
       )}
     </>
   );
+}
+
+/** Where a call that sees both cards starts to pay, before the pot is set. */
+function bothCardsWords(multiple: number): string {
+  return `${multipleText(multiple)}× is enough if you see both cards.`;
 }
 
 const styles = StyleSheet.create({
