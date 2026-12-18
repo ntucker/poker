@@ -1,10 +1,13 @@
 import { CARD_MODEL, type CardModel } from '../model';
-import type { CardDetector, CardSighting } from '../reader';
+import type { CardSighting } from '../reader';
 import { ONNX_MODEL_URL, ORT_URL } from './files';
 import type { FromWorker, ToWorker } from './messages';
 
-/** The card model running in a Web Worker: frames go in, sightings come back. */
-export class WorkerCardDetector implements CardDetector<ImageBitmap> {
+/**
+ * The card model running in a Web Worker: frames go in, sightings come back. It stays loaded
+ * for the life of the page, so the camera opens quickly the second time.
+ */
+export class WorkerCardDetector {
   private next = 0;
   private readonly waiting = new Map<
     number,
@@ -50,18 +53,13 @@ export class WorkerCardDetector implements CardDetector<ImageBitmap> {
     return new WorkerCardDetector(worker);
   }
 
+  /** Reads one frame, which moves to the worker; resolves with the cards it found. */
   detect(frame: ImageBitmap): Promise<readonly CardSighting[]> {
     const id = this.next++;
     return new Promise((resolve, reject) => {
       this.waiting.set(id, { resolve, reject });
       send(this.worker, { type: 'detect', id, frame }, [frame]);
     });
-  }
-
-  close() {
-    this.worker.terminate();
-    for (const waiter of this.waiting.values()) waiter.reject(new Error('The card reader closed'));
-    this.waiting.clear();
   }
 }
 
