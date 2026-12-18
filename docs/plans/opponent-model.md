@@ -633,7 +633,7 @@ two actions are worth within 0.1 blinds of each other, the detail says the choic
 | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Default settings (the profile table above)                                                                                                     | They come from one 2017 article on Las Vegas $1/$2, not the owner's games   | Each is shown with its meaning; piece E learns `plays`, `raises` and `opensTo` from the walk                       |
 | `gives`, `sticky` and the 1-blind softness of the continue rule                                                                                | No published data on folds by raise size was found                          | Piece C prints the continue share at each size for the owner to check                                              |
-| The three opponent after-flop policies                                                                                                         | The app records no after-flop actions until `after-flop.md` piece A         | Written as tables in one file and listed in piece B's PR; piece B reports which pre-flop answers move between them |
+| The three opponent after-flop policies                                                                                                         | The app records no after-flop actions until `after-flop.md` piece B         | Written as tables in one file and listed in piece B's PR; piece B reports which pre-flop answers move between them |
 | The player's after-flop play is the best response to the default policy and reference distribution                                             | The value of a pre-flop choice depends on how the player plays later        | Its information key and distribution are stated in part 3; it becomes the start of the after-flop advice           |
 | Bet 2/3 pot, raise 3 times, strength classes at 5 / 15 / 30 / 50%                                                                              | A smaller set of choices keeps the simulation fast                          | Piece B reruns with bets of 1/2 and 1 pot and reports the answers that move                                        |
 | Opponents read every other player as a default player                                                                                          | They do not see anyone's settings                                           | Piece C prints the presented range per seat, action and size                                                       |
@@ -645,7 +645,7 @@ two actions are worth within 0.1 blinds of each other, the detail says the choic
 ## Learning a seat from what it does
 
 The seat walk (piece F of `advisor-and-outs.md`) records every pre-flop action; from piece D on it
-records raise amounts in blinds. From `after-flop.md` piece A it also records the flop, turn and
+records raise amounts in blinds. From `after-flop.md` piece B it also records the flop, turn and
 river; the estimates here count pre-flop actions only. The estimates are recomputed from the session's recorded hands
 each time, never incremented, so an undo, a reload or a reset of the hand or the dealer cannot
 count a hand twice or keep an undone action. Only actions a seat took count: a "rest fold" the
