@@ -59,6 +59,9 @@ export function bestOfStarts(
   for (const [start, player] of Object.entries(starts)) {
     const trained = bestResponse({ ...game, player }, weights);
     values[start] = policyValue({ ...game, player: trained.policy }, weights);
+    if (Number.isNaN(values[start])) {
+      throw new RangeError(`start ${start} has no value: its training deals have no weight`);
+    }
     if (values[start] > bestValue) {
       best = { ...trained, start };
       bestValue = values[start];

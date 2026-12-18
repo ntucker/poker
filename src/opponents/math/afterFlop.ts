@@ -327,6 +327,14 @@ export interface WorkingTable {
   readonly values: Readonly<Record<string, Readonly<Record<string, readonly number[]>>>>;
 }
 
+/** Always check, call and never raise: when both players play it, every deal goes to showdown. */
+export const CHECK_AND_CALL = {
+  first: [1, 0],
+  facingCheck: [1, 0],
+  facingBet: [0, 1, 0],
+  facingRaise: [0, 1],
+} as const;
+
 /**
  * The policies the player's best response starts from. Improving one key at a time stops at a
  * policy no single key can improve, which need not be the best policy, so training starts from
@@ -334,7 +342,7 @@ export interface WorkingTable {
  */
 export const TRAINING_STARTS = {
   defaultOpponent: OPPONENT_HABITS.default,
-  checksAndCalls: { first: [1, 0], facingCheck: [1, 0], facingBet: [0, 1, 0], facingRaise: [0, 1] },
+  checksAndCalls: CHECK_AND_CALL,
   betsAndRaises: { first: [0, 1], facingCheck: [0, 1], facingBet: [0, 0, 1], facingRaise: [0, 1] },
   even: {
     first: [0.5, 0.5],
@@ -356,8 +364,8 @@ export function startPolicy(name: keyof typeof TRAINING_STARTS): Policy {
  * profile, so calibrating later leaves them alone. Evaluating a hand against a random hand picks
  * no range from an order, but training the player's policy does, so the orders are a fixed
  * point found in rounds: the first round's ranges come from the all-in share against one random
- * hand (win-share.json, whose fingerprint is `firstRanges`); each later round uses the default order the round before
- * it found, until no hand crosses a reference cut or `rounds` runs out.
+ * hand (win-share.json, fingerprinted under `firstRanges`); each later round uses the default
+ * order the round before it found, until no hand crosses a reference cut or `rounds` runs out.
  */
 export const ORDERS_INPUTS = {
   ...GAME_INPUTS,

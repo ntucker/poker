@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { handKey, HANDS } from '../src/hands/cards';
 import {
   AFTER_FLOP_LEVELS,
+  CHECK_AND_CALL,
   DEAL_INPUTS,
   depthBracket,
   DEPTHS,
@@ -37,7 +38,7 @@ import {
   type DealCells,
 } from '../src/opponents/math/deals';
 import { BET_SIZES, type BetSizes, type Game } from '../src/opponents/math/game';
-import { type Policy } from '../src/opponents/math/policy';
+import { policyOf, type Habits, type Policy } from '../src/opponents/math/policy';
 import { anyHand, handWeights, type HandOrder } from '../src/opponents/range';
 import { dealsFiles, readDeals } from './after-flop-deals';
 import { runParts } from './parts';
@@ -133,7 +134,7 @@ export function trainPolicies(
 
 /** A game where both players check and call: its value is the all-in share. */
 export function checkDownGame(): Game {
-  const passive = startPolicy('checksAndCalls');
+  const passive = policyOf(() => CHECK_AND_CALL as Habits);
   return gameAt(passive, passive, 'inPosition', DEPTHS.at(-1)!);
 }
 

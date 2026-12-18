@@ -312,7 +312,11 @@ const SUIT_PAIRS = [
   ['AKo', 'KQo'],
 ] as const;
 
-/** The suits of two holdings as letters in order of first appearance, such as "ab/ab". */
+/**
+ * The suits of two holdings as letters in order of first appearance, such as "ab/ab": each
+ * holding's higher rank first, so renaming suits never gives one relation two labels or two
+ * relations one. A pair's two suits are interchangeable, so the opponent's are sorted.
+ */
 function suitPattern(mine: number, theirs: number): string {
   const names = new Map<number, string>();
   const name = (card: number) => {
@@ -320,9 +324,14 @@ function suitPattern(mine: number, theirs: number): string {
     if (!names.has(suit)) names.set(suit, 'abcd'[names.size]!);
     return names.get(suit)!;
   };
-  const [a, b] = HOLDINGS[mine]!;
-  const [c, d] = HOLDINGS[theirs]!;
-  return `${name(a)}${name(b)}/${name(c)}${name(d)}`;
+  const byRank = (holding: number) => [...HOLDINGS[holding]!].sort((x, y) => (y % 13) - (x % 13));
+  const letters = (holding: number) => {
+    const [high, low] = byRank(holding) as [number, number];
+    const named = [name(high), name(low)];
+    return (high % 13 === low % 13 ? named.sort() : named).join('');
+  };
+  const own = letters(mine); // named first, so the player's suits are always a and b
+  return `${own}/${letters(theirs)}`;
 }
 
 /** Deal counts and sums of a few values, by group. */
@@ -393,7 +402,12 @@ function suitError(policies: readonly TrainedPolicy[]) {
   ]);
   return (
     table(
-      ['Pair', "Opponent's suits: largest gap from pooled, all-in", '8 pots', '32 pots'],
+      [
+        'Pair',
+        'All-in share: largest gap from pooled',
+        'Value at 8 pots: gap',
+        'Value at 32 pots: gap',
+      ],
       rows,
     ) +
     "\n\nThese gaps are not an error in any answer. No answer sees the opponent's suits, and for the player's own holding pooling is exact: holdings are drawn uniformly, so renaming suits maps each of a hand's holdings onto the others, card removal included. The gaps would matter only for a range that weights one hand's holdings unequally, which nothing makes yet."
