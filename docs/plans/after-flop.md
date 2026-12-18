@@ -165,8 +165,9 @@ undo, a moved dealer button, a player count changed on the Hands tab, a reload):
 - **The street** of a walked hand is the walk's current stage; of an unwalked hand, the `street`
   param. Once the walk ends it stays on the street where it ended, and nothing more is asked.
   The screen derives the trims above from the street on every render, so no path can skip them.
-- **An old link.** `TableSession` gives each hand a random id, never reused (New hand, a moved
-  dealer button and a player count change start a new one), so a link from another device or from
+- **An old link.** `TableSession` gives each hand a random id, never reused (New hand and a
+  player count change start a new one; a moved dealer button keeps it, since the cards were dealt
+  all the same, and moves its revision on), so a link from another device or from
   before the app's data was cleared never matches. Walked links are meant for this device only. Once
   the saved table is ready, a link's cards and board are dropped when its hand id does not match the
   saved hand, and its price (`pot`, `twoLeft`, `bettor`) also when its revision does not match. So a

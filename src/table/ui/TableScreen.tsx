@@ -98,11 +98,16 @@ export function TableScreen() {
             />
           )}
           <HandCards
-            cards={view.hole.length === 2 ? view.hole : pickCards(view.pick)}
+            // The exact cards once one is picked; the ranks until then.
+            cards={view.hole.length > 0 ? [view.hole[0], view.hole[1]] : pickCards(view.pick)}
             // Beside the board the cards shrink to its size, so the column clears the top seats.
             size={afterFlop ? 'inline' : 'panel'}
-            // Before the flop a card gives back its rank; after it, the suits are asked again.
-            onRemove={(i) => setPick(afterFlop ? view.pick : withoutCard(view.pick, i))}
+            // A card gives back what was picked for it: the exact cards go back to their ranks,
+            // a rank goes back to an empty slot. After the flop the picker shows for the slot.
+            onRemove={(i) => {
+              setPick(view.hole.length > 0 ? view.pick : withoutCard(view.pick, i));
+              if (afterFlop) setFillingOn(fillKey);
+            }}
           />
         </View>
       </SeatedTable>

@@ -7,7 +7,7 @@ import { CardsAsk } from '../../table/ui/CardsAsk';
 import type { TableView } from '../../table/ui/tableParams';
 import { Note } from '../../ui/Note';
 import { YesNoQuestion } from '../../ui/YesNoQuestion';
-import { walkedBetAnswer } from '../river';
+import { walkedBetAnswer, yesOrNo } from '../river';
 import { spotOf } from '../spot';
 import { BetAnswerPanel } from './BetAnswerPanel';
 import { useShowdown } from './useShowdown';
@@ -51,7 +51,7 @@ export function WalkedTurn({ table, view, fill, onCards }: WalkedTurnProps) {
       {spot?.kind === 'noAdvice' && <Note>{NO_ADVICE_WORDS[spot.why]}</Note>}
       {riverBet && showdown && (
         <BetAnswerPanel
-          answer={walkedBetAnswer(view.turn.pot, showdown, riverBet.bettor, table)}
+          answer={walkedBetAnswer(showdown, view.turn.pot, riverBet.bettor, table)}
           bettor={riverBet.bettor}
         />
       )}
@@ -59,8 +59,4 @@ export function WalkedTurn({ table, view, fill, onCards }: WalkedTurnProps) {
       {(riverBet ? !showdown : fill) && <CardsAsk {...view} onCards={onCards} />}
     </>
   );
-}
-
-function yesOrNo(param: string | undefined): 'yes' | 'no' | undefined {
-  return param === 'yes' || param === 'no' ? param : undefined;
 }

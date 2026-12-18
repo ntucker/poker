@@ -25,7 +25,11 @@ describe('the table page’s params', () => {
       ranks: ['9', '8'],
       suited: true,
     });
-    expect(tableView({ hand: 'QJo', hole: '9h' }, unwalked, true).pick.ranks).toEqual(['Q', 'J']);
+    // One exact card goes with both ranks known: the suits are asked for the two together.
+    const ranked = tableView({ hand: 'QJo', hole: '9h' }, unwalked, true);
+    expect(ranked).toMatchObject({ pick: { ranks: ['Q', 'J'] }, hole: [] });
+    // With the ranks not both known, it is the first of the exact cards.
+    expect(tableView({ hand: 'Q', hole: '9h' }, unwalked, true).hole).toHaveLength(1);
   });
 
   it('drop the cards of another hand, and the turn of an earlier revision', () => {
