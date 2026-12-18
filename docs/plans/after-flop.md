@@ -46,15 +46,14 @@ decision.
 - Advice from the model after the flop: what to do when nothing is owed (Bet or Check, and how
   much), a made hand facing a bet, a raise faced on the river, the river range from the model,
   ranges narrowed by what each seat did on earlier streets, and bluffing that depends on what the
-  bet risks. These need the after-flop tables of `opponent-model.md` piece B (PR 27, waiting for
-  the owner) and get their own plan, queued to start once PR 27 merges; PR 27 is heads-up only
-  (multiway is its piece B2), so that plan can start heads-up. Until then those spots get no chip
-  (open point 4).
+  bet risks. These need the after-flop tables of `opponent-model.md` piece B (PR 27) and are
+  planned in `after-flop-advice.md`, heads-up first. Until then those spots get no chip (open
+  point 4).
 - Pricing side pots. A short all-in is recorded (Call all-in), but the pots it splits are not
   priced.
 - The defend screen and reading an opponent's draw (`GOALS.md`, goal 2): the model plan above.
-- Learning how a seat plays after the flop: the model plan above. `opponent-model.md` piece E
-  counts pre-flop actions only.
+- Learning how a seat plays after the flop: `after-flop-advice.md` piece E. `opponent-model.md`
+  piece E counts pre-flop actions only.
 - One screen that replaces the tabs (idea 10 of `ux-ideas-2026-12-16.md`, still open): the Table
   tab follows one hand, and the Outs tab stays.
 
