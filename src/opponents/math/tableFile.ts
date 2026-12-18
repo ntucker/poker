@@ -22,6 +22,7 @@ const HAND_AT = FINGERPRINT_AT + FINGERPRINT_LENGTH;
 const UNIT_AT = HAND_AT + 2;
 const HEADER_BYTES = UNIT_AT + 2;
 const VALUE_COUNT = HANDS.length * TABLE_GAMES;
+const FILE_BYTES = HEADER_BYTES + 2 * VALUE_COUNT;
 const INT16_MAX = 0x7fff;
 
 /** One hand's table (`hand` is its key) as the bytes of its file. */
@@ -37,7 +38,7 @@ export function encodeTable({
   if (Number.isNaN(largest)) throw new Error(`${hand}'s values include NaN`);
   const unit = Math.max(1, Math.ceil((largest * 1000) / INT16_MAX));
   if (unit > 0xffff) throw new Error(`${hand}'s values reach ${largest} pots`);
-  const bytes = new Uint8Array(HEADER_BYTES + 2 * VALUE_COUNT);
+  const bytes = new Uint8Array(FILE_BYTES);
   const view = new DataView(bytes.buffer);
   view.setUint16(0, TABLE_FILE_VERSION, true);
   for (let i = 0; i < FINGERPRINT_LENGTH; i++) {
@@ -54,15 +55,13 @@ export function encodeTable({
 /** The table in a file's bytes; throws when they are not a whole table file. */
 export function decodeTable(bytes: Uint8Array): AfterFlopTable {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const size = HEADER_BYTES + 2 * VALUE_COUNT;
-  const version = bytes.byteLength >= 2 ? view.getUint16(0, true) : undefined;
-  if (version === undefined)
-    throw new Error(`a table file has ${size} bytes, not ${bytes.byteLength}`);
-  if (version !== TABLE_FILE_VERSION) {
+  // The version comes first, so a file in another layout says so rather than giving its size.
+  if (bytes.byteLength >= 2 && view.getUint16(0, true) !== TABLE_FILE_VERSION) {
+    const version = view.getUint16(0, true);
     throw new Error(`a table file in layout ${version}, not ${TABLE_FILE_VERSION}: rerun scripts`);
   }
-  if (bytes.byteLength !== size) {
-    throw new Error(`a table file has ${size} bytes, not ${bytes.byteLength}`);
+  if (bytes.byteLength !== FILE_BYTES) {
+    throw new Error(`a table file has ${FILE_BYTES} bytes, not ${bytes.byteLength}`);
   }
   const fingerprint = String.fromCharCode(
     ...bytes.subarray(FINGERPRINT_AT, FINGERPRINT_AT + FINGERPRINT_LENGTH),
@@ -70,6 +69,8 @@ export function decodeTable(bytes: Uint8Array): AfterFlopTable {
   const hand = HANDS[view.getUint16(HAND_AT, true)];
   if (!hand) throw new Error('a table file names no hand');
   const unit = view.getUint16(UNIT_AT, true) / 1000;
+  // The writer's unit is at least 1; a 0 would read every value as 0.
+  if (unit === 0) throw new Error(`${handKey(hand)}'s table file has no unit`);
   const values = new Float32Array(VALUE_COUNT);
   for (let i = 0; i < VALUE_COUNT; i++)
     values[i] = view.getInt16(HEADER_BYTES + 2 * i, true) * unit;
