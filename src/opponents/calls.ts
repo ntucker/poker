@@ -7,7 +7,6 @@
  * the default is, so `scripts/calls.ts` prices every caller hand against each of them ahead of
  * time (`calls.bin`, read as a `CallsTable`).
  */
-import { dealsOf, HANDS } from '../hands/cards';
 import {
   AFTER_FLOP_LEVELS,
   depthBracket,
@@ -22,6 +21,7 @@ import {
   continueChances,
   MOST_BEHIND,
   openChances,
+  weighted,
   type PerHand,
   type Profile,
 } from './profile';
@@ -50,8 +50,9 @@ export interface AnsweringSeat {
 /**
  * Every kind of seat that can face an open. A seat that has not acted and is not a blind always
  * sits after the raiser, so it is in position; the blinds are out of position unless the small
- * blind raised the big blind. A limper put in 1; when the big blind raises a limper, only the
- * small blind's half is dead.
+ * blind raised the big blind. A limper put in 1 and is out of position against a later seat;
+ * against a raise from the blinds it is in position, read as a raise from the big blind, with
+ * only the small blind's half dead.
  */
 export const ANSWERING_SEATS = {
   late: { range: 'fresh', position: 'inPosition', inPot: 0, dead: 1.5, raiserBehind: MOST_BEHIND },
@@ -83,7 +84,7 @@ export const ANSWERING_SEATS = {
     dead: 1.5,
     raiserBehind: MOST_BEHIND,
   },
-  limperAgainstBigBlind: {
+  limperInPosition: {
     range: 'limped',
     position: 'inPosition',
     inPot: 1,
@@ -147,24 +148,28 @@ export interface CallsTable {
   readonly ranges: readonly RangeValues[];
 }
 
+const DEPTH_GRID = [0, ...DEPTHS];
+
 /**
- * The share per flop pot `hand` (a place in `HANDS`) takes against `presented`, playing at
- * `level` from `position`, with `depth` flop pots behind: read straight between the stored
- * depths, and as the deepest beyond it.
+ * Every caller hand's share per flop pot against `presented`, playing at `level` from
+ * `position`, with `depth` flop pots behind, as a function of the hand (a place in `HANDS`):
+ * read straight between the stored depths, and as the deepest beyond it.
  */
-export function shareAgainst(
+export function sharesAgainst(
   table: CallsTable,
   presented: Presented,
-  hand: number,
   level: AfterFlopLevel,
   position: Position,
   depth: number,
-): number {
+): (hand: number) => number {
   const values = table.ranges[table.rangeOf[presentedIndex(presented)]!]!;
-  const at = hand * CALL_VALUES;
-  const { lower, upper, share } = depthBracket(depth, [0, ...DEPTHS]);
-  const low = values[at + callValueOffset(level, position, lower)]!;
-  return low + share * (values[at + callValueOffset(level, position, upper)]! - low);
+  const { lower, upper, share } = depthBracket(depth, DEPTH_GRID);
+  const low = callValueOffset(level, position, lower);
+  const high = callValueOffset(level, position, upper);
+  return (hand) => {
+    const at = hand * CALL_VALUES;
+    return values[at + low]! + share * (values[at + high]! - values[at + low]!);
+  };
 }
 
 /** A call as its caller sees it, in blinds. */
@@ -179,28 +184,73 @@ export interface CallSpot {
 }
 
 /**
- * EV_call in blinds (part 2): the pot after the call times the caller's share per pot against
- * `presented`, at the depth in pots that pot leaves behind, less what the call adds.
+ * EV_call in blinds (part 2), as a function of the caller's hand: the pot after the call times
+ * the hand's share per pot against `presented`, at the depth in pots that pot leaves behind,
+ * less what the call adds.
  */
-export function callValue(
+export function callValues(
   table: CallsTable,
   presented: Presented,
-  hand: number,
   level: AfterFlopLevel,
   { pot, owed, behind, position }: CallSpot,
-): number {
+): (hand: number) => number {
   const after = pot + owed;
-  return after * shareAgainst(table, presented, hand, level, position, behind / after) - owed;
+  const shares = sharesAgainst(table, presented, level, position, behind / after);
+  return (hand) => after * shares(hand) - owed;
 }
 
-/** The call a seat of kind `seat` faces when raised to `size` (`PRESENTED_STACK` deep). */
-export function answeringSpot(seat: AnsweringSeat, size: number): CallSpot {
-  return {
-    pot: seat.dead + size + seat.inPot,
-    owed: size - seat.inPot,
-    behind: PRESENTED_STACK - size,
-    position: seat.position,
-  };
+/**
+ * The call a seat with `inPot` already in faces when raised to `size`, in a pot of `pot`, with
+ * every stack `PRESENTED_STACK`.
+ */
+export const spotAt = (pot: number, inPot: number, size: number, position: Position): CallSpot => ({
+  pot,
+  owed: size - inPot,
+  behind: PRESENTED_STACK - size,
+  position,
+});
+
+/** The call a seat of kind `seat` faces when raised to `size`. */
+export const answeringSpot = (seat: AnsweringSeat, size: number): CallSpot =>
+  spotAt(seat.dead + size + seat.inPot, seat.inPot, size, seat.position);
+
+/** Each hand's chance of continuing (part 2) against `presented` in `spot`. */
+export const continuesAgainst = (
+  profile: Profile,
+  table: CallsTable,
+  presented: Presented,
+  spot: CallSpot,
+): PerHand => continueChances(profile, callValues(table, presented, profile.afterFlop, spot));
+
+/** The range a seat that limped with `behind` players left acts from when it faces a raise. */
+export const limpedRange = (profile: Profile, behind: number): PerHand =>
+  openChances(profile, behind).call;
+
+/**
+ * Whether `seat` acts after `other` on every street after the flop, at a table of `players`
+ * (seats in pre-flop acting order, the blinds last): after the flop the blinds act first.
+ */
+export function positionAgainst(seat: number, other: number, players: number): Position {
+  const flopRank = (s: number) => (s >= players - 2 ? s - (players - 2) : s + 2);
+  return flopRank(seat) > flopRank(other) ? 'inPosition' : 'outOfPosition';
+}
+
+/**
+ * Which kind of answering seat a seat at a table of `players` is (seats in pre-flop acting
+ * order, the blinds last), facing an open from `opener`: `fresh` when it has not acted.
+ */
+export function answeringSeatOf(
+  seat: number,
+  opener: number,
+  players: number,
+  fresh: boolean,
+  position: Position,
+): AnsweringSeatName {
+  if (!fresh) return position === 'inPosition' ? 'limperInPosition' : 'limper';
+  if (seat === players - 2) return 'smallBlind';
+  if (seat === players - 1)
+    return opener === players - 2 ? 'bigBlindAgainstSmallBlind' : 'bigBlind';
+  return 'late';
 }
 
 /**
@@ -213,19 +263,13 @@ export function reraiseRange(
   seat: AnsweringSeat,
   size: number,
 ): PerHand {
-  const from = seat.range === 'fresh' ? ALL_HANDS : openChances(profile, MOST_BEHIND).call;
+  // A presented range has one limper for every seat: the first to act, whose limps are the
+  // tightest when `positional` widens later seats' ranges.
+  const from = seat.range === 'fresh' ? ALL_HANDS : limpedRange(profile, MOST_BEHIND);
   const open: Presented = { action: 'open', behind: seat.raiserBehind };
-  const spot = answeringSpot(seat, size);
-  const continues = continueChances(profile, (h) =>
-    callValue(opens, open, h, profile.afterFlop, spot),
-  );
-  const { raise } = answerChances(profile, continues, from);
-  return weighted(raise, from);
+  const continues = continuesAgainst(profile, opens, open, answeringSpot(seat, size));
+  return weighted(answerChances(profile, continues, from).raise, from);
 }
-
-/** Chances over a range as a weight per hand, in holdings. */
-const weighted = (chances: PerHand, range: PerHand = ALL_HANDS): PerHand =>
-  chances.map((c, h) => c * range[h]! * dealsOf(HANDS[h]!));
 
 /**
  * The calls table of `profile`'s presented ranges, with `price` giving every caller hand's

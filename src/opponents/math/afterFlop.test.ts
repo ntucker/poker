@@ -11,7 +11,7 @@ import {
   fingerprint,
   flopTablesInputs,
   LINES,
-  ORDERS_INPUTS,
+  ordersInputs,
   POSITIONS,
   REFERENCE_PROFILE,
   referenceRanges,
@@ -48,9 +48,8 @@ const againstAnyHand = (mine: number, key: TableKey, depth: number) =>
 
 describe('generated after-flop data', () => {
   it('was made from the inputs in the code', () => {
-    // A changed input with tables left stale fails here: rerun scripts/orders.ts and
-    // scripts/after-flop.ts.
-    expect(orders.fingerprint).toBe(fingerprint(ORDERS_INPUTS));
+    // A changed input with tables left stale fails here: rerun scripts/opponents.ts.
+    expect(orders.fingerprint).toBe(fingerprint(ordersInputs(training)));
     const order = orders.orders.default!.order;
     const tablesFingerprint = fingerprint(flopTablesInputs(order, training));
     expect(index.fingerprint).toBe(tablesFingerprint);

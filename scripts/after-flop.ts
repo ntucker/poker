@@ -10,7 +10,7 @@
  * - src/opponents/math/player-policy.json: the player's frozen policy by information key;
  * - the working table piece C prices calls with (not shipped; see `loadWorkingTable`).
  *
- *   npx tsx scripts/orders.ts && npx tsx scripts/calibrate.ts && npx tsx scripts/after-flop.ts
+ *   npx tsx scripts/opponents.ts (or, once orders and calibration are settled, this alone)
  *
  * The player's policy is trained first, against the calibrated default's ranges on each line
  * (`Calibration.training`) in the default hand order, and frozen before any table is filled.
@@ -27,7 +27,7 @@ import {
   flopTablesInputs,
   LINES,
   opponentPolicy,
-  ORDERS_INPUTS,
+  ordersInputs,
   POSITIONS,
   TABLE_GAMES,
   tableOffset,
@@ -43,7 +43,7 @@ import {
   strengthOf,
 } from '../src/opponents/math/strength';
 import { encodeTable } from '../src/opponents/math/tableFile';
-import { calibrationInputs, type Calibration } from '../src/opponents/math/calibration';
+import type { Calibration } from '../src/opponents/math/calibration';
 import { anyHand, crossedHands, orderBy, pairWeight, type HandOrder } from '../src/opponents/range';
 import {
   checkDownGame,
@@ -56,6 +56,7 @@ import {
   writeWorkingTable,
   type TrainedPolicy,
 } from './afterFlopModel';
+import { readCalibration } from './profileModel';
 
 const OUT = join(__dirname, '../src/opponents/math');
 
@@ -65,14 +66,9 @@ async function main() {
     fingerprint: string;
     orders: Record<string, { order: string[] }>;
   };
-  if (orders.fingerprint !== fingerprint(ORDERS_INPUTS)) {
-    throw new Error('orders.json is stale: run scripts/orders.ts first');
-  }
-  const calibration = JSON.parse(
-    readFileSync(join(OUT, 'calibration.json'), 'utf8'),
-  ) as Calibration;
-  if (calibration.fingerprint !== fingerprint(calibrationInputs(orders.fingerprint))) {
-    throw new Error('calibration.json is stale: run scripts/calibrate.ts first');
+  const calibration = readCalibration();
+  if (orders.fingerprint !== fingerprint(ordersInputs(calibration.training))) {
+    throw new Error('orders.json is stale: run scripts/opponents.ts first');
   }
   const order = orders.orders.default!.order.map(handOfKey);
   const tablesFingerprint = fingerprint(

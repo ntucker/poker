@@ -1,5 +1,5 @@
 {
-  "fingerprint": "17671823083f93",
+  "fingerprint": "02e07b090c71f6",
   "dealsPerPair": {
     "fewest": 2844,
     "most": 17523
@@ -11,31 +11,18 @@
   },
   "ordersUnderTrainedPolicy": {
     "foldsALot": {
-      "handsChangingPlace": 86,
-      "handsCrossingPlays": [
-        "T5s",
-        "43s",
-        "A3o"
-      ],
+      "handsChangingPlace": 0,
+      "handsCrossingPlays": [],
       "handsCrossingRaises": []
     },
     "default": {
-      "handsChangingPlace": 58,
-      "handsCrossingPlays": [
-        "54s",
-        "A2o"
-      ],
-      "handsCrossingRaises": [
-        "KQo",
-        "QTs"
-      ]
+      "handsChangingPlace": 0,
+      "handsCrossingPlays": [],
+      "handsCrossingRaises": []
     },
     "paysOff": {
-      "handsChangingPlace": 83,
-      "handsCrossingPlays": [
-        "98o",
-        "K5o"
-      ],
+      "handsChangingPlace": 0,
+      "handsCrossingPlays": [],
       "handsCrossingRaises": []
     }
   }

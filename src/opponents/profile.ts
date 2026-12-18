@@ -5,7 +5,7 @@
  * a range takes every holding of a hand alike, so `perHolding` spreads them over the 1,326.
  */
 import { dealsOf, handIndex, handOfKey, HANDS, TOTAL_DEALS } from '../hands/cards';
-import { HAND_OF_HOLDING, HOLDINGS_OF_HAND } from '../hands/holdings';
+import { HAND_OF_HOLDING } from '../hands/holdings';
 import calibration from './math/calibration.json';
 import orders from './math/orders.json';
 import { AFTER_FLOP_LEVELS, type AfterFlopLevel } from './math/afterFlop';
@@ -83,18 +83,31 @@ export function raisesSetting(level: RaisesLevel): number {
   return LEVELS.raises[RAISES_LEVELS.indexOf(level)]!;
 }
 
-const HAND_ORDERS: Readonly<Record<AfterFlopLevel, HandOrder>> = Object.fromEntries(
-  AFTER_FLOP_LEVELS.map((level) => [level, orders.orders[level].order.map(handOfKey)]),
-) as unknown as Record<AfterFlopLevel, HandOrder>;
+/** The hand orders of `orders.json`, as places in `HANDS`, best first. */
+const HAND_ORDERS: Readonly<Record<AfterFlopLevel, Int16Array>> = Object.fromEntries(
+  AFTER_FLOP_LEVELS.map((level) => {
+    const order: HandOrder = orders.orders[level].order.map(handOfKey);
+    topShare(order, 1); // checks it lists each hand once
+    return [level, Int16Array.from(order, handIndex)];
+  }),
+) as unknown as Record<AfterFlopLevel, Int16Array>;
 
-/** The hand order a profile's ranges are cut from (part 1, `likesDraws`). */
-export const handOrderOf = (profile: Pick<Profile, 'likesDraws'>): HandOrder =>
-  HAND_ORDERS[profile.likesDraws];
+/** Two-card deals of each hand, in `HANDS` order. */
+const DEALS = Float64Array.from(HANDS, dealsOf);
 
-/** How much of each hand the best `share` of all hands in `order` includes, from 0 to 1. */
-export function topOfOrder(order: HandOrder, share: number): PerHand {
-  const included = topShare(order, share);
-  return Float64Array.from(HOLDINGS_OF_HAND, (holdings) => included[holdings[0]!]!);
+/**
+ * How much of each hand the best `share` of all hands includes, from 0 to 1, in the profile's
+ * hand order (part 1, `likesDraws`), counted in holdings as `topShare` counts them.
+ */
+export function topOfOrder(profile: Pick<Profile, 'likesDraws'>, share: number): PerHand {
+  const included = new Float64Array(HANDS.length);
+  let room = share * TOTAL_DEALS;
+  for (const h of HAND_ORDERS[profile.likesDraws]) {
+    if (room <= 0) break;
+    included[h] = Math.min(1, room / DEALS[h]!);
+    room -= DEALS[h]!;
+  }
+  return included;
 }
 
 /** The chance of each action for each hand, in one situation. They add up to 1 per hand. */
@@ -104,11 +117,14 @@ export interface Chances {
   readonly fold: PerHand;
 }
 
+/** A re-raise goes to this many times the raise it answers (part 1's table, `reraises`). */
+export const RERAISE_TIMES = 3;
+
 /** The most players behind a seat: `raises` is stated for this many (part 1). */
 export const MOST_BEHIND = 8;
 
 /** How much `raises` grows with `behind` players left to act: 1 with 8 behind, 1 + positional with 0. */
-export const positionalGrowth = (profile: Pick<Profile, 'positional'>, behind: number) =>
+const positionalGrowth = (profile: Pick<Profile, 'positional'>, behind: number) =>
   1 + (profile.positional * (MOST_BEHIND - Math.min(behind, MOST_BEHIND))) / MOST_BEHIND;
 
 /**
@@ -117,10 +133,9 @@ export const positionalGrowth = (profile: Pick<Profile, 'positional'>, behind: n
  * `tricky` share of the raises then moves onto the hands it would otherwise fold.
  */
 export function openChances(profile: Profile, behind: number): Chances {
-  const order = handOrderOf(profile);
   const raisesShare = Math.min(profile.raises * positionalGrowth(profile, behind), profile.plays);
-  const raise = topOfOrder(order, raisesShare);
-  const played = topOfOrder(order, profile.plays);
+  const raise = topOfOrder(profile, raisesShare);
+  const played = topOfOrder(profile, profile.plays);
   const call = played.map((p, h) => p - raise[h]!);
   const fold = played.map((p) => 1 - p);
   return withTricky(profile.tricky, { raise, call, fold }, ALL_HANDS);
@@ -136,12 +151,10 @@ export const ALL_HANDS: PerHand = new Float64Array(HANDS.length).fill(1);
  * that gives up raising still plays: it calls. With no folding hands nothing moves.
  */
 function withTricky(tricky: number, { raise, call, fold }: Chances, range: PerHand): Chances {
-  const weightOf = (chances: PerHand) =>
-    chances.reduce((sum, chance, h) => sum + chance * range[h]! * dealsOf(HANDS[h]!), 0);
-  const folding = weightOf(fold);
+  const folding = holdingsOf(fold, range);
   if (tricky === 0 || folding === 0) return { raise, call, fold };
   // Each folding hand raises this share of its folds, so the moved weight is tricky × raising.
-  const bluffs = Math.min(1, (tricky * weightOf(raise)) / folding);
+  const bluffs = Math.min(1, (tricky * holdingsOf(raise, range)) / folding);
   return {
     raise: raise.map((r, h) => r * (1 - tricky) + fold[h]! * bluffs),
     call: call.map((c, h) => c + raise[h]! * tricky),
@@ -157,9 +170,8 @@ const logistic = (x: number) => 1 / (1 + Math.exp(-x));
  * `plays`, and never outside it. `callValue` is each hand's EV_call in blinds.
  */
 export function continueChances(profile: Profile, callValue: (hand: number) => number): PerHand {
-  const order = handOrderOf(profile);
-  const played = topOfOrder(order, profile.plays);
-  const sticky = topOfOrder(order, Math.min(profile.sticky, profile.plays));
+  const played = topOfOrder(profile, profile.plays);
+  const sticky = topOfOrder(profile, Math.min(profile.sticky, profile.plays));
   return played.map((p, h) =>
     p === 0 ? 0 : sticky[h]! + (p - sticky[h]!) * logistic(callValue(h) + profile.gives),
   );
@@ -173,13 +185,11 @@ export function continueChances(profile: Profile, callValue: (hand: number) => n
  * best of what it limped with. A `tricky` share of re-raises then moves onto folding hands.
  */
 export function answerChances(profile: Profile, continues: PerHand, range: PerHand): Chances {
-  let room =
-    profile.reraises * continues.reduce((sum, c, h) => sum + c * range[h]! * dealsOf(HANDS[h]!), 0);
+  let room = profile.reraises * holdingsOf(continues, range);
   const raise = new Float64Array(HANDS.length);
-  for (const hand of handOrderOf(profile)) {
+  for (const h of HAND_ORDERS[profile.likesDraws]) {
     if (room <= 0) break;
-    const h = handIndex(hand);
-    const weight = continues[h]! * range[h]! * dealsOf(hand);
+    const weight = continues[h]! * range[h]! * DEALS[h]!;
     if (weight === 0) continue;
     const taken = Math.min(weight, room);
     raise[h] = continues[h]! * (taken / weight);
@@ -199,10 +209,20 @@ export function perHolding(perHand: PerHand): PerHolding {
   return likelihood;
 }
 
-/** The share of all hands (counted in holdings) that `chances` gives, over `range`. */
-export function shareOfHands(chances: PerHand, range: PerHand = ALL_HANDS): number {
-  return (
-    chances.reduce((sum, chance, h) => sum + chance * range[h]! * dealsOf(HANDS[h]!), 0) /
-    TOTAL_DEALS
-  );
+/**
+ * Chances over a range as a weight per hand in holdings (the form `pairWeight` reads): how many
+ * of each hand's holdings take the action, over `range` (how much of each hand the seat holds).
+ */
+export const weighted = (chances: PerHand, range: PerHand = ALL_HANDS): PerHand =>
+  chances.map((c, h) => c * range[h]! * DEALS[h]!);
+
+/** How many holdings, of 1,326, `chances` gives over `range`. */
+function holdingsOf(chances: PerHand, range: PerHand): number {
+  let sum = 0;
+  for (let h = 0; h < HANDS.length; h++) sum += chances[h]! * range[h]! * DEALS[h]!;
+  return sum;
 }
+
+/** The share of all hands (counted in holdings) that `chances` gives, over `range`. */
+export const shareOfHands = (chances: PerHand, range: PerHand = ALL_HANDS): number =>
+  holdingsOf(chances, range) / TOTAL_DEALS;

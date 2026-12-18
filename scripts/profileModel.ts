@@ -11,8 +11,15 @@ import {
   type CallsTable,
   type RangeValues,
 } from '../src/opponents/calls';
-import { CALIBRATION } from '../src/opponents/math/calibration';
-import type { WorkingTable } from '../src/opponents/math/afterFlop';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import {
+  CALIBRATION,
+  calibrationInputs,
+  type Calibration,
+} from '../src/opponents/math/calibration';
+import { fingerprint, type WorkingTable } from '../src/opponents/math/afterFlop';
 import { runTable, type TableCounts } from '../src/opponents/math/tableSim';
 import type { PerHand, Profile } from '../src/opponents/profile';
 import { pairWeight } from '../src/opponents/range';
@@ -23,35 +30,48 @@ import { pairWeight } from '../src/opponents/range';
  * `pairWeight`. The working table's game order is `CALL_VALUES`'s.
  */
 export function workingPricer(working: WorkingTable): (range: PerHand) => RangeValues {
-  const games = working.games.length;
-  if (CALL_VALUES !== 1 + games) throw new Error('the working table has another layout');
-  const values = new Float32Array(HANDS.length * HANDS.length * games);
+  if (CALL_VALUES !== 1 + working.games.length) {
+    throw new Error('the working table has another layout');
+  }
+  // Each pair's values in the layout of `CALL_VALUES`: the all-in share, then the games.
+  const values = new Float64Array(HANDS.length * HANDS.length * CALL_VALUES);
   HANDS.forEach((caller, c) => {
     HANDS.forEach((raiser, r) => {
-      values.set(
-        working.values[handKey(caller)]![handKey(raiser)]!,
-        (c * HANDS.length + r) * games,
-      );
+      const at = (c * HANDS.length + r) * CALL_VALUES;
+      values[at] = headsUpShare(caller, raiser);
+      values.set(working.values[handKey(caller)]![handKey(raiser)]!, at + 1);
     });
   });
   return (range) => {
     const out = new Float32Array(HANDS.length * CALL_VALUES);
-    HANDS.forEach((caller, c) => {
+    HANDS.forEach((_, c) => {
       const sums = new Float64Array(CALL_VALUES);
       let weight = 0;
-      HANDS.forEach((raiser, r) => {
+      HANDS.forEach((_, r) => {
         const w = pairWeight(range, c, r);
         if (w === 0) return;
         weight += w;
-        sums[0]! += w * headsUpShare(caller, raiser);
-        const at = (c * HANDS.length + r) * games;
-        for (let g = 0; g < games; g++) sums[1 + g]! += w * values[at + g]!;
+        const at = (c * HANDS.length + r) * CALL_VALUES;
+        for (let v = 0; v < CALL_VALUES; v++) sums[v]! += w * values[at + v]!;
       });
       for (let v = 0; v < CALL_VALUES; v++) out[c * CALL_VALUES + v] = sums[v]! / weight;
     });
     return out;
   };
 }
+
+/** `calibration.json`, checked against its inputs: stale data stops the script. */
+export function readCalibration(): Calibration {
+  const read = <T>(file: string) => JSON.parse(readFileSync(join(MATH, file), 'utf8')) as T;
+  const calibration = read<Calibration>('calibration.json');
+  const orders = read<{ fingerprint: string }>('orders.json');
+  if (calibration.fingerprint !== fingerprint(calibrationInputs(orders.fingerprint))) {
+    throw new Error('calibration.json is stale: run scripts/calibrate.ts first');
+  }
+  return calibration;
+}
+
+const MATH = join(__dirname, '../src/opponents/math');
 
 /** A candidate profile's calls table and its counts at the calibration table. */
 export function measureProfile(

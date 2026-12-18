@@ -10,11 +10,14 @@
  * re-raise; nobody raises a third time. Stacks are `PRESENTED_STACK`.
  */
 import { HAND_OF_HOLDING, holdingIndex } from '../../hands/holdings';
-import { seededRandom } from '../../hands/math/simulate';
+import { seededRandom, shuffleFront } from '../../hands/math/simulate';
 import {
-  callValue,
-  PRESENTED_STACK,
-  type AnsweringSeatName,
+  answeringSeatOf,
+  continuesAgainst,
+  limpedRange,
+  OPEN_SIZES,
+  positionAgainst,
+  spotAt,
   type CallsTable,
   type OpenSize,
   type Presented,
@@ -22,19 +25,18 @@ import {
 import {
   ALL_HANDS,
   answerChances,
-  continueChances,
-  MOST_BEHIND,
   openChances,
+  RERAISE_TIMES,
   type Chances,
   type PerHand,
   type Profile,
 } from '../profile';
 import type { Position } from './afterFlop';
 
-/** The re-raise is to this many times the open (part 1's table, `reraises`). */
-export const RERAISE_TIMES = 3;
-
-/** What a run of the table counted. Shares are of seat-hands dealt unless named otherwise. */
+/**
+ * What a run of the table counted. Shares are of seat-hands dealt unless named otherwise; a share
+ * of something that never happened (no open, no re-raise) is NaN.
+ */
 export interface TableCounts {
   readonly hands: number;
   readonly vpip: number;
@@ -84,16 +86,12 @@ export function runTable(
   const deck = Array.from({ length: 52 }, (_, c) => c);
   const smallBlind = players - 2;
   const bigBlind = players - 1;
-  // After the flop the blinds act first, then everyone else in pre-flop order.
-  const flopRank = (seat: number) => (seat >= smallBlind ? seat - smallBlind : seat + 2);
-  const positionOf = (seat: number, against: number): Position =>
-    flopRank(seat) > flopRank(against) ? 'inPosition' : 'outOfPosition';
+  const openTo = profile.opensTo as OpenSize;
+  if (!OPEN_SIZES.includes(openTo)) throw new Error(`opensTo ${openTo} is not an open size`);
+  const reraiseTo = RERAISE_TIMES * openTo;
 
   for (let t = 0; t < tables; t++) {
-    for (let i = 0; i < 2 * players; i++) {
-      const j = i + Math.floor(random() * (52 - i));
-      [deck[i], deck[j]] = [deck[j]!, deck[i]!];
-    }
+    shuffleFront(deck, 2 * players, 52, random);
     const seats: Seat[] = Array.from({ length: players }, (_, s) => ({
       hand: HAND_OF_HOLDING[holdingIndex(deck[2 * s]!, deck[2 * s + 1]!)]!,
       inPot: s === smallBlind ? 0.5 : s === bigBlind ? 1 : 0,
@@ -101,7 +99,11 @@ export function runTable(
       voluntary: false,
       raised: false,
     }));
-    const pot = () => seats.reduce((sum, s) => sum + s.inPot, 0);
+    let pot = 1.5;
+    const putIn = (seat: Seat, total: number) => {
+      pot += total - seat.inPot;
+      seat.inPot = total;
+    };
 
     // Nobody raised yet: each seat opens, limps or folds.
     let opener = -1;
@@ -111,16 +113,15 @@ export function runTable(
       const u = random();
       if (u < raise[seat.hand]!) {
         opener = s;
-        Object.assign(seat, {
-          inPot: profile.opensTo,
-          state: 'raised',
-          voluntary: true,
-          raised: true,
-        });
+        putIn(seat, openTo);
+        Object.assign(seat, { state: 'raised', voluntary: true, raised: true });
       } else if (u < raise[seat.hand]! + call[seat.hand]!) {
         // The big blind's free check is not a voluntary play.
         if (s === bigBlind) seat.state = 'checked';
-        else Object.assign(seat, { inPot: 1, state: 'limped', voluntary: true });
+        else {
+          putIn(seat, 1);
+          Object.assign(seat, { state: 'limped', voluntary: true });
+        }
       } else {
         seat.state = s === bigBlind ? 'checked' : 'folded';
       }
@@ -133,66 +134,67 @@ export function runTable(
     const openerBehind = players - 1 - opener;
 
     // The open is answered by the seats after it, then by the limpers before it.
-    const answering = [
-      ...seats.map((_, s) => s).filter((s) => s > opener),
-      ...seats.map((_, s) => s).filter((s) => s < opener && seats[s]!.state === 'limped'),
-    ];
     let reraiser = -1;
-    let reraise: Presented | undefined;
-    for (const s of answering) {
+    let reraise: { presented: Presented; key: string } | undefined;
+    for (let k = 1; k < players; k++) {
+      const s = (opener + k) % players;
       const seat = seats[s]!;
-      const position = positionOf(s, opener);
-      if (reraiser >= 0) {
-        const calls = chances.reraiseCalls(reraise!, seat, pot(), profile.opensTo, position);
-        callOrFold(seat, calls, RERAISE_TIMES * profile.opensTo, random);
+      if (s < opener && seat.state !== 'limped') continue;
+      if (reraise) {
+        const position = positionAgainst(s, reraiser, players);
+        const calls = chances.reraiseCalls(reraise, seat.inPot, pot, position);
+        if (random() < calls[seat.hand]!) callTo(seat, reraiseTo);
+        else seat.state = 'folded';
         continue;
       }
+      const position = positionAgainst(s, opener, players);
       const fresh = seat.state === 'waiting';
-      const answer = chances.openAnswer(openerBehind, fresh, seat.inPot, pot(), position);
+      const answer = chances.openAnswer(
+        openerBehind,
+        fresh ? -1 : players - 1 - s,
+        seat.inPot,
+        pot,
+        position,
+      );
       const u = random();
       if (fresh) counts.freshFaced++;
       if (u < answer.raise[seat.hand]!) {
         reraiser = s;
-        reraise = {
+        const presented: Presented = {
           action: 'reraise',
-          seat: seatName(fresh, s, opener, position, players),
-          facing: profile.opensTo as OpenSize,
+          seat: answeringSeatOf(s, opener, players, fresh, position),
+          facing: openTo,
         };
-        Object.assign(seat, {
-          inPot: RERAISE_TIMES * profile.opensTo,
-          state: 'raised',
-          voluntary: true,
-          raised: true,
-        });
-        if (fresh) counts.freshReraised++;
+        reraise = { presented, key: JSON.stringify(presented) };
+        putIn(seat, reraiseTo);
+        Object.assign(seat, { state: 'raised', voluntary: true, raised: true });
+        if (fresh) {
+          counts.freshContinued++;
+          counts.freshReraised++;
+        }
       } else if (u < answer.raise[seat.hand]! + answer.call[seat.hand]!) {
-        Object.assign(seat, { inPot: profile.opensTo, state: 'called', voluntary: true });
+        callTo(seat, openTo);
         counts.callsOfOpen++;
+        if (fresh) counts.freshContinued++;
       } else {
         seat.state = 'folded';
       }
-      if (fresh && u < answer.raise[seat.hand]! + answer.call[seat.hand]!) counts.freshContinued++;
     }
 
     // Everyone still in who put in less than the re-raise calls or folds it, in acting order.
-    if (reraiser >= 0) {
+    if (reraise) {
       for (let s = 0; s < players; s++) {
         const seat = seats[s]!;
-        if (
-          s === reraiser ||
-          seat.state === 'folded' ||
-          seat.inPot === RERAISE_TIMES * profile.opensTo
-        ) {
-          continue;
-        }
+        if (seat.state === 'folded' || seat.inPot === reraiseTo) continue;
         const calls = chances.reraiseCalls(
-          reraise!,
-          seat,
-          pot(),
-          profile.opensTo,
-          positionOf(s, reraiser),
+          reraise,
+          seat.inPot,
+          pot,
+          positionAgainst(s, reraiser, players),
         );
-        const called = callOrFold(seat, calls, RERAISE_TIMES * profile.opensTo, random);
+        const called = random() < calls[seat.hand]!;
+        if (called) callTo(seat, reraiseTo);
+        else seat.state = 'folded';
         if (s === opener) {
           counts.openerFaced++;
           if (called) counts.openerCalled++;
@@ -200,6 +202,11 @@ export function runTable(
       }
     }
     countSeats(seats, counts);
+
+    function callTo(seat: Seat, total: number) {
+      putIn(seat, total);
+      Object.assign(seat, { state: 'called', voluntary: true });
+    }
   }
   const hands = tables * players;
   return {
@@ -219,29 +226,6 @@ function countSeats(seats: readonly Seat[], counts: { vpip: number; pfr: number 
     if (seat.voluntary) counts.vpip++;
     if (seat.raised) counts.pfr++;
   }
-}
-
-/** The seat calls a raise to `size` with its hand's chance in `calls`, or folds. */
-function callOrFold(seat: Seat, calls: PerHand, size: number, random: () => number): boolean {
-  const called = random() < calls[seat.hand]!;
-  if (called) Object.assign(seat, { inPot: size, state: 'called', voluntary: true });
-  else seat.state = 'folded';
-  return called;
-}
-
-/** Which kind of answering seat (`ANSWERING_SEATS`) a re-raiser was. */
-function seatName(
-  fresh: boolean,
-  seat: number,
-  opener: number,
-  position: Position,
-  players: number,
-): AnsweringSeatName {
-  if (!fresh) return position === 'inPosition' ? 'limperAgainstBigBlind' : 'limper';
-  if (seat === players - 2) return 'smallBlind';
-  if (seat === players - 1)
-    return opener === players - 2 ? 'bigBlindAgainstSmallBlind' : 'bigBlind';
-  return 'late';
 }
 
 /**
@@ -268,32 +252,39 @@ class ChanceCache {
     return this.#get(`open/${behind}`, () => openChances(this.#profile, behind));
   }
 
-  /** How a seat answers an open from a seat `raiserBehind`, in a pot of `pot` before it acts. */
-  openAnswer(raiserBehind: number, fresh: boolean, inPot: number, pot: number, position: Position) {
-    const key = `answer/${raiserBehind}/${fresh}/${inPot}/${pot}/${position}`;
-    return this.#get(key, () => {
+  /**
+   * How a seat answers an open from a seat `raiserBehind`, in a pot of `pot` before it acts:
+   * a fresh seat from every hand (`limpedBehind` -1), a limper from its limps with
+   * `limpedBehind` players left when it limped.
+   */
+  openAnswer(
+    raiserBehind: number,
+    limpedBehind: number,
+    inPot: number,
+    pot: number,
+    position: Position,
+  ) {
+    return this.#get(`answer/${raiserBehind}/${limpedBehind}/${inPot}/${pot}/${position}`, () => {
       const profile = this.#profile;
-      const size = profile.opensTo;
       const open: Presented = { action: 'open', behind: raiserBehind };
-      const spot = { pot, owed: size - inPot, behind: PRESENTED_STACK - size, position };
-      const continues = continueChances(profile, (h) =>
-        callValue(this.#calls, open, h, profile.afterFlop, spot),
-      );
-      const range = fresh ? ALL_HANDS : this.open(MOST_BEHIND).call;
-      return answerChances(profile, continues, range);
+      const spot = spotAt(pot, inPot, profile.opensTo, position);
+      const continues = continuesAgainst(profile, this.#calls, open, spot);
+      const from = limpedBehind < 0 ? ALL_HANDS : limpedRange(profile, limpedBehind);
+      return answerChances(profile, continues, from);
     });
   }
 
-  /** The chance each hand calls the re-raise `reraise`, having put in `inPot`, in a pot of `pot`. */
-  reraiseCalls(reraise: Presented, seat: Seat, pot: number, open: number, position: Position) {
-    const key = `reraise/${JSON.stringify(reraise)}/${seat.inPot}/${pot}/${position}`;
-    return this.#get(key, () => {
+  /** The chance each hand calls `reraise`, having put in `inPot`, in a pot of `pot`. */
+  reraiseCalls(
+    reraise: { presented: Presented; key: string },
+    inPot: number,
+    pot: number,
+    position: Position,
+  ) {
+    return this.#get(`reraise/${reraise.key}/${inPot}/${pot}/${position}`, () => {
       const profile = this.#profile;
-      const size = RERAISE_TIMES * open;
-      const spot = { pot, owed: size - seat.inPot, behind: PRESENTED_STACK - size, position };
-      return continueChances(profile, (h) =>
-        callValue(this.#calls, reraise, h, profile.afterFlop, spot),
-      );
+      const spot = spotAt(pot, inPot, RERAISE_TIMES * profile.opensTo, position);
+      return continuesAgainst(profile, this.#calls, reraise.presented, spot);
     });
   }
 }

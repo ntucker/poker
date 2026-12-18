@@ -9,26 +9,38 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { handKey, HANDS, TOTAL_DEALS } from '../src/hands/cards';
-import { HAND_OF_HOLDING, holdingIndex, HOLDINGS, HOLDINGS_OF_HAND } from '../src/hands/holdings';
-import { seededRandom } from '../src/hands/math/simulate';
+import {
+  HAND_OF_HOLDING,
+  holdingIndex,
+  HOLDINGS,
+  HOLDINGS_OF_HAND,
+  holdsAny,
+} from '../src/hands/holdings';
+import { seededRandom, shuffleFront } from '../src/hands/math/simulate';
 import {
   ANSWERING_SEATS,
   answeringSpot,
-  callValue,
+  answeringSeatOf,
+  continuesAgainst,
+  positionAgainst,
   OPEN_SIZES,
   PRESENTED_STACK,
   reraiseRange,
   type AnsweringSeat,
   type CallsTable,
 } from '../src/opponents/calls';
-import { valueAt, type AfterFlopTable } from '../src/opponents/math/afterFlop';
-import { CALIBRATION, solveCalibration } from '../src/opponents/math/calibration';
+import {
+  REFERENCE_PROFILE,
+  valueAt,
+  type AfterFlopTable,
+  type ReferenceProfile,
+} from '../src/opponents/math/afterFlop';
+import { CALIBRATION, solveCalibration, type Calibration } from '../src/opponents/math/calibration';
 import { decodeCalls } from '../src/opponents/math/callsFile';
 import { decodeTable } from '../src/opponents/math/tableFile';
 import {
   ALL_HANDS,
   answerChances,
-  continueChances,
   DEFAULT_PROFILE,
   MOST_BEHIND,
   openChances,
@@ -57,12 +69,7 @@ async function main() {
 }
 
 function calibrationSection(): string[] {
-  const c = read<{
-    plays: number;
-    raises: number;
-    training: Record<string, number>;
-    measured: Record<string, number>;
-  }>('calibration.json');
+  const c = read<Calibration>('calibration.json');
   return [
     '## Calibration',
     '',
@@ -72,10 +79,10 @@ function calibrationSection(): string[] {
     '| --- | --- | --- |',
     `| \`plays\` | (37% taken as the setting before) | ${pct(c.plays, 2)} |`,
     `| \`raises\` | (6% taken as the setting before) | ${pct(c.raises, 2)} |`,
-    `| VPIP | 37% | ${pct(c.measured.vpip!, 2)} |`,
-    `| PFR | 6% | ${pct(c.measured.pfr!, 2)} |`,
+    `| VPIP | 37% | ${pct(c.measured.vpip, 2)} |`,
+    `| PFR | 6% | ${pct(c.measured.pfr, 2)} |`,
     '',
-    `Found in ${c.measured.rounds} Newton rounds. Measured on the calibrated table: a seat that has not acted continues against an open ${pct(c.measured.freshContinues!)} of the time and re-raises ${pct(c.measured.freshReraises!, 2)}; an opener calls a re-raise ${pct(c.measured.openerCallsReraise!)} of the time.`,
+    `Found in ${c.measured.rounds} Newton rounds. Measured on the calibrated table: a seat that has not acted continues against an open ${pct(c.training.continues)} of the time and re-raises ${pct(c.training.reraises, 2)}; an opener calls a re-raise ${pct(c.measured.openerCallsReraise)} of the time.`,
     '',
     "The player's after-flop policy now trains on these ranges (shares of all hands, as cuts of the default order):",
     '',
@@ -83,19 +90,11 @@ function calibrationSection(): string[] {
     '| --- | --- | --- |',
     ...Object.entries(c.training).map(
       ([key, value]) =>
-        `| \`${key}\` | ${pct(REFERENCE[key as keyof typeof REFERENCE], 2)} | ${pct(value, 2)} |`,
+        `| \`${key}\` | ${pct(REFERENCE_PROFILE[key as keyof ReferenceProfile], 2)} | ${pct(value, 2)} |`,
     ),
     '',
   ];
 }
-
-const REFERENCE = {
-  plays: 0.37,
-  raises: 0.06,
-  continues: 0.2,
-  reraises: 0.008,
-  callsReraise: 0.03,
-};
 
 /**
  * The ranges opponents read a raise as (part 2, "presented range"), as shares of all hands: the
@@ -146,11 +145,8 @@ function continueSection(calls: CallsTable): string[] {
 }
 
 function answerShares(profile: Profile, calls: CallsTable, seat: AnsweringSeat, size: number) {
-  const spot = answeringSpot(seat, size);
   const open = { action: 'open', behind: seat.raiserBehind } as const;
-  const continues = continueChances(profile, (h) =>
-    callValue(calls, open, h, profile.afterFlop, spot),
-  );
+  const continues = continuesAgainst(profile, calls, open, answeringSpot(seat, size));
   const { raise } = answerChances(profile, continues, ALL_HANDS);
   return { continues: shareOfHands(continues), reraises: shareOfHands(raise) };
 }
@@ -239,20 +235,14 @@ function foldedCardsSpot(
   const foldChances = Array.from({ length: players }, (_, seat) => {
     if (seat === raiserSeat || seat >= heroSeat) return undefined;
     if (seat < raiserSeat) return openChances(profile, players - 1 - seat).fold;
-    const kind = seat === players - 2 ? ANSWERING_SEATS.smallBlind : ANSWERING_SEATS.late;
-    const spot = answeringSpot(kind, size);
+    const kind = answeringSeatOf(seat, raiserSeat, players, true, 'inPosition');
     const open = { action: 'open', behind: players - 1 - raiserSeat } as const;
-    return continueChances(profile, (h) => callValue(calls, open, h, profile.afterFlop, spot)).map(
-      (c) => 1 - c,
-    );
+    const spot = answeringSpot(ANSWERING_SEATS[kind], size);
+    return continuesAgainst(profile, calls, open, spot).map((c) => 1 - c);
   }).filter((f) => f !== undefined);
 
-  const isBigBlind = heroSeat === players - 1;
-  const seat = !isBigBlind
-    ? ANSWERING_SEATS.late
-    : raiserSeat === players - 2
-      ? ANSWERING_SEATS.bigBlindAgainstSmallBlind
-      : ANSWERING_SEATS.bigBlind;
+  const position = positionAgainst(heroSeat, raiserSeat, players);
+  const seat = ANSWERING_SEATS[answeringSeatOf(heroSeat, raiserSeat, players, true, position)];
   const spot = answeringSpot(seat, size);
   const after = spot.pot + spot.owed;
   const key = { line: 'calledRaise', position: seat.position, level: 'default' } as const;
@@ -268,7 +258,7 @@ function foldedCardsSpot(
       const value = valueAt(tables[h]!, against, key, spot.behind / after);
       for (const holding of HOLDINGS_OF_HAND[r]!) {
         const cards = HOLDINGS[holding]!;
-        if (cards.some((c) => heroCards.includes(c))) continue;
+        if (holdsAny(holding, heroCards)) continue;
         const folds = allFold(cards[0], cards[1]);
         plain += raiserOpen[r]! * value;
         plainWeight += raiserOpen[r]!;
@@ -309,10 +299,7 @@ function foldersAllFold(
   const byPair = new Float64Array(52 * 52);
   const dealsByPair = new Float64Array(52 * 52);
   for (let s = 0; s < SAMPLES; s++) {
-    for (let i = 0; i < cards; i++) {
-      const j = i + Math.floor(random() * (deck.length - i));
-      [deck[i], deck[j]] = [deck[j]!, deck[i]!];
-    }
+    shuffleFront(deck, cards, deck.length, random);
     let chance = 1;
     for (let f = 0; f < foldChances.length; f++) {
       chance *= foldChances[f]![HAND_OF_HOLDING[holdingIndex(deck[2 * f]!, deck[2 * f + 1]!)]!]!;

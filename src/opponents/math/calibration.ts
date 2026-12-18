@@ -4,9 +4,8 @@
  * fingerprint of every input, and the staleness test can recompute it.
  */
 import { ANSWERING_SEATS, OPEN_SIZES, PRESENTED, PRESENTED_STACK } from '../calls';
-import { UNCALIBRATED, type Profile } from '../profile';
+import { RERAISE_TIMES, UNCALIBRATED, type Profile } from '../profile';
 import { fingerprint, GAME_INPUTS, type ReferenceProfile } from './afterFlop';
-import { RERAISE_TIMES } from './tableSim';
 
 /** Raise this when calibration changes what it computes. */
 export const CALIBRATION_VERSION = 1;
@@ -56,6 +55,14 @@ export interface Calibration {
    * calls a re-raise (`raises` times the share of openers that call one).
    */
   readonly training: ReferenceProfile;
+  /** What the calibrated table counted, for the review sheet. */
+  readonly measured: {
+    readonly rounds: number;
+    readonly vpip: number;
+    readonly pfr: number;
+    readonly callersPerOpen: number;
+    readonly openerCallsReraise: number;
+  };
 }
 
 /**

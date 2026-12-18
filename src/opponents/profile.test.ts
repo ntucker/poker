@@ -6,7 +6,7 @@ import { HANDS } from '../hands/cards';
 import {
   ANSWERING_SEATS,
   answeringSpot,
-  callValue,
+  continuesAgainst,
   OPEN_SIZES,
   PRESENTED_STACK,
   type AnsweringSeat,
@@ -17,7 +17,6 @@ import {
   answerChances,
   continueChances,
   DEFAULT_PROFILE,
-  handOrderOf,
   LEVELS,
   openChances,
   perHolding,
@@ -35,9 +34,8 @@ const SEATS = Object.values(ANSWERING_SEATS) as AnsweringSeat[];
 
 /** Each hand's chance of continuing against a default open to `size`. */
 function continuesAt(profile: Profile, seat: AnsweringSeat, size: number) {
-  const spot = answeringSpot(seat, size);
   const open = { action: 'open', behind: seat.raiserBehind } as const;
-  return continueChances(profile, (h) => callValue(calls, open, h, profile.afterFlop, spot));
+  return continuesAgainst(profile, calls, open, answeringSpot(seat, size));
 }
 
 /** Every profile that differs from the default in one setting, at each of its levels. */
@@ -81,8 +79,7 @@ describe('openChances', () => {
   it('makes a `tricky` share of raises with hands it would otherwise fold', () => {
     const { raise } = openChances(DEFAULT_PROFILE, 8);
     const { tricky, raises, plays } = DEFAULT_PROFILE;
-    const order = handOrderOf(DEFAULT_PROFILE);
-    const [top, played] = [topOfOrder(order, raises), topOfOrder(order, plays)];
+    const [top, played] = [topOfOrder(DEFAULT_PROFILE, raises), topOfOrder(DEFAULT_PROFILE, plays)];
     // What the raising range keeps is (1 − tricky) of it; the rest comes from folding hands.
     const weaker = raise.map((r, h) => r - (1 - tricky) * top[h]!);
     raise.forEach((r, h) => expect(weaker[h]! > 1e-12).toBe(played[h]! < 1 && r > 0));
@@ -122,9 +119,8 @@ describe('continueChances', () => {
 
   it('keeps the sticky hands at any size, and drops hands outside `plays`', () => {
     const continues = continuesAt(DEFAULT_PROFILE, ANSWERING_SEATS.late, PRESENTED_STACK);
-    const order = handOrderOf(DEFAULT_PROFILE);
-    const sticky = topOfOrder(order, DEFAULT_PROFILE.sticky);
-    const played = topOfOrder(order, DEFAULT_PROFILE.plays);
+    const sticky = topOfOrder(DEFAULT_PROFILE, DEFAULT_PROFILE.sticky);
+    const played = topOfOrder(DEFAULT_PROFILE, DEFAULT_PROFILE.plays);
     HANDS.forEach((_, h) => {
       if (sticky[h] === 1) expect(continues[h]).toBe(1);
       if (played[h] === 0) expect(continues[h]).toBe(0);

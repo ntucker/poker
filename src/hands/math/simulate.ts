@@ -123,7 +123,7 @@ export function simulateHeadsUp(
 }
 
 /** Moves `count` cards drawn at random from the first `length` of `deck` to its front. */
-function shuffleFront(
+export function shuffleFront(
   deck: number[] | Int8Array,
   count: number,
   length: number,

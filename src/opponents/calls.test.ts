@@ -4,11 +4,11 @@ import { join } from 'node:path';
 
 import { handIndex, handOf, HANDS } from '../hands/cards';
 import {
-  callValue,
+  callValues,
   CALL_VALUES,
   PRESENTED,
   presentedIndex,
-  shareAgainst,
+  sharesAgainst,
   type CallSpot,
   type Presented,
 } from './calls';
@@ -57,8 +57,7 @@ describe('generated calls data', () => {
 
   it('prices AA above 72o against an open, all-in and deep', () => {
     for (const depth of [0, 1, 10, 32]) {
-      const share = (hand: number) =>
-        shareAgainst(calls, OPEN, hand, 'default', 'inPosition', depth);
+      const share = sharesAgainst(calls, OPEN, 'default', 'inPosition', depth);
       expect(share(ACES)).toBeGreaterThan(0.5);
       expect(share(SEVEN_TWO)).toBeLessThan(share(ACES));
     }
@@ -68,7 +67,8 @@ describe('generated calls data', () => {
 
 describe('callValue', () => {
   const share = (depth: number) =>
-    shareAgainst(calls, OPEN, SEVEN_TWO, 'default', 'inPosition', depth);
+    sharesAgainst(calls, OPEN, 'default', 'inPosition', depth)(SEVEN_TWO);
+  const callValue = (hand: number, at: CallSpot) => callValues(calls, OPEN, 'default', at)(hand);
   const spot = (pot: number, owed: number, behind: number): CallSpot => ({
     pot,
     owed,
@@ -79,23 +79,23 @@ describe('callValue', () => {
   it('prices dead money through the pot when the depth in pots is the same', () => {
     // Raises to 12 with and without 6 blinds of earlier callers, stacks set so both leave
     // 4 pots behind: the same stored number, a different pot.
-    const lean = callValue(calls, OPEN, SEVEN_TWO, 'default', spot(13.5, 12, 102));
-    const fat = callValue(calls, OPEN, SEVEN_TWO, 'default', spot(19.5, 12, 126));
+    const lean = callValue(SEVEN_TWO, spot(13.5, 12, 102));
+    const fat = callValue(SEVEN_TWO, spot(19.5, 12, 126));
     expect(lean).toBeCloseTo(25.5 * share(4) - 12, 5);
     expect(fat).toBeCloseTo(31.5 * share(4) - 12, 5);
   });
 
   it('reads each spot at its own depth when the stacks are equal', () => {
-    const lean = callValue(calls, OPEN, SEVEN_TWO, 'default', spot(13.5, 12, 88));
-    const fat = callValue(calls, OPEN, SEVEN_TWO, 'default', spot(19.5, 12, 88));
+    const lean = callValue(SEVEN_TWO, spot(13.5, 12, 88));
+    const fat = callValue(SEVEN_TWO, spot(19.5, 12, 88));
     expect(lean).toBeCloseTo(25.5 * share(88 / 25.5) - 12, 5);
     expect(fat).toBeCloseTo(31.5 * share(88 / 31.5) - 12, 5);
   });
 
   it('prices an all-in call at the all-in share', () => {
-    const allIn = callValue(calls, OPEN, ACES, 'default', spot(101.5, 100, 0));
+    const allIn = callValue(ACES, spot(101.5, 100, 0));
     expect(allIn).toBeCloseTo(201.5 * share0(ACES) - 100, 5);
   });
 });
 
-const share0 = (hand: number) => shareAgainst(calls, OPEN, hand, 'default', 'inPosition', 0);
+const share0 = (hand: number) => sharesAgainst(calls, OPEN, 'default', 'inPosition', 0)(hand);
