@@ -2,7 +2,7 @@ import { Endpoint } from '@data-client/endpoint';
 
 import { FLOP_FILES } from '../opponents/math/flop/files';
 import { decodeTable } from '../opponents/math/tableFile';
-import { readBundledFile } from '../storage/bundledFile';
+import { readBundledFile } from '../assets/bundledFile';
 
 /**
  * One hand's after-flop table (`AfterFlopTable`), loaded from the app's own files only when a

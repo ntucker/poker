@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { HANDS } from '../../hands/cards';
 import { TABLE_GAMES } from './afterFlop';
-import { decodeTable, encodeTable } from './tableFile';
+import { decodeTable, encodeTable, TABLE_FILE_VERSION } from './tableFile';
 
 const COUNT = HANDS.length * TABLE_GAMES;
 const roundTrip = (values: Float64Array) =>
@@ -21,7 +21,7 @@ describe('table files', () => {
     // 70.5 pots needs a unit of 0.003 pot to fit an int16.
     const values = Float64Array.from({ length: COUNT }, (_, i) => (i === 7 ? -70.5 : i / COUNT));
     const bytes = encodeTable({ fingerprint: '0123456789abcd', hand: 'T9s', values });
-    expect(new DataView(bytes.buffer).getUint16(16, true)).toBe(3);
+    expect(new DataView(bytes.buffer).getUint16(18, true)).toBe(3);
     const table = decodeTable(bytes);
     expect(table.values[7]).toBeCloseTo(-70.5, 2);
     table.values.forEach((v, i) => expect(Math.abs(v - values[i]!)).toBeLessThanOrEqual(0.0015));
@@ -45,6 +45,16 @@ describe('table files', () => {
       hand: 'AA',
       values: new Float64Array(COUNT),
     });
-    expect(() => decodeTable(bytes.subarray(2))).toThrow('bytes');
+    expect(() => decodeTable(bytes.subarray(0, -2))).toThrow('bytes');
+  });
+
+  it('refuses a file in another layout', () => {
+    const bytes = encodeTable({
+      fingerprint: '0123456789abcd',
+      hand: 'AA',
+      values: new Float64Array(COUNT),
+    });
+    bytes[0] = TABLE_FILE_VERSION + 1;
+    expect(() => decodeTable(bytes)).toThrow('layout');
   });
 });

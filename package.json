@@ -76,8 +76,8 @@
     "transformIgnorePatterns": [
       "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|react-native-svg|@reactive/.*|@data-client/.*)"
     ],
-    "transform": {
-      "^.+\\.bin$": "jest-expo/src/preset/assetFileTransformer.js"
+    "moduleNameMapper": {
+      "\\.bin$": "<rootDir>/__mocks__/binAsset.js"
     }
   },
   "version": "1.0.0"

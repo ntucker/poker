@@ -67,7 +67,7 @@ with `PLAYWRIGHT_CHROMIUM_PATH`.
   `scripts/orders.ts` then `scripts/after-flop.ts`, or the staleness test stays green.
 - The app reads a hand's after-flop table (`flop/<hand>.bin`) only through `getAfterFlopTable`,
   which loads that one file when asked; importing table data would bundle all 169. A change to
-  the file layout in `src/opponents/math/tableFile.ts` raises `TABLE_FILE_VERSION`.
+  the file layout in `src/opponents/math/tableFile.ts` raises its `TABLE_FILE_VERSION`.
 - Tests sit beside the code and import `describe`, `it` and `expect` from `@jest/globals`.
 
 When you work out a non-obvious procedure or trap, write it down briefly in the same task: in

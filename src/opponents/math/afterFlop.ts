@@ -241,12 +241,6 @@ export interface AfterFlopTable {
 }
 
 /**
- * The version of the tables' file layout (`tableFile.ts`), part of their fingerprint: raise it
- * with any change to that file's layout, so stale files fail their test.
- */
-export const TABLE_FILE_VERSION = 1;
-
-/**
  * Where a table's values for one line, position and level start among a hand's numbers. The
  * layout is `GAME_INPUTS.layout`, so changing it changes the fingerprints.
  */
@@ -391,12 +385,11 @@ export const ORDERS_INPUTS = {
 
 /**
  * Every input of the per-hand tables: the game's, the profile whose ranges train the player's
- * policy, the training starts, the default hand order (as hand keys) those ranges are cut from,
- * and the version of their files' layout.
+ * policy, the training starts, and the default hand order (as hand keys) those ranges are cut
+ * from.
  */
 export const flopTablesInputs = (order: readonly string[], profile: ReferenceProfile) => ({
   ...GAME_INPUTS,
-  fileVersion: TABLE_FILE_VERSION,
   reference: profile,
   starts: TRAINING_STARTS,
   order,
