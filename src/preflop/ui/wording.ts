@@ -97,7 +97,7 @@ export function preflopWording(
       raises: conditionWords((level) => `${raiserName(input)} ${RAISES_WORDS.phrase[level]}`),
       callers: conditionWords((count) => callersWords(count, input)),
       behind: {
-        ...conditionWords(behindWords),
+        row: conditionWords(behindWords).row,
         flip(result, flip) {
           // Opening rules only narrow with more players behind, so the line holds past the flip.
           const more = flip.value > result.value ? 'more' : 'fewer';

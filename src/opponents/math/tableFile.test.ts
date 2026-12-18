@@ -2,15 +2,18 @@ import { describe, expect, it } from '@jest/globals';
 
 import { HANDS } from '../../hands/cards';
 import { TABLE_GAMES } from './afterFlop';
+import { MULTIWAY_VALUES } from './multiwayTable';
 import { decodeTable, encodeTable, TABLE_FILE_VERSION } from './tableFile';
 
 const COUNT = HANDS.length * TABLE_GAMES;
-const roundTrip = (values: Float64Array) =>
-  decodeTable(encodeTable({ fingerprint: '0123456789abcd', hand: 'T9s', values }));
+const NO_MULTIWAY: ArrayLike<number> = new Float64Array(MULTIWAY_VALUES);
+const file = (values: ArrayLike<number>, multiway = NO_MULTIWAY, hand = 'T9s') =>
+  encodeTable({ fingerprint: '0123456789abcd', hand, values, multiway });
+const roundTrip = (values: ArrayLike<number>, multiway?: ArrayLike<number>) =>
+  decodeTable(file(values, multiway));
 
 /** A file for AA whose values are all 0. */
-const aceFile = () =>
-  encodeTable({ fingerprint: '0123456789abcd', hand: 'AA', values: new Float64Array(COUNT) });
+const aceFile = () => file(new Float64Array(COUNT), NO_MULTIWAY, 'AA');
 
 describe('table files', () => {
   it('keeps values to 0.001 pot and names the fingerprint and hand', () => {
@@ -24,14 +27,28 @@ describe('table files', () => {
   it('coarsens the unit only as far as the largest value needs', () => {
     // 70.5 pots needs a unit of 0.003 pot to fit an int16.
     const values = Float64Array.from({ length: COUNT }, (_, i) => (i === 7 ? -70.5 : i / COUNT));
-    const bytes = encodeTable({ fingerprint: '0123456789abcd', hand: 'T9s', values });
+    const bytes = file(values);
     expect(new DataView(bytes.buffer).getUint16(18, true)).toBe(3);
     const table = decodeTable(bytes);
     expect(table.values[7]).toBeCloseTo(-70.5, 2);
     table.values.forEach((v, i) => expect(Math.abs(v - values[i]!)).toBeLessThanOrEqual(0.0015));
   });
 
-  it('refuses values that are not numbers', () => {
+  it('keeps multiway values in their own unit, and a missing one as NaN', () => {
+    const multiway = Float64Array.from({ length: MULTIWAY_VALUES }, (_, i) =>
+      i === 5 ? NaN : i === 9 ? 140 : (i % 300) / 100,
+    );
+    const bytes = file(new Float64Array(COUNT), multiway);
+    expect(new DataView(bytes.buffer).getUint16(20, true)).toBe(5);
+    const table = decodeTable(bytes);
+    expect(table.multiway[5]).toBeNaN();
+    expect(table.multiway[9]).toBeCloseTo(140, 2);
+    table.multiway.forEach((v, i) => {
+      if (i !== 5) expect(Math.abs(v - multiway[i]!)).toBeLessThanOrEqual(0.0025);
+    });
+  });
+
+  it('refuses heads-up values that are not numbers', () => {
     const values = new Float64Array(COUNT);
     values[3] = NaN;
     expect(() => roundTrip(values)).toThrow("T9s's values include NaN");

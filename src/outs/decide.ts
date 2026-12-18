@@ -52,15 +52,15 @@ export interface DrawQuery {
 }
 
 /**
- * What can flip a draw's answer: the cards the call sees, the pot, and how many of the outs
- * win.
+ * What can flip a draw's answer: the cards the call sees, the pot multiple, and how many of the
+ * outs win.
  */
 export interface DrawFactors {
   readonly cardsSeen: CardsSeen;
   readonly potMultiple: number;
   readonly winningOuts: number;
 }
-/** A draw priced without `winningSteps` or `cards: 'either'` lists only the pot. */
+/** A draw priced without two or more `winningSteps` or `cards: 'either'` lists only the pot. */
 export type PotFactors = Pick<DrawFactors, 'potMultiple'>;
 /**
  * The facts behind a draw's answer. `needed` is the break-even pot multiple for the cards the
@@ -116,8 +116,10 @@ const CARDS_SEEN: Factor<DrawInput, CardsSeen, 'cardsSeen'> = {
  * The answer for a draw: call or fold at the price, and what would flip it: the pot multiple,
  * and, given `winningSteps`, how many of the outs win. With no street known it prices the flop,
  * whose multiple is the larger, so the answer is safe on the turn too. With `cards: 'either'`
- * it also lists seeing both cards, first, where that changes the answer. Without either it
- * lists only the pot, so words for the pot alone fit its answer.
+ * it also lists seeing both cards, first, where that changes the answer. It lists how many of
+ * the outs win only with two or more `winningSteps`, since one step leaves nothing to flip.
+ * Called without `winningSteps` or `either`, it is typed as listing only the pot, so words for
+ * the pot alone fit it.
  */
 export function decideDraw(
   query: DrawQuery & { readonly winningSteps?: undefined; readonly cards?: CardsSeen },
@@ -149,7 +151,8 @@ export function decideDraw({
     [
       ...(cards === 'either' ? [CARDS_SEEN] : []),
       pot,
-      ...(winningSteps.length > 1 ? [winning] : []),
+      // One count of winning outs leaves nothing to flip, so it is left out.
+      ...(winning.values.length > 1 ? [winning] : []),
     ],
     {
       needed: neededFor(outs, unseen, pricedCards(cards)),

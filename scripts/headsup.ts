@@ -54,6 +54,6 @@ async function runAll(trials: number) {
 }
 
 const trials = trialsArg(process.argv, 400_000);
-const part = partOf(process.argv);
+const part = partOf(process.argv, __filename);
 if (part) runPart(trials, ...part);
 else void runAll(trials);
