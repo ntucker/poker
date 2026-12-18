@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
-import { useTensorflowModel } from 'react-native-fast-tflite';
+import { Asset } from 'expo-asset';
+import { loadTensorflowModel, type TfliteModel } from 'react-native-fast-tflite';
 import { useSharedValue } from 'react-native-reanimated';
 import { Camera, useCameraPermission, useFrameOutput } from 'react-native-vision-camera';
 import { useResizer } from 'react-native-vision-camera-resizer';
@@ -19,6 +20,47 @@ const MODEL_FILE: number = require('../../../assets/models/cards.tflite');
 
 const { classes, inputSize, minScore } = CARD_MODEL;
 
+/** The model, loaded once and kept so the camera opens quickly the second time. */
+let model: Promise<TfliteModel> | undefined;
+
+function loadModel(): Promise<TfliteModel> {
+  model ??= (async () => {
+    // A release build keeps the file as a raw resource; the loader needs a real file path.
+    const [file] = await Asset.loadAsync(MODEL_FILE);
+    if (!file?.localUri) throw new Error('The card model file is missing');
+    return loadTensorflowModel({ url: file.localUri }, []);
+  })().catch((error: unknown) => {
+    model = undefined;
+    throw error;
+  });
+  return model;
+}
+
+type ModelState =
+  | { readonly state: 'loading' }
+  | { readonly state: 'loaded'; readonly model: TfliteModel }
+  | { readonly state: 'error'; readonly error: Error };
+
+function useCardModel(): ModelState {
+  const [state, setState] = useState<ModelState>({ state: 'loading' });
+  useEffect(() => {
+    let open = true;
+    loadModel().then(
+      (loaded) => open && setState({ state: 'loaded', model: loaded }),
+      (error: unknown) =>
+        open &&
+        setState({
+          state: 'error',
+          error: error instanceof Error ? error : new Error(String(error)),
+        }),
+    );
+    return () => {
+      open = false;
+    };
+  }, []);
+  return state;
+}
+
 /**
  * The phone's back camera. Each look runs on the camera's own thread: the frame is scaled to
  * the model's square on the GPU, the TensorFlow Lite model reads it, and only the
@@ -29,7 +71,7 @@ export function CardCamera({ onRead }: CardCameraProps) {
   useEffect(() => {
     if (canRequestPermission) void requestPermission();
   }, [canRequestPermission, requestPermission]);
-  const model = useTensorflowModel(MODEL_FILE, []);
+  const card = useCardModel();
   const resizer = useResizer({
     width: inputSize,
     height: inputSize,
@@ -46,11 +88,11 @@ export function CardCamera({ onRead }: CardCameraProps) {
   };
   const fail = (message: string) => setLookState({ kind: 'failed', message });
   const lastLook = useSharedValue(0);
-  const tflite = model.model;
+  const tflite = card.state === 'loaded' ? card.model : undefined;
   const scale = resizer.resizer;
   const frames = useFrameOutput({
-    pixelFormat: 'native',
-    // The model reads cards upright.
+    // The model reads cards upright. The camera can only turn CPU buffers, not GPU ones.
+    pixelFormat: 'yuv',
     enablePhysicalBufferRotation: true,
     onFrame(frame) {
       'worklet';
@@ -74,7 +116,7 @@ export function CardCamera({ onRead }: CardCameraProps) {
       }
     },
   });
-  const state = cameraState(hasPermission, canRequestPermission, model, resizer, lookState);
+  const state = cameraState(hasPermission, canRequestPermission, card, resizer, lookState);
   return (
     <CameraFrame state={state}>
       {hasPermission && (
@@ -93,7 +135,7 @@ export function CardCamera({ onRead }: CardCameraProps) {
 function cameraState(
   hasPermission: boolean,
   canRequestPermission: boolean,
-  model: ReturnType<typeof useTensorflowModel>,
+  model: ModelState,
   resizer: ReturnType<typeof useResizer>,
   lookState: CameraState,
 ): CameraState {

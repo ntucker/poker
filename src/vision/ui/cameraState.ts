@@ -20,6 +20,7 @@ export function cameraStateText(state: CameraState): string {
     case 'blocked':
       return 'Camera access is off: allow it to read cards';
     case 'failed':
-      return `The camera stopped: ${state.message}`;
+      // A native error can carry its whole stack trace; its first line says what went wrong.
+      return `The camera stopped: ${state.message.split('\n')[0]}`;
   }
 }

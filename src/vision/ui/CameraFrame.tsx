@@ -13,7 +13,10 @@ export function CameraFrame({ state, children }: { state: CameraState; children:
   const brand = useBrand();
   return (
     <View style={styles.frame}>
-      <View style={[styles.view, { backgroundColor: brand('shadow') }]}>{children}</View>
+      {/* Yoga sizes an aspect ratio before applying maxWidth, so the square sits in a sized box. */}
+      <View style={styles.box}>
+        <View style={[styles.view, { backgroundColor: brand('shadow') }]}>{children}</View>
+      </View>
       <Text role="caption" style={{ color: brand('muted') }}>
         {cameraStateText(state)}
       </Text>
@@ -23,5 +26,6 @@ export function CameraFrame({ state, children }: { state: CameraState; children:
 
 const styles = StyleSheet.create({
   frame: { gap: 6, alignItems: 'center' },
-  view: { width: '100%', maxWidth: 320, aspectRatio: 1, borderRadius: 16, overflow: 'hidden' },
+  box: { width: '100%', maxWidth: 320 },
+  view: { width: '100%', aspectRatio: 1, borderRadius: 16, overflow: 'hidden' },
 });
