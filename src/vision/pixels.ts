@@ -29,6 +29,14 @@ export interface FourBytePixels {
   readonly order: 'rgba' | 'bgra';
 }
 
+/** Where red sits in a camera frame's pixels, or undefined when they are not four-byte RGB. */
+export function byteOrder(pixelFormat: string): FourBytePixels['order'] | undefined {
+  'worklet';
+  if (pixelFormat === 'rgb-rgba-8-bit') return 'rgba';
+  if (pixelFormat === 'rgb-bgra-8-bit') return 'bgra';
+  return undefined;
+}
+
 /**
  * Scales the frame's centred square to `size` by `size` and returns it as the model's input:
  * red, green and blue for each pixel in turn, each scaled to 0..1. Takes the nearest pixel,

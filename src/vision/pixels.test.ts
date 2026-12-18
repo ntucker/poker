@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { centreSquare, squareInput, writePlanes } from './pixels';
+import { byteOrder, centreSquare, squareInput, writePlanes } from './pixels';
 
 describe('centreSquare', () => {
   it('crops the long side evenly', () => {
@@ -41,5 +41,13 @@ describe('squareInput', () => {
   it('scales down by taking the nearest pixel', () => {
     const input = squareInput({ ...frame, order: 'rgba' }, 1);
     expect(Array.from(input)).toEqual([1, 1, 1]);
+  });
+});
+
+describe('byteOrder', () => {
+  it('finds red in four-byte RGB frames and refuses the rest', () => {
+    expect(byteOrder('rgb-rgba-8-bit')).toBe('rgba');
+    expect(byteOrder('rgb-bgra-8-bit')).toBe('bgra');
+    expect(byteOrder('yuv-420-8-bit')).toBeUndefined();
   });
 });

@@ -51,6 +51,8 @@ const appConfig = (config: ConfigContext['config']): ExpoConfig => ({
   },
   plugins: [
     ['expo-router', { asyncRoutes: false }],
+    // react-native-fast-tflite, which reads the camera cards, needs Android 8.0 (API 26) or later.
+    ['expo-build-properties', { android: { minSdkVersion: 26 } }],
     // Android links Inter into the app so it is there at launch. Loaded later,
     // text keeps the width it measured in the fallback font, and clips.
     [

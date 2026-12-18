@@ -69,6 +69,9 @@ with `PLAYWRIGHT_CHROMIUM_PATH`.
   for the web and `assets/models/cards.tflite` (input 416) for Android, with the class names in
   `assets/models/cards.json`; swap the three together. The web loads ONNX Runtime from
   `public/ort/`, symlinks into `node_modules` that `scripts/publish-pages.sh` copies with `cp -L`.
+  On Android the camera sends CPU RGB frames that the worklet scales: the GPU resizer failed on
+  every emulator frame, and the preview must stay a TextureView (`implementationMode="compatible"`)
+  or overscroll stretch crashes it.
 - Tests sit beside the code and import `describe`, `it` and `expect` from `@jest/globals`.
 
 When you work out a non-obvious procedure or trap, write it down briefly in the same task: in

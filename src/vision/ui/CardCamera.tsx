@@ -3,12 +3,17 @@ import { StyleSheet } from 'react-native';
 import { Asset } from 'expo-asset';
 import { loadTensorflowModel, type TfliteModel } from 'react-native-fast-tflite';
 import { useSharedValue } from 'react-native-reanimated';
-import { Camera, useCameraPermission, useFrameOutput } from 'react-native-vision-camera';
+import {
+  Camera,
+  CommonResolutions,
+  useCameraPermission,
+  useFrameOutput,
+} from 'react-native-vision-camera';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { CARD_MODEL, LOOK_EVERY_MS } from '../model';
 import type { Card } from '../../hands/cards';
-import { squareInput } from '../pixels';
+import { byteOrder, squareInput } from '../pixels';
 import { useCardVotes } from '../useCardVotes';
 import { cardsOfYolo } from '../yolo';
 import type { CardCameraProps } from './cameraProps';
@@ -65,7 +70,8 @@ function useCardModel(): ModelState {
  * The phone's back camera. Each look runs on the camera's own thread: the camera hands over an
  * upright RGB frame, its centred square is scaled to the model's input, the TensorFlow Lite
  * model reads it, and only the cards come back to the app, so the screen never waits on the
- * model. Scaling runs on the CPU: the GPU resizer failed on every frame on the Android emulator.
+ * model. The camera hands over small CPU frames (VGA, so the square needs little scaling), and the
+ * worklet scales them itself.
  */
 export function CardCamera({ onRead }: CardCameraProps) {
   const { hasPermission, canRequestPermission, requestPermission } = useCameraPermission();
@@ -85,6 +91,8 @@ export function CardCamera({ onRead }: CardCameraProps) {
   const frames = useFrameOutput({
     // The model reads cards upright, and the camera can only turn CPU frames, not GPU ones.
     pixelFormat: 'rgb',
+    // The camera converts every frame to RGB, so keep them small: the 480 px square is near 416.
+    targetResolution: CommonResolutions.VGA_4_3,
     enablePhysicalBufferRotation: true,
     onFrame(frame) {
       'worklet';
@@ -95,16 +103,15 @@ export function CardCamera({ onRead }: CardCameraProps) {
       }
       lastLook.value = started;
       try {
-        if (frame.pixelFormat !== 'rgb-rgba-8-bit' && frame.pixelFormat !== 'rgb-bgra-8-bit') {
-          throw new Error(`The camera sent ${frame.pixelFormat} frames, not RGB`);
-        }
+        const order = byteOrder(frame.pixelFormat);
+        if (!order) throw new Error(`The camera sent ${frame.pixelFormat} frames, not RGB`);
         const input = squareInput(
           {
             bytes: new Uint8Array(frame.getPixelBuffer()),
             width: frame.width,
             height: frame.height,
             bytesPerRow: frame.bytesPerRow,
-            order: frame.pixelFormat === 'rgb-rgba-8-bit' ? 'rgba' : 'bgra',
+            order,
           },
           inputSize,
         );
