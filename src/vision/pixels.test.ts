@@ -48,6 +48,6 @@ describe('byteOrder', () => {
   it('finds red in four-byte RGB frames and refuses the rest', () => {
     expect(byteOrder('rgb-rgba-8-bit')).toBe('rgba');
     expect(byteOrder('rgb-bgra-8-bit')).toBe('bgra');
-    expect(byteOrder('yuv-420-8-bit')).toBeUndefined();
+    expect(byteOrder('yuv-420-8-bit-full')).toBeUndefined();
   });
 });

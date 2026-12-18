@@ -70,8 +70,8 @@ function useCardModel(): ModelState {
  * The phone's back camera. Each look runs on the camera's own thread: the camera hands over an
  * upright RGB frame, its centred square is scaled to the model's input, the TensorFlow Lite
  * model reads it, and only the cards come back to the app, so the screen never waits on the
- * model. The camera hands over small CPU frames (VGA, so the square needs little scaling), and the
- * worklet scales them itself.
+ * model. The camera hands over small CPU frames, and the worklet scales
+ * them itself.
  */
 export function CardCamera({ onRead }: CardCameraProps) {
   const { hasPermission, canRequestPermission, requestPermission } = useCameraPermission();

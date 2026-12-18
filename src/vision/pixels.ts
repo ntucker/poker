@@ -1,3 +1,5 @@
+import type { PixelFormat } from 'react-native-vision-camera';
+
 /** The centred square of a `width` by `height` frame: what the model sees of it. */
 export function centreSquare(width: number, height: number) {
   'worklet';
@@ -30,7 +32,7 @@ export interface FourBytePixels {
 }
 
 /** Where red sits in a camera frame's pixels, or undefined when they are not four-byte RGB. */
-export function byteOrder(pixelFormat: string): FourBytePixels['order'] | undefined {
+export function byteOrder(pixelFormat: PixelFormat): FourBytePixels['order'] | undefined {
   'worklet';
   if (pixelFormat === 'rgb-rgba-8-bit') return 'rgba';
   if (pixelFormat === 'rgb-bgra-8-bit') return 'bgra';
