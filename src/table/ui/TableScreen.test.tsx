@@ -260,6 +260,14 @@ describe('the table screen', () => {
       await prompt('Pot 3× your call');
       await verdict('Call');
       await cleanup();
+      // 9 outs need 4.22 for the next card and 1.86 for both: a Small bet's 3× floor bounds both.
+      saveTable(2, facing('small'));
+      await open('/table?hole=9h8h&board=Kh7h2c&walk=saved:3.7');
+      await prompt(
+        'Call when the pot is 4.5× your call or more, if you need to improve, and these cards win. ' +
+          'Call when the pot is 3× your call or more if you see both cards: your call is all-in, or no one else can bet again.',
+      );
+      await cleanup();
       // A Big bet prices below 3×, where a gutshot folds on one card (10.75) and on both (5.07).
       saveTable(2, facing('big'));
       await open('/table?hole=9s8d&board=Jc7h2d&walk=saved:3.7');
