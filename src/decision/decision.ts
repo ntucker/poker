@@ -20,9 +20,10 @@ export interface Verdict {
 /**
  * One input of a decision that the screen may not have asked for. `values` is every value
  * tried; `ordered` says they run low to high (stack depth, pot multiple, trait levels). `Id` is
- * the feature's own union of factor ids, so its words and screen can switch on `id` without a cast.
+ * the feature's own union of factor ids, so its words and screen can switch on `id` without a cast;
+ * it has no default, so every feature declares its union.
  */
-export interface Factor<Input, Value, Id extends string = string> {
+export interface Factor<Input, Value, Id extends string> {
   readonly id: Id;
   readonly values: readonly Value[];
   readonly ordered: boolean;
@@ -41,14 +42,14 @@ export interface Flip<Input, Value> {
   readonly input: Input;
 }
 
-export interface FactorResult<Input, Value, Id extends string = string> {
+export interface FactorResult<Input, Value, Id extends string> {
   readonly factor: Factor<Input, Value, Id>;
   readonly value: Value; // the value the verdict used
   readonly assumed: boolean; // true when the input left it unset
   readonly flips: readonly Flip<Input, Value>[]; // empty: this factor changes nothing here
 }
 
-export interface Decision<Input, Id extends string = string> {
+export interface Decision<Input, Id extends string> {
   readonly verdict: Verdict;
   readonly factors: readonly FactorResult<Input, unknown, Id>[];
   /** Numbers behind the verdict, shown one tap behind. Worded by the feature. */
@@ -60,7 +61,7 @@ export interface Fact {
 }
 
 /** The words for one decision. Each feature supplies its own; the panel only lays them out. */
-export interface Wording<Input, Id extends string = string> {
+export interface Wording<Input, Id extends string> {
   verdict(decision: Decision<Input, Id>): string; // e.g. "Raise to 4"
   factor(result: FactorResult<Input, unknown, Id>): string; // row label with the value used
   flip(result: FactorResult<Input, unknown, Id>, flip: Flip<Input, unknown>): string; // the line
@@ -68,7 +69,7 @@ export interface Wording<Input, Id extends string = string> {
 }
 
 /** A factor's value as `decide` reads it: the input's, else the fallback. */
-export function valueOf<Input, Value>(factor: Factor<Input, Value>, input: Input): Value {
+export function valueOf<Input, Value>(factor: Factor<Input, Value, string>, input: Input): Value {
   return factor.get(input) ?? factor.fallback;
 }
 

@@ -1,14 +1,14 @@
 import type { Wording } from '../../decision/decision';
 import { ACTION_LABEL } from '../../decision/ui/actionLabel';
 import { POT_MEANS, potRowWords } from '../../price/ui/words';
-import type { DrawInput } from '../decide';
+import type { DrawFactorId, DrawInput } from '../decide';
 import { shownMultiple } from '../draws';
 
 /**
  * Quick pick's words. It knows no price, so it states the pot multiple to look for, rounded
  * and read as an estimate; the exact thresholds sit behind the info button.
  */
-export const quickWording: Wording<DrawInput> = {
+export const quickWording: Wording<DrawInput, DrawFactorId> = {
   verdict(decision) {
     return ACTION_LABEL[decision.verdict.action];
   },

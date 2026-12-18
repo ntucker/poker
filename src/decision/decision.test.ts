@@ -7,7 +7,7 @@ interface Input {
   readonly seat?: string;
 }
 
-const stack: Factor<Input, number> = {
+const stack: Factor<Input, number, 'stack'> = {
   id: 'stack',
   values: [10, 20, 30, 40, 50, 60],
   ordered: true,
@@ -20,7 +20,7 @@ const stack: Factor<Input, number> = {
   },
 };
 
-const seat: Factor<Input, string> = {
+const seat: Factor<Input, string, 'seat'> = {
   id: 'seat',
   values: ['early', 'middle', 'late', 'blind'],
   ordered: false,
