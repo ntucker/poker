@@ -33,5 +33,5 @@ export const LOOK_EVERY_MS = 300;
 export const CARD_MODEL: CardModel = {
   classes: info.names.map(cardOfName),
   inputSize: 416,
-  minScore: 0.5,
+  minScore: 0.25,
 };
