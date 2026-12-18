@@ -1,6 +1,6 @@
 import { handOfCards, type Card } from '../../hands/cards';
 import { formatCards, parseCards } from '../../hands/exactCards';
-import { parsePick, pickedHand, pickOf, type Pick } from '../../hands/pick';
+import { parsePick, pickCards, pickOf, withoutCard, type Pick } from '../../hands/pick';
 import type { HandStamp } from '../../resources/TableSession';
 import { TAP_PARAMS } from '../../preflop/tap';
 import {
@@ -20,15 +20,18 @@ type TapAnswer = Exclude<(typeof TAP_PARAMS)[number], 'stack'>;
  * change comes from (`normalize`):
  * - `hand`: the hand the `walk` param names. The player's ranks (`hand`), exact cards (`hole`) and
  *   the board, which is also cut to the street's length.
- * - `unwalked`: that hand while no seat is entered. The row's street and the one-tap answer's
- *   params; the first seat entered replaces them.
+ * - `unwalked`: that hand while no seat is entered. The row's street; the first seat entered
+ *   replaces it.
+ * - `tap`: that hand at the revision `walk` names, while no seat is entered. The one-tap answer's
+ *   params, which name seats around the dealer button: moving it drops them.
  * - `turn`: that hand at the revision `walk` names. What the player said about the bet they face.
  * `walk` itself names the saved hand they were set on, `<hand id>.<revision>`. The stacks (`stack`)
  * are a read of the table and belong to none of these.
  */
 const OWNED = {
   hand: ['hand', 'hole', 'board'],
-  unwalked: ['street', ...TAP_PARAMS.filter((name): name is TapAnswer => name !== 'stack')],
+  unwalked: ['street'],
+  tap: TAP_PARAMS.filter((name): name is TapAnswer => name !== 'stack'),
   turn: ['pot', 'twoLeft', 'bettor', 'overHalf'],
 } as const;
 
@@ -56,8 +59,10 @@ export interface TableView {
   readonly walked: boolean;
   /** The player's ranks, and whether they share a suit; from `hole` once it holds both cards. */
   readonly pick: Pick;
-  /** The exact cards picked so far, at most two; one only while the ranks aren't both known. */
+  /** The exact cards picked so far, at most two; one only with no ranks. */
   readonly hole: readonly Card[];
+  /** The player's two card slots: the exact cards once one is picked, else the ranks. */
+  readonly cards: readonly (Card | undefined)[];
   /** The board, cut to the street's length. */
   readonly board: readonly Card[];
   readonly turn: TurnParams;
@@ -76,14 +81,24 @@ export function tableView(
   const street = streetOf(read, table);
   const hole = parseCards(read.hole).slice(0, 2);
   const [a, b] = hole;
+  const pick = a && b ? pickOf(handOfCards(a, b)) : parsePick(read.hand);
   return {
     street,
     walked: isWalked(table.hand),
-    pick: a && b ? pickOf(handOfCards(a, b)) : parsePick(read.hand),
+    pick,
     hole,
+    cards: a ? [a, b] : pickCards(pick),
     board: parseCards(read.board).slice(0, BOARD_LENGTH[street]),
     turn: Object.fromEntries(OWNED.turn.map((name) => [name, read[name]])),
   };
+}
+
+/**
+ * The player's cards with slot `index` given back: the exact cards go back to their ranks, a rank
+ * goes back to an empty slot.
+ */
+export function withoutHandCard({ hole, pick }: TableView, index: number): Pick {
+  return hole.length > 0 ? pick : withoutCard(pick, index);
 }
 
 /**
@@ -115,16 +130,18 @@ export function normalize(params: TableParams, table: PlayedTable & HandStamp): 
   const keeps: Record<keyof typeof OWNED, boolean> = {
     hand: sameHand,
     unwalked: sameHand && !walked,
+    tap: sameRevision && !walked,
     turn: sameRevision,
   };
   const out: Partial<Record<keyof TableParams, string>> = { walk: walkParam(table) };
   for (const [owner, names] of Object.entries(OWNED) as [keyof typeof OWNED, readonly Owned[]][]) {
     if (keeps[owner]) for (const name of names) out[name] = params[name];
   }
-  // More than two cards of the player's is no hand: dropped, so the cards are asked again. One
-  // exact card goes with both ranks known: the suits are asked for the two together.
+  // The ranks and the exact cards are never both partial: the exact cards are written without
+  // ranks, so a partial `hole` beside any ranks, or more than two cards, comes from a link and
+  // is dropped, and the cards are asked again.
   const holeCards = parseCards(out.hole).length;
-  if (holeCards > 2 || (holeCards === 1 && pickedHand(parsePick(out.hand)))) out.hole = undefined;
+  if (holeCards > 2 || (holeCards < 2 && out.hand)) out.hole = undefined;
   if (out.board) {
     const length = BOARD_LENGTH[streetOf(out, table)];
     out.board = formatCards(parseCards(out.board).slice(0, length)) || undefined;

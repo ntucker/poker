@@ -6,7 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { AnswerPanel } from '../../decision/ui/AnswerPanel';
 import type { Card } from '../../hands/cards';
 import { formatCards } from '../../hands/exactCards';
-import { formatPick, pickCards, pickedHand, withoutCard, type Pick } from '../../hands/pick';
+import { formatPick, pickedHand, type Pick } from '../../hands/pick';
 import { BoardCards } from '../../hands/ui/BoardCards';
 import { HandCards } from '../../hands/ui/HandCards';
 import { HandPicker } from '../../hands/ui/HandPicker';
@@ -31,7 +31,14 @@ import { CardsAsk } from './CardsAsk';
 import { SeatedTable } from './SeatedTable';
 import { NewHandButton, SeatWalk } from './SeatWalk';
 import { StreetRow } from './StreetRow';
-import { NO_TURN, paramsToFix, TABLE_PARAMS, tableView, type TableParams } from './tableParams';
+import {
+  NO_TURN,
+  paramsToFix,
+  TABLE_PARAMS,
+  tableView,
+  withoutHandCard,
+  type TableParams,
+} from './tableParams';
 import { useTable, type TableState } from './useTable';
 import { WhichSeat } from './WhichSeat';
 import { useHydrated } from '../../theme/useHydrated';
@@ -56,19 +63,19 @@ export function TableScreen() {
   useEffect(() => {
     if (fix) router.setParams(fix);
   });
-  // The hand and street whose empty board slot was tapped before a turn needed it: its picker
-  // shows until the street or the hand changes.
-  const fillKey = `${table.handId}.${view.street}`;
-  const [fillingOn, setFillingOn] = useState<string>();
-  const filling = fillingOn === fillKey;
+  // The hand and street where the player tapped a card, theirs or an empty board slot, before a
+  // turn needed the cards: the picker shows until the street or the hand changes.
+  const askKey = `${table.handId}.${view.street}`;
+  const [askingOn, setAskingOn] = useState<string>();
+  const asking = askingOn === askKey;
   const setPick = (next: Pick) =>
     router.setParams({ hand: formatPick(next) || undefined, hole: undefined });
-  // Once both exact cards are picked they are the one source of the player's cards.
+  // From the first exact card on, the exact cards are the one source of the player's cards.
   const setCards = (hole: readonly Card[], board: readonly Card[]) =>
     router.setParams({
       hole: formatCards(hole) || undefined,
       board: formatCards(board) || undefined,
-      ...(hole.length === 2 && { hand: undefined }),
+      ...(hole.length > 0 && { hand: undefined }),
     });
   // Each change to the hand moves its stamp on, and the params it ends are dropped above.
   const walk = {
@@ -94,19 +101,17 @@ export function TableScreen() {
                   view.board.filter((_, at) => at !== i),
                 )
               }
-              onEmpty={() => setFillingOn(fillKey)}
+              onEmpty={() => setAskingOn(askKey)}
             />
           )}
           <HandCards
-            // The exact cards once one is picked; the ranks until then.
-            cards={view.hole.length > 0 ? [view.hole[0], view.hole[1]] : pickCards(view.pick)}
+            cards={view.cards}
             // Beside the board the cards shrink to its size, so the column clears the top seats.
             size={afterFlop ? 'inline' : 'panel'}
-            // A card gives back what was picked for it: the exact cards go back to their ranks,
-            // a rank goes back to an empty slot. After the flop the picker shows for the slot.
+            // After the flop the picker then asks for the card given back.
             onRemove={(i) => {
-              setPick(view.hole.length > 0 ? view.pick : withoutCard(view.pick, i));
-              if (afterFlop) setFillingOn(fillKey);
+              setPick(withoutHandCard(view, i));
+              setAskingOn(askKey);
             }}
           />
         </View>
@@ -127,7 +132,7 @@ export function TableScreen() {
       ) : view.walked ? (
         <>
           <SeatWalk {...walk} />
-          {ready && <WalkedTurn table={table} view={view} fill={filling} onCards={setCards} />}
+          {ready && <WalkedTurn table={table} view={view} fill={asking} onCards={setCards} />}
         </>
       ) : (
         <>
@@ -137,7 +142,7 @@ export function TableScreen() {
             // Nothing on this street uses the cards yet: they are asked only when a slot is tapped.
             <>
               <Note>{NO_ADVICE_WORDS.flopOrTurnBet}</Note>
-              {filling && <CardsAsk {...view} onCards={setCards} />}
+              {asking && <CardsAsk {...view} onCards={setCards} />}
             </>
           )}
           {/* With no walk on screen, New hand is still one tap away. */}

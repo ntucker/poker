@@ -28,11 +28,10 @@ export interface CardsAskProps {
  */
 export function CardsAsk({ pick, hole, board, street, onCards }: CardsAskProps) {
   const ranks = pickedHand(pick);
-  const taken = [...hole, ...board];
   if (hole.length < 2 && ranks) {
     return (
       <SuitsAsk
-        key={formatCards(taken)}
+        key={formatCards([...hole, ...board])}
         ranks={[ranks.high, ranks.low]}
         suited={ranks.suited}
         taken={board}

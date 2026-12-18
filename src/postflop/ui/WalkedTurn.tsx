@@ -17,7 +17,7 @@ export interface WalkedTurnProps {
   /** The saved table: a stand-in has no walk to read. */
   readonly table: PlayedTable & JudgedTable;
   readonly view: TableView;
-  /** Whether the player tapped an empty board slot: the picker shows though no answer needs it. */
+  /** Whether the player tapped a card or an empty board slot: the picker shows though no answer needs it. */
   readonly fill: boolean;
   readonly onCards: (hole: readonly Card[], board: readonly Card[]) => void;
 }
@@ -55,7 +55,7 @@ export function WalkedTurn({ table, view, fill, onCards }: WalkedTurnProps) {
           bettor={riverBet.bettor}
         />
       )}
-      {/* The river answer asks for the cards it needs; elsewhere, only a tapped slot does. */}
+      {/* The river answer asks for the cards it needs; elsewhere, only a tapped card does. */}
       {(riverBet ? !showdown : fill) && <CardsAsk {...view} onCards={onCards} />}
     </>
   );

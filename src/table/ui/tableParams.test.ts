@@ -25,11 +25,15 @@ describe('the table page’s params', () => {
       ranks: ['9', '8'],
       suited: true,
     });
-    // One exact card goes with both ranks known: the suits are asked for the two together.
-    const ranked = tableView({ hand: 'QJo', hole: '9h' }, unwalked, true);
-    expect(ranked).toMatchObject({ pick: { ranks: ['Q', 'J'] }, hole: [] });
-    // With the ranks not both known, it is the first of the exact cards.
-    expect(tableView({ hand: 'Q', hole: '9h' }, unwalked, true).hole).toHaveLength(1);
+    // A partial `hole` beside ranks comes only from a link: the ranks stand, the card is asked again.
+    for (const hand of ['QJo', 'Q']) {
+      expect(tableView({ hand, hole: '9h' }, unwalked, true).hole).toEqual([]);
+    }
+    // The slots show the exact cards from the first one picked.
+    expect(tableView({ hole: '9h' }, unwalked, true).cards).toEqual([
+      { rank: '9', suit: 'h' },
+      undefined,
+    ]);
   });
 
   it('drop the cards of another hand, and the turn of an earlier revision', () => {
@@ -84,6 +88,13 @@ describe('the table page’s params', () => {
   it('leave the stacks alone: they are a read of the table, not of one hand', () => {
     expect(TABLE_PARAMS).not.toContain('stack');
     expect(TABLE_PARAMS).toEqual(expect.arrayContaining(['before', 'callers', 'size', 'raiser']));
+  });
+
+  it('drop the one-tap answer when the dealer button moves, and keep the street and cards', () => {
+    const moved = { ...unwalked, revision: 3 };
+    expect(
+      paramsToFix({ hand: '98s', street: 'flop', before: 'raise', walk: 'h:4.2' }, moved),
+    ).toEqual({ before: undefined, walk: 'h:4.3' });
   });
 
   it('drop more than two cards of the player’s, so they are asked again', () => {
