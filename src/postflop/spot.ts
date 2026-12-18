@@ -1,4 +1,5 @@
 import type { CardsSeen } from '../outs/draws';
+import type { PotRange } from '../price/price';
 import {
   act,
   allInSeats,
@@ -35,9 +36,9 @@ export type NoAdvice =
  * recorded, so it knows only the street.
  */
 export interface DrawBet {
-  /** The pot, in calls, the slider starts at: the low end of what the bet's size allows. */
-  readonly start?: number;
-  /** Whether a seat with chips acts after the player on this street, so it can raise the call. */
+  /** The pots, in calls, the bet's recorded size allows; none when its size doesn't bound them. */
+  readonly pots?: PotRange;
+  /** Whether a seat with chips may act after the player on this street and raise the call. */
   readonly behind: boolean;
   /** The cards the call sees: the turn's one, both when no one else can bet, else `either`. */
   readonly cards: CardsSeen | 'either';
@@ -76,7 +77,7 @@ export function spotOf(
     return {
       kind: 'drawBet',
       bet: {
-        start: startOf(streetActions(hand, table)),
+        pots: potsOf(streetActions(hand, table)),
         behind: actsAfterCall(hand, table, street),
         cards: street === 'turn' ? 1 : othersAllIn ? 2 : 'either',
       },
@@ -94,26 +95,31 @@ export function spotOf(
   return noAdvice('smallBet');
 }
 
-/** A flop or turn bet on a street picked from the row: nothing about it was recorded. */
+/**
+ * A flop or turn bet on a street picked from the row. Nothing about it was recorded, so the
+ * answer names what it can't know: a raise from behind, and on the flop whether the call sees
+ * both cards.
+ */
 export function rowDrawBet(street: Street): DrawBet {
-  return { behind: false, cards: street === 'flop' ? 'either' : 1 };
+  return { behind: true, cards: street === 'flop' ? 'either' : 1 };
 }
 
 /**
- * Where the slider starts for the street's one bet, called in full by `k` seats before the
- * player: the price is the pot before the bet ÷ the bet, plus 1 + k. A small bet is at most
- * `SMALL_BET_MOST_OF_POT` of the pot, so the price is at least 3 + k; a big one is above 1 + k.
+ * The pots the street's one bet allows, called in full by `k` seats before the player: the price
+ * is the pot before the bet ÷ the bet, plus 1 + k. A small bet is at most `SMALL_BET_MOST_OF_POT`
+ * of the pot, so the price is at least 3 + k; a big one is above 1 + k and below 3 + k.
  * None after a raise or an all-in bet, whose price the size doesn't bound. (A call all-in before
  * the player leaves a side pot, which gets no answer.)
  */
-function startOf(actions: readonly SeatAction[]): number | undefined {
+function potsOf(actions: readonly SeatAction[]): PotRange | undefined {
   const at = actions.findIndex((action) => action.kind === 'raise');
   const bet = actions[at];
   const after = actions.slice(at + 1);
   if (!bet || bet.size === undefined || bet.size === 'allIn') return undefined;
   if (after.some((action) => action.kind === 'raise')) return undefined;
   const k = after.filter((action) => action.kind === 'call').length;
-  return (bet.size === 'small' ? 1 / SMALL_BET_MOST_OF_POT : 0) + 1 + k;
+  const halfPot = 1 / SMALL_BET_MOST_OF_POT + 1 + k;
+  return bet.size === 'small' ? { low: halfPot } : { low: 1 + k, high: halfPot };
 }
 
 /** Whether, after the player calls, a seat still has a turn on this street. */

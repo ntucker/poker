@@ -104,6 +104,7 @@ describe('decideDraw', () => {
     expect(cards!.flips.map((flip) => [flip.value, flip.verdict.action])).toEqual([[2, 'call']]);
     const calls = decideDraw({ outs: 12, multiple: 3, cards: 'either' });
     expect(calls.factors.map((result) => result.factor.id)).toEqual(['potMultiple']);
+    expect(calls.detail).toMatchObject({ needed: 35 / 12, cards: 1 });
   });
 
   it('prices both cards when the call sees them, from whole counts', () => {

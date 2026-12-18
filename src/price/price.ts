@@ -79,3 +79,21 @@ export function potMultiple<Input extends { readonly multiple?: number }>(
     },
   };
 }
+
+/** The pots, in calls, a bet's recorded size allows: from `low`, up to `high` when it has one. */
+export interface PotRange {
+  readonly low: number;
+  readonly high?: number;
+}
+
+/**
+ * The pot to price when the player has set none: an end of `range` where every pot in it gives
+ * the same answer, or `undefined` when the break-even `needed` falls inside it, so only the
+ * player's pot can say. A call at `low` calls everywhere above it; a fold at `high` folds
+ * everywhere below.
+ */
+export function settledPot(range: PotRange, needed: number): number | undefined {
+  if (needed <= range.low) return range.low;
+  if (range.high !== undefined && needed > range.high) return range.high;
+  return undefined;
+}

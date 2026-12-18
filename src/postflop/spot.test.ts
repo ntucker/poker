@@ -26,30 +26,30 @@ describe('the player’s turn after the flop', () => {
     });
   });
 
-  it('starts the slider where the flop bet’s size bounds the price', () => {
+  it('bounds the price by the flop bet’s size', () => {
     const facing = (size: 'small' | 'big') =>
       spotOf(play(two, CALL, CALL, bet(size)), two, undefined);
     expect(facing('small')).toEqual({
       kind: 'drawBet',
-      bet: { start: 3, behind: false, cards: 'either' },
+      bet: { pots: { low: 3 }, behind: false, cards: 'either' },
     });
     expect(facing('big')).toEqual({
       kind: 'drawBet',
-      bet: { start: 1, behind: false, cards: 'either' },
+      bet: { pots: { low: 1, high: 3 }, behind: false, cards: 'either' },
     });
     // Three-way, seat 2 calls seat 1's small bet before the player: one more call in the pot.
     const called = play(three, CALL, CALL, CALL, bet('small'), CALL);
     expect(spotOf(called, three, undefined)).toEqual({
       kind: 'drawBet',
-      bet: { start: 4, behind: false, cards: 'either' },
+      bet: { pots: { low: 4 }, behind: false, cards: 'either' },
     });
   });
 
-  it('leaves the slider open after an all-in bet or a raise', () => {
+  it('leaves the price open after an all-in bet or a raise', () => {
     const facing = (...moves: Move[]) => spotOf(play(two, CALL, CALL, ...moves), two, undefined);
-    expect(facing(bet('allIn'))).toMatchObject({ bet: { start: undefined } });
+    expect(facing(bet('allIn'))).toMatchObject({ bet: { pots: undefined } });
     expect(facing(bet('small'), { kind: 'raise' }, { kind: 'raise' })).toMatchObject({
-      bet: { start: undefined },
+      bet: { pots: undefined },
     });
   });
 
@@ -62,11 +62,11 @@ describe('the player’s turn after the flop', () => {
   it('prices both cards on a heads-up flop all-in, and one card on the turn', () => {
     expect(spotOf(play(two, CALL, CALL, bet('allIn')), two, undefined)).toEqual({
       kind: 'drawBet',
-      bet: { start: undefined, behind: false, cards: 2 },
+      bet: { pots: undefined, behind: false, cards: 2 },
     });
     expect(spotOf(play(two, CALL, CALL, CALL, CALL, bet('small')), two, undefined)).toEqual({
       kind: 'drawBet',
-      bet: { start: 3, behind: false, cards: 1 },
+      bet: { pots: { low: 3 }, behind: false, cards: 1 },
     });
   });
 
@@ -76,9 +76,9 @@ describe('the player’s turn after the flop', () => {
     expect(spotOf(short, three, undefined)).toEqual({ kind: 'noAdvice', why: 'sidePot' });
   });
 
-  it('knows nothing recorded on a street picked from the row', () => {
-    expect(rowDrawBet('flop')).toEqual({ behind: false, cards: 'either' });
-    expect(rowDrawBet('turn')).toEqual({ behind: false, cards: 1 });
+  it('names what a street picked from the row can’t know', () => {
+    expect(rowDrawBet('flop')).toEqual({ behind: true, cards: 'either' });
+    expect(rowDrawBet('turn')).toEqual({ behind: true, cards: 1 });
   });
 
   it('answers a big river bet from the one other player, by seat', () => {

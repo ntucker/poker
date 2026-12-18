@@ -32,7 +32,7 @@ export function DrawBetAnswer({ bet, view, onCards }: DrawBetAnswerProps) {
         groups={held.groups}
         unseen={unseenWith(deal.board.length)}
         pot={view.turn.pot}
-        start={bet.start}
+        pots={bet.pots}
         cards={bet.cards}
         // At a table the hand may already win without improving.
         conditions={{ improve: true, behind: bet.behind }}

@@ -226,7 +226,9 @@ describe('the table screen', () => {
       await prompt('12 outs');
       await verdict('Fold');
       expect(screen.getByText(BOTH)).toBeTruthy();
-      expect(screen.getByText('If you need to improve.')).toBeTruthy();
+      expect(
+        screen.getByText('If you need to improve, and no one behind you raises.'),
+      ).toBeTruthy();
       await cleanup();
       await open('/table?street=flop&hole=Ah9h&board=Kh7h2c&pot=3');
       await verdict('Call');
@@ -251,20 +253,29 @@ describe('the table screen', () => {
       await prompt('Which suit are your cards?');
     });
 
-    it('starts the slider at 3 facing a small bet, and below 3 facing a big one', async () => {
+    it('prices a bet’s size where it settles the answer, and leaves it to the slider where not', async () => {
+      // A Small bet prices at 3× or more, where 12 outs call (2.92).
       saveTable(2, facing('small'));
       await open('/table?hole=Ah9h&board=Kh7h2c&walk=saved:3.7');
       await prompt('Pot 3× your call');
       await verdict('Call');
       await cleanup();
+      // A Big bet prices below 3×, where 9 outs fold (4.2).
       saveTable(2, facing('big'));
-      await open('/table?hole=Ah9h&board=Kh7h2c&walk=saved:3.7');
-      await prompt('Pot 1× your call');
+      await open('/table?hole=9h8h&board=Kh7h2c&walk=saved:3.7');
       await verdict('Fold');
+      expect(screen.getAllByText('Pot 3× your call').length).toBeGreaterThan(0);
       // A short stack's call is priced past the big bet's range: the slider moves there.
       await act(() => setParams({ pot: '6' }));
       await prompt('Pot 6× your call');
       await verdict('Call');
+      await cleanup();
+      // Facing a Big bet, 12 outs call above 2.92 and fold below: only the pot can say.
+      saveTable(2, facing('big'));
+      await open('/table?hole=Ah9h&board=Kh7h2c&walk=saved:3.7');
+      await prompt(
+        'Call when the pot is 3× your call or more, if you need to improve, and these cards win.',
+      );
     });
 
     it('adds the raise behind when a seat with chips acts after the player', async () => {

@@ -6,7 +6,14 @@ import {
   type Verdict,
 } from '../decision/decision';
 import { pays, potMultiple } from '../price/price';
-import { FLOP_UNSEEN, neededFor, outcomes, TURN_UNSEEN, type CardsSeen } from './draws';
+import {
+  FLOP_UNSEEN,
+  neededFor,
+  outcomes,
+  pricedCards,
+  TURN_UNSEEN,
+  type CardsSeen,
+} from './draws';
 
 /**
  * A draw to price: its outs, the unseen cards the next card comes from (the flop's 47 or the
@@ -145,8 +152,8 @@ export function decideDraw({
       ...(winningSteps.length > 1 ? [winning] : []),
     ],
     {
-      needed: neededFor(outs, unseen, cards),
-      cards: seen ?? CARDS_SEEN.fallback,
+      needed: neededFor(outs, unseen, pricedCards(cards)),
+      cards: pricedCards(cards),
       flopNeeded: neededFor(outs, FLOP_UNSEEN),
       turnNeeded: neededFor(outs, TURN_UNSEEN),
     },

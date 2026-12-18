@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AnswerPanel } from '../../decision/ui/AnswerPanel';
 import { BoardCards } from '../../hands/ui/BoardCards';
-import { potOf, potSteps } from '../../price/price';
+import { potOf, potSteps, settledPot, type PotRange } from '../../price/price';
 import { PotSlider } from '../../price/ui/PotSlider';
 import { potFlipWords } from '../../price/ui/words';
 import { useBrand } from '../../theme/useBrand';
@@ -11,7 +11,7 @@ import { Felt } from '../../ui/Felt';
 import { Note } from '../../ui/Note';
 import { outsCount, winningSteps, type OutGroup } from '../count';
 import { decideDraw } from '../decide';
-import { neededFor, type CardsSeen } from '../draws';
+import { neededFor, pricedCards, type CardsSeen } from '../draws';
 import { conditionWords, groupsWords, handWording, type Conditions } from './handWording';
 
 /** How many outs, what each makes, and the cards themselves. */
@@ -38,8 +38,11 @@ export interface DrawPriceProps {
   readonly unseen: number;
   /** The `pot` param: the pot in calls, once the player sets it. */
   readonly pot: string | undefined;
-  /** Where the slider starts while the pot is not set; unset when left out. */
-  readonly start?: number;
+  /**
+   * The pots the bet allows. While the player has set none, the answer prices an end of it where
+   * every pot in it gives the same answer; else the pot stays unset.
+   */
+  readonly pots?: PotRange;
   /**
    * The cards the call sees; the next one when left out. `either` when it may see both: the
    * next card is priced, and a line says so where both would change the answer.
@@ -50,11 +53,11 @@ export interface DrawPriceProps {
 }
 
 /** The price as the pot in calls, set on a slider, and the answer once it is set. */
-export function DrawPrice({ groups, unseen, pot, start, cards, conditions }: DrawPriceProps) {
+export function DrawPrice({ groups, unseen, pot, pots, cards, conditions }: DrawPriceProps) {
   const brand = useBrand();
-  const multiple = potOf(pot) ?? start;
   const outs = outsCount(groups);
-  const needed = neededFor(outs, unseen, cards);
+  const needed = neededFor(outs, unseen, pricedCards(cards));
+  const multiple = potOf(pot) ?? (pots && settledPot(pots, needed));
   const steps = potSteps(Math.max(needed, multiple ?? 0));
   // The first price the slider offers that calls.
   const callsFrom = steps.find((step) => step >= needed)!;

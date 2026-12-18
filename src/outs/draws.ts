@@ -66,11 +66,16 @@ export function outcomes(winning: number, unseen: number, cards: CardsSeen) {
 }
 
 /**
- * The pot multiple at which a call on `cards` cards with `outs` outs breaks even. `either`, a
- * call that may see one card or both, is priced on the next card, which every call sees.
+ * The cards a call is priced on: both only when it is known to see both. A call that may see one
+ * or both (`either`) is priced on the next card, which every call sees.
  */
-export function neededFor(outs: number, unseen: number, cards: CardsSeen | 'either' = 1): number {
-  const { wins, losses } = outcomes(outs, unseen, cards === 'either' ? 1 : cards);
+export function pricedCards(cards: CardsSeen | 'either' | undefined): CardsSeen {
+  return cards === 2 ? 2 : 1;
+}
+
+/** The pot multiple at which a call on `cards` cards with `outs` outs breaks even. */
+export function neededFor(outs: number, unseen: number, cards: CardsSeen = 1): number {
+  const { wins, losses } = outcomes(outs, unseen, cards);
   return losses / wins;
 }
 
