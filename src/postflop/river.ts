@@ -15,17 +15,13 @@ import type { Showdown } from './range';
 /** The board length the river answers on. */
 export const RIVER_BOARD = 5;
 
-/**
- * The page's search params on the river: the exact cards, whether only the player and the
- * bettor are left, which seat bet, and the pot in calls.
- */
-export const RIVER_PARAMS = ['hole', 'board', 'twoLeft', 'bettor', 'pot'] as const;
+/** What the player said about a river bet: whether only the two are left, which seat bet, the pot. */
 type BetParams = Readonly<Partial<Record<'twoLeft' | 'bettor' | 'pot', string>>>;
 
 /**
  * Whether the bet comes from the one other player still in: `known` when the walk leaves only
- * one, else what the player said, or `unasked`. Folds after the flop aren't entered, so more
- * than one other player left before the flop needs the player's word.
+ * one, else what the player said, or `unasked`. Asked on a river reached from the street row,
+ * where nothing after the flop was entered.
  */
 type TwoLeft = 'known' | 'yes' | 'no' | 'unasked';
 
@@ -56,7 +52,24 @@ export interface RiverState {
 }
 
 /**
- * Where a bet on the river stands: from the page's params, the table, and the player's showdown
+ * The answer to a big river bet the walk recorded: from `bettor`, the one other player still in,
+ * so nothing about who is left or who bet is asked.
+ */
+export function walkedBetAnswer(
+  pot: string | undefined,
+  showdown: Showdown,
+  bettor: number,
+  table: JudgedTable,
+): BetAnswer {
+  return betAnswer(
+    { showdown, multiple: potOf(pot), bluffsBig: table.traits[bettor]?.bluffsBig },
+    bettor,
+    [bettor],
+  );
+}
+
+/**
+ * Where a bet on a river reached from the street row stands: from the page's params, the table, and the player's showdown
  * against the bettor's range once the cards make a deal. The table must be the saved one: a
  * stand-in has no walk or habits to read, and nothing may be saved on its seats.
  */
