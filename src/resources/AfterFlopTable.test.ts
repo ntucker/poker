@@ -2,16 +2,14 @@ import { describe, expect, it, jest } from '@jest/globals';
 
 import { getAfterFlopTable } from './AfterFlopTable';
 
-// Jest gives every asset the same stand-in, so each hand's file is named by its key here and
-// read from disk in place of the app's asset loader.
-jest.mock('../opponents/math/flop/files', () => ({
-  FLOP_FILES: new Proxy({}, { get: (_, hand) => (hand === 'T9x' ? undefined : hand) }),
-}));
+// Jest gives every asset the same stand-in, so here each hand names the file it reads from disk.
+// AA's points at KK's file; T9x has none.
+jest.mock('../opponents/math/flop/files', () => ({ FLOP_FILES: { T9s: 'T9s', AA: 'KK' } }));
 jest.mock('../storage/bundledFile', () => ({
-  readBundledFile: async (hand: string) =>
+  readBundledFile: async (file: string) =>
     jest
       .requireActual<typeof import('node:fs')>('node:fs')
-      .readFileSync(`${__dirname}/../opponents/math/flop/${hand === 'AA' ? 'KK' : hand}.bin`),
+      .readFileSync(`${__dirname}/../opponents/math/flop/${file}.bin`),
 }));
 
 describe('getAfterFlopTable', () => {

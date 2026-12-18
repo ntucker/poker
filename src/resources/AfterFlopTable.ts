@@ -11,9 +11,8 @@ import { readBundledFile } from '../storage/bundledFile';
  */
 export const getAfterFlopTable = new Endpoint(
   async ({ hand }: { hand: string }) => {
-    const file = FLOP_FILES[hand];
-    if (file === undefined) throw new Error(`no after-flop table for ${hand}`);
-    const table = decodeTable(new Uint8Array(await readBundledFile(file)));
+    if (!Object.hasOwn(FLOP_FILES, hand)) throw new Error(`no after-flop table for ${hand}`);
+    const table = decodeTable(new Uint8Array(await readBundledFile(FLOP_FILES[hand]!)));
     if (table.hand !== hand) throw new Error(`${hand}'s file holds ${table.hand}`);
     return table;
   },

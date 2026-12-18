@@ -28,6 +28,7 @@ import {
   ORDERS_INPUTS,
   POSITIONS,
   REFERENCE_PROFILE,
+  TABLE_GAMES,
   tableOffset,
 } from '../src/opponents/math/afterFlop';
 import { handPair, pairValues, valueAgainst, type PairValues } from '../src/opponents/math/deals';
@@ -93,17 +94,15 @@ async function main() {
   const checkDown = checkDownAgainstWinShare(values, games.length);
 
   mkdirSync(join(OUT, 'flop'), { recursive: true });
+  if (games.length !== TABLE_GAMES) throw new Error('layout');
   HANDS.forEach((hand, mine) => {
-    const table = new Float64Array(HANDS.length * games.length);
+    const table = new Float64Array(HANDS.length * TABLE_GAMES);
     HANDS.forEach((_, theirs) => {
-      table.set(
-        values.row(handPair(mine, theirs)).subarray(0, games.length),
-        theirs * games.length,
-      );
+      table.set(values.row(handPair(mine, theirs)).subarray(0, TABLE_GAMES), theirs * TABLE_GAMES);
     });
     writeFileSync(
       join(OUT, 'flop', `${handKey(hand)}.bin`),
-      encodeTable(tablesFingerprint, mine, table),
+      encodeTable({ fingerprint: tablesFingerprint, hand: handKey(hand), values: table }),
     );
   });
   writeFileSync(join(OUT, 'flop', 'files.ts'), filesModule());
