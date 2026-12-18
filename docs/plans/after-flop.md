@@ -46,15 +46,14 @@ decision.
 - Advice from the model after the flop: what to do when nothing is owed (Bet or Check, and how
   much), a made hand facing a bet, a raise faced on the river, the river range from the model,
   ranges narrowed by what each seat did on earlier streets, and bluffing that depends on what the
-  bet risks. These need the after-flop tables of `opponent-model.md` piece B (PR 27, waiting for
-  the owner) and get their own plan, queued to start once PR 27 merges; PR 27 is heads-up only
-  (multiway is its piece B2), so that plan can start heads-up. Until then those spots get no chip
-  (open point 4).
+  bet risks. These need the after-flop tables of `opponent-model.md` piece B (PR 27) and are
+  planned in `after-flop-advice.md`, heads-up first. Until then those spots get no chip (open
+  point 4).
 - Pricing side pots. A short all-in is recorded (Call all-in), but the pots it splits are not
   priced.
-- The defend screen and reading an opponent's draw (`GOALS.md`, goal 2): the model plan above.
-- Learning how a seat plays after the flop: the model plan above. `opponent-model.md` piece E
-  counts pre-flop actions only.
+- The defend screen and reading an opponent's draw (`GOALS.md`, goal 2): `after-flop-advice.md` proposes answering reading a draw on the Table tab (its open point 1); the defend screen stays deferred.
+- Learning how a seat plays after the flop: `after-flop-advice.md` piece E. `opponent-model.md`
+  piece E counts pre-flop actions only.
 - One screen that replaces the tabs (idea 10 of `ux-ideas-2026-12-16.md`, still open): the Table
   tab follows one hand, and the Outs tab stays.
 
@@ -85,7 +84,8 @@ per stage, with `flop`, `turn` and `river` optional. This plan fills them.
   (more), `allIn`. The half-pot line is a constant in `src/table/size.ts`. A raise over a bet
   records only whether it is all-in. An All-in bet records no size; on the river, where piece H
   needs a big bet, the answer asks "More than half the pot?" once when the player faces one, and
-  No gives no chip and saves no habit. `player-model.md` asks for a coarse size from the first
+  No gives no chip and saves no habit
+  (`after-flop-advice.md` proposes asking it only when the answer changes the action). `player-model.md` asks for a coarse size from the first
   build, and its risk-dependent bluffing needs bet against pot. The price the player faces still
   comes from the pot slider (open point 3).
 - **The current stage is derived, never stored**: the first stage whose round is not over, or,
@@ -354,6 +354,6 @@ message; "Claude" means a planner's or reviewer's proposal that was recorded in 
 | River: who is left, who bet         | Advisor plan piece H: "from the walk when it has the stages"                                                                                                                        | PR 19 asks "Only you two left?" because the walk stops before the flop                                                                   | Piece B reads both from the walk; the questions stay for a hand that is not walked                                        |
 | The player's cards in two params    | Staff review of PR 19 (queue item 20)                                                                                                                                               |                                                                                                                                          | Piece B makes `hole` the source from the first turn that needs suits                                                      |
 | Bet sizes after the flop            | His intent, 2026-12-16: bluffing depends on what the bet risks (`player-model.md`, additions); the working design records a coarse size from the first build                        | An earlier draft of this plan recorded no size, to save a tap                                                                            | Coarse buckets, in the step the walk already has                                                                          |
-| Where after-flop work goes          | `opponent-model.md` sends the river range, presented hand and risk-based bluffing to "the after-flop plan", which "needs the seat walk after the flop, which does not exist yet"    | No such plan existed                                                                                                                     | The walk is this plan; advice from the model is its follow-up plan, queued after PR 27                                    |
+| Where after-flop work goes          | `opponent-model.md` sends the river range, presented hand and risk-based bluffing to "the after-flop plan", which "needs the seat walk after the flop, which does not exist yet"    | No such plan existed                                                                                                                     | The walk is this plan; advice from the model is `after-flop-advice.md`                                                    |
 | Two copies of the advisor plan      | Project files `plans/advisor-and-outs.md` (factor order from the 2026-12-16 draft)                                                                                                  | `docs/plans/advisor-and-outs.md` (updated by PR 16)                                                                                      | The repo's copy; the project-file copy is marked stale                                                                    |
 | Where approved plans live           | `docs/plans/README.md`: an approved plan is in this folder                                                                                                                          | `player-model.md` and `ux-principle.md`, approved by him 2026-12-16, lived only in the project files                                     | Both moved here, with superseded lines marked; `player-model.md`'s unapproved additions say merging does not approve them |
