@@ -39,7 +39,7 @@ The screen keeps its shape: one action chip, one line that would change it, numb
   not record them. A later plan can add them.
 - A defend screen of its own (idea from `ux-ideas-2026-12-16.md`, still open). This plan answers
   defense on the Table tab: a made hand facing a possible draw gets a bet size, and the line says
-  when a draw would call it profitably (piece C).
+  when a draw would call it profitably (piece C, open point 1).
 - Saved named players: seats stay anonymous for one session (`player-model.md`).
 - A game-theory solver: the advice exploits each opponent's modeled play, as `player-model.md`'s
   adversarial stance asks.
@@ -56,7 +56,8 @@ An answer after the flop starts from one **spot**:
 - the pre-flop line (one of part 3's five) and the player's position;
 - each opponent still in and their **range**: a weight for each of the 1,326 holdings (below);
 - the depth: chips behind, in pots;
-- the price: the pot as a multiple of the call, from the pot slider (`after-flop.md`).
+- the price: the pot as a multiple of the call, from the pot slider (`PotSlider` and the pot steps
+  of `src/outs/price.ts`, moving to a neutral module in queue item 19).
 
 ### Ranges through the hand
 
@@ -77,11 +78,11 @@ of drawing versus holding the best hand) made into numbers.
   most `SMALL_BET_MOST_OF_POT`, half the pot; Big; All-in),
   and the slider gives the exact price when the player sets it. Part 3's policies bet one size
   (2/3 pot), so each opponent policy gains a split of its bets by size and class: strong hands and
-  bluffs bet Big more often, medium hands and draws bet Small (open point 2).
+  bluffs bet Big more often, medium hands and draws bet Small (open point 3).
 - **Bluffing that depends on what the bet risks.** The share of the weakest class (the bottom half,
   no draw) that bets Big falls as the bet takes more of the bettor's chips. The rule: that chance
   times (1 − r × the share of the stack the bet risks), with r = ½ by default, so an all-in bluffs
-  half as often as a bet that risks little (open point 3). This is Nathaniel's intent ("how
+  half as often as a bet that risks little (open point 4). This is Nathaniel's intent ("how
   likely they are to bluff given what they stand to lose"), and the formula is a proposal.
 - **`bluffsBig` keeps its three levels and their meaning.** Piece H defined them as the share of
   bluffs in a big bettor's range: 10%, 22%, 40%. Piece B sets the weakest class's Big-bet chance at
@@ -122,7 +123,7 @@ now on, played to the end of the hand:
 **Bet sizes for the player.** A bet is tried at 1/3, 1/2, 2/3 and 1 pot and all-in; a raise at 3 times the bet and all-in. Only the decision in front of the player uses these sizes; every later
 bet keeps `BET_SIZES` (2/3 pot, raises to 3 times), the size the policies were trained at. An opponent's fold chance in its policy is for the 2/3-pot size; at
 another size it scales with the price, as part 3 already does below full size, now in both
-directions and capped at 1 (open point 4). The answer names the size as the walk's bucket and a
+directions and capped at 1 (open point 5). The answer names the size as the walk's bucket and a
 fraction: "Bet Big: about the pot". As before the flop, it names the smallest size worth within
 0.1 blinds of the best, and never crosses the action boundary to do so.
 
@@ -161,10 +162,11 @@ street, and a small bet on the river. The river answer for a big bet moves to th
   bettor with a raise). The model's chip leads, and the line keeps the outs price, so the ballpark
   of goal 2 stays on screen: "9 outs: call at a pot of 4 times your call". When the model's action
   differs from that price, the line says why instead: "Call: 9 outs need 4 times, but seat 3 pays
-  off when the flush comes" (open point 5).
+  off when the flush comes" (open point 6). The outs price and its words come from `src/outs/`
+  (`multipleNeededOn`, `shownMultiple`, the answer words), not a second copy.
 - **A street reached by the row** (no walk): the opponent's earlier actions are unknown, so the range
   is the pre-flop range of the line the row implies, narrowed only by the bet faced, and the line
-  says "Assumes no earlier bets" (open point 6).
+  says "Assumes no earlier bets" (open point 7).
 - **Three or more players in**: no chip, one line, until piece D.
 
 ### Learning how a seat plays after the flop
@@ -190,18 +192,19 @@ planner's proposal.
 | How presented hand and consistency are computed                                  | Claude (this plan; `player-model.md`'s working design had another wording)                             |
 | Current read for one hand                                                        | His words (`player-model.md`, decided)                                                                 |
 | Per-action trust                                                                 | His intent (`player-model.md`, additions, not approved there); numbers approved in `opponent-model.md` |
-| Bluffing depends on what the bet risks                                           | His intent (`player-model.md`, additions); the formula is Claude's (open point 3)                      |
+| Bluffing depends on what the bet risks                                           | His intent (`player-model.md`, additions); the formula is Claude's (open point 4)                      |
 | Exploit each opponent; no balanced strategy                                      | His intent (`player-model.md`, additions)                                                              |
 | One chip, one line; ask only what flips the answer                               | His words (`ux-principle.md`, `GOALS.md`)                                                              |
 | Bucketed bet sizes plus the pot slider                                           | Claude, approved by merging `after-flop.md` (its open point 3)                                         |
 | Heads-up first, multiway after `opponent-model.md` piece B2                      | Claude (`after-flop.md`, merged)                                                                       |
-| Exact current decision, frozen policy for later decisions                        | Claude (open point 1)                                                                                  |
-| Bets split Small and Big by class                                                | Claude (open point 2)                                                                                  |
-| Fold chances scale with the price at every size                                  | Claude (open point 4)                                                                                  |
+| Defense answered on the Table tab, not a separate screen                         | Claude (open point 1); goal 2 itself is his words                                                      |
+| Exact current decision, frozen policy for later decisions                        | Claude (open point 2)                                                                                  |
+| Bets split Small and Big by class                                                | Claude (open point 3)                                                                                  |
+| Fold chances scale with the price at every size                                  | Claude (open point 5)                                                                                  |
 | `bluffsBig` levels calibrated to piece H's 10%, 22%, 40%                         | Claude: keeps the meaning he approved in piece H                                                       |
-| The model leads for draws; the outs price moves to the detail                    | Claude (open point 5)                                                                                  |
-| Unwalked streets assume no earlier bets                                          | Claude (open point 6)                                                                                  |
-| `afterFlop` level learned from answers to bets                                   | Claude (open point 7)                                                                                  |
+| The model leads for draws; the line keeps the outs price                         | Claude (open point 6)                                                                                  |
+| Unwalked streets assume no earlier bets                                          | Claude (open point 7)                                                                                  |
+| `afterFlop` level learned from answers to bets                                   | Claude (open point 8)                                                                                  |
 
 ## Pieces
 
@@ -257,27 +260,31 @@ Order: A, B, C, then D and E, which do not depend on each other.
 
 Each point says what merging this plan decides when you leave it as it is.
 
-1. **Later decisions follow the trained policy.** Only the decision in front of you is chosen with
+1. **Defense on the Table tab.** Reading an opponent's draw (goal 2) is answered on the Table tab:
+   a bet size, and a line when a draw would call it profitably. `advisor-and-outs.md` had tied this
+   to a separate defend screen, which stays an open idea. Merging accepts the Table tab answer and
+   leaves the screen open.
+2. **Later decisions follow the trained policy.** Only the decision in front of you is chosen with
    your exact cards; later streets follow piece B's policy, which sees only your hand's class.
    Choosing every later decision exactly is slower; piece A measures how often it changes the
    answer on the turn. Merging takes the policy.
-2. **Bet sizes carry meaning.** Opponents' bets split into Small and Big by class, with planner
+3. **Bet sizes carry meaning.** Opponents' bets split into Small and Big by class, with planner
    values. Piece B shows them and waits for you. Merging approves the method.
-3. **Bluffing falls with risk.** An all-in bluffs half as often as a small-risk bet (r = ½). No
+4. **Bluffing falls with risk.** An all-in bluffs half as often as a small-risk bet (r = ½). No
    data was found for this; it stays a setting piece B prints. Merging approves the rule and r = ½.
-4. **Opponents fold more to bigger bets.** Their fold chance scales with the price of the bet, up to
+5. **Opponents fold more to bigger bets.** Their fold chance scales with the price of the bet, up to
    always folding. Merging approves that, and the five sizes tried.
-5. **The model leads for draws.** A draw facing a bet gets the model's chip, and the line keeps the outs price (or says why the
+6. **The model leads for draws.** A draw facing a bet gets the model's chip, and the line keeps the outs price (or says why the
    model departs from it). The other way keeps the outs chip and ignores what happens after the next card.
    Merging lets the model lead.
-6. **Streets reached by the row** assume nobody bet earlier, and say so. Merging accepts that.
-7. **Learning after-flop play** reads only answers to bets, since shown cards are not recorded.
+7. **Streets reached by the row** assume nobody bet earlier, and say so. Merging accepts that.
+8. **Learning after-flop play** reads only answers to bets, since shown cards are not recorded.
    Merging accepts that.
 
 ## Cuts
 
 None. Every spot `after-flop.md` and `opponent-model.md` sent here is answered: betting first, a
 made hand facing a bet, a raise faced, the river range from the model, ranges narrowed by earlier
-streets, and bluffing by risk; presented hand and consistency; learning after-flop play. Three or
+streets, and bluffing by risk; presented hand and consistency; learning after-flop play; reading an opponent's draw (goal 2), on the Table tab. A separate defend screen was an idea, not his ask, and stays open (open point 1). Three or
 more players come in piece D, after the multiway tables. Shown cards at showdown were never asked
 for.
