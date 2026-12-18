@@ -85,9 +85,9 @@ part 3, at a 100-blind stack behind a 6-blind pot, averaged over the two positio
 `likesDraws` picks one of three such orders, computed with the opponent after-flop levels
 "folds a lot", default and "pays off a lot": the more a player expects to be paid, the higher
 pairs and suited connectors rank. Evaluating a hand against a random hand reads no range from an order,
-but training the player's policy does (the reference ranges are bands of an order), so piece B
-finds the orders as a fixed point: rounds of training and ordering until no hand crosses a
-reference cut. Shares are counted in holdings, so AA (6 holdings) is a smaller share
+but training the player's policy does (its ranges are bands of an order), so the orders are a
+fixed point: rounds of training and ordering until no hand crosses a cut of the calibrated
+default's ranges. Shares are counted in holdings, so AA (6 holdings) is a smaller share
 than AKo (12).
 
 A profile is a few settings. These replace the words "raises AA, folds 72o":

@@ -11,7 +11,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { handKey, handOfKey, HANDS, type Hand } from '../src/hands/cards';
+import { handKey, HANDS, type Hand } from '../src/hands/cards';
 import { winRate } from '../src/hands/math/winRate';
 import {
   AFTER_FLOP_LEVELS,
@@ -37,11 +37,9 @@ async function main() {
     readIfThere<{ training: ReferenceProfile }>('calibration.json')?.training ?? REFERENCE_PROFILE;
   const inputs = ordersInputs(profile);
   const cuts = cutsOf(profile);
-  // Rounds start from the orders already found, or from the all-in share against a random hand.
-  const shipped = readIfThere<{ orders: { default: { order: string[] } } }>('orders.json');
-  let order: HandOrder =
-    shipped?.orders.default.order.map(handOfKey) ??
-    orderBy(HANDS.map((hand: Hand) => winRate(hand, 2)));
+  // Rounds start from the all-in share against a random hand, so the orders depend on nothing
+  // but their inputs.
+  let order: HandOrder = orderBy(HANDS.map((hand: Hand) => winRate(hand, 2)));
   const rounds: number[] = [];
   const found: Record<AfterFlopLevel, Float64Array>[] = [];
   let settled = 'ran out of rounds';

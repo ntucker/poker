@@ -99,10 +99,14 @@ export function runTable(
       voluntary: false,
       raised: false,
     }));
-    let pot = 1.5;
+    let pot = seats.reduce((sum, seat) => sum + seat.inPot, 0);
     const putIn = (seat: Seat, total: number) => {
       pot += total - seat.inPot;
       seat.inPot = total;
+    };
+    const callTo = (seat: Seat, total: number) => {
+      putIn(seat, total);
+      Object.assign(seat, { state: 'called', voluntary: true });
     };
 
     // Nobody raised yet: each seat opens, limps or folds.
@@ -151,7 +155,7 @@ export function runTable(
       const fresh = seat.state === 'waiting';
       const answer = chances.openAnswer(
         openerBehind,
-        fresh ? -1 : players - 1 - s,
+        fresh ? undefined : players - 1 - s,
         seat.inPot,
         pot,
         position,
@@ -202,11 +206,6 @@ export function runTable(
       }
     }
     countSeats(seats, counts);
-
-    function callTo(seat: Seat, total: number) {
-      putIn(seat, total);
-      Object.assign(seat, { state: 'called', voluntary: true });
-    }
   }
   const hands = tables * players;
   return {
@@ -254,12 +253,12 @@ class ChanceCache {
 
   /**
    * How a seat answers an open from a seat `raiserBehind`, in a pot of `pot` before it acts:
-   * a fresh seat from every hand (`limpedBehind` -1), a limper from its limps with
+   * a fresh seat (`limpedBehind` undefined) from every hand, a limper from its limps with
    * `limpedBehind` players left when it limped.
    */
   openAnswer(
     raiserBehind: number,
-    limpedBehind: number,
+    limpedBehind: number | undefined,
     inPot: number,
     pot: number,
     position: Position,
@@ -269,7 +268,7 @@ class ChanceCache {
       const open: Presented = { action: 'open', behind: raiserBehind };
       const spot = spotAt(pot, inPot, profile.opensTo, position);
       const continues = continuesAgainst(profile, this.#calls, open, spot);
-      const from = limpedBehind < 0 ? ALL_HANDS : limpedRange(profile, limpedBehind);
+      const from = limpedBehind === undefined ? ALL_HANDS : limpedRange(profile, limpedBehind);
       return answerChances(profile, continues, from);
     });
   }

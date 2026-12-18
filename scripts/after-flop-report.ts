@@ -25,7 +25,6 @@ import {
   valueAgainstRange,
   type Line,
   type Position,
-  type ReferenceProfile,
   type TableKey,
 } from '../src/opponents/math/afterFlop';
 import { decodeTable } from '../src/opponents/math/tableFile';
@@ -49,6 +48,7 @@ import {
   trainPolicies,
   type TrainedPolicy,
 } from './afterFlopModel';
+import { readCalibration } from './profileModel';
 
 const OUT = join(__dirname, '../src/opponents/math');
 const SAMPLE = 'AA KK QQ TT 77 44 22 AKs AKo AQo AJs KQs QJs JTs T9s 87s 65s A5s K9o QJo J8o 72o';
@@ -63,9 +63,7 @@ const orders = JSON.parse(readFileSync(join(OUT, 'orders.json'), 'utf8')) as {
   orders: Record<string, { order: string[] }>;
 };
 const order: HandOrder = orders.orders.default!.order.map(handOfKey);
-const { training } = JSON.parse(readFileSync(join(OUT, 'calibration.json'), 'utf8')) as {
-  training: ReferenceProfile;
-};
+const { training } = readCalibration();
 const raiser = handWeights(order, { from: 0, to: RAISER });
 
 const f2 = (x: number) => x.toFixed(2);

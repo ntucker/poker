@@ -263,8 +263,8 @@ export function reraiseRange(
   seat: AnsweringSeat,
   size: number,
 ): PerHand {
-  // A presented range has one limper for every seat: the first to act, whose limps are the
-  // tightest when `positional` widens later seats' ranges.
+  // One presented range stands for every limper, so it takes the first seat's limps (MOST_BEHIND
+  // players behind it): later seats limp wider only when `positional` is above 0.
   const from = seat.range === 'fresh' ? ALL_HANDS : limpedRange(profile, MOST_BEHIND);
   const open: Presented = { action: 'open', behind: seat.raiserBehind };
   const continues = continuesAgainst(profile, opens, open, answeringSpot(seat, size));

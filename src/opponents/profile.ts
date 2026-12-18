@@ -100,6 +100,7 @@ const DEALS = Float64Array.from(HANDS, dealsOf);
  * hand order (part 1, `likesDraws`), counted in holdings as `topShare` counts them.
  */
 export function topOfOrder(profile: Pick<Profile, 'likesDraws'>, share: number): PerHand {
+  if (!(share >= 0 && share <= 1)) throw new RangeError(`a share runs 0 to 1, not ${share}`);
   const included = new Float64Array(HANDS.length);
   let room = share * TOTAL_DEALS;
   for (const h of HAND_ORDERS[profile.likesDraws]) {

@@ -130,10 +130,9 @@ async function main() {
 }
 
 /**
- * The hand orders are frozen (`orders.json`, trained on the reference profile), but the policy
- * trained on the calibrated default would score hands a little differently. For each order:
- * how many hands change place, and how many cross the calibrated `plays` or `raises` cut, which
- * would change a range the calibration was made with (part 3, "Which piece makes which table").
+ * A check that the orders and the calibration settled together (`scripts/opponents.ts`): scored
+ * with the shipped policy, how many hands of each order change place, and which cross the
+ * calibrated `plays` or `raises` cut. Settled orders cross neither.
  */
 function ordersMoved(
   deals: Parameters<typeof orderScores>[0],

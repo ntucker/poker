@@ -30,6 +30,8 @@ function main() {
   let round = 0;
   for (; round < ROUNDS; round++) {
     run('orders.ts');
+    const { settled: how } = read<{ settled: string }>('orders.json');
+    if (how === 'ran out of rounds') throw new Error('scripts/orders.ts did not settle the orders');
     run('calibrate.ts');
     console.error(`Round ${round + 1}: training ranges ${settled() ? 'settled' : 'moved'}`);
     if (settled()) break;

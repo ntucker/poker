@@ -4,8 +4,10 @@ import { join } from 'node:path';
 
 import { handIndex, handOf, HANDS } from '../hands/cards';
 import {
+  answeringSeatOf,
   callValues,
   CALL_VALUES,
+  positionAgainst,
   PRESENTED,
   presentedIndex,
   sharesAgainst,
@@ -99,3 +101,22 @@ describe('callValue', () => {
 });
 
 const share0 = (hand: number) => sharesAgainst(calls, OPEN, 'default', 'inPosition', 0)(hand);
+
+describe('seats at a table', () => {
+  // 9 players in pre-flop acting order: seats 0 to 6, then the small blind (7) and big blind (8).
+  it('puts the blinds first after the flop', () => {
+    expect(positionAgainst(6, 2, 9)).toBe('inPosition');
+    expect(positionAgainst(8, 2, 9)).toBe('outOfPosition');
+    expect(positionAgainst(8, 7, 9)).toBe('inPosition');
+    expect(positionAgainst(7, 0, 9)).toBe('outOfPosition');
+  });
+
+  it('names the kind of answering seat', () => {
+    expect(answeringSeatOf(5, 2, 9, true, 'inPosition')).toBe('late');
+    expect(answeringSeatOf(7, 2, 9, true, 'outOfPosition')).toBe('smallBlind');
+    expect(answeringSeatOf(8, 2, 9, true, 'outOfPosition')).toBe('bigBlind');
+    expect(answeringSeatOf(8, 7, 9, true, 'inPosition')).toBe('bigBlindAgainstSmallBlind');
+    expect(answeringSeatOf(1, 4, 9, false, 'outOfPosition')).toBe('limper');
+    expect(answeringSeatOf(1, 8, 9, false, 'inPosition')).toBe('limperInPosition');
+  });
+});

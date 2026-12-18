@@ -7,6 +7,7 @@
 import { handIndex, handKey, handOfKey, HANDS, type Hand } from '../../hands/cards';
 import { pairWeight, type Band } from '../range';
 import { headsUpShare } from '../../hands/math/headsUp';
+import winShare from '../../hands/math/win-share.json';
 import { BET_SIZES } from './game';
 import { policyOf, type Habits, type Policy } from './policy';
 import { CLASS_CUTS, DRAW_CLASS, DRAW_OUTS, strengthName } from './strength';
@@ -371,11 +372,11 @@ export function startPolicy(name: keyof typeof TRAINING_STARTS): Policy {
 
 /**
  * Every input of the hand orders (part 1), trained on the ranges of `profile`: the calibrated
- * default's (Nathaniel, PR 41), so the orders and the calibration are solved together
- * (`scripts/opponents.ts`). Evaluating a hand against a random hand picks no range from an
+ * default's, so the orders and the calibration are solved together (`scripts/opponents.ts`). Evaluating a hand against a random hand picks no range from an
  * order, but training the player's policy does, so the orders are a fixed point found in
- * rounds: each round uses the default order the round before it found, until no hand crosses a
- * cut of `profile` or `rounds` runs out.
+ * rounds: the first round's ranges come from the all-in share against one random hand
+ * (win-share.json, fingerprinted under `firstRanges`); each later round uses the default order
+ * the round before it found, until no hand crosses a cut of `profile` or `rounds` runs out.
  */
 export const ordersInputs = (profile: ReferenceProfile) => ({
   ...GAME_INPUTS,
@@ -383,7 +384,7 @@ export const ordersInputs = (profile: ReferenceProfile) => ({
   starts: TRAINING_STARTS,
   orderDepth: ORDER_DEPTH,
   orderLine: ORDER_LINE,
-  orders: { rounds: 8 },
+  orders: { firstRanges: fingerprint(winShare.hands), rounds: 8 },
 });
 
 /**

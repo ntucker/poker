@@ -1,6 +1,6 @@
 {
-  "fingerprint": "0e2a7b533bd311",
-  "handsCrossingACutEachRound": [0],
+  "fingerprint": "0fe28b2d5df098",
+  "handsCrossingACutEachRound": [41,0],
   "settled": "converged",
   "orders": {
     "foldsALot": {
