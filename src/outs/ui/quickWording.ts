@@ -1,6 +1,6 @@
 import type { Wording } from '../../decision/decision';
 import { ACTION_LABEL } from '../../decision/ui/actionLabel';
-import type { DrawInput } from '../decide';
+import type { DrawFactorId, DrawInput } from '../decide';
 import { shownMultiple } from '../draws';
 
 /** What "the pot" means in every outs answer. */
@@ -12,7 +12,7 @@ export const POT_MEANS =
  * Quick pick's words. It knows no price, so it states the pot multiple to look for, rounded
  * and read as an estimate; the exact thresholds sit behind the info button.
  */
-export const quickWording: Wording<DrawInput> = {
+export const quickWording: Wording<DrawInput, DrawFactorId> = {
   verdict(decision) {
     return ACTION_LABEL[decision.verdict.action];
   },

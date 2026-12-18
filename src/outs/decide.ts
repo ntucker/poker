@@ -36,6 +36,9 @@ export interface DrawQuery {
   readonly winningSteps?: readonly number[];
 }
 
+/** What can flip a draw's answer: the pot, and how many of the outs win. */
+export type DrawFactorId = 'potMultiple' | 'winningOuts';
+
 /** 1 to 30 in steps of 0.1, built from integers so each value is the literal it reads as. */
 const MULTIPLES = Array.from({ length: 291 }, (_, i) => (10 + i) / 10);
 
@@ -69,7 +72,7 @@ export function potMultiple<Input extends { readonly multiple?: number }>(
  * How many of the outs win. The answer assumes all of them ("if these cards win"); the flip says
  * what to do when only the better hands among them would.
  */
-function winningOuts(steps: readonly number[]): Factor<DrawInput, number> {
+function winningOuts(steps: readonly number[]): Factor<DrawInput, number, 'winningOuts'> {
   return {
     id: 'winningOuts',
     values: steps,
@@ -95,7 +98,7 @@ export function decideDraw({
   multiple,
   potSteps = MULTIPLES,
   winningSteps = [],
-}: DrawQuery): Decision<DrawInput> {
+}: DrawQuery): Decision<DrawInput, DrawFactorId> {
   const pot = potMultiple<DrawInput>(multiple, potSteps);
   const winning = winningOuts(winningSteps.length > 0 ? winningSteps : [outs]);
   const decide = (input: DrawInput): Verdict => ({

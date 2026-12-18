@@ -8,7 +8,7 @@ import { InfoIcon } from '../../ui/icons';
 import type { Decision, FactorResult, Wording } from '../decision';
 import { ActionChip } from './ActionChip';
 
-export interface AnswerPanelProps<Input, Id extends string = string> {
+export interface AnswerPanelProps<Input, Id extends string> {
   readonly decision: Decision<Input, Id>;
   readonly wording: Wording<Input, Id>;
   /** Drawn under the answer: the feature's own lines. */
