@@ -3,6 +3,7 @@ import {
   valueOf,
   type Decision,
   type Factor,
+  type FactorId,
   type Verdict,
 } from '../decision/decision';
 import { FLOP_UNSEEN, TURN_UNSEEN } from './draws';
@@ -36,8 +37,12 @@ export interface DrawQuery {
   readonly winningSteps?: readonly number[];
 }
 
-/** What can flip a draw's answer: the pot, and how many of the outs win. */
-export type DrawFactorId = 'potMultiple' | 'winningOuts';
+/** What can flip a draw's answer: the pot, and how many of the outs win, both numbers. */
+export interface DrawFactors {
+  readonly potMultiple: number;
+  readonly winningOuts: number;
+}
+export type DrawFactorId = FactorId<DrawFactors>;
 
 /** 1 to 30 in steps of 0.1, built from integers so each value is the literal it reads as. */
 const MULTIPLES = Array.from({ length: 291 }, (_, i) => (10 + i) / 10);
@@ -98,7 +103,7 @@ export function decideDraw({
   multiple,
   potSteps = MULTIPLES,
   winningSteps = [],
-}: DrawQuery): Decision<DrawInput, DrawFactorId> {
+}: DrawQuery): Decision<DrawInput, DrawFactors> {
   const pot = potMultiple<DrawInput>(multiple, potSteps);
   const winning = winningOuts(winningSteps.length > 0 ? winningSteps : [outs]);
   const decide = (input: DrawInput): Verdict => ({
@@ -107,7 +112,7 @@ export function decideDraw({
         ? 'call'
         : 'fold',
   });
-  return decisionOf(
+  return decisionOf<DrawInput, DrawFactors>(
     decide,
     { outs, unseen, multiple },
     winningSteps.length > 1 ? [pot, winning] : [pot],

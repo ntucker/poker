@@ -20,8 +20,7 @@ export interface Verdict {
 /**
  * One input of a decision that the screen may not have asked for. `values` is every value
  * tried; `ordered` says they run low to high (stack depth, pot multiple, trait levels). `Id` is
- * the feature's own union of factor ids, so its words and screen can switch on `id` without a cast;
- * it has no default, so every feature declares its union.
+ * one of the feature's factor ids; it has no default, so every factor names its own.
  */
 export interface Factor<Input, Value, Id extends string> {
   readonly id: Id;
@@ -49,9 +48,29 @@ export interface FactorResult<Input, Value, Id extends string> {
   readonly flips: readonly Flip<Input, Value>[]; // empty: this factor changes nothing here
 }
 
-export interface Decision<Input, Id extends string> {
+/**
+ * The ids of a feature's factors. Here and below, `Values` maps each id to the type of its
+ * values, such as `{ stack: StackDepth; callers: number }`, so a factor's value always has the
+ * type its id names.
+ */
+export type FactorId<Values extends object> = keyof Values & string;
+
+/** Any one of a feature's factors: a union on `id`, each with its own value type. */
+export type AnyFactor<Input, Values extends object> = {
+  [Id in FactorId<Values>]: Factor<Input, Values[Id], Id>;
+}[FactorId<Values>];
+
+/**
+ * Any one line of a feature's answer. Its words come from `wordsFor`, and `resultFor` finds one
+ * by id; both give its value the type its id names.
+ */
+export type AnyFactorResult<Input, Values extends object> = {
+  [Id in FactorId<Values>]: FactorResult<Input, Values[Id], Id>;
+}[FactorId<Values>];
+
+export interface Decision<Input, Values extends object> {
   readonly verdict: Verdict;
-  readonly factors: readonly FactorResult<Input, unknown, Id>[];
+  readonly factors: readonly AnyFactorResult<Input, Values>[];
   /** Numbers behind the verdict, shown one tap behind. Worded by the feature. */
   readonly detail: readonly Fact[];
 }
@@ -60,12 +79,38 @@ export interface Fact {
   readonly value: number;
 }
 
-/** The words for one decision. Each feature supplies its own; the panel only lays them out. */
-export interface Wording<Input, Id extends string> {
-  verdict(decision: Decision<Input, Id>): string; // e.g. "Raise to 4"
-  factor(result: FactorResult<Input, unknown, Id>): string; // row label with the value used
-  flip(result: FactorResult<Input, unknown, Id>, flip: Flip<Input, unknown>): string; // the line
-  detail(decision: Decision<Input, Id>): string; // the numbers behind it, one tap away
+/**
+ * The words for one decision. Each feature supplies its own; the panel only lays them out.
+ * `factors` has words for every factor id, each typed by that factor's values.
+ */
+export interface Wording<Input, Values extends object> {
+  verdict(decision: Decision<Input, Values>): string; // e.g. "Raise to 4"
+  readonly factors: { readonly [Id in FactorId<Values>]: FactorWords<Input, Values[Id], Id> };
+  detail(decision: Decision<Input, Values>): string; // the numbers behind it, one tap away
+}
+
+/** The words for one factor: its row, and the line for each value that flips the answer. */
+export interface FactorWords<Input, Value, Id extends string> {
+  row(result: FactorResult<Input, Value, Id>): string; // row label with the value used
+  flip(result: FactorResult<Input, Value, Id>, flip: Flip<Input, Value>): string; // the line
+}
+
+/** The words for the factor of `result`, from the wording of its decision. */
+export function wordsFor<Input, Values extends object, Id extends FactorId<Values>>(
+  wording: Wording<Input, Values>,
+  result: FactorResult<Input, Values[Id], Id>,
+): FactorWords<Input, Values[Id], Id> {
+  return wording.factors[result.factor.id];
+}
+
+/** The line for factor `id`, when the decision lists it. */
+export function resultFor<Input, Values extends object, Id extends FactorId<Values>>(
+  decision: Decision<Input, Values>,
+  id: Id,
+): FactorResult<Input, Values[Id], Id> | undefined {
+  return decision.factors.find(
+    (result): result is FactorResult<Input, Values[Id], Id> => result.factor.id === id,
+  );
 }
 
 /** A factor's value as `decide` reads it: the input's, else the fallback. */
@@ -89,16 +134,19 @@ function sameSize(a: RaiseTo | undefined, b: RaiseTo | undefined): boolean {
  * factor the nearest such value on each side of the current one, for an unordered factor every
  * such value. One factor changes at a time.
  */
-export function decisionOf<Input, Id extends string>(
+export function decisionOf<Input, Values extends object>(
   decide: (input: Input) => Verdict,
   input: Input,
-  factors: readonly Factor<Input, unknown, Id>[],
+  factors: readonly AnyFactor<Input, Values>[],
   detail: readonly Fact[] = [],
-): Decision<Input, Id> {
+): Decision<Input, Values> {
   const verdict = decide(input);
   return {
     verdict,
-    factors: factors.map((factor) => resultOf(decide, input, verdict, factor)),
+    // Each result keeps its own factor's id and value type, which `map` can't express.
+    factors: factors.map(
+      (factor) => resultOf(decide, input, verdict, factor) as AnyFactorResult<Input, Values>,
+    ),
     detail,
   };
 }

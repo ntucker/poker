@@ -1,4 +1,4 @@
-import type { Decision, Wording } from '../../decision/decision';
+import { resultFor, type Decision, type Wording } from '../../decision/decision';
 import { ACTION_LABEL } from '../../decision/ui/actionLabel';
 import { rowWords } from '../../decision/ui/rowWords';
 import { BLUFFS_BIG, type BluffsBigLevel } from '../../opponents/traits';
@@ -7,7 +7,7 @@ import { upToPotStep } from '../../outs/price';
 import { POT_MEANS } from '../../outs/ui/quickWording';
 import { potFlipWords, potRowWords } from '../../outs/ui/handWording';
 import { seatName } from '../../table/ui/seatName';
-import type { FacingBetFactorId, FacingBetInput } from '../decide';
+import type { FacingBetFactors, FacingBetInput } from '../decide';
 import { BLUFF_POOL, BLUFF_SHARE, MAX_MULTIPLE, VALUE_SHARE } from '../range';
 
 /**
@@ -45,24 +45,22 @@ function bettorName(bettor: number | undefined): string {
  */
 export function facingBetWording(
   bettor: number | undefined,
-): Wording<FacingBetInput, FacingBetFactorId> {
+): Wording<FacingBetInput, FacingBetFactors> {
   const who = bettorName(bettor);
   const habit = (level: BluffsBigLevel) => `${who} ${BLUFFS_BIG_WORDS.phrase[level]}`;
   return {
     verdict(decision) {
       return ACTION_LABEL[decision.verdict.action];
     },
-    factor(result) {
-      return result.factor.id === 'potMultiple'
-        ? potRowWords(result.value as number)
-        : rowWords(habit(result.value as BluffsBigLevel), result.assumed);
-    },
-    flip(result, flip) {
-      const action = ACTION_LABEL[flip.verdict.action];
-      if (result.factor.id === BLUFFS_BIG.id) {
-        return `${action} if ${habit(flip.value as BluffsBigLevel)}`;
-      }
-      return potFlipWords(flip.verdict.action, flip.value as number);
+    factors: {
+      [BLUFFS_BIG.id]: {
+        row: (result) => rowWords(habit(result.value), result.assumed),
+        flip: (_result, flip) => `${ACTION_LABEL[flip.verdict.action]} if ${habit(flip.value)}`,
+      },
+      potMultiple: {
+        row: (result) => potRowWords(result.value),
+        flip: (_result, flip) => potFlipWords(flip.verdict.action, flip.value),
+      },
     },
     detail(decision) {
       return `${winWords(decision)} ${rangeWords(decision)} ${POT_MEANS}`;
@@ -70,7 +68,7 @@ export function facingBetWording(
   };
 }
 
-function winWords(decision: Decision<FacingBetInput, FacingBetFactorId>): string {
+function winWords(decision: Decision<FacingBetInput, FacingBetFactors>): string {
   const fact = (id: string) => decision.detail.find((f) => f.id === id)!.value;
   const needed = fact('needed');
   const breakEven =
@@ -81,9 +79,8 @@ function winWords(decision: Decision<FacingBetInput, FacingBetFactorId>): string
 }
 
 /** How the range behind a big bet is built, at the level the answer used. */
-function rangeWords(decision: Decision<FacingBetInput, FacingBetFactorId>): string {
-  const level = decision.factors.find((r) => r.factor.id === BLUFFS_BIG.id)!
-    .value as BluffsBigLevel;
+function rangeWords(decision: Decision<FacingBetInput, FacingBetFactors>): string {
+  const level = resultFor(decision, BLUFFS_BIG.id)!.value;
   return (
     `Their bets are the strongest ${percent(VALUE_SHARE)} of the hands they could hold, plus ` +
     `bluffs from the weakest ${percent(BLUFF_POOL)} making ${percent(BLUFF_SHARE[level])} of bets.`

@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { wordsFor } from '../../decision/decision';
 import { decidePreflop, type PreflopInput } from '../decide';
 import { handFromCode } from '../rules';
 import { preflopWording } from './wording';
@@ -10,8 +11,8 @@ function lines(input: PreflopInput) {
   return {
     verdict: wording.verdict(decision),
     rows: decision.factors.map((result) => [
-      wording.factor(result),
-      ...result.flips.map((flip) => wording.flip(result, flip)),
+      wordsFor(wording, result).row(result),
+      ...result.flips.map((flip) => wordsFor(wording, result).flip(result, flip)),
     ]),
   };
 }

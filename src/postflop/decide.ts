@@ -1,8 +1,9 @@
 import {
   decisionOf,
   valueOf,
+  type AnyFactorResult,
   type Decision,
-  type FactorResult,
+  type FactorId,
   type Verdict,
 } from '../decision/decision';
 import { potMultiple } from '../outs/decide';
@@ -22,8 +23,12 @@ export interface FacingBetInput {
 }
 
 /** What can flip a river answer: how often the bettor bluffs, and the pot. */
-export type FacingBetFactorId = typeof BLUFFS_BIG.id | 'potMultiple';
-export type FacingBetFactorResult = FactorResult<FacingBetInput, unknown, FacingBetFactorId>;
+export interface FacingBetFactors {
+  readonly [BLUFFS_BIG.id]: BluffsBigLevel;
+  readonly potMultiple: number;
+}
+export type FacingBetFactorId = FactorId<FacingBetFactors>;
+export type FacingBetFactorResult = AnyFactorResult<FacingBetInput, FacingBetFactors>;
 
 /**
  * The smallest pot, in calls, that pays a call against a bettor who bluffs at `level`; past
@@ -47,14 +52,14 @@ const bluffsBig = traitFactor(
 export function decideFacingBet(
   input: FacingBetInput,
   potSteps: readonly number[],
-): Decision<FacingBetInput, FacingBetFactorId> {
+): Decision<FacingBetInput, FacingBetFactors> {
   const pot = potMultiple<FacingBetInput>(input.multiple, potSteps);
   const decide = (at: FacingBetInput): Verdict => ({
     action:
       valueOf(pot, at) >= neededAgainst(at.showdown, valueOf(bluffsBig, at)) ? 'call' : 'fold',
   });
   const winChance = winChanceAgainst(input.showdown, valueOf(bluffsBig, input));
-  return decisionOf(
+  return decisionOf<FacingBetInput, FacingBetFactors>(
     decide,
     input,
     [bluffsBig, pot],

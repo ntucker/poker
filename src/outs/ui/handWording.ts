@@ -2,7 +2,7 @@ import type { Action, Wording } from '../../decision/decision';
 import { ACTION_LABEL } from '../../decision/ui/actionLabel';
 import type { Category } from '../../hands/math/evaluate';
 import type { OutGroup } from '../count';
-import type { DrawFactorId, DrawInput } from '../decide';
+import type { DrawFactors, DrawInput } from '../decide';
 import { POT_MEANS } from './quickWording';
 
 /** Each hand category as a player says it. */
@@ -50,22 +50,22 @@ export function potFlipWords(action: Action, multiple: number): string {
  * name the pots, in tenths, where the answer changes; the exact break-even sits behind the info
  * button.
  */
-export function handWording(groups: readonly OutGroup[]): Wording<DrawInput, DrawFactorId> {
+export function handWording(groups: readonly OutGroup[]): Wording<DrawInput, DrawFactors> {
   return {
     verdict(decision) {
       return ACTION_LABEL[decision.verdict.action];
     },
-    factor(result) {
-      const value = result.value as number;
-      return result.factor.id === 'winningOuts' ? `If all ${value} outs win` : potRowWords(value);
-    },
-    flip(result, flip) {
-      const value = flip.value as number;
-      const action = ACTION_LABEL[flip.verdict.action];
-      if (result.factor.id === 'winningOuts') {
-        return `${action} if only the ${groupsWords(groupsUpTo(groups, value))} win`;
-      }
-      return potFlipWords(flip.verdict.action, value);
+    factors: {
+      potMultiple: {
+        row: (result) => potRowWords(result.value),
+        flip: (_result, flip) => potFlipWords(flip.verdict.action, flip.value),
+      },
+      winningOuts: {
+        row: (result) => `If all ${result.value} outs win`,
+        flip: (_result, flip) =>
+          `${ACTION_LABEL[flip.verdict.action]} if only the ` +
+          `${groupsWords(groupsUpTo(groups, flip.value))} win`,
+      },
     },
     detail(decision) {
       const needed = decision.detail.find((fact) => fact.id === 'needed')!.value;

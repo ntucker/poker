@@ -8,7 +8,7 @@ import {
   canSetFactor,
   decidePreflop,
   isRaiserTrait,
-  type PreflopFactorId,
+  type PreflopFactors,
   type PreflopFactorResult,
   type PreflopInput,
 } from './decide';
@@ -24,7 +24,7 @@ export interface FlipSave {
 /** The answer on the table screen, and what a tap on one of its lines may set. */
 export interface PreflopAnswer {
   readonly input: PreflopInput;
-  readonly decision: Decision<PreflopInput, PreflopFactorId>;
+  readonly decision: Decision<PreflopInput, PreflopFactors>;
   /**
    * The seats that may have made a one-tap raise, asked only while the raiser's habit could
    * change the answer. `undefined` when not asked.
