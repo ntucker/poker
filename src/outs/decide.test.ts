@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { multipleNeededOn, potSteps } from './price';
+import { multipleNeededOn, potSteps } from '../price/price';
 import { decideDraw } from './decide';
 import { DRAWS } from './draws';
 
@@ -41,11 +41,9 @@ describe('decideDraw', () => {
   });
 
   it('gives the exact flop and turn thresholds behind the answer', () => {
-    const detail = decideDraw({ outs: 9 }).detail;
-    expect(detail.map((fact) => [fact.id, Number(fact.value.toFixed(2))])).toEqual([
-      ['needed', 4.22],
-      ['flopNeeded', 4.22],
-      ['turnNeeded', 4.11],
+    const { needed, flopNeeded, turnNeeded } = decideDraw({ outs: 9 }).detail;
+    expect([needed, flopNeeded, turnNeeded].map((value) => Number(value.toFixed(2)))).toEqual([
+      4.22, 4.22, 4.11,
     ]);
   });
 

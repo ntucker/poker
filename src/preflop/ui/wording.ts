@@ -1,13 +1,12 @@
-import type { Verdict, Wording } from '../../decision/decision';
+import type { FactorWords, Verdict, Wording } from '../../decision/decision';
 import { ACTION_LABEL } from '../../decision/ui/actionLabel';
 import { rowWords } from '../../decision/ui/rowWords';
 import { kindOf } from '../../hands/categorize';
 import { isRaised, raiserIn } from '../../table/situation';
 import type { RaiseSize } from '../../table/size';
-import type { RaisesLevel } from '../../opponents/traits';
 import { RAISES_WORDS } from '../../opponents/ui/traitWords';
 import { seatName } from '../../table/ui/seatName';
-import type { PreflopFactorId, PreflopInput } from '../decide';
+import type { PreflopFactId, PreflopFactors, PreflopInput } from '../decide';
 import {
   DEEP_STACK_BLINDS,
   OPEN_BLINDS,
@@ -26,22 +25,28 @@ export function verdictWords(verdict: Verdict): string {
   return 'blinds' in size ? `Raise to ${size.blinds}` : `Raise to ${size.timesTheirRaise}× theirs`;
 }
 
-/** One value of a factor, as a condition: "the raise is bigger", "2 players called". */
-function valueWords(factor: PreflopFactorId, value: unknown, input: PreflopInput): string {
-  switch (factor) {
-    case 'size':
-      return sizeWords(value as RaiseSize, input);
-    case 'stack':
-      return (value as StackDepth) === 'deep'
-        ? `you and the raiser each have ${DEEP_STACK_BLINDS} blinds or more`
-        : `you or the raiser have under ${DEEP_STACK_BLINDS} blinds`;
-    case 'raises':
-      return `${raiserName(input)} ${RAISES_WORDS.phrase[value as RaisesLevel]}`;
-    case 'callers':
-      return callersWords(value as number, input);
-    case 'behind':
-      return `${value as number} ${(value as number) === 1 ? 'player' : 'players'} behind you`;
-  }
+function stackWords(stack: StackDepth): string {
+  return stack === 'deep'
+    ? `you and the raiser each have ${DEEP_STACK_BLINDS} blinds or more`
+    : `you or the raiser have under ${DEEP_STACK_BLINDS} blinds`;
+}
+
+/**
+ * A row naming the value used, and a line naming the value that flips the answer, each from
+ * `words`, the value as a condition: "the raise is bigger", "2 players called".
+ */
+function conditionWords<Value, Id extends string>(
+  words: (value: Value) => string,
+): FactorWords<PreflopInput, Value, Id> {
+  return {
+    row: (result) => rowWords(words(result.value), result.assumed),
+    flip: (_result, flip) => `If ${words(flip.value)}: ${thenWords(flip.verdict)}`,
+  };
+}
+
+/** The verdict after a flip, as the end of a line: "fold", "raise to 5". */
+function thenWords(verdict: Verdict): string {
+  return verdictWords(verdict).toLowerCase();
 }
 
 /** The raiser by seat once it is known: "seat 4", else "the raiser". */
@@ -64,6 +69,10 @@ function sizeWords(size: RaiseSize, input: PreflopInput): string {
   return size === 'small' ? `the raise is ${small} or less` : `the raise is over ${small}`;
 }
 
+function behindWords(count: number): string {
+  return `${count} ${count === 1 ? 'player' : 'players'} behind you`;
+}
+
 function callersWords(count: number, input: PreflopInput): string {
   const who = count === 0 ? 'nobody' : count === 1 ? '1 player' : `${count} players`;
   return isRaised(input.situation) ? `${who} called the raise` : `${who} called`;
@@ -74,24 +83,27 @@ function callersWords(count: number, input: PreflopInput): string {
  * player didn't enter it; lines name the value that changes the answer. The hand's kind and the
  * sizing rules sit behind the info button.
  */
-export function preflopWording(input: PreflopInput): Wording<PreflopInput, PreflopFactorId> {
+export function preflopWording(
+  input: PreflopInput,
+): Wording<PreflopInput, PreflopFactors, PreflopFactId> {
   const kind = kindOf(input.hand);
   return {
     verdict(decision) {
       return verdictWords(decision.verdict);
     },
-    factor(result) {
-      const words = valueWords(result.factor.id, result.value, input);
-      return rowWords(words, result.assumed);
-    },
-    flip(result, flip) {
-      const then = verdictWords(flip.verdict).toLowerCase();
-      if (result.factor.id === 'behind') {
-        // Opening rules only narrow with more players behind, so the line holds past the flip.
-        const more = (flip.value as number) > (result.value as number);
-        return `With ${flip.value as number} or ${more ? 'more' : 'fewer'} players behind: ${then}`;
-      }
-      return `If ${valueWords(result.factor.id, flip.value, input)}: ${then}`;
+    factors: {
+      size: conditionWords((size) => sizeWords(size, input)),
+      stack: conditionWords(stackWords),
+      raises: conditionWords((level) => `${raiserName(input)} ${RAISES_WORDS.phrase[level]}`),
+      callers: conditionWords((count) => callersWords(count, input)),
+      behind: {
+        ...conditionWords(behindWords),
+        flip(result, flip) {
+          // Opening rules only narrow with more players behind, so the line holds past the flip.
+          const more = flip.value > result.value ? 'more' : 'fewer';
+          return `With ${flip.value} or ${more} players behind: ${thenWords(flip.verdict)}`;
+        },
+      },
     },
     detail() {
       return (

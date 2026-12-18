@@ -5,12 +5,12 @@ import { StyleSheet, View } from 'react-native';
 import { useBrand } from '../../theme/useBrand';
 import { Felt } from '../../ui/Felt';
 import { InfoIcon } from '../../ui/icons';
-import type { Decision, FactorResult, Wording } from '../decision';
+import { flipOf, rowOf, type AnyFactorResult, type Decision, type Wording } from '../decision';
 import { ActionChip } from './ActionChip';
 
-export interface AnswerPanelProps<Input, Id extends string> {
-  readonly decision: Decision<Input, Id>;
-  readonly wording: Wording<Input, Id>;
+export interface AnswerPanelProps<Input, Values extends object, FactId extends string> {
+  readonly decision: Decision<Input, Values, FactId>;
+  readonly wording: Wording<Input, Values, FactId>;
   /** Drawn under the answer: the feature's own lines. */
   readonly children?: ReactNode;
   /**
@@ -22,21 +22,21 @@ export interface AnswerPanelProps<Input, Id extends string> {
    * Whether a tap can set this factor; a factor the screen reads from elsewhere, such as the
    * table, can't be. Every factor can when left out.
    */
-  readonly canFlip?: (result: FactorResult<Input, unknown, Id>) => boolean;
+  readonly canFlip?: (result: AnyFactorResult<Input, Values>) => boolean;
 }
 
 /**
  * An answer laid on felt: the action chip, the line that would change it, a row for each other
  * input that could, inputs that can't shown disabled, and the numbers behind it one tap away.
  */
-export function AnswerPanel<Input, Id extends string>({
+export function AnswerPanel<Input, Values extends object, FactId extends string>({
   decision,
   wording,
   children,
   onFlip,
   canFlip = () => true,
-}: AnswerPanelProps<Input, Id>) {
-  const flipHandler = (result: FactorResult<Input, unknown, Id>) =>
+}: AnswerPanelProps<Input, Values, FactId>) {
+  const flipHandler = (result: AnyFactorResult<Input, Values>) =>
     canFlip(result) ? onFlip : undefined;
   const brand = useBrand();
   // Factors come in the order the feature wants them to lead.
@@ -73,7 +73,7 @@ export function AnswerPanel<Input, Id extends string>({
               role="bodySm"
               style={[{ color: brand(inert ? 'muted' : 'text') }, inert && styles.disabled]}
             >
-              {wording.factor(result)}
+              {rowOf(wording, result)}
             </Text>
             {inert && (
               <Text role="caption" style={{ color: brand('muted') }}>
@@ -90,13 +90,13 @@ export function AnswerPanel<Input, Id extends string>({
 }
 
 /** One line per value that would change the answer; a tap sets that value when it can. */
-function FlipLines<Input, Id extends string>({
+function FlipLines<Input, Values extends object, FactId extends string>({
   result,
   wording,
   onFlip,
 }: {
-  result: FactorResult<Input, unknown, Id>;
-  wording: Wording<Input, Id>;
+  result: AnyFactorResult<Input, Values>;
+  wording: Wording<Input, Values, FactId>;
   onFlip: ((input: Input) => void) | undefined;
 }) {
   const brand = useBrand();
@@ -108,7 +108,7 @@ function FlipLines<Input, Id extends string>({
           onFlip ? [styles.tapText, { color: brand('accent') }] : { color: brand('textSecondary') }
         }
       >
-        {wording.flip(result, flip)}
+        {flipOf(wording, result, flip)}
       </Text>
     );
     return onFlip ? (

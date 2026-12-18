@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { useBrand } from '../../theme/useBrand';
 import { POT_STEP } from '../price';
-import { multipleText } from './handWording';
+import { multipleText, potRowWords } from './words';
 
 /** The slider's left end, before any pot: a pot holds at least the call. */
 const UNSET = 1 - POT_STEP;
@@ -43,7 +43,7 @@ export function PotSlider({ multiple, steps, needed }: PotSliderProps) {
   return (
     <View style={styles.pot}>
       <Text role="label" style={{ color: brand('text') }}>
-        {set ? `Pot ${multipleText(value)}× your call` : 'Slide to the pot, counted in your calls'}
+        {set ? potRowWords(value) : 'Slide to the pot, counted in your calls'}
       </Text>
       <Slider
         min={UNSET}

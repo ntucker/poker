@@ -1,7 +1,10 @@
+import type { Factor } from '../decision/decision';
+
 /**
  * The price of a call, as a pot multiple: the pot (everything the caller can win, the middle
  * plus every bet made this round) divided by the call. Players still to act behind are not
- * modeled.
+ * modeled. Every answer priced by the pot shares this module, down to the `potMultiple` factor that
+ * the outs and river decisions both search.
  */
 
 /** The smallest pot, in calls, at which a call that wins `winChance` of the time breaks even. */
@@ -50,4 +53,30 @@ export function upToPotStep(multiple: number): number {
 export function potSteps(highest: number): readonly number[] {
   const top = Math.min(MAX_POT, Math.max(20, upToPotStep(highest) + 2));
   return Array.from({ length: (top - 1) / POT_STEP + 1 }, (_, i) => 1 + i * POT_STEP);
+}
+
+/**
+ * The pot as a multiple of the call. Unset, it is the largest value, where any hand worth a call
+ * calls, so the flip is the largest pot that folds. A price the player entered joins the values
+ * as it is, so the verdict uses it exactly.
+ */
+export function potMultiple<Input extends { readonly multiple?: number }>(
+  entered: number | undefined,
+  steps: readonly number[],
+): Factor<Input, number, 'potMultiple'> {
+  return {
+    id: 'potMultiple',
+    values:
+      entered === undefined || steps.includes(entered)
+        ? steps
+        : [...steps, entered].sort((a, b) => a - b),
+    ordered: true,
+    fallback: steps.at(-1)!,
+    get(input) {
+      return input.multiple;
+    },
+    set(input, multiple) {
+      return { ...input, multiple };
+    },
+  };
 }
