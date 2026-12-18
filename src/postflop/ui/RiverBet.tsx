@@ -7,7 +7,7 @@ import { AnswerPanel } from '../../decision/ui/AnswerPanel';
 import { dealOf } from '../../hands/exactCards';
 import { DealPicker, useDealParams } from '../../hands/ui/DealPicker';
 import { useSearchParam } from '../../navigation/useSearchParam';
-import { PotSlider } from '../../outs/ui/PotSlider';
+import { PotSlider } from '../../price/ui/PotSlider';
 import { setTraits } from '../../resources/TableSession';
 import type { TableState } from '../../table/ui/useTable';
 import { WhichSeat } from '../../table/ui/WhichSeat';

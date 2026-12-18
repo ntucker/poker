@@ -1,5 +1,5 @@
 import { choose } from '../hands/math/odds';
-import { multipleNeeded } from './price';
+import { multipleNeeded } from '../price/price';
 
 /** Cards the player can't see on the flop: 52 less two hole cards and three board cards. */
 export const FLOP_UNSEEN = 47;

@@ -1,9 +1,9 @@
-import type { Action, Wording } from '../../decision/decision';
+import type { Wording } from '../../decision/decision';
 import { ACTION_LABEL } from '../../decision/ui/actionLabel';
 import type { Category } from '../../hands/math/evaluate';
+import { POT_MEANS, potFlipWords, potRowWords } from '../../price/ui/words';
 import type { OutGroup } from '../count';
 import type { DrawInput } from '../decide';
-import { POT_MEANS } from './quickWording';
 
 /** Each hand category as a player says it. */
 export const CATEGORY_NAME: Record<Category, string> = {
@@ -23,26 +23,6 @@ export function groupsWords(groups: readonly OutGroup[]): string {
   return groups
     .map((group) => `${group.cards.length} for ${CATEGORY_NAME[group.category]}`)
     .join(', ');
-}
-
-/**
- * A pot multiple as a number: up to three decimals, so a price from a link that sits just
- * past a break-even (2.92 against 2.917) never reads the same as one just short of it.
- */
-export function multipleText(multiple: number): string {
-  return String(Number(multiple.toFixed(3)));
-}
-
-/** The row for a pot the player entered: "Pot 3× your call". */
-export function potRowWords(multiple: number): string {
-  return `Pot ${multipleText(multiple)}× your call`;
-}
-
-/** The line for the pot where the answer turns to `action`, on the side where it holds. */
-export function potFlipWords(action: Action, multiple: number): string {
-  return action === 'call'
-    ? `Call when the pot is ${multipleText(multiple)}× your call or more`
-    : `Fold when the pot is ${multipleText(multiple)}× your call or less`;
 }
 
 /**

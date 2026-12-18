@@ -1,6 +1,6 @@
 import type { Decision } from '../decision/decision';
 import { BLUFFS_BIG, type JudgedTable, type SeatTraits } from '../opponents/traits';
-import { potOf, potSteps } from '../outs/price';
+import { potOf, potSteps } from '../price/price';
 import { seatsIn, type PlayedTable } from '../table/hand';
 import { HERO } from '../table/table';
 import {

@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { useBrand } from '../../theme/useBrand';
 import { POT_STEP } from '../price';
-import { multipleText } from './handWording';
+import { multipleText } from './words';
 
 /** The slider's left end, before any pot: a pot holds at least the call. */
 const UNSET = 1 - POT_STEP;

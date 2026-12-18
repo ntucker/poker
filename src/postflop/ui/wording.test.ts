@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { potSteps } from '../../outs/price';
+import { potSteps } from '../../price/price';
 import { decideFacingBet } from '../decide';
 import { facingBetWording, neededWords, roundedMultiple } from './wording';
 
