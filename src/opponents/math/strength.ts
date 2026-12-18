@@ -19,7 +19,7 @@ export const STREETS = ['flop', 'turn', 'river'] as const;
 export type Street = (typeof STREETS)[number];
 /** The river's place in `STREETS`: no draw is left on it. */
 export const RIVER = STREETS.indexOf('river');
-const [FLOP, TURN] = [STREETS.indexOf('flop'), STREETS.indexOf('turn')];
+export const [FLOP, TURN] = [STREETS.indexOf('flop'), STREETS.indexOf('turn')];
 
 /** A draw needs this many of the next cards to move it into `DRAW_CLASS` or better. */
 export const DRAW_OUTS = 8;
@@ -174,3 +174,7 @@ function firstAbove(sorted: Int32Array, score: number): number {
   }
   return low;
 }
+
+/** The strength of a street's strength index: on the river the index is the class. */
+export const strengthAt = (street: number, index: number) =>
+  street === RIVER ? strengthOf(index, false) : index;
