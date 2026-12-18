@@ -51,14 +51,14 @@ export const NO_TRAITS: TableTraits = {};
 export type JudgedTable = Table & { readonly traits: TableTraits };
 
 function isLevel<Level extends string>(
-  trait: Trait<Level, string>,
+  trait: Trait<Level, TraitId>,
   value: unknown,
 ): value is Level {
   return trait.levels.includes(value as Level);
 }
 
 /** A trait as a factor of a decision whose input keeps the level at `get`. */
-export function traitFactor<Input, Level extends string, Id extends string>(
+export function traitFactor<Input, Level extends string, Id extends TraitId>(
   trait: Trait<Level, Id>,
   get: (input: Input) => Level | undefined,
   set: (input: Input, level: Level) => Input,

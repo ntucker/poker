@@ -1,9 +1,9 @@
-import type { BluffsBigLevel, RaisesLevel, Trait } from '../traits';
+import type { BluffsBigLevel, RaisesLevel, Trait, TraitId } from '../traits';
 import { BLUFFS_BIG, RAISES } from '../traits';
 
 /** How a trait reads on screen: the question the seat sheet asks, and each level. */
 export interface TraitWords<Level extends string> {
-  readonly trait: Trait<Level, string>;
+  readonly trait: Trait<Level, TraitId>;
   readonly question: string;
   /** A level on its own button: "A lot". */
   readonly label: Readonly<Record<Level, string>>;
