@@ -247,7 +247,7 @@ describe('the table screen', () => {
       expect(screen.getByText(BOTH)).toBeTruthy();
     });
 
-    it('asks the suits, then the flop, before the answer', async () => {
+    it('asks the suits first when the cards are unknown', async () => {
       saveTable(2, facing('small'));
       await open('/table?hand=A9s&walk=saved:3.7');
       await prompt('Which suit are your cards?');
@@ -297,7 +297,7 @@ describe('the table screen', () => {
       await prompt('If you need to improve, and no one behind you raises.');
     });
 
-    it('gives a side pot no answer three-way, and a made hand none either', async () => {
+    it('gives a side pot no answer three-way, and a pair of your own none either', async () => {
       saveTable(3, {
         preflop: [call(0), { seat: 1, kind: 'call', allIn: true }, call(2)],
         flop: [{ seat: 2, kind: 'raise', size: 'small' }],
