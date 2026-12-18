@@ -28,8 +28,8 @@ export function encodeTable({
   if (values.length !== VALUE_COUNT) throw new Error(`${values.length} values, not ${VALUE_COUNT}`);
   let largest = 0;
   for (let i = 0; i < values.length; i++) largest = Math.max(largest, Math.abs(values[i]!));
-  const unit = Math.max(1, Math.ceil((largest * 1000) / INT16_MAX));
   if (Number.isNaN(largest)) throw new Error(`${hand}'s values include NaN`);
+  const unit = Math.max(1, Math.ceil((largest * 1000) / INT16_MAX));
   if (unit > 0xffff) throw new Error(`${hand}'s values reach ${largest} pots`);
   const bytes = new Uint8Array(HEADER_BYTES + 2 * VALUE_COUNT);
   const view = new DataView(bytes.buffer);

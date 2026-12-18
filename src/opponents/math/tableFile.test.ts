@@ -33,6 +33,12 @@ describe('table files', () => {
     expect(() => roundTrip(values)).toThrow("T9s's values include NaN");
   });
 
+  it('refuses values too large for any unit', () => {
+    const values = new Float64Array(COUNT);
+    values[3] = 3e6;
+    expect(() => roundTrip(values)).toThrow("T9s's values reach 3000000 pots");
+  });
+
   it('refuses a file that is cut short', () => {
     const bytes = encodeTable({
       fingerprint: '0123456789abcd',
