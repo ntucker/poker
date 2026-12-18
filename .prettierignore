@@ -6,4 +6,8 @@ vendor
 yarn.lock
 playwright-report
 test-results
+# Generated data: its scripts write one line per hand, which Prettier would rewrap.
 src/hands/math/headsup.json
+src/opponents/math/flop/
+src/opponents/math/orders.json
+src/opponents/math/player-policy.json

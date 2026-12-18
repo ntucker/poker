@@ -1,0 +1,144 @@
+import { describe, expect, it } from '@jest/globals';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { handKey, HANDS } from '../../hands/cards';
+import { headsUpShare } from '../../hands/math/headsUp';
+import {
+  AFTER_FLOP_LEVELS,
+  depthBracket,
+  DEPTHS,
+  fingerprint,
+  flopTablesInputs,
+  LINES,
+  ORDERS_INPUTS,
+  POSITIONS,
+  REFERENCE_PROFILE,
+  referenceRanges,
+  valueAgainstRange,
+  valueAt,
+  type AfterFlopTable,
+  type TableKey,
+} from './afterFlop';
+import { anyHand } from '../range';
+
+const read = <T>(file: string) => JSON.parse(readFileSync(join(__dirname, file), 'utf8')) as T;
+const orders = read<{ fingerprint: string; orders: Record<string, { order: string[] }> }>(
+  'orders.json',
+);
+const index = read<{
+  fingerprint: string;
+  checkDown: { sumOfSquaredScores: number; limit: number };
+}>('flop/index.json');
+const tables = HANDS.map((hand) => read<AfterFlopTable>(`flop/${handKey(hand)}.json`));
+
+const KEYS: TableKey[] = LINES.flatMap((line) =>
+  POSITIONS.flatMap((position) => AFTER_FLOP_LEVELS.map((level) => ({ line, position, level }))),
+);
+
+/** A hand's value per flop pot against a random hand. */
+const againstAnyHand = (mine: number, key: TableKey, depth: number) =>
+  valueAgainstRange(tables[mine]!, anyHand(), key, depth);
+
+describe('generated after-flop data', () => {
+  it('was made from the inputs in the code', () => {
+    // A changed input with tables left stale fails here: rerun scripts/orders.ts and
+    // scripts/after-flop.ts.
+    expect(orders.fingerprint).toBe(fingerprint(ORDERS_INPUTS));
+    const order = orders.orders.default!.order;
+    const tablesFingerprint = fingerprint(flopTablesInputs(order, REFERENCE_PROFILE));
+    expect(index.fingerprint).toBe(tablesFingerprint);
+    expect(read<{ fingerprint: string }>('player-policy.json').fingerprint).toBe(tablesFingerprint);
+    for (const table of tables) expect(table.fingerprint).toBe(tablesFingerprint);
+  });
+
+  it('goes stale when the order it was trained on changes', () => {
+    // Any change to the order can move a hand across a range cut, so the tables must go stale.
+    const order = [...orders.orders.default!.order];
+    [order[10], order[30]] = [order[30]!, order[10]!];
+    expect(fingerprint(flopTablesInputs(order, REFERENCE_PROFILE))).not.toBe(index.fingerprint);
+  });
+
+  it('orders every hand once in each order', () => {
+    for (const { order } of Object.values(orders.orders)) {
+      expect([...order].sort()).toEqual(HANDS.map(handKey).sort());
+    }
+  });
+
+  it('matches the all-in win share when everyone checks and calls', () => {
+    expect(index.checkDown.sumOfSquaredScores).toBeLessThan(index.checkDown.limit);
+  });
+
+  it('values no hand above AA against a random hand', () => {
+    for (const key of KEYS) {
+      for (const depth of DEPTHS) {
+        const aces = againstAnyHand(0, key, depth);
+        for (let h = 1; h < HANDS.length; h++) {
+          expect(againstAnyHand(h, key, depth)).toBeLessThan(aces);
+        }
+      }
+    }
+  });
+
+  it('moves smoothly with depth, from the all-in share at 0', () => {
+    // A doubling of the stack moves a hand's value against a random hand by under half a pot.
+    for (const key of KEYS) {
+      HANDS.forEach((_, h) => {
+        const values = [0, ...DEPTHS].map((depth) => againstAnyHand(h, key, depth));
+        for (let d = 1; d < values.length; d++) {
+          expect(Math.abs(values[d]! - values[d - 1]!)).toBeLessThan(0.5);
+        }
+      });
+    }
+  });
+});
+
+describe('valueAt', () => {
+  const table = tables[0]!;
+  const kings = HANDS[14]!;
+  const key: TableKey = { line: 'unraised', position: 'inPosition', level: 'default' };
+
+  it('reads the all-in share at depth 0 and straight between stored depths', () => {
+    const allIn = headsUpShare(HANDS[0]!, kings);
+    expect(valueAt(table, kings, key, 0)).toBe(allIn);
+    const [at4, at8] = [4, 8].map((depth) => valueAt(table, kings, key, depth));
+    expect(valueAt(table, kings, key, 5)).toBeCloseTo(at4! + (at8! - at4!) / 4, 12);
+    expect(valueAt(table, kings, key, 0.5)).toBeCloseTo(
+      (allIn + valueAt(table, kings, key, 1)) / 2,
+      12,
+    );
+  });
+
+  it('reads anything deeper than the deepest stored depth as that depth', () => {
+    expect(valueAt(table, kings, key, 40)).toBe(valueAt(table, kings, key, 32));
+  });
+});
+
+describe('depthBracket', () => {
+  it('finds the stored depths around a depth, from all-in at 0', () => {
+    const grid = [0, ...DEPTHS];
+    expect(depthBracket(100 / 6, grid)).toEqual({
+      lower: 16,
+      upper: 32,
+      share: (100 / 6 - 16) / 16,
+    });
+    expect(depthBracket(0.25, grid)).toEqual({ lower: 0, upper: 1, share: 0.25 });
+    expect(depthBracket(4, grid)).toEqual({ lower: 4, upper: 8, share: 0 });
+    expect(depthBracket(64, grid)).toEqual({ lower: 32, upper: 32, share: 0 });
+    expect(() => depthBracket(0.5, DEPTHS)).toThrow(RangeError);
+  });
+});
+
+describe('referenceRanges', () => {
+  it('gives the big blind every hand it did not raise when nobody raised', () => {
+    const { raises, plays } = REFERENCE_PROFILE;
+    expect(referenceRanges('unraised', REFERENCE_PROFILE, 'outOfPosition')).toEqual({
+      player: { from: raises, to: 1 },
+      opponent: { from: raises, to: plays },
+    });
+    expect(referenceRanges('unraised', REFERENCE_PROFILE, 'inPosition')).toEqual({
+      player: { from: raises, to: plays },
+      opponent: { from: raises, to: 1 },
+    });
+  });
+});

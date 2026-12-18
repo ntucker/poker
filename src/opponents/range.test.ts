@@ -1,9 +1,20 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { handOf, HANDS } from '../hands/cards';
+import { dealsOf, handKey, handOf, HANDS } from '../hands/cards';
+import { meetings } from '../hands/holdings';
 import { cardOf } from '../hands/math/evaluate';
 import { winRate } from '../hands/math/winRate';
-import { band, Range, topShare, type HandOrder, type PerHolding } from './range';
+import {
+  band,
+  crossing,
+  handWeights,
+  orderBy,
+  pairWeight,
+  Range,
+  topShare,
+  type HandOrder,
+  type PerHolding,
+} from './range';
 
 /** A fixed hand order for these tests: all-in share against one random hand. */
 const ORDER: HandOrder = [...HANDS].sort((a, b) => winRate(b, 2) - winRate(a, 2));
@@ -93,5 +104,58 @@ describe('Range', () => {
     expect(() => range.update(new Float64Array(10), 1)).toThrow(RangeError);
     expect(() => range.update(new Float64Array(1326).fill(2), 1)).toThrow(RangeError);
     expect(() => range.update(new Float64Array(1326), 1.5)).toThrow(RangeError);
+  });
+});
+
+describe('orderBy', () => {
+  it('puts the highest score first and keeps chart order on ties', () => {
+    const score = HANDS.map((_, h) => (h === 5 ? 2 : h === 9 ? 2 : 1));
+    const order = orderBy(score);
+    expect(order.slice(0, 3)).toEqual([HANDS[5], HANDS[9], HANDS[0]]);
+    expect(order).toHaveLength(HANDS.length);
+  });
+});
+
+describe('crossing', () => {
+  /** `ORDER` with the hands at places `i` and `i + 1` swapped. */
+  const swapped = (i: number) => {
+    const order = [...ORDER];
+    [order[i], order[i + 1]] = [order[i + 1]!, order[i]!];
+    return order;
+  };
+  /** The place in `ORDER` of the first hand outside the top `share`. */
+  const firstOutside = (share: number) => {
+    let room = share * 1326;
+    let i = 0;
+    while (room >= dealsOf(ORDER[i]!)) room -= dealsOf(ORDER[i++]!);
+    return i;
+  };
+
+  it('counts hands that move across a cut, not swaps on one side of it', () => {
+    expect(crossing(ORDER, ORDER, [0.2])).toBe(0);
+    expect(crossing(ORDER, swapped(0), [0.2])).toBe(0);
+    const edge = firstOutside(0.2);
+    expect(crossing(ORDER, swapped(edge - 1), [0.2])).toBe(2);
+    expect(crossing(ORDER, swapped(edge - 1), [0.5])).toBe(0);
+  });
+});
+
+describe('handWeights', () => {
+  it('weighs each hand by the holdings of it the band includes', () => {
+    const all = handWeights(ORDER, { from: 0, to: 1 });
+    HANDS.forEach((hand, h) => expect(all[h]).toBe(dealsOf(hand)));
+    expect(handWeights(ORDER, { from: 0.1, to: 0.3 }).reduce((s, w) => s + w, 0)).toBeCloseTo(
+      0.2 * 1326,
+      9,
+    );
+  });
+});
+
+describe('pairWeight', () => {
+  it('is how often two hands meet when the range holds all of the other', () => {
+    const all = handWeights(ORDER, { from: 0, to: 1 });
+    const [aces, kingQueen] = [0, HANDS.findIndex((hand) => handKey(hand) === 'KQs')];
+    expect(pairWeight(all, aces!, kingQueen!)).toBe(meetings(aces!, kingQueen!));
+    expect(pairWeight(handWeights(ORDER, { from: 0, to: 0 }), aces!, kingQueen!)).toBe(0);
   });
 });

@@ -1,8 +1,23 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { cardsOf, CHART, dealTwo, handIndex, handKey, handOf, handOfCards, HANDS } from './cards';
+import {
+  cardsOf,
+  CHART,
+  dealTwo,
+  handIndex,
+  handKey,
+  handOf,
+  handOfCards,
+  handOfKey,
+  HANDS,
+} from './cards';
 
 describe('cards', () => {
+  it('reads a short code back into its hand', () => {
+    for (const hand of HANDS) expect(handOfKey(handKey(hand))).toBe(hand);
+    expect(() => handOfKey('AKx')).toThrow(RangeError);
+  });
+
   it('draws a hand as two cards that keep its suitedness', () => {
     for (const name of ['T9s', 'J8o', '77']) {
       const hand = HANDS.find((h) => handKey(h) === name)!;

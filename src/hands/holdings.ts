@@ -27,3 +27,35 @@ export function holdsAny(holding: number, cards: readonly number[]): boolean {
   const [a, b] = HOLDINGS[holding]!;
   return cards.includes(a) || cards.includes(b);
 }
+
+/**
+ * For each pair of places in `HANDS`, how many pairs of their holdings share no card. Worked out
+ * on first use (about 1.8M checks), not when the module loads.
+ */
+let MEETINGS: Uint8Array | undefined;
+function meetingsTable(): Uint8Array {
+  MEETINGS ??= countMeetings();
+  return MEETINGS;
+}
+
+function countMeetings(): Uint8Array {
+  const meetings = new Uint8Array(HANDS.length * HANDS.length);
+  HOLDINGS_OF_HAND.forEach((mine, m) => {
+    HOLDINGS_OF_HAND.forEach((theirs, t) => {
+      let n = 0;
+      for (const x of mine) {
+        for (const y of theirs) if (!holdsAny(y, HOLDINGS[x]!)) n++;
+      }
+      meetings[m * HANDS.length + t] = n;
+    });
+  });
+  return meetings;
+}
+
+/**
+ * How many ways two starting hands (places in `HANDS`) can be dealt together from one deck:
+ * how often they meet, so a random hand weighs each hand by this.
+ */
+export function meetings(mine: number, theirs: number): number {
+  return meetingsTable()[mine * HANDS.length + theirs]!;
+}

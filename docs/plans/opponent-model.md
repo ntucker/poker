@@ -84,8 +84,10 @@ what the hand is worth seeing a flop heads-up against a random hand, as a share 
 part 3, at a 100-blind stack behind a 6-blind pot, averaged over the two positions. The setting
 `likesDraws` picks one of three such orders, computed with the opponent after-flop levels
 "folds a lot", default and "pays off a lot": the more a player expects to be paid, the higher
-pairs and suited connectors rank. Part 3 against a random hand does not depend on any order, so
-the score is not circular. Shares are counted in holdings, so AA (6 holdings) is a smaller share
+pairs and suited connectors rank. Evaluating a hand against a random hand reads no range from an order,
+but training the player's policy does (the reference ranges are bands of an order), so piece B
+finds the orders as a fixed point: rounds of training and ordering until no hand crosses a
+reference cut. Shares are counted in holdings, so AA (6 holdings) is a smaller share
 than AKo (12).
 
 A profile is a few settings. These replace the words "raises AA, folds 72o":
@@ -365,7 +367,11 @@ shares them.
 - **Opponents** use one of three policies set by `afterFlop`: folds a lot, default, pays off a
   lot. Each is a table of chances by class and situation. "Pays off a lot" calls more bets with
   the top 20% and the middle 30%. The three tables are written in `afterFlop.ts`, listed in the
-  piece's PR, and are assumptions (below).
+  piece's PR, and are assumptions (below). The tables' fold chances are for bets and raises at full
+  size; facing one the stack capped, an opponent folds that chance times the price ratio (the
+  call over the pot after it, against the same at full size) and calls the rest. Without this,
+  piece B found opponents folding as often to a tiny all-in as to a full raise, which made every
+  hand worth about 0.9 pots at 1 pot behind.
 - **The player** uses the app's own policy: the best response to the default opponent policy,
   computed once by the script and then frozen before any hand-against-hand value is computed.
   Its decisions depend only on an **information key**: the street, the player's own class and
@@ -376,17 +382,25 @@ shares them.
   a fixed key and checks the decision does not move. The best response is trained against a
   stated **reference distribution**: for each pre-flop line, the opponents' holdings come from
   the default profile's range for that line and the player's from its own default range for that
-  line, at the stored depths and positions, with the opponents on the default policy. At each
+  line, at the stored depths and positions, with the opponents on the default policy. When
+  nobody raised, the out-of-position seat is the big blind, whose free check is not a voluntary
+  play: it holds every hand it did not raise, against the limper's band (a completed small
+  blind, the rarer case, plays as this one). At each
   key the response takes the action worth most on average over the opponent holdings consistent
-  with the bets seen. The key and the distribution matter: a 2/3-pot river bet needs about 28.6%
+  with the bets seen. Improving one key at a time can stop at a policy that no single key can
+  improve but another policy beats, so piece B trains from several starting policies, keeps the
+  one worth most on the training deals, and reports how far apart the starts end. The key and
+  the distribution matter: a 2/3-pot river bet needs about 28.6%
   to call, so one key calls if its holdings win 40% and folds if they win 20%. The policy becomes
   the starting point of the app's after-flop advice in a later plan.
 
 Because both policies are fixed tables, the value of a hand against a range is the weighted
 average of its value against each holding in that range. So one hand-against-hand table prices
 any range, whatever order, trust or current read made the weights. It is exact up to suits:
-holdings of one hand (the 4 AKs, say) count as equal, though blockers make them differ a little.
-Piece B measures that error on reference spots.
+the opponent's holdings of one hand (the 4 AKs, say) count as equal, though beside the player's
+suits they differ. For the player's own holding this is exact, as renaming suits maps each of a
+hand's holdings onto the others. It matters only for a range that weights one hand's holdings
+unequally; piece B measures how far those holdings spread on reference spots.
 
 **Position** is who acts first. The player in position sees a check or a bet before deciding.
 Because the player's policy is a best response, it can use what it sees, so in position is
@@ -410,8 +424,10 @@ order. A fixture with a board that plays for everyone pins this.
 
 **Stack depth.** The value per pot depends on how many pots are behind, because a capped bet is
 smaller than the policy wants. It is stored at 0 pots behind (all-in: the all-in win share), 1,
-2, 4, 8, 16 and 32 pots behind, and read between them; deeper than 32 reads as 32, which piece B
-checks changes no answer. A 100-blind stack behind a 9.5-blind pot is
+2, 4, 8, 16 and 32 pots behind, and read between them; deeper than 32 reads as 32. Piece B measured how
+much that moves values against a random hand (at most 0.04 pots at 40 pots behind, 0.14 at 64);
+whether it changes an answer is not verified, so piece D treats answers within that margin as
+near ties. A 100-blind stack behind a 9.5-blind pot is
 about 10 pots.
 
 **More than one opponent.** The same policies run with every player still in, acting in seat
@@ -458,17 +474,17 @@ that kind of result stops piece B, not the answers.
 
 Expensive work runs once in scripts; the answer is arithmetic over stored tables.
 
-| File                                  | Script                        | Holds                                                                                                                                                                                             |
-| ------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/hands/math/headsup.json`         | `scripts/headsup.ts`          | All-in win share of each of the 169 hands against each other (169 × 169)                                                                                                                          |
-| `src/opponents/math/flop/<hand>.json` | `scripts/after-flop.ts`       | For one of the player's 169 hands: share per pot against each of the 169 hands, by pre-flop line, depth, position and opponent policy; and multiway by band, line, depth, acting place and policy |
-| `src/opponents/math/orders.json`      | `scripts/orders.ts` (piece B) | The three hand orders of part 1, computed against the fixed reference profile only, so recalibrating the default never changes it; `scripts/after-flop.ts` reads it                               |
-| `src/opponents/math/calls.json`       | `scripts/calls.ts` (piece C)  | For each opponent hand: share per pot against each presented range (one per seat, action and size), by depth, position and the caller's own policy                                                |
-| `src/preflop/snapshot.json`           | `scripts/preflop-snapshot.ts` | The default profile's answer in every situation; a test fixture and the review sheet, not read by the app                                                                                         |
+| File                                  | Script                        | Holds                                                                                                                                                                                                        |
+| ------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/hands/math/headsup.json`         | `scripts/headsup.ts`          | All-in win share of each of the 169 hands against each other (169 × 169)                                                                                                                                     |
+| `src/opponents/math/flop/<hand>.json` | `scripts/after-flop.ts`       | For one of the player's 169 hands: share per pot against each of the 169 hands, by pre-flop line, depth, position and opponent policy; and (piece B2) multiway by band, line, depth, acting place and policy |
+| `src/opponents/math/orders.json`      | `scripts/orders.ts` (piece B) | The three hand orders of part 1, computed against the fixed reference profile only, so recalibrating the default never changes it; `scripts/after-flop.ts` reads it                                          |
+| `src/opponents/math/calls.json`       | `scripts/calls.ts` (piece C)  | For each opponent hand: share per pot against each presented range (one per seat, action and size), by depth, position and the caller's own policy                                                           |
+| `src/preflop/snapshot.json`           | `scripts/preflop-snapshot.ts` | The default profile's answer in every situation; a test fixture and the review sheet, not read by the app                                                                                                    |
 
 The player holds one hand per answer, so the app loads only that hand's file: about
 169 × 5 lines × 7 depths × 2 positions × 3 policies ≈ 35,000 numbers heads-up, plus about
-7 counts × 55 bands × 5 lines × 7 depths × 3 places × 3 policies ≈ 121,000 multiway. The
+7 counts × 55 bands × 5 lines × 7 depths × 3 places × 3 policies ≈ 121,000 multiway (piece B2). The
 pre-flop line is part of the key because the player's policy depends on it, so one hand can be
 worth different amounts on different lines. There are five lines: nobody raised; the player
 raised and was only called; the player called one raise; the player made the last re-raise; the
@@ -637,7 +653,7 @@ two actions are worth within 0.1 blinds of each other, the detail says the choic
 | The player's after-flop play is the best response to the default policy and reference distribution                                             | The value of a pre-flop choice depends on how the player plays later        | Its information key and distribution are stated in part 3; it becomes the start of the after-flop advice           |
 | Bet 2/3 pot, raise 3 times, strength classes at 5 / 15 / 30 / 50%                                                                              | A smaller set of choices keeps the simulation fast                          | Piece B reruns with bets of 1/2 and 1 pot and reports the answers that move                                        |
 | Opponents read every other player as a default player                                                                                          | They do not see anyone's settings                                           | Piece C prints the presented range per seat, action and size                                                       |
-| Continue curves per seat; multiway uses one projected average band; a re-raise is answered heads-up; contested side pots valued layer by layer | Needed to keep the answer arithmetic                                        | Piece D compares sequential enumeration and a direct simulation on 50 reference spots; piece B gates the bands     |
+| Continue curves per seat; multiway uses one projected average band; a re-raise is answered heads-up; contested side pots valued layer by layer | Needed to keep the answer arithmetic                                        | Piece D compares sequential enumeration and a direct simulation on 50 reference spots; piece B2 gates the bands    |
 | The two-step betting tree before the flop                                                                                                      | A deeper tree costs much more                                               | Piece D compares a three-step tree on the same spots                                                               |
 | A learned setting starts as if seen over 20 hands (20 opens for `opensTo`)                                                                     | A few hands say little; the level the player set should count for something | Piece E shows the estimate beside the hands it is based on                                                         |
 | No rake                                                                                                                                        | Home game                                                                   | Open point 4                                                                                                       |
@@ -721,6 +737,13 @@ and 40 pots behind, the three opponent policy tables, the player's policy by inf
 and the in-position diagnostic. Spikes: run time (target under one core-hour), file sizes, the
 multiway band error gate, and bet sizes of 1/2 and 1 pot.
 
+### Piece B2: multiway after-flop tables
+
+Split from piece B by the owner (2026-12-17): piece B ships the heads-up tables, the hand orders
+and the working table; piece B2 adds the multiway values of part 3 ("More than one opponent") to
+each hand's file, with the player's policy trained per number of opponents, and the multiway
+band error gate. Piece C does not need it; piece D does.
+
 ### Piece C: profiles and responses
 
 Needs B. `src/opponents/profile.ts`: the settings, their levels and defaults, the situational
@@ -755,7 +778,7 @@ Android device check.
 Needs D, which records raise amounts. Per-seat counts recomputed from the session's recorded
 hands, and the estimates above. The seat sheet shows an estimate beside the level set.
 
-Order: A, B, C, D, then E.
+Order: A, B, C, D, then E; B2 after B and before D.
 
 ## Open points for the owner
 
