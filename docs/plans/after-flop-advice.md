@@ -107,8 +107,7 @@ a big bet on a four-flush river scores low. Neither is a new input. The detail s
 hand as up to three kinds of hand that make sense of the line (for example "a set or better 40%, a
 flush 25%, a missed draw 35%"), each with the player's win share against it, and the consistency.
 Win shares on the flop and turn come from the spot evaluator's runouts (every turn and river card,
-scored as `src/opponents/math/deals.ts` scores a showdown); on the river the caller weights
-`holdingScores`'s scores (`src/postflop/range.ts`) by the range. Not `showdownAgainst`, which splits
+scored as `src/opponents/math/deals.ts` scores a showdown); on the river the caller scores each holding with `scorer` (`src/postflop/range.ts`) and weights it by the range (not `holdingScores`, which sorts the scores and drops which holding each belongs to). Not `showdownAgainst`, which splits
 holdings by piece H's retiring `VALUE_SHARE` and `BLUFF_POOL`. The answer asks for the current read
 only when a low consistency and a read would flip it.
 
