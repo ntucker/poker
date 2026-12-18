@@ -36,6 +36,8 @@ const appConfig = (config: ConfigContext['config']): ExpoConfig => ({
       monochromeImage: './assets/android-icon-monochrome.png',
     },
     predictiveBackGestureEnabled: false,
+    // The live camera that reads cards.
+    permissions: ['android.permission.CAMERA'],
   },
   web: {
     bundler: 'metro',

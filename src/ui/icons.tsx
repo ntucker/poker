@@ -78,3 +78,13 @@ export function CloseIcon({ color, size = 22 }: IconProps) {
     </Svg>
   );
 }
+
+/** A camera: read cards with it. */
+export function CameraIcon({ color, size = 22 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden {...stroke(color)}>
+      <Path d="M4 8h3l2-3h6l2 3h3v11H4z" strokeLinejoin="round" />
+      <Circle cx={12} cy={13} r={3.5} />
+    </Svg>
+  );
+}
