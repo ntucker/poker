@@ -96,8 +96,8 @@ per stage, with `flop`, `turn` and `river` optional. This plan fills them.
   since the last raise of that street and owes nothing; or when fewer than two seats can still bet
   and every seat that owes a call has called or folded, with no check asked of anyone (a heads-up
   small blind who calls all-in for exactly the big blind runs the board out, while a lone seat that
-  still owes a call gets that turn). After the flop, a street where nobody bets is over once every
-  seat still in and not all-in has checked.
+  still owes a call gets that turn). Otherwise, after the flop, a street where nobody bets is
+  over once every seat still in and not all-in has checked.
 - **Order after the flop** (`order.ts`, `postflopOrder`): the first seat still in after the
   dealer acts first. With two players that is the big blind, since the dealer is the small
   blind; the dealer acts last. Tests hold the order at 2, 3 and 9 players as fixtures, as
