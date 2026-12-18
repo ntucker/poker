@@ -108,11 +108,9 @@ function writePart(
 /** The table in a file's bytes; throws when they are not a whole table file. */
 export function decodeTable(bytes: Uint8Array): AfterFlopTable {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const version = bytes.byteLength >= 2 ? view.getUint16(0, true) : undefined;
-  if (version === undefined) {
-    throw new Error(`a table file has ${FILE_BYTES} bytes, not ${bytes.byteLength}`);
-  }
-  if (version !== TABLE_FILE_VERSION) {
+  // The version comes first, so a file in another layout says so rather than giving its size.
+  if (bytes.byteLength >= 2 && view.getUint16(0, true) !== TABLE_FILE_VERSION) {
+    const version = view.getUint16(0, true);
     throw new Error(`a table file in layout ${version}, not ${TABLE_FILE_VERSION}: rerun scripts`);
   }
   if (bytes.byteLength !== FILE_BYTES) {
@@ -126,14 +124,22 @@ export function decodeTable(bytes: Uint8Array): AfterFlopTable {
   return {
     fingerprint,
     hand: handKey(hand),
-    values: readPart(view, UNIT_AT, HEADER_BYTES, VALUE_COUNT),
-    multiway: readPart(view, MULTIWAY_UNIT_AT, MULTIWAY_AT, MULTIWAY_VALUES),
+    values: readPart(view, handKey(hand), UNIT_AT, HEADER_BYTES, VALUE_COUNT),
+    multiway: readPart(view, handKey(hand), MULTIWAY_UNIT_AT, MULTIWAY_AT, MULTIWAY_VALUES),
   };
 }
 
 /** `count` values from byte `at` in the unit at `unitAt`; `NONE` reads as NaN. */
-function readPart(view: DataView, unitAt: number, at: number, count: number): Float32Array {
+function readPart(
+  view: DataView,
+  hand: string,
+  unitAt: number,
+  at: number,
+  count: number,
+): Float32Array {
   const unit = view.getUint16(unitAt, true) / 1000;
+  // The writer's unit is at least 1; a 0 would read every value as 0.
+  if (unit === 0) throw new Error(`${hand}'s table file has no unit`);
   const values = new Float32Array(count);
   for (let i = 0; i < count; i++) {
     const stored = view.getInt16(at + 2 * i, true);

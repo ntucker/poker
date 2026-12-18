@@ -12,6 +12,9 @@ const file = (values: ArrayLike<number>, multiway = NO_MULTIWAY, hand = 'T9s') =
 const roundTrip = (values: ArrayLike<number>, multiway?: ArrayLike<number>) =>
   decodeTable(file(values, multiway));
 
+/** A file for AA whose values are all 0. */
+const aceFile = () => file(new Float64Array(COUNT), NO_MULTIWAY, 'AA');
+
 describe('table files', () => {
   it('keeps values to 0.001 pot and names the fingerprint and hand', () => {
     const values = Float64Array.from({ length: COUNT }, (_, i) => ((i % 2001) - 1000) / 77);
@@ -58,14 +61,20 @@ describe('table files', () => {
   });
 
   it('refuses a file that is cut short', () => {
-    const bytes = file(new Float64Array(COUNT), NO_MULTIWAY, 'AA');
+    const bytes = aceFile();
     expect(() => decodeTable(bytes.subarray(0, -2))).toThrow('bytes');
     expect(() => decodeTable(bytes.subarray(0, 1))).toThrow('bytes');
   });
 
   it('refuses a file in another layout', () => {
-    const bytes = file(new Float64Array(COUNT), NO_MULTIWAY, 'AA');
+    const bytes = aceFile();
     bytes[0] = TABLE_FILE_VERSION + 1;
     expect(() => decodeTable(bytes)).toThrow('layout');
+  });
+
+  it('refuses a file whose unit is 0', () => {
+    const bytes = aceFile();
+    bytes.fill(0, 18, 20); // the unit, as the header comment in tableFile.ts lays out
+    expect(() => decodeTable(bytes)).toThrow("AA's table file has no unit");
   });
 });

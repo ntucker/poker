@@ -62,6 +62,14 @@ describe('generated after-flop data', () => {
     });
   });
 
+  it('was laid out in the order HANDS has now', () => {
+    // Every generated file and cache indexes hands by their place in HANDS (deal pairs, a table's
+    // values against each hand), and no fingerprint covers that order. Reordering CHART or RANKS
+    // reads other hands' values: delete node_modules/.cache/outs-after-flop, rerun
+    // scripts/orders.ts and scripts/after-flop.ts, then update this.
+    expect(fingerprint(HANDS.map(handKey))).toBe('10fa76dd9ec8bb');
+  });
+
   it('bundles a file for every hand', () => {
     expect(Object.keys(FLOP_FILES).sort()).toEqual(HANDS.map(handKey).sort());
   });
