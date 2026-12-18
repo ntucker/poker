@@ -1,5 +1,5 @@
 {
-  "fingerprint": "02e07b090c71f6",
+  "fingerprint": "05c2632fb5fae3",
   "dealsPerPair": {
     "fewest": 2844,
     "most": 17523
@@ -9,21 +9,62 @@
     "hands": 169,
     "limit": 243
   },
-  "ordersUnderTrainedPolicy": {
-    "foldsALot": {
-      "handsChangingPlace": 0,
-      "handsCrossingPlays": [],
-      "handsCrossingRaises": []
-    },
-    "default": {
-      "handsChangingPlace": 0,
-      "handsCrossingPlays": [],
-      "handsCrossingRaises": []
-    },
-    "paysOff": {
-      "handsChangingPlace": 0,
-      "handsCrossingPlays": [],
-      "handsCrossingRaises": []
+  "multiway": {
+    "missingBands": [],
+    "cycledPolicies": [
+      "2/calledRaise/middle/4",
+      "2/raisedAndCalled/last/32",
+      "2/raisedAndCalled/middle/2",
+      "2/unraised/middle/1",
+      "3/calledReraise/first/4",
+      "3/calledReraise/middle/8",
+      "3/raisedAndCalled/middle/2",
+      "3/raisedAndCalled/middle/4",
+      "4/reraised/middle/4",
+      "4/unraised/first/8",
+      "6/calledRaise/first/2",
+      "6/raisedAndCalled/middle/1",
+      "6/raisedAndCalled/middle/32",
+      "6/reraised/middle/16",
+      "8/calledRaise/middle/16",
+      "8/raisedAndCalled/middle/8"
+    ],
+    "standardErrors": {
+      "0": {
+        "median": 0.009,
+        "within5Hundredths": 1,
+        "largest": 0.012
+      },
+      "1": {
+        "median": 0.03,
+        "within5Hundredths": 0.969,
+        "largest": 0.101
+      },
+      "2": {
+        "median": 0.041,
+        "within5Hundredths": 0.704,
+        "largest": 0.186
+      },
+      "4": {
+        "median": 0.062,
+        "within5Hundredths": 0.305,
+        "largest": 0.353
+      },
+      "8": {
+        "median": 0.092,
+        "within5Hundredths": 0.134,
+        "largest": 0.679
+      },
+      "16": {
+        "median": 0.137,
+        "within5Hundredths": 0.055,
+        "largest": 1.309
+      },
+      "32": {
+        "median": 0.195,
+        "within5Hundredths": 0.022,
+        "largest": 2.503
+      }
     }
   }
 }

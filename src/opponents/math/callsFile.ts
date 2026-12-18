@@ -35,6 +35,7 @@ export function encodeCalls({ fingerprint, rangeOf, ranges }: CallsTable): Uint8
   }
   const values = new Float32Array(ranges.length * PER_RANGE);
   ranges.forEach((range, r) => values.set(range, r * PER_RANGE));
+  if (values.some(Number.isNaN)) throw new Error('calls include NaN');
   const unit = int16Unit(values, 'calls');
   const bytes = new Uint8Array(VALUES_AT + 2 * values.length);
   const view = new DataView(bytes.buffer);

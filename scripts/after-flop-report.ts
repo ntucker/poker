@@ -36,7 +36,8 @@ import {
   valueAgainst,
   type DealCells,
 } from '../src/opponents/math/deals';
-import { cellParts, valueTable, type BetSizes } from '../src/opponents/math/game';
+import { cellParts } from '../src/opponents/math/cells';
+import { valueTable, type BetSizes } from '../src/opponents/math/game';
 import { FlopStrengths, STREETS } from '../src/opponents/math/strength';
 import { anyHand, crossing, handWeights, orderBy, type HandOrder } from '../src/opponents/range';
 import {

@@ -1,7 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { bestOfStarts, bestResponse, policyValue } from './bestResponse';
-import { BET_SIZES, CELLS, cellParts, type Game } from './game';
+import { bestOfStarts, bestResponse, playing, policyValue } from './bestResponse';
+import { CELLS, cellParts } from './cells';
+import { BET_SIZES, type Game } from './game';
 import { FIRST, policyIndex, policyOf, type Habits } from './policy';
 import { CLASSES, RIVER, strengthOf } from './strength';
 
@@ -28,8 +29,8 @@ const riverBets = (trained: Float64Array, cls: number) =>
 
 function train(opponent: Partial<Habits>) {
   const game: Game = {
-    player: policy({}),
-    opponent: policy(opponent),
+    player: { table: policy({}), habits: false },
+    opponent: { table: policy(opponent), habits: true },
     playerFirst: true,
     depth: 8,
     sizes: BET_SIZES,
@@ -55,8 +56,8 @@ describe('bestResponse', () => {
 describe('bestOfStarts', () => {
   it('keeps the start whose trained policy is worth most on the training deals', () => {
     const game: Game = {
-      player: policy({}),
-      opponent: policy({ facingBet: [0.5, 0.5, 0] }),
+      player: { table: policy({}), habits: false },
+      opponent: { table: policy({ facingBet: [0.5, 0.5, 0] }), habits: true },
       playerFirst: true,
       depth: 8,
       sizes: BET_SIZES,
@@ -67,8 +68,8 @@ describe('bestOfStarts', () => {
     };
     const best = bestOfStarts(game, WEIGHTS, starts);
     for (const [name, start] of Object.entries(starts)) {
-      const trained = bestResponse({ ...game, player: start }, WEIGHTS);
-      const value = policyValue({ ...game, player: trained.policy }, WEIGHTS);
+      const trained = bestResponse(playing(game, start), WEIGHTS);
+      const value = policyValue(playing(game, trained.policy), WEIGHTS);
       expect(best.values[name]).toBe(value);
       expect(best.values[best.start]).toBeGreaterThanOrEqual(value);
     }

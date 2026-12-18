@@ -43,6 +43,15 @@ export class TableSession extends Entity implements Table {
 /** The save format: 1 from the walk after the flop, whose replay refuses what its buttons don't offer. */
 const HAND_FORMAT = 1;
 
+/**
+ * The reader for each save format. A save without one (`undefined`) was written by the first walk;
+ * one with a format not listed here (from a newer app) is not read.
+ */
+const READERS: ReadonlyMap<unknown, typeof handFrom> = new Map([
+  [undefined, legacyHandFrom],
+  [HAND_FORMAT, handFrom],
+]);
+
 type Saved = Pick<
   TableSession,
   'players' | 'dealer' | 'hand' | 'handId' | 'revision' | 'traits' | 'version'
@@ -80,12 +89,12 @@ function stored(): Saved {
 
 /**
  * The saved hand with its id and revision, read by the rules of the format it was saved in. One
- * that doesn't replay starts over as a new hand; one saved before hands had ids keeps its actions
- * and gets an id.
+ * that doesn't replay, or whose format has no reader, starts over as a new hand; one saved before
+ * hands had ids keeps its actions and gets an id.
  */
 function storedHand(saved: Partial<Record<keyof Saved, unknown>> | undefined, table: Table) {
-  const read = saved?.version === HAND_FORMAT ? handFrom : legacyHandFrom;
-  const hand = read(saved?.hand, table);
+  const read = READERS.get(saved?.version);
+  const hand = read?.(saved?.hand, table);
   const handId = typeof saved?.handId === 'string' ? saved.handId : undefined;
   if (!hand) return freshHand(handId);
   if (!handId) return { hand, handId: freshHand().handId, revision: 0 };
@@ -110,6 +119,14 @@ function freshHand(lastId?: string): HandFields {
       ? `${series}:${number + 1}`
       : `${Math.random().toString(36).slice(2, 10)}:0`;
   return { hand: NEW_HAND, handId, revision: 0 };
+}
+
+/**
+ * Whether two hand ids come from the same series: the same device, since its data was last
+ * cleared.
+ */
+export function sameSeries(a: string, b: string): boolean {
+  return a.split(':')[0] === b.split(':')[0];
 }
 
 /** The id of a table drawn before the saved one is read; no change is accepted on it. */

@@ -1,17 +1,9 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { opponentPolicy } from './afterFlop';
-import {
-  BET_SIZES,
-  CELLS,
-  cellOf,
-  cellParts,
-  RESULTS,
-  valueTable,
-  type BetSizes,
-  type Game,
-} from './game';
-import { policyOf, type Habits } from './policy';
+import { CELLS, cellOf, cellParts, RESULTS } from './cells';
+import { BET_SIZES, priceShare, streetSizes, valueTable, type BetSizes, type Game } from './game';
+import { policyOf, type Habits, type Policy } from './policy';
 import type { Street } from './strength';
 
 /** A policy that does the same on every street and with every strength. */
@@ -31,21 +23,28 @@ const RAISES: Partial<Habits> = { facingBet: [0, 0, 1] };
 /** Any one cell with showdown `result`; the always-policies above ignore strengths. */
 const cell = (result: number) => cellOf([4, 4, 2], [6, 6, 3], result);
 
+/** The player on `player` as a trained table, the opponent on `opponent` as habits. */
 function game(
-  player: Game['player'],
-  opponent: Game['opponent'],
+  player: Policy,
+  opponent: Policy,
   playerFirst: boolean,
   depth = 10,
   sizes: BetSizes = BET_SIZES,
 ): Game {
-  return { player, opponent, playerFirst, depth, sizes };
+  return {
+    player: { table: player, habits: false },
+    opponent: { table: opponent, habits: true },
+    playerFirst,
+    depth,
+    sizes,
+  };
 }
 
 /** Both seats on habit tables, so the two seats are alike but for their tables. */
-const habitsGame = (...args: Parameters<typeof game>): Game => ({
-  ...game(...args),
-  playerHabits: true,
-});
+const habitsGame = (...args: Parameters<typeof game>): Game => {
+  const played = game(...args);
+  return { ...played, player: { ...played.player, habits: true } };
+};
 
 describe('valueTable', () => {
   it('plays five deals worked by hand', () => {
@@ -122,9 +121,22 @@ describe('habit tables', () => {
   });
 });
 
-describe('cellParts', () => {
-  it('reads back the cell cellOf made', () => {
-    const parts = { player: [5, 2, 3], opponent: [7, 0, 1], result: 1 } as const;
-    expect(cellParts(cellOf(parts.player, parts.opponent, parts.result))).toEqual(parts);
+describe('street sizing', () => {
+  it('caps the bet and raise at the stack and opens a raise only when it adds chips', () => {
+    expect(streetSizes(3, 100, BET_SIZES)).toEqual({
+      bet: 2,
+      raise: 6,
+      fullBet: 2,
+      fullRaise: 6,
+      canRaise: true,
+    });
+    expect(streetSizes(3, 2, BET_SIZES)).toMatchObject({ bet: 2, raise: 2, canRaise: false });
+  });
+
+  it('prices a capped call as a share of the full call, at most 1', () => {
+    // A 1-chip all-in into 3 costs 1/5 of the pot after the call; the full bet's 2/7.
+    expect(priceShare(1, 5, 2, 7)).toBeCloseTo(0.2 / (2 / 7));
+    expect(priceShare(2, 7, 2, 7)).toBe(1);
+    expect(priceShare(3, 5, 2, 7)).toBe(1);
   });
 });

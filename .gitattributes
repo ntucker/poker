@@ -5,3 +5,4 @@ src/opponents/math/orders.json linguist-generated=true
 src/opponents/math/player-policy.json linguist-generated=true
 src/opponents/math/calls.bin linguist-generated=true
 src/opponents/math/calibration.json linguist-generated=true
+src/opponents/math/multiway-policy.json linguist-generated=true
