@@ -66,6 +66,10 @@ with `PLAYWRIGHT_CHROMIUM_PATH`.
   `src/opponents/math/` deals, classes, plays or trains must raise `AFTER_FLOP_VERSION` and rerun
   `scripts/orders.ts` then `scripts/after-flop.ts`, or the staleness test stays green.
 - Tests sit beside the code and import `describe`, `it` and `expect` from `@jest/globals`.
+  Exception: every file in `src/app/` is a route (a test there breaks the static export), so a
+  screen lives outside it and its route re-exports it. Screen tests mock `expo-router` (see
+  `src/table/ui/TableScreen.test.tsx`): its `renderRouter` needs a `transformIgnorePatterns`
+  change in `package.json`.
 
 When you work out a non-obvious procedure or trap, write it down briefly in the same task: in
 this file, or where its topic lives with a link from here.
