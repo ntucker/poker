@@ -23,6 +23,9 @@ export interface FacingBetInput {
 
 /** What can flip a river answer: how often the bettor bluffs, and the pot. */
 export type FacingBetFactorId = typeof BLUFFS_BIG.id | 'potMultiple';
+/** The numbers behind the answer facing a bet: the chance to win, and the pot multiple needed. */
+export type FacingBetFactId = 'winChance' | 'needed';
+export type FacingBetDecision = Decision<FacingBetInput, FacingBetFactorId, FacingBetFactId>;
 export type FacingBetFactorResult = FactorResult<FacingBetInput, unknown, FacingBetFactorId>;
 
 /**
@@ -47,21 +50,16 @@ const bluffsBig = traitFactor(
 export function decideFacingBet(
   input: FacingBetInput,
   potSteps: readonly number[],
-): Decision<FacingBetInput, FacingBetFactorId> {
+): FacingBetDecision {
   const pot = potMultiple<FacingBetInput>(input.multiple, potSteps);
   const decide = (at: FacingBetInput): Verdict => ({
     action:
       valueOf(pot, at) >= neededAgainst(at.showdown, valueOf(bluffsBig, at)) ? 'call' : 'fold',
   });
   const winChance = winChanceAgainst(input.showdown, valueOf(bluffsBig, input));
-  return decisionOf(
-    decide,
-    input,
-    [bluffsBig, pot],
-    [
-      { id: 'winChance', value: winChance },
-      // Uncapped, so the numbers behind a fold past the cap say how far past it is.
-      { id: 'needed', value: multipleNeeded(winChance) },
-    ],
-  );
+  return decisionOf(decide, input, [bluffsBig, pot], {
+    winChance,
+    // Uncapped, so the numbers behind a fold past the cap say how far past it is.
+    needed: multipleNeeded(winChance),
+  });
 }

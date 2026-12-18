@@ -6,7 +6,7 @@ import { HERO, isSeat, type Table } from '../table/table';
  * the level assumed until the player sets one. Traits stand in for the profiles of
  * `player-model.md`; a feature reads only the trait of the seat its situation depends on.
  */
-export interface Trait<Level extends string, Id extends string> {
+export interface Trait<Level extends string, Id extends TraitId> {
   readonly id: Id;
   readonly levels: readonly [Level, Level, Level];
   readonly fallback: Level;
