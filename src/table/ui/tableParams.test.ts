@@ -29,6 +29,8 @@ describe('the table page’s params', () => {
     for (const hand of ['QJo', 'Q']) {
       expect(tableView({ hand, hole: '9h' }, unwalked, true).hole).toEqual([]);
     }
+    // A `hand` with no ranks (only "o", or malformed) holds nothing to conflict with: the card stays.
+    expect(tableView({ hand: 'o', hole: '9h' }, unwalked, true).hole).toHaveLength(1);
     // The slots show the exact cards from the first one picked.
     expect(tableView({ hole: '9h' }, unwalked, true).cards).toEqual([
       { rank: '9', suit: 'h' },
