@@ -31,15 +31,13 @@ import {
   AFTER_FLOP_LEVELS,
   DEPTHS,
   LINES,
-  opponentPolicy,
   opponentsBefore,
   PLACES,
   REFERENCE_PROFILE,
   type AfterFlopLevel,
 } from '../src/opponents/math/afterFlop';
 import { flopFamilies } from '../src/opponents/math/deals';
-import { BET_SIZES } from '../src/opponents/math/game';
-import { playDeal, type MultiwayGame } from '../src/opponents/math/multiway';
+import { playDeal } from '../src/opponents/math/multiway';
 import { dealCards, holdingDraw, seatDeal } from '../src/opponents/math/multiwayDeals';
 import {
   BANDS,
@@ -50,7 +48,12 @@ import {
 } from '../src/opponents/math/multiwayTable';
 import { FlopStrengths } from '../src/opponents/math/strength';
 import { band, type PerHolding } from '../src/opponents/range';
-import { flopsByWeight, loadMultiwayPolicies, multiwayPolicyName } from './afterFlopMultiway';
+import {
+  flopsByWeight,
+  gameOf,
+  loadMultiwayPolicies,
+  multiwayPolicyName,
+} from './afterFlopMultiway';
 
 const OUT = join(__dirname, '../src/opponents/math');
 const SPOTS_PER_KIND = 40;
@@ -104,16 +107,12 @@ async function main() {
         depth: spot.depth,
       }),
     )!;
-    const game: MultiwayGame = {
-      seats: Array.from({ length: seats.length + 1 }, (_, s) =>
-        s === player
-          ? { table: policy, habits: false }
-          : { table: opponentPolicy(seats[s < player ? s : s - 1]!.level), habits: true },
-      ),
-      player,
-      depth: spot.depth,
-      sizes: BET_SIZES,
-    };
+    const game = gameOf(
+      spot.place,
+      seats.map((seat) => seat.level),
+      spot.depth,
+      policy,
+    );
     const deals = seededRandom(MULTIWAY_DEALS.seed, stream);
     const holdings = HOLDINGS_OF_HAND[hand]!;
     let total = 0;

@@ -2,16 +2,12 @@
  * Cells of the heads-up game (`game.ts`): a deal reduced to what its policies and showdown see,
  * each player's strength on the flop and turn, class on the river, and who wins the showdown.
  */
-import { CLASSES, RIVER, STREETS, STRENGTHS, strengthOf } from './strength';
+import { CLASSES, STREETS, STRENGTHS } from './strength';
 
 /** Showdown results from the player's side: 0 loses, 1 splits, 2 wins. */
 export const RESULTS = 3;
 /** Strengths per player on each street: the river has classes only. */
 export const STREET_STRENGTHS = [STRENGTHS, STRENGTHS, CLASSES] as const;
-/** The strength of a street's strength index: on the river the index is the class. */
-export const strengthAt = (street: number, index: number) =>
-  street === RIVER ? strengthOf(index, false) : index;
-
 /**
  * The number of cells: both players' flop and turn strengths, river classes, and the result.
  * A cell is laid out flop pair, turn pair, river pair, result, the player's first in each pair.

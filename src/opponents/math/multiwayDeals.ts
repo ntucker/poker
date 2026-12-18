@@ -5,8 +5,8 @@
 import { TOTAL_DEALS } from '../../hands/cards';
 import { HOLDINGS } from '../../hands/holdings';
 import type { PerHolding } from '../range';
-import { winnersSharing, type MultiwayDeal } from './multiway';
-import type { FlopStrengths } from './strength';
+import { strengthSlot, winnersSharing, type MultiwayDeal } from './multiway';
+import { FLOP, RIVER, STREETS, TURN, type FlopStrengths } from './strength';
 
 /** Draws a holding with chance proportional to its weight. */
 export type HoldingDraw = (random: () => number) => number;
@@ -103,13 +103,13 @@ function shuffled(n: number, random: () => number): number[] {
 export function seatDeal(flop: FlopStrengths, dealt: Dealt, player: number): MultiwayDeal {
   const { holdings, turn, river } = dealt;
   const seats = holdings.length;
-  const strengths = new Uint8Array(seats * 3);
+  const strengths = new Uint8Array(seats * STREETS.length);
   const scores = new Int32Array(seats);
   for (let seat = 0; seat < seats; seat++) {
     const holding = holdings[seat === player ? 0 : seat < player ? seat + 1 : seat]!;
-    strengths[seat * 3] = flop.flop[holding]!;
-    strengths[seat * 3 + 1] = flop.turn[turn * TOTAL_DEALS + holding]!;
-    strengths[seat * 3 + 2] = flop.riverClass(holding, turn, river);
+    strengths[strengthSlot(seat, FLOP)] = flop.flop[holding]!;
+    strengths[strengthSlot(seat, TURN)] = flop.turn[turn * TOTAL_DEALS + holding]!;
+    strengths[strengthSlot(seat, RIVER)] = flop.riverClass(holding, turn, river);
     scores[seat] = flop.riverScoreOf(holding, turn, river);
   }
   return { strengths, scores, seed: dealt.seed };

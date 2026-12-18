@@ -25,7 +25,8 @@ import {
   TRAINING_STARTS,
 } from '../src/opponents/math/afterFlop';
 import { flopFamilies } from '../src/opponents/math/deals';
-import { playDeal, type MultiwayDeal } from '../src/opponents/math/multiway';
+import { playDeal, type MultiwayDeal, type MultiwayGame } from '../src/opponents/math/multiway';
+import type { Policy } from '../src/opponents/math/policy';
 import {
   dealCards,
   seatDeal,
@@ -44,7 +45,9 @@ import {
 import { FlopStrengths } from '../src/opponents/math/strength';
 import type { Band } from '../src/opponents/range';
 import {
+  allOn,
   drawOf,
+  drawsIn,
   flopsByWeight,
   gameOf,
   multiwayPolicyName,
@@ -56,10 +59,6 @@ import {
   type TrainedLine,
 } from './afterFlopMultiway';
 import { partOf } from './parts';
-
-/** How many of `n` evenly spread draws, offset by `offset`, land in [from, to) of `total`. */
-const drawsIn = (n: number, offset: number, from: number, to: number, total: number) =>
-  Math.ceil((to / total) * n - offset) - Math.ceil((from / total) * n - offset);
 
 function train(directory: string, part: number, parts: number) {
   const { order, profile } = readInputs(directory);
@@ -94,7 +93,7 @@ function train(directory: string, part: number, parts: number) {
   }
   for (const { count, line, place, deals } of groups) {
     for (const depth of DEPTHS) {
-      const game = gameOf(count, place, 'default', depth, starts.defaultOpponent!);
+      const game = gameOf(place, allOn(count, 'default'), depth, starts.defaultOpponent!);
       const trained = multiwayBestOfStarts(game, deals, starts);
       const record: TrainedLine = {
         count,
@@ -123,25 +122,7 @@ function values(directory: string, part: number, parts: number) {
   const total = families.reduce((sum, { weight }) => sum + weight, 0);
   const hands = HANDS.map((_, h) => h).filter((h) => h % parts === part);
   const sums = new Map(hands.map((h) => [h, new Float64Array(PART_NUMBERS)]));
-  // Every game of each count and place, in table order within a block.
-  const games = OPPONENT_COUNTS.map((count) =>
-    PLACES.map((place) =>
-      LINES.flatMap((line) =>
-        AFTER_FLOP_LEVELS.flatMap((level) =>
-          DEPTHS.map((depth, d) => ({
-            at: gameOffset(line, place, level) + d,
-            game: gameOf(
-              count,
-              place,
-              level,
-              depth,
-              policies.get(multiwayPolicyName({ count, line, place, depth }))!,
-            ),
-          })),
-        ),
-      ),
-    ),
-  );
+  const games = tableGames(policies);
   const { dealsPerBand } = MULTIWAY_DEALS;
   const stratumName = (h: number, count: number, range: Band) =>
     `${h} ${count} ${range.from} ${range.to}`;
@@ -170,26 +151,7 @@ function values(directory: string, part: number, parts: number) {
           if (draws === 0) return;
           const random = seededRandom(MULTIWAY_DEALS.seed, `${stratum} ${family.cards.join(',')}`);
           const opponents = Array<HoldingDraw>(count).fill(drawOf(order, range));
-          const block = blockOffset(c, b);
-          const tally = tallyOffset(c, b);
-          for (let i = 0; i < draws; i++) {
-            const mine = holdings[Math.floor(random() * holdings.length)]!;
-            // A holding on the flop is a deal this flop never has; only seats left unfilled count
-            // against the band.
-            if (onFlop(flop, mine)) continue;
-            const dealt = dealCards(flop, mine, opponents, random);
-            if (!dealt) {
-              out[tally + 1]!++;
-              continue;
-            }
-            out[tally]!++;
-            PLACES.forEach((place, p) => {
-              const seat = opponentsBefore(place, count);
-              const deal = seatDeal(flop, dealt, seat);
-              if (p === 0) add(out, block, showdownShare(deal, seat));
-              for (const { at, game } of games[c]![p]!) add(out, block + at, playDeal(game, deal));
-            });
-          }
+          playStratum({ flop, holdings, opponents, games: games[c]!, draws, random, out, c, b });
         });
       });
     }
@@ -200,6 +162,80 @@ function values(directory: string, part: number, parts: number) {
   hands.forEach((h, i) => all.set(sums.get(h)!, i * PART_NUMBERS));
   writeFileSync(file, all);
   console.log(JSON.stringify(file));
+}
+
+/** One table game: where its value goes within a block, and the game. */
+interface TableGame {
+  readonly at: number;
+  readonly game: MultiwayGame;
+}
+
+/** Every game of each count and place (`[count][place]`), in table order within a block. */
+function tableGames(policies: ReadonlyMap<string, Policy>): TableGame[][][] {
+  return OPPONENT_COUNTS.map((count) =>
+    PLACES.map((place) =>
+      LINES.flatMap((line) =>
+        AFTER_FLOP_LEVELS.flatMap((level) =>
+          DEPTHS.map((depth, d) => ({
+            at: gameOffset(line, place, level) + d,
+            game: gameOf(
+              place,
+              allOn(count, level),
+              depth,
+              policies.get(multiwayPolicyName({ count, line, place, depth }))!,
+            ),
+          })),
+        ),
+      ),
+    ),
+  );
+}
+
+/**
+ * Plays `draws` deals of one stratum (a hand, the count at place `c` and the band at place `b`)
+ * on `flop`, adding each game's value and the all-in share to `out` and counting the deals.
+ */
+function playStratum({
+  flop,
+  holdings,
+  opponents,
+  games,
+  draws,
+  random,
+  out,
+  c,
+  b,
+}: {
+  flop: FlopStrengths;
+  holdings: readonly number[];
+  opponents: readonly HoldingDraw[];
+  games: readonly (readonly TableGame[])[];
+  draws: number;
+  random: () => number;
+  out: Float64Array;
+  c: number;
+  b: number;
+}) {
+  const block = blockOffset(c, b);
+  const tally = tallyOffset(c, b);
+  for (let i = 0; i < draws; i++) {
+    const mine = holdings[Math.floor(random() * holdings.length)]!;
+    // A holding on the flop is a deal this flop never has; only seats left unfilled count
+    // against the band.
+    if (onFlop(flop, mine)) continue;
+    const dealt = dealCards(flop, mine, opponents, random);
+    if (!dealt) {
+      out[tally + 1]!++;
+      continue;
+    }
+    out[tally]!++;
+    PLACES.forEach((place, p) => {
+      const seat = opponentsBefore(place, opponents.length);
+      const deal = seatDeal(flop, dealt, seat);
+      if (p === 0) add(out, block, showdownShare(deal, seat));
+      for (const { at, game } of games[p]!) add(out, block + at, playDeal(game, deal));
+    });
+  }
 }
 
 /** Whether `holding` uses a card of `flop`. */

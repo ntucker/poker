@@ -115,6 +115,29 @@ export interface Spot {
   readonly canRaise: boolean;
 }
 
+/** Each situation's action places, in the order a policy lists their chances. */
+const PLACES_OF = SITUATIONS.map((situation) => ACTIONS[situation].map((_, a) => a));
+const FOLD_OR_CALL: readonly number[] = [FOLD, CALL];
+const ALONE = Array.from({ length: MAX_ACTIONS }, (_, a): readonly number[] => [a]);
+const CALL_AND_RAISE: readonly number[] = [CALL, RAISE];
+
+/** Whether `spot` faces a bet that a raise could not add chips to. */
+const raiseClosed = (spot: Pick<Spot, 'situation' | 'canRaise'>) =>
+  spot.situation === FACING_BET && !spot.canRaise;
+
+/** The actions a seat can take at `spot`, in table order: a raise only where it adds chips. */
+export const openActions = (spot: Pick<Spot, 'situation' | 'canRaise'>): readonly number[] =>
+  raiseClosed(spot) ? FOLD_OR_CALL : PLACES_OF[spot.situation]!;
+
+/**
+ * The table entries that taking `action` at `spot` stands for: a call where a raise is closed
+ * also takes the raise's chance (see `actionChance`).
+ */
+export const creditedActions = (
+  spot: Pick<Spot, 'situation' | 'canRaise'>,
+  action: number,
+): readonly number[] => (raiseClosed(spot) && action === CALL ? CALL_AND_RAISE : ALONE[action]!);
+
 /**
  * The chance `seat` takes `action` at `spot` on `street` with `strength`. A habit table's fold
  * chances are for bets and raises at the full sizes; facing a cheaper one, capped by the stack,
@@ -130,10 +153,9 @@ export function actionChance(
 ): number {
   const { table } = seat;
   const at = policyIndex(street, strength, spot.situation);
-  const raiseCalls = spot.situation === FACING_BET && !spot.canRaise;
-  if (raiseCalls && action === RAISE) return 0;
-  let chance = table[at + action]!;
-  if (raiseCalls && action === CALL) chance += table[at + RAISE]!;
+  if (raiseClosed(spot) && action === RAISE) return 0;
+  let chance = 0;
+  for (const credited of creditedActions(spot, action)) chance += table[at + credited]!;
   if (!seat.habits || spot.price === 1 || spot.situation < FACING_BET) return chance;
   const folds = table[at + FOLD]!;
   if (action === FOLD) return folds * spot.price;

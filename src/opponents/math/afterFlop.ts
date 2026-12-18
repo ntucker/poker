@@ -331,11 +331,27 @@ export function valueAt(
   depth: number,
 ): number {
   const at = handIndex(against) * TABLE_GAMES + tableOffset(key.line, key.position, key.level);
+  return betweenDepths(
+    depth,
+    () => headsUpShare(handOfKey(table.hand), against),
+    (d) => table.values[at + d]!,
+  );
+}
+
+/**
+ * A stored value read straight between the stored depths at `depth`, from `allIn` at depth 0,
+ * and as the deepest stored depth beyond it. `stored` gives the value at a place in `DEPTHS`.
+ */
+export function betweenDepths(
+  depth: number,
+  allIn: () => number,
+  stored: (depthIndex: number) => number,
+): number {
   const valueAtDepth = (d: number) => {
-    if (d === 0) return headsUpShare(handOfKey(table.hand), against);
-    const stored = DEPTHS.indexOf(d as Depth);
-    if (stored < 0) throw new RangeError(`${d} is not a stored depth`);
-    return table.values[at + stored]!;
+    if (d === 0) return allIn();
+    const index = DEPTHS.indexOf(d as Depth);
+    if (index < 0) throw new RangeError(`${d} is not a stored depth`);
+    return stored(index);
   };
   const { lower, upper, share } = depthBracket(depth, [0, ...DEPTHS]);
   const low = valueAtDepth(lower);

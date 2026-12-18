@@ -5,7 +5,7 @@
  * A deal reaches the game only as its cell (`cells.ts`). Policies see nothing else, so a deal's
  * value is the value of its cell, and `valueTable` works out every cell's value once.
  */
-import { cellWidth, pairOffset, STREET_STRENGTHS, strengthAt } from './cells';
+import { cellWidth, pairOffset, STREET_STRENGTHS } from './cells';
 import {
   BET,
   CALL,
@@ -17,10 +17,11 @@ import {
   FOLD,
   RAISE,
   actionChance,
+  creditedActions,
   type SeatPolicy,
   type Spot,
 } from './policy';
-import { STREETS } from './strength';
+import { STREETS, strengthAt } from './strength';
 
 /** Bet and raise sizes: a bet is a share of the pot; a raise is to that many times the bet. */
 export interface BetSizes {
@@ -29,6 +30,29 @@ export interface BetSizes {
 }
 /** Part 3's sizes: bets of 2/3 of the pot, raises to 3 times the bet. */
 export const BET_SIZES: BetSizes = { bet: 2 / 3, raiseTimes: 3 };
+
+/**
+ * A street's bet and raise from a pot of `pot` with `stack` behind each seat: capped at the
+ * stack, with the full sizes they would have uncapped. A raise is open only where it adds chips.
+ */
+export function streetSizes(pot: number, stack: number, sizes: BetSizes) {
+  const fullBet = sizes.bet * pot;
+  const fullRaise = sizes.raiseTimes * fullBet;
+  const bet = Math.min(fullBet, stack);
+  const raise = Math.min(sizes.raiseTimes * bet, stack);
+  return { bet, raise, fullBet, fullRaise, canRaise: raise > bet };
+}
+
+/**
+ * A call's price (the call over the pot after it) as a share of its price at the full sizes,
+ * at most 1: what `Spot.price` holds when a bet or raise was capped by the stack.
+ */
+export const priceShare = (
+  call: number,
+  potAfter: number,
+  fullCall: number,
+  fullPotAfter: number,
+) => Math.min(1, call / potAfter / (fullCall / fullPotAfter));
 
 /** Seat 0 acts first on every street (out of position); seat 1 acts last. */
 export type Seat = 0 | 1;
@@ -58,23 +82,19 @@ export interface StreetPath {
  */
 export function streetPaths(pot: number, stack: number, sizes: BetSizes): StreetPath[] {
   if (stack <= 0) return [{ steps: [], folder: undefined, put: [0, 0] }];
-  const bet = Math.min(sizes.bet * pot, stack);
-  const raise = Math.min(sizes.raiseTimes * bet, stack);
-  const canRaise = raise > bet;
+  const { bet, raise, canRaise } = streetSizes(pot, stack, sizes);
   const { bet: share, raiseTimes: times } = sizes;
+  // Prices relative to the pot here: the full sizes' are the same with a pot of 1.
   const prices = [
     1,
     1,
-    bet / (pot + 2 * bet) / (share / (1 + 2 * share)),
-    (raise - bet) / (pot + 2 * raise) / (((times - 1) * share) / (1 + 2 * times * share)),
+    priceShare(bet, pot + 2 * bet, share, 1 + 2 * share),
+    priceShare(raise - bet, pot + 2 * raise, (times - 1) * share, 1 + 2 * times * share),
   ];
-  const step = (seat: Seat, situation: number, ...actions: number[]): Step => ({
-    seat,
-    situation,
-    actions,
-    price: Math.min(1, prices[situation]!),
-    canRaise,
-  });
+  const step = (seat: Seat, situation: number, action: number): Step => {
+    const spot = { situation, price: prices[situation]!, canRaise };
+    return { seat, ...spot, actions: creditedActions(spot, action) };
+  };
   /** What follows `bettor` betting after `before`: the other seat answers. */
   const answers = (before: Step[], bettor: Seat): StreetPath[] => {
     const caller: Seat = bettor === 0 ? 1 : 0;
@@ -83,7 +103,7 @@ export function streetPaths(pot: number, stack: number, sizes: BetSizes): Street
     const paths: StreetPath[] = [
       { steps: [...before, step(caller, FACING_BET, FOLD)], folder: caller, put: put(bet, 0) },
       {
-        steps: [...before, step(caller, FACING_BET, ...(canRaise ? [CALL] : [CALL, RAISE]))],
+        steps: [...before, step(caller, FACING_BET, CALL)],
         folder: undefined,
         put: put(bet, bet),
       },

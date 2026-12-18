@@ -10,7 +10,6 @@ import { join } from 'node:path';
 
 import { handKey, handOfKey, HANDS } from '../src/hands/cards';
 import {
-  AFTER_FLOP_LEVELS,
   DEPTHS,
   fingerprint,
   GAME_INPUTS,
@@ -20,6 +19,8 @@ import {
   PLACES,
   TRAINING_STARTS,
   type ReferenceProfile,
+  type AfterFlopLevel,
+  type Place,
 } from '../src/opponents/math/afterFlop';
 import type { FlopFamily } from '../src/opponents/math/deals';
 import { BET_SIZES } from '../src/opponents/math/game';
@@ -75,20 +76,22 @@ export const TRAINING_GROUPS = OPPONENT_COUNTS.flatMap((count) =>
 );
 
 /**
- * Flops for `count` draws, each family about as often as its weight says: draw k sits at
- * (k + offset) / count of the way through the families' weights.
+ * How many of `n` evenly spread draws through weights totalling `total` land in [from, to): draw
+ * k sits at (k + offset) / n of the way through.
  */
+export const drawsIn = (n: number, offset: number, from: number, to: number, total: number) =>
+  Math.ceil((to / total) * n - offset) - Math.ceil((from / total) * n - offset);
+
+/** Flops for `count` draws, each family as often as `drawsIn` gives it by its weight. */
 export function flopsByWeight(families: readonly FlopFamily[], count: number, offset: number) {
   const total = families.reduce((sum, { weight }) => sum + weight, 0);
-  const picked: FlopFamily[] = [];
-  let seen = 0;
-  for (const family of families) {
-    seen += family.weight;
-    while (picked.length < count && ((picked.length + offset) / count) * total < seen) {
-      picked.push(family);
-    }
-  }
-  return picked;
+  let from = 0;
+  return families.flatMap((family) => {
+    const to = from + family.weight;
+    const draws = drawsIn(count, offset, from, to, total);
+    from = to;
+    return Array<FlopFamily>(draws).fill(family);
+  });
 }
 
 const drawCache = new WeakMap<readonly string[], Map<string, HoldingDraw>>();
@@ -102,20 +105,28 @@ export function drawOf(order: readonly string[], range: Band): HoldingDraw {
   return draw;
 }
 
-/** The multiway game of `count` opponents on `level` with the player in `place`. */
+/**
+ * The multiway game with the player in `place` on `player`, a trained policy, and one opponent
+ * on each of `levels`, in acting order around the player.
+ */
 export function gameOf(
-  count: number,
-  place: (typeof PLACES)[number],
-  level: (typeof AFTER_FLOP_LEVELS)[number],
+  place: Place,
+  levels: readonly AfterFlopLevel[],
   depth: number,
   player: Policy,
 ): MultiwayGame {
-  const seat = opponentsBefore(place, count);
-  const seats = Array.from({ length: count + 1 }, (_, s) =>
-    s === seat ? { table: player, habits: false } : { table: opponentPolicy(level), habits: true },
+  const seat = opponentsBefore(place, levels.length);
+  const seats = Array.from({ length: levels.length + 1 }, (_, s) =>
+    s === seat
+      ? { table: player, habits: false }
+      : { table: opponentPolicy(levels[s < seat ? s : s - 1]!), habits: true },
   );
   return { seats, player: seat, depth, sizes: BET_SIZES };
 }
+
+/** `count` opponents all on `level`. */
+export const allOn = (count: number, level: AfterFlopLevel): AfterFlopLevel[] =>
+  Array<AfterFlopLevel>(count).fill(level);
 
 /** Where a part's value sums are written. */
 export const valuesFile = (directory: string, part: number) =>

@@ -8,35 +8,37 @@
  * a seat acts on (`decisionNumber`), so two games played on one deal differ only where their
  * policies differ, and a training sweep that changes one key sees no new dealing noise.
  */
-import type { BetSizes } from './game';
+import { priceShare, streetSizes, type BetSizes } from './game';
 import {
   actionChance,
   BET,
   CALL,
-  CHECK,
   FACING_BET,
   FACING_CHECK,
   FACING_RAISE,
   FIRST,
   FOLD,
-  RAISE,
+  openActions,
   type SeatPolicy,
   type Spot,
 } from './policy';
-import { RIVER, STREETS, strengthOf } from './strength';
+import { STREETS, strengthAt } from './strength';
 
 /**
  * One deal of a multiway game, seats in acting order: each seat's strength on the flop and turn,
  * its class on the river, and its river score.
  */
 export interface MultiwayDeal {
-  /** Seat s's strength on street t is `strengths[s * 3 + t]`; on the river, its class. */
+  /** Seat s's strength index on street t is at `strengthSlot(s, t)`; on the river, its class. */
   readonly strengths: Uint8Array;
   /** Each seat's river score: the higher wins the showdown. */
   readonly scores: Int32Array;
   /** Names the random numbers every seat acts on in this deal. */
   readonly seed: number;
 }
+
+/** Where seat `seat`'s strength index on `street` sits in `MultiwayDeal.strengths`. */
+export const strengthSlot = (seat: number, street: number) => seat * STREETS.length + street;
 
 /** Who plays: every seat's policy in acting order, which seat is the player, and the stacks. */
 export interface MultiwayGame {
@@ -76,10 +78,6 @@ export interface Forced {
   readonly at: number;
   readonly action: number;
 }
-
-const CHECK_OR_BET = [CHECK, BET] as const;
-const FOLD_CALL_OR_RAISE = [FOLD, CALL, RAISE] as const;
-const FOLD_OR_CALL = [FOLD, CALL] as const;
 
 /**
  * Plays `deal` in `game` and returns the player's net chips from the flop on, in flop pots. Every
@@ -155,16 +153,12 @@ class Hand {
       if (this.#folded[seat]) continue;
       const spot = this.#at(acted ? FACING_CHECK : FIRST, 1, false);
       acted = true;
-      if (this.#choose(seat, spot, CHECK_OR_BET) === BET) bettor = seat;
+      if (this.#choose(seat, spot) === BET) bettor = seat;
     }
     if (bettor < 0) return;
 
-    const fullBet = sizes.bet * this.#pot;
-    const fullRaise = sizes.raiseTimes * fullBet;
-    const bet = Math.min(fullBet, this.#stack);
-    const raise = Math.min(sizes.raiseTimes * bet, this.#stack);
+    const { bet, raise, fullBet, fullRaise, canRaise } = streetSizes(this.#pot, this.#stack, sizes);
     const capped = bet < fullBet || raise < fullRaise;
-    const canRaise = raise > bet;
     put[bettor] = bet;
     full[bettor] = fullBet;
     // Every other seat answers the bet in turn, until one raises.
@@ -174,7 +168,7 @@ class Hand {
       if (this.#folded[seat]) continue;
       const price = capped ? this.#price(seat, bet, fullBet) : 1;
       const spot = this.#at(FACING_BET, price, canRaise);
-      const action = this.#choose(seat, spot, canRaise ? FOLD_CALL_OR_RAISE : FOLD_OR_CALL);
+      const action = this.#choose(seat, spot);
       if (action === FOLD) this.#fold(seat);
       else if (action === CALL) this.#match(seat, bet, fullBet);
       else {
@@ -188,7 +182,7 @@ class Hand {
       if (this.#folded[seat]) continue;
       const price = capped ? this.#price(seat, raise, fullRaise) : 1;
       const spot = this.#at(FACING_RAISE, price, false);
-      if (this.#choose(seat, spot, FOLD_OR_CALL) === FOLD) this.#fold(seat);
+      if (this.#choose(seat, spot) === FOLD) this.#fold(seat);
       else this.#match(seat, raise, fullRaise);
     }
     this.#paid += put[this.game.player]!;
@@ -209,18 +203,21 @@ class Hand {
   #price(seat: number, to: number, toFull: number): number {
     const call = to - this.#put[seat]!;
     const callFull = toFull - this.#full[seat]!;
-    const actual = call / (this.#pot + sum(this.#put) + call);
-    const atFull = callFull / (this.#pot + sum(this.#full) + callFull);
-    return Math.min(1, actual / atFull);
+    return priceShare(
+      call,
+      this.#pot + sum(this.#put) + call,
+      callFull,
+      this.#pot + sum(this.#full) + callFull,
+    );
   }
 
-  /** The action `seat` takes at `spot` among `options`, from its policy and the deal's number. */
-  #choose(seat: number, spot: Spot, options: readonly number[]): number {
+  /** The action `seat` takes at `spot`, from its policy and the deal's number. */
+  #choose(seat: number, spot: Spot): number {
+    const options = openActions(spot);
     const { game, deal } = this;
     const street = this.#street;
     const u = decisionNumber(deal.seed, street, seat, this.#acts[seat]!++);
-    const index = deal.strengths[seat * 3 + street]!;
-    const strength = street === RIVER ? strengthOf(index, false) : index;
+    const strength = strengthAt(street, deal.strengths[strengthSlot(seat, street)]!);
     let action = options[options.length - 1]!;
     let total = 0;
     for (const option of options) {

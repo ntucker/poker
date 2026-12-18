@@ -10,7 +10,7 @@ import type { Band, HandOrder, PerHolding } from '../range';
 import {
   AFTER_FLOP_LEVELS,
   DEPTHS,
-  depthBracket,
+  betweenDepths,
   LINES,
   PLACES,
   type AfterFlopLevel,
@@ -75,13 +75,13 @@ export function multiwayValueAt(values: Float32Array, key: MultiwayKey, depth: n
   const { lower, upper, share } = countBracket(key.opponents);
   const band = storedBand(values, [lower, upper], key.band);
   const game = gameOffset(key.line, key.place, key.level);
-  const bracket = depthBracket(depth, [0, ...DEPTHS]);
   const atCount = (count: number) => {
     const at = blockOffset(count, band);
-    const atDepth = (d: number) =>
-      d === 0 ? values[at]! : values[at + game + DEPTHS.indexOf(d as (typeof DEPTHS)[number])]!;
-    const low = atDepth(bracket.lower);
-    return low + bracket.share * (atDepth(bracket.upper) - low);
+    return betweenDepths(
+      depth,
+      () => values[at]!,
+      (d) => values[at + game + d]!,
+    );
   };
   const low = atCount(lower);
   return share === 0 ? low : low + share * (atCount(upper) - low);

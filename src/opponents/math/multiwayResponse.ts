@@ -14,7 +14,7 @@
  */
 import { bestOf, improved, type Trained, type TrainedFromStarts } from './bestResponse';
 import { playDeal, type Decision, type MultiwayDeal, type MultiwayGame } from './multiway';
-import { ACTIONS, CALL, FACING_BET, policyIndex, RAISE, SITUATIONS, type Policy } from './policy';
+import { creditedActions, openActions, policyIndex, type Policy } from './policy';
 import { STREETS } from './strength';
 
 /** `game` with the player on `policy`, a trained table rather than habits. */
@@ -93,14 +93,10 @@ function actionValues(
     decisions.forEach((decision, at) => {
       if (decision.street !== street) return;
       const key = policyIndex(0, decision.strength, decision.situation);
-      const options = ACTIONS[SITUATIONS[decision.situation]!].length;
-      const raiseCalls = decision.situation === FACING_BET && !decision.canRaise;
-      for (let action = 0; action < options; action++) {
-        if (raiseCalls && action === RAISE) continue;
+      for (const action of openActions(decision)) {
         const value =
           action === decision.action ? held : playDeal(game, deal, { at, action }, undefined);
-        values[key + action]! += value;
-        if (raiseCalls && action === CALL) values[key + RAISE]! += value;
+        for (const credited of creditedActions(decision, action)) values[key + credited]! += value;
       }
     });
   }
