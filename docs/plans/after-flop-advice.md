@@ -296,9 +296,9 @@ Each point says what merging this plan decides when you leave it as it is.
    on the turn. Merging takes the policy.
 3. **Bet sizes carry meaning.** Opponents' bets split into Small and Big by class, with planner
    values; an All-in counts as Big (Small on the river when you answer No to "More than half the
-   pot?", which is now asked only when the answer would change the action, unlike `after-flop.md`'s
-   every time; unasked, the All-in stays Big), and a bet on a street reached by the row, with no
-   bucket, counts as Big. Piece B shows them and waits for you. Merging approves the method.
+   pot?"). That question is asked only when its answer would change the action; unasked, the All-in
+   stays Big, and a bet on a street reached by the row, with no bucket, counts as Big. Piece B shows
+   them and waits for you. Merging approves the method.
 4. **Bluffing falls with risk.** An all-in bluffs half as often as a small-risk bet (r = ½). No data
    was found for this; it stays a setting piece B prints. Merging approves the rule and r = ½.
 5. **Opponents fold more to bigger bets.** Their fold chance scales with the price of the bet, up to
