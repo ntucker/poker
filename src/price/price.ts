@@ -3,7 +3,8 @@ import type { Factor } from '../decision/decision';
 /**
  * The price of a call, as a pot multiple: the pot (everything the caller can win, the middle
  * plus every bet made this round) divided by the call. Players still to act behind are not
- * modeled.
+ * modeled. Every answer priced by the pot shares this module, down to the `potMultiple` factor that
+ * the outs and river decisions both search.
  */
 
 /** The smallest pot, in calls, at which a call that wins `winChance` of the time breaks even. */

@@ -9,10 +9,10 @@ import { useSearchParam } from '../../navigation/useSearchParam';
 import { outsCount, outsOf, winningSteps, type OutGroup } from '../../outs/count';
 import { decideDraw } from '../../outs/decide';
 import { unseenWith } from '../../outs/draws';
-import { multipleNeededOn, potOf, potSteps } from '../../price/price';
 import { CATEGORY_NAME, groupsWords, handWording } from '../../outs/ui/handWording';
+import { multipleNeededOn, potOf, potSteps } from '../../price/price';
 import { PotSlider } from '../../price/ui/PotSlider';
-import { multipleText } from '../../price/ui/words';
+import { potFlipWords } from '../../price/ui/words';
 import { useBrand } from '../../theme/useBrand';
 import { Felt } from '../../ui/Felt';
 import { Note } from '../../ui/Note';
@@ -81,9 +81,7 @@ function Price({ groups, unseen }: { groups: readonly OutGroup[]; unseen: number
     <>
       <PotSlider multiple={multiple} steps={steps} needed={needed} />
       {multiple === undefined ? (
-        <Note>
-          Call when the pot is {multipleText(callsFrom)}× your call or more, if these cards win.
-        </Note>
+        <Note>{potFlipWords('call', callsFrom)}, if these cards win.</Note>
       ) : (
         <AnswerPanel
           decision={decideDraw({
