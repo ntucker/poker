@@ -423,7 +423,7 @@ async function main() {
     ['Depths past 32 pots', pastDeepest(deals, policies)],
     ['Bets of 1/2 and 1 pot', otherSizes(deals)],
     ['Dealing noise (standard error, pots)', noise(deals, policies)],
-    ['Suits and blockers (error of pooling holdings)', suitError(policies)],
+    ["Suits and blockers (spread by the opponent's suits)", suitError(policies)],
     ['File sizes', fileSizes()],
   ];
   console.log(sections.map(([title, body]) => `### ${title}\n\n${body}`).join('\n\n'));
