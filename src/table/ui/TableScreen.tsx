@@ -12,8 +12,9 @@ import { HandCards } from '../../hands/ui/HandCards';
 import { HandPicker } from '../../hands/ui/HandPicker';
 import { useSearchParam } from '../../navigation/useSearchParam';
 import { RiverBet } from '../../postflop/ui/RiverBet';
+import { rowDrawBet } from '../../postflop/spot';
+import { DrawBetAnswer } from '../../postflop/ui/DrawBetAnswer';
 import { WalkedTurn } from '../../postflop/ui/WalkedTurn';
-import { NO_ADVICE_WORDS } from '../../postflop/ui/wording';
 import { clearedParams, preflopAnswer } from '../../preflop/answer';
 import { canTap, chosenTap, type OneTap, type PageParams } from '../../preflop/tap';
 import { SituationButtons } from '../../preflop/ui/SituationButtons';
@@ -27,7 +28,6 @@ import {
   undoAction,
 } from '../../resources/TableSession';
 import { BOARD_LENGTH, isWalked, type Move } from '../hand';
-import { CardsAsk } from './CardsAsk';
 import { SeatedTable } from './SeatedTable';
 import { NewHandButton, SeatWalk } from './SeatWalk';
 import { StreetRow } from './StreetRow';
@@ -35,7 +35,6 @@ import { NO_TURN, paramsToFix, TABLE_PARAMS, tableView, type TableParams } from 
 import { useTable, type TableState } from './useTable';
 import { WhichSeat } from './WhichSeat';
 import { useHydrated } from '../../theme/useHydrated';
-import { Note } from '../../ui/Note';
 import { SectionLabel } from '../../ui/SectionLabel';
 
 /**
@@ -129,11 +128,7 @@ export function TableScreen() {
           {view.street === 'river' ? (
             <RiverBet {...tableState} view={view} onCards={setCards} />
           ) : (
-            // Nothing on this street uses the cards yet: they are asked only when a slot is tapped.
-            <>
-              <Note>{NO_ADVICE_WORDS.flopOrTurnBet}</Note>
-              {filling && <CardsAsk {...view} onCards={setCards} />}
-            </>
+            <DrawBetAnswer bet={rowDrawBet(view.street)} view={view} onCards={setCards} />
           )}
           {/* With no walk on screen, New hand is still one tap away. */}
           <NewHandButton disabled={walk.disabled} onPress={walk.onNewHand} style={styles.newHand} />

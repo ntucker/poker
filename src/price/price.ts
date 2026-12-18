@@ -13,12 +13,11 @@ export function multipleNeeded(winChance: number): number {
 }
 
 /**
- * `multipleNeeded` for a call on the next card, with `outs` of the `unseen` cards winning:
- * misses per hit, worked from whole numbers so an exact break-even such as 42 / 4 = 10.5 stays
- * exact.
+ * Whether a pot of `multiple` calls pays for a call that wins `wins` times for every `losses`:
+ * compared as pot × wins against losses, from whole counts, so an exact break-even calls.
  */
-export function multipleNeededOn(outs: number, unseen: number): number {
-  return (unseen - outs) / outs;
+export function pays(multiple: number, wins: number, losses: number): boolean {
+  return multiple * wins >= losses;
 }
 
 /** The win chance a call needs to break even when the pot is `multiple` times the call. */
@@ -79,4 +78,23 @@ export function potMultiple<Input extends { readonly multiple?: number }>(
       return { ...input, multiple };
     },
   };
+}
+
+/** The pots, in calls, a bet's recorded size allows: from `low`, up to `high` when it has one. */
+export interface PotRange {
+  readonly low: number;
+  readonly high?: number;
+}
+
+/**
+ * The pot to price when the player has set none: an end of `range` where every pot in it gives
+ * the same answer, or `undefined` when any of the answer's break-evens falls inside it, so only
+ * the player's pot can say. When every break-even is at or below `low`, every pot in the range
+ * calls; when every one is above `high`, every pot folds.
+ */
+export function settledPot(range: PotRange, breakEvens: readonly number[]): number | undefined {
+  if (breakEvens.every((needed) => needed <= range.low)) return range.low;
+  const { high } = range;
+  if (high !== undefined && breakEvens.every((needed) => needed > high)) return high;
+  return undefined;
 }
