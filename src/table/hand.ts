@@ -223,6 +223,8 @@ function currentRound(replayed: Replay): Round {
 
 /**
  * One street's actions played on top of the earlier ones' `folded` and `allIn`, which it adds to.
+ * Its turn rules twin `hasTurn` in `betting.ts` until the walk records amounts (opponent-model
+ * piece D): change both together.
  * A seat has a turn while it is in, not all-in, and either owes chips or has not acted with
  * another seat able to answer it. So a round with fewer than two seats able to bet asks no check
  * of anyone, while a seat facing an all-in still gets its call.

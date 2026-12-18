@@ -2,8 +2,10 @@
  * The one set of no-limit betting rules (part 2 of `docs/plans/opponent-model.md`, after TDA
  * Rules 45 and 49): whose turn it is, which actions a seat may take, and the round after it takes
  * one. The player's candidate actions and every simulated answer are to go through here, and so
- * is the seat walk once it records amounts (piece D; `hand.ts` keeps its own simpler turn rules
- * until then). Amounts are in big blinds.
+ * is the seat walk once it records amounts (piece D). Until then the walk's `playRound` in
+ * `hand.ts` keeps a twin of these turn rules over actions without amounts (`hasTurn` and
+ * `anotherCanAnswer` here; Raise not offered when no other seat can answer): a change to one,
+ * such as how a short all-in reopens raising, must be made to the other. Amounts are in big blinds.
  */
 
 import type { Blinds } from './order';
