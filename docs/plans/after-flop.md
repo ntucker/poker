@@ -84,7 +84,7 @@ per stage, with `flop`, `turn` and `river` optional. This plan fills them.
   (more), `allIn`. The half-pot line is a constant in `src/table/size.ts`. A raise over a bet
   records only whether it is all-in. An All-in bet records no size; on the river, where piece H
   needs a big bet, the answer asks "More than half the pot?" once when the player faces one, and
-  No gives no chip and saves no habit. `player-model.md` asks for a coarse size from the first
+  No gives no chip and saves no habit (`after-flop-advice.md` proposes dropping this question once the model answers both sizes). `player-model.md` asks for a coarse size from the first
   build, and its risk-dependent bluffing needs bet against pot. The price the player faces still
   comes from the pot slider (open point 3).
 - **The current stage is derived, never stored**: the first stage whose round is not over, or,
