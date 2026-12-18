@@ -460,7 +460,8 @@ Each point says what merging this plan decides when you leave it as it is.
    The last-card range ignores what the bettor did earlier in the hand.
 5. The Hands tiers and the table answer can disagree for one hand. Deciding which one changes is
    a later plan.
-6. Reading an opponent's draw (`GOALS.md`, goal 2) waits for the defend screen.
+6. Reading an opponent's draw (`GOALS.md`, goal 2) waits for the defend screen. Since then:
+   `after-flop-advice.md` proposes answering it on the Table tab (its open point 1).
 7. The outs screens take no player count: the pot already counts everyone who put money in.
    Players still to act behind are not modeled. This departs from "every feature takes the
    player count" (2026-12-09); merging accepts that for outs.

@@ -163,7 +163,8 @@ street, and a small bet on the river. The river answer for a big bet moves to th
   of goal 2 stays on screen: "9 outs: call at a pot of 4 times your call". When the model's action
   differs from that price, the line says why instead: "Call: 9 outs need 4 times, but seat 3 pays
   off when the flush comes" (open point 6). The outs price and its words come from `src/outs/`
-  (`multipleNeededOn`, `shownMultiple`, the answer words), not a second copy.
+  (`multipleNeededOn`, `shownMultiple`, the words in `src/outs/ui/handWording.ts`). Piece C folds
+  the copy of those words in `src/postflop/ui/wording.ts` into the same place.
 - **A street reached by the row** (no walk): the opponent's earlier actions are unknown, so the range
   is the pre-flop range of the line the row implies, narrowed only by the bet faced, and the line
   says "Assumes no earlier bets" (open point 7).
@@ -285,6 +286,6 @@ Each point says what merging this plan decides when you leave it as it is.
 
 None. Every spot `after-flop.md` and `opponent-model.md` sent here is answered: betting first, a
 made hand facing a bet, a raise faced, the river range from the model, ranges narrowed by earlier
-streets, and bluffing by risk; presented hand and consistency; learning after-flop play; reading an opponent's draw (goal 2), on the Table tab. A separate defend screen was an idea, not his ask, and stays open (open point 1). Three or
+streets, and bluffing by risk; presented hand and consistency; learning after-flop play; reading an opponent's draw (goal 2), on the Table tab. Nothing is cut: the defend screen stays deferred, as `advisor-and-outs.md` left it when he merged it (PR 11), and open point 1 asks whether the Table tab answer is enough. Three or
 more players come in piece D, after the multiway tables. Shown cards at showdown were never asked
 for.
