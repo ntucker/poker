@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ACTION_LABEL } from '../../decision/ui/actionLabel';
-import { canCheck, lastRaise, nextToAct, type Move, type PlayedTable } from '../../table/hand';
+import type { Move, PlayedTable } from '../../table/hand';
+import { canCheck, lastRaise, nextToAct } from '../../table/preflopRound';
 import { RAISE_SIZES, type RaiseSize } from '../../table/size';
 import { HERO } from '../../table/table';
 import { seatName } from '../../table/ui/seatName';

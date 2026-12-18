@@ -5,8 +5,9 @@ import Svg, { Ellipse } from 'react-native-svg';
 
 import { useBrand } from '../../theme/useBrand';
 import { CHIP_COLORS } from '../../ui/Chip';
-import { checkSeat, latestActions, nextToAct, type PlayedTable, type SeatAction } from '../hand';
-import { HERO } from '../table';
+import type { PlayedTable, SeatAction } from '../hand';
+import { checkSeat, latestActions, nextToAct } from '../preflopRound';
+import { HERO, seatsOf } from '../table';
 import { seatName } from './seatName';
 import { OVAL, placed, rimEllipse, seatPoint, type RimPoint } from './oval';
 
@@ -21,7 +22,7 @@ export interface PokerTableProps {
 
 /** The table seen from above: the player at the bottom, each seat a button, and the dealer button. */
 export function PokerTable({ table, onSeat, children }: PokerTableProps) {
-  const seats = Array.from({ length: table.players }, (_, seat) => seat);
+  const seats = seatsOf(table);
   const acted = latestActions(table.hand);
   const next = nextToAct(table.hand, table);
   const checker = checkSeat(table.hand, table);

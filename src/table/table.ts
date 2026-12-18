@@ -14,6 +14,11 @@ export interface Table {
 /** The player's own seat. */
 export const HERO = 0;
 
+/** Every seat, in seat order. */
+export function seatsOf(table: Pick<Table, 'players'>): number[] {
+  return Array.from({ length: table.players }, (_, seat) => seat);
+}
+
 /** The seat that acts after `seat`. */
 export function seatAfter(table: Table, seat: number): number {
   return (seat + 1) % table.players;

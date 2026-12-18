@@ -84,6 +84,17 @@ describe('the situation at the player’s turn', () => {
     const bigBlind: Table = { players: 9, dealer: 7 };
     expect(situationOf(play(bigBlind, ...Array<Move>(8).fill(FOLD)), bigBlind)).toBeUndefined();
   });
+
+  it('reads only the round before the flop, and is undefined once the flop has begun', () => {
+    const table: Table = { players: 2, dealer: 1 }; // the player is the big blind
+    expect(situationOf(play(table, CALL), table)).toEqual({
+      kind: 'callers',
+      heroIn: 'bigBlind',
+      count: 1,
+    });
+    // The player checks, and acts first on the flop: that turn is not a pre-flop situation.
+    expect(situationOf(play(table, CALL, CALL), table)).toBeUndefined();
+  });
 });
 
 describe('setting the callers of a situation', () => {

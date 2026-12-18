@@ -2,145 +2,273 @@ import { describe, expect, it } from '@jest/globals';
 
 import {
   act,
-  canCheck,
-  checkSeat,
+  currentStreet,
   handFrom,
+  lastRaise,
   latestActions,
   NEW_HAND,
   nextToAct,
   restFold,
   seatsIn,
+  turnOf,
   undo,
+  walkOver,
+  type HandState,
   type Move,
+  type SeatAction,
 } from './hand';
-import { blindsOf } from './order';
 import type { Table } from './table';
 import { play } from '../testing/play';
 
 const FOLD: Move = { kind: 'fold' };
-const CALL: Move = { kind: 'call' };
-const RAISE: Move = { kind: 'raise', size: 'small' };
+const CALL: Move = { kind: 'call' }; // a check when nothing is owed
+const CALL_ALL_IN: Move = { kind: 'call', allIn: true };
+const SMALL: Move = { kind: 'raise', size: 'small' }; // a bet after the flop
+const ALL_IN: Move = { kind: 'raise', size: 'allIn' };
 
-/** The seats that acted, in order. */
-const seats = (hand: typeof NEW_HAND) => hand.stages.preflop.map((a) => a.seat);
+const two: Table = { players: 2, dealer: 0 }; // seat 0 is the dealer and small blind
+const three: Table = { players: 3, dealer: 0 }; // before the flop 0, 1, 2; after it 1, 2, 0
+const four: Table = { players: 4, dealer: 0 }; // before the flop 3, 0, 1, 2; after it 1, 2, 3, 0
 
-describe('a hand before the flop', () => {
-  const nine: Table = { players: 9, dealer: 0 };
+/** The seats that acted on `street`, in order. */
+const seats = (hand: HandState, street: keyof HandState['stages']) =>
+  hand.stages[street]?.map((a) => a.seat);
 
-  it('goes round once when everyone calls, and the big blind checks last', () => {
-    const hand = play(nine, ...Array<Move>(9).fill(CALL));
-    expect(seats(hand)).toEqual([3, 4, 5, 6, 7, 8, 0, 1, 2]);
-    expect(nextToAct(hand, nine)).toBeUndefined();
-  });
+/** Each seat's word as the table reads it now. */
+const words = (hand: HandState, table: Table) =>
+  Object.fromEntries([...latestActions(hand, table)].map(([seat, shown]) => [seat, shown.word]));
 
-  it('gives every seat still in another turn after a raise', () => {
-    const hand = play(nine, CALL, RAISE, ...Array<Move>(7).fill(FOLD));
-    expect(seats(hand)).toEqual([3, 4, 5, 6, 7, 8, 0, 1, 2]);
-    expect(nextToAct(hand, nine)).toBe(3); // the caller faces the raise
-    const done = act(hand, nine, CALL);
-    expect(nextToAct(done, nine)).toBeUndefined();
-    expect(seatsIn(done, nine)).toEqual([3, 4]);
-  });
+/** The hand with every seat calling (or checking) until the walk is over. */
+function callDown(table: Table): HandState {
+  let hand = NEW_HAND;
+  while (!walkOver(hand, table)) hand = act(hand, table, CALL);
+  return hand;
+}
 
-  it('ends when one seat is left', () => {
-    const hand = play(nine, ...Array<Move>(8).fill(FOLD));
-    expect(nextToAct(hand, nine)).toBeUndefined();
-    expect(seatsIn(hand, nine)).toEqual([2]);
-  });
-
-  it('skips a seat that is all in', () => {
-    const three: Table = { players: 3, dealer: 0 };
-    const hand = play(three, { kind: 'raise', size: 'allIn' }, CALL, RAISE);
-    // Seat 0 is all in; seat 1 called and faces seat 2's raise.
-    expect(nextToAct(hand, three)).toBe(1);
-    expect(nextToAct(act(hand, three, CALL), three)).toBeUndefined();
-  });
-
-  it('heads-up, the dealer acts first and the big blind can raise a limp', () => {
-    const two: Table = { players: 2, dealer: 1 };
-    const hand = play(two, CALL);
-    expect(seats(hand)).toEqual([1]);
-    expect(nextToAct(hand, two)).toBe(0);
-    expect(nextToAct(act(hand, two, RAISE), two)).toBe(1);
-  });
-
-  it('ignores a turn once the round is over', () => {
-    const hand = play({ players: 2, dealer: 0 }, CALL, CALL);
-    expect(act(hand, { players: 2, dealer: 0 }, CALL)).toBe(hand);
-  });
-
-  it('undoes the last action', () => {
-    const hand = play(nine, CALL, RAISE);
-    expect(undo(hand)).toEqual(play(nine, CALL));
-    expect(undo(NEW_HAND)).toEqual(NEW_HAND);
-  });
-
-  it('folds the rest up to the player', () => {
-    const hand = restFold(play(nine, CALL), nine);
-    expect(hand.stages.preflop.map((a) => a.kind)).toEqual(['call', ...Array(5).fill('fold')]);
-    expect(nextToAct(hand, nine)).toBe(0);
-    // Already the player's turn: nothing to fold.
-    expect(restFold(hand, nine)).toBe(hand);
-  });
-
-  it('folds the rest to the end of the round once the player has acted', () => {
-    const table: Table = { players: 9, dealer: 6 }; // the player acts first
-    const hand = restFold(play(table, RAISE), table);
-    expect(seatsIn(hand, table)).toEqual([0]);
+describe('a hand walked street by street', () => {
+  it.each([2, 3, 9] as const)('goes to the river and ends there at %i players', (players) => {
+    const table: Table = { players, dealer: 0 };
+    const hand = callDown(table);
+    for (const street of ['preflop', 'flop', 'turn', 'river'] as const) {
+      expect(hand.stages[street]).toHaveLength(players);
+    }
+    expect(currentStreet(hand, table)).toBe('river');
     expect(nextToAct(hand, table)).toBeUndefined();
-    // No seat has a turn, so none can check.
-    expect(canCheck(hand, table)).toBe(false);
+    // After the flop the seat after the dealer opens, and the dealer acts last.
+    expect(seats(hand, 'flop')![0]).toBe(1);
+    expect(seats(hand, 'flop')!.at(-1)).toBe(0);
   });
 
-  it('makes the big blind’s call a check only while nobody has raised', () => {
-    const big = blindsOf(nine).big;
-    expect(checkSeat(play(nine, CALL), nine)).toBe(big);
-    expect(checkSeat(play(nine, RAISE), nine)).toBeUndefined();
-  });
-
-  it('checks for a big blind that owes nothing once the player has acted', () => {
-    const table: Table = { players: 9, dealer: 6 }; // the player acts first
-    const hand = restFold(play(table, CALL), table);
-    expect(latestActions(hand).get(blindsOf(table).big)?.kind).toBe('call');
-    expect(seatsIn(hand, table)).toEqual([0, blindsOf(table).big]);
-    expect(nextToAct(hand, table)).toBeUndefined();
-  });
-
-  it('stops at the player when a raise gives them another turn', () => {
-    const table: Table = { players: 9, dealer: 6 };
-    const hand = restFold(play(table, CALL, RAISE), table);
-    expect(nextToAct(hand, table)).toBe(0);
-    expect(seatsIn(hand, table)).toEqual([0, 1]);
-  });
-
-  it('reads back a saved hand, and starts over when it breaks the order', () => {
-    const hand = play(nine, CALL, RAISE);
-    expect(handFrom(JSON.parse(JSON.stringify(hand)), nine)).toEqual(hand);
-    const outOfTurn = { stages: { preflop: [{ seat: 5, kind: 'call' }] } };
-    expect(handFrom(outOfTurn, nine)).toEqual(NEW_HAND);
-    const badSize = { stages: { preflop: [{ seat: 3, kind: 'raise', size: 'huge' }] } };
-    expect(handFrom(badSize, nine)).toEqual(NEW_HAND);
-    expect(handFrom('junk', nine)).toEqual(NEW_HAND);
-  });
-
-  it('keeps each seat’s latest action', () => {
-    const hand = play(nine, CALL, RAISE, ...Array<Move>(7).fill(FOLD), CALL);
-    const latest = latestActions(hand);
-    expect([latest.get(3)?.kind, latest.get(4)?.kind, latest.get(5)?.kind]).toEqual([
-      'call',
-      'raise',
-      'fold',
+  it('plays check, check, bet, fold, call, and moves to the turn', () => {
+    const limped = play(three, CALL, CALL, CALL);
+    expect(currentStreet(limped, three)).toBe('flop');
+    const bet = play(three, CALL, CALL, CALL, CALL, CALL, SMALL);
+    expect(words(bet, three)).toEqual({ 1: 'check', 2: 'check', 0: 'bet' });
+    // On the flop's first turn a raise is its bet; after the bet it is not.
+    expect(turnOf(limped, three)).toEqual({ seat: 1, owes: false, mayRaise: true, opens: true });
+    expect(turnOf(bet, three)).toEqual({ seat: 1, owes: true, mayRaise: true, opens: false });
+    const called = act(act(bet, three, FOLD), three, CALL);
+    expect(called.stages.flop).toEqual([
+      { seat: 1, kind: 'call' },
+      { seat: 2, kind: 'call' },
+      { seat: 0, kind: 'raise', size: 'small' },
+      { seat: 1, kind: 'fold' },
+      { seat: 2, kind: 'call' },
     ]);
-    expect(latestActions(NEW_HAND).size).toBe(0);
+    expect(currentStreet(called, three)).toBe('turn');
+    expect(nextToAct(called, three)).toBe(2); // seat 1 folded
+    expect(seatsIn(called, three)).toEqual([0, 2]);
+    // On the turn the fold still shows; the others have not acted there yet.
+    expect(words(called, three)).toEqual({ 1: 'fold' });
   });
 
-  it('lets only the big blind check, and only while nobody has raised', () => {
-    const limped = play(nine, ...Array<Move>(8).fill(CALL));
-    expect(nextToAct(limped, nine)).toBe(2);
-    expect(canCheck(limped, nine)).toBe(true);
-    expect(canCheck(NEW_HAND, nine)).toBe(false);
-    const raised = play(nine, RAISE, ...Array<Move>(7).fill(FOLD));
-    expect(nextToAct(raised, nine)).toBe(2);
-    expect(canCheck(raised, nine)).toBe(false);
+  it('reads a check-raise', () => {
+    const hand = play(two, CALL, CALL, CALL, SMALL, { kind: 'raise' });
+    expect(words(hand, two)).toEqual({ 1: 'raise', 0: 'bet' });
+    expect(lastRaise(hand, two)).toEqual({ seat: 1, kind: 'raise' });
+    expect(turnOf(hand, two)).toMatchObject({ seat: 0, owes: true, mayRaise: true });
+    expect(currentStreet(act(hand, two, CALL), two)).toBe('turn');
+  });
+
+  it('shows a seat that folded before the flop as folded on the flop', () => {
+    const hand = play(four, FOLD, CALL, CALL, CALL);
+    expect(currentStreet(hand, four)).toBe('flop');
+    expect(words(hand, four)).toEqual({ 3: 'fold' });
+  });
+
+  it('keeps a size only on a street’s first raise after the flop, besides all-in', () => {
+    const hand = play(three, CALL, CALL, CALL, SMALL, { kind: 'raise', size: 'big' });
+    expect(hand.stages.flop).toEqual([
+      { seat: 1, kind: 'raise', size: 'small' },
+      { seat: 2, kind: 'raise' },
+    ]);
+    expect(act(hand, three, ALL_IN).stages.flop!.at(-1)).toEqual({
+      seat: 0,
+      kind: 'raise',
+      size: 'allIn',
+    });
+  });
+
+  it('undoes across the flop', () => {
+    const preflop = play(two, CALL, CALL);
+    expect(currentStreet(preflop, two)).toBe('flop');
+    const flop = act(preflop, two, CALL);
+    expect(undo(flop)).toEqual(preflop);
+    const back = undo(preflop);
+    expect(back).toEqual(play(two, CALL));
+    expect(currentStreet(back, two)).toBe('preflop');
+    expect(nextToAct(back, two)).toBe(1);
+    expect(undo(NEW_HAND)).toBe(NEW_HAND);
+  });
+
+  it('goes on recording the others after the player folds', () => {
+    const hand = play(three, FOLD, CALL, CALL);
+    expect(walkOver(hand, three)).toBe(false);
+    expect(currentStreet(hand, three)).toBe('flop');
+    expect(nextToAct(hand, three)).toBe(1);
+  });
+});
+
+describe('all-in', () => {
+  it('heads-up, an all-in bet on the flop is called or folded, and the call ends the walk', () => {
+    const hand = play(two, CALL, CALL, ALL_IN);
+    expect(turnOf(hand, two)).toMatchObject({ seat: 0, owes: true, mayRaise: false });
+    const called = act(hand, two, CALL);
+    expect(walkOver(called, two)).toBe(true);
+    expect(currentStreet(called, two)).toBe('flop');
+    expect(act(called, two, CALL)).toBe(called);
+  });
+
+  it('heads-up, a call all-in for exactly the bet ends betting: the player gets no more turns', () => {
+    const hand = play(two, CALL, CALL, SMALL, CALL_ALL_IN);
+    expect(hand.stages.flop!.at(-1)).toEqual({ seat: 0, kind: 'call', allIn: true });
+    expect(walkOver(hand, two)).toBe(true);
+    expect(nextToAct(hand, two)).toBeUndefined();
+  });
+
+  it('heads-up, a small blind calling all-in for the big blind runs the board out, no check asked', () => {
+    const hand = play(two, CALL_ALL_IN);
+    expect(walkOver(hand, two)).toBe(true);
+    expect(currentStreet(hand, two)).toBe('preflop');
+    expect(seats(hand, 'preflop')).toEqual([0]);
+  });
+
+  it('three-way, an all-in and a call with chips left plays the turn', () => {
+    const hand = play(three, CALL, CALL, CALL, ALL_IN, CALL, CALL);
+    expect(currentStreet(hand, three)).toBe('turn');
+    expect(turnOf(hand, three)).toEqual({ seat: 2, owes: false, mayRaise: true, opens: true });
+    // The all-in seat reads all-in on the turn too.
+    expect(latestActions(hand, three).get(1)?.action).toEqual({
+      seat: 1,
+      kind: 'raise',
+      size: 'allIn',
+    });
+  });
+
+  it('still offers Raise after an all-in raise over a bet', () => {
+    const hand = play(three, CALL, CALL, CALL, SMALL, ALL_IN);
+    expect(turnOf(hand, three)).toMatchObject({ seat: 0, owes: true, mayRaise: true });
+    expect(turnOf(act(hand, three, CALL), three)).toMatchObject({
+      seat: 1,
+      owes: true,
+      mayRaise: true,
+    });
+  });
+
+  it('gives a seat facing an all-in its turn when it is the only one left with chips', () => {
+    const hand = play(three, CALL, CALL, CALL, ALL_IN, FOLD);
+    expect(turnOf(hand, three)).toMatchObject({ seat: 0, owes: true, mayRaise: false });
+  });
+});
+
+describe('Rest', () => {
+  it('stops at the player, then at the street’s end', () => {
+    const flop = play(four, CALL, CALL, CALL, CALL);
+    const before = restFold(act(flop, four, CALL), four);
+    expect(before.stages.flop).toHaveLength(3); // seats 1 to 3 check
+    expect(nextToAct(before, four)).toBe(0);
+    // The player called a bet and has no turn coming: Rest runs to the street’s end, no further.
+    const called = play(four, CALL, CALL, CALL, CALL, CALL, CALL, SMALL, CALL);
+    const rested = restFold(called, four);
+    expect(rested.stages.flop!.slice(-2)).toEqual([
+      { seat: 1, kind: 'fold' },
+      { seat: 2, kind: 'fold' },
+    ]);
+    expect(currentStreet(rested, four)).toBe('turn');
+    expect(rested.stages.turn).toBeUndefined();
+  });
+
+  it('after the player folds, runs to the street’s end, and ends the hand when one seat is left', () => {
+    const folded = play(four, CALL, FOLD, CALL, CALL);
+    const checked = restFold(folded, four);
+    expect(checked.stages.flop).toEqual([
+      { seat: 1, kind: 'call' },
+      { seat: 2, kind: 'call' },
+      { seat: 3, kind: 'call' },
+    ]);
+    expect(currentStreet(checked, four)).toBe('turn');
+    const won = restFold(act(checked, four, SMALL), four);
+    expect(seatsIn(won, four)).toEqual([1]);
+    expect(walkOver(won, four)).toBe(true);
+    expect(currentStreet(won, four)).toBe('turn');
+  });
+});
+
+describe('a saved hand', () => {
+  const roundTrip = (hand: HandState, table: Table) =>
+    handFrom(JSON.parse(JSON.stringify(hand)), table);
+
+  it('reloads mid-turn on any street', () => {
+    const hand = play(three, CALL, CALL, CALL, CALL, SMALL);
+    expect(roundTrip(hand, three)).toEqual(hand);
+    expect(roundTrip(callDown(three), three)).toEqual(callDown(three));
+  });
+
+  it('reloads what today’s walk writes unchanged: a free fold, and a raise against an all-in', () => {
+    const freeFold = {
+      stages: {
+        preflop: [
+          { seat: 0, kind: 'call' },
+          { seat: 1, kind: 'fold' },
+        ],
+      },
+    };
+    expect(handFrom(freeFold, two)).toEqual(freeFold);
+    const overAllIn = {
+      stages: {
+        preflop: [
+          { seat: 0, kind: 'raise', size: 'allIn' },
+          { seat: 1, kind: 'raise', size: 'small' },
+        ],
+      },
+    };
+    expect(handFrom(overAllIn, two)).toEqual(overAllIn);
+  });
+
+  it('reloads a log where the player folded and the others went on', () => {
+    // Seat 3 calls, the player folds, the small blind calls, the big blind checks.
+    const log: SeatAction[] = [
+      { seat: 3, kind: 'call' },
+      { seat: 0, kind: 'fold' },
+      { seat: 1, kind: 'call' },
+      { seat: 2, kind: 'call' },
+    ];
+    const hand = handFrom({ stages: { preflop: log } }, four);
+    expect(hand).toEqual({ stages: { preflop: log } });
+    expect(nextToAct(hand!, four)).toBe(1);
+  });
+
+  it('is refused when a street has actions before the one before it is over, or after the walk', () => {
+    const early = {
+      stages: { preflop: [{ seat: 0, kind: 'call' }], flop: [{ seat: 1, kind: 'call' }] },
+    };
+    expect(handFrom(early, two)).toBeUndefined();
+    const won = play(two, FOLD);
+    const after = { stages: { ...won.stages, flop: [{ seat: 1, kind: 'call' }] } };
+    expect(handFrom(after, two)).toBeUndefined();
+    const notAList = { stages: { preflop: [], flop: 'x' } };
+    expect(handFrom(notAList, two)).toBeUndefined();
+    const badAllIn = { stages: { preflop: [{ seat: 0, kind: 'fold', allIn: true }] } };
+    expect(handFrom(badAllIn, two)).toBeUndefined();
   });
 });

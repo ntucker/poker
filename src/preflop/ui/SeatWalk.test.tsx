@@ -19,7 +19,11 @@ function Walk({ start }: { start: PlayedTable }) {
       <Pressable onPress={() => setTable({ ...nextHand(table), hand: NEW_HAND })}>
         <Text>New hand</Text>
       </Pressable>
-      <Pressable onPress={() => setTable(fitToPlayers({ ...table, traits: NO_TRAITS }, 6))}>
+      <Pressable
+        onPress={() =>
+          setTable(fitToPlayers({ ...table, traits: NO_TRAITS, handId: 'h:0', revision: 0 }, 6))
+        }
+      >
         <Text>6 players</Text>
       </Pressable>
       <Pressable onPress={() => setTable({ ...table, hand: enter(table.hand, table, FOLD) })}>
