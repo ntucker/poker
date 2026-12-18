@@ -8,7 +8,7 @@ import { RERAISE_TIMES, UNCALIBRATED, type Profile } from '../profile';
 import { fingerprint, GAME_INPUTS, type ReferenceProfile } from './afterFlop';
 
 /** Raise this when calibration changes what it computes. */
-export const CALIBRATION_VERSION = 1;
+export const CALIBRATION_VERSION = 2;
 
 /**
  * The published totals of Las Vegas $1/$2 games (PokerNews, 2017): VPIP 37%, PFR 6%, at a full
