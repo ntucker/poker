@@ -48,3 +48,23 @@ export function dealOf(
 export function holds(cards: readonly Card[], card: Card): boolean {
   return cards.some((other) => sameCard(other, card));
 }
+
+/**
+ * The cards after dealing `cards` in order: the player's two first, then the board up to
+ * `most`. A card already dealt, or one past the last slot, is left out.
+ */
+export function dealt(
+  hole: readonly Card[],
+  board: readonly Card[],
+  cards: readonly Card[],
+  most: number,
+): [hole: readonly Card[], board: readonly Card[]] {
+  const nextHole = [...hole];
+  const nextBoard = [...board];
+  for (const card of cards) {
+    if (holds([...nextHole, ...nextBoard], card)) continue;
+    if (nextHole.length < 2) nextHole.push(card);
+    else if (nextBoard.length < most) nextBoard.push(card);
+  }
+  return [nextHole, nextBoard];
+}
