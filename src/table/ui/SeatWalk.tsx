@@ -1,6 +1,6 @@
 import { Button, Pressable, Text } from '@reactive/silk-native';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { ACTION_LABEL } from '../../decision/ui/actionLabel';
 import { smallRaiseLine } from '../../preflop/ui/wording';
@@ -176,10 +176,21 @@ function sizeLabel(size: RaiseSize | undefined, preflop: boolean, reraise: boole
   return `${size === 'small' ? '≤' : '>'} ${line}`;
 }
 
-/** New hand, beside the walk's other steps: the big button once the walk is over. */
-export function NewHandButton({ disabled, onPress }: { disabled: boolean; onPress: () => void }) {
+/**
+ * The small New hand button, a step beside the others while a hand is under way. Once the walk is
+ * over, a big New hand button takes the walk buttons' place instead.
+ */
+export function NewHandButton({
+  disabled,
+  onPress,
+  style,
+}: {
+  disabled: boolean;
+  onPress: () => void;
+  style?: StyleProp<ViewStyle>;
+}) {
   return (
-    <Button variant="soft" size="sm" disabled={disabled} onPress={onPress}>
+    <Button variant="soft" size="sm" disabled={disabled} onPress={onPress} style={style}>
       New hand
     </Button>
   );

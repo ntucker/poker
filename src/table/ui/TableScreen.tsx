@@ -135,9 +135,7 @@ export function TableScreen() {
             </>
           )}
           {/* With no walk on screen, New hand is still one tap away. */}
-          <View style={styles.newHand}>
-            <NewHandButton disabled={walk.disabled} onPress={walk.onNewHand} />
-          </View>
+          <NewHandButton disabled={walk.disabled} onPress={walk.onNewHand} style={styles.newHand} />
         </>
       )}
     </>
