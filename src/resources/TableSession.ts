@@ -47,7 +47,7 @@ const HAND_FORMAT = 1;
  * The reader for each save format. A save without one was written by the first walk; one with a
  * format not listed here (from a newer app) is not read.
  */
-const READERS: Readonly<Record<number, typeof handFrom>> = { [HAND_FORMAT]: handFrom };
+const READERS: ReadonlyMap<unknown, typeof handFrom> = new Map([[HAND_FORMAT, handFrom]]);
 
 type Saved = Pick<
   TableSession,
@@ -86,11 +86,11 @@ function stored(): Saved {
 
 /**
  * The saved hand with its id and revision, read by the rules of the format it was saved in. One
- * that doesn't replay, or whose format has no reader, starts over as a new hand; one saved before hands had ids keeps its actions
- * and gets an id.
+ * that doesn't replay, or whose format has no reader, starts over as a new hand; one saved before
+ * hands had ids keeps its actions and gets an id.
  */
 function storedHand(saved: Partial<Record<keyof Saved, unknown>> | undefined, table: Table) {
-  const read = saved?.version === undefined ? legacyHandFrom : READERS[saved.version as number];
+  const read = saved?.version === undefined ? legacyHandFrom : READERS.get(saved.version);
   const hand = read?.(saved?.hand, table);
   const handId = typeof saved?.handId === 'string' ? saved.handId : undefined;
   if (!hand) return freshHand(handId);
