@@ -1,6 +1,6 @@
 import type { Wording } from '../../decision/decision';
 import { ACTION_LABEL } from '../../decision/ui/actionLabel';
-import type { DrawFactId, DrawFactorId, DrawInput } from '../decide';
+import type { DrawFactId, DrawInput, PotFactors } from '../decide';
 import { shownMultiple } from '../draws';
 
 /** What "the pot" means in every outs answer. */
@@ -12,15 +12,16 @@ export const POT_MEANS =
  * Quick pick's words. It knows no price, so it states the pot multiple to look for, rounded
  * and read as an estimate; the exact thresholds sit behind the info button.
  */
-export const quickWording: Wording<DrawInput, DrawFactorId, DrawFactId> = {
+export const quickWording: Wording<DrawInput, PotFactors, DrawFactId> = {
   verdict(decision) {
     return ACTION_LABEL[decision.verdict.action];
   },
-  factor(result) {
-    return `Pot ${String(result.value)}× your call`;
-  },
-  flip(_result, flip) {
-    return `when the pot is about ${shownMultiple(flip.input.outs)}× your call or more`;
+  factors: {
+    potMultiple: {
+      row: (result) => `Pot ${String(result.value)}× your call`,
+      flip: (_result, flip) =>
+        `when the pot is about ${shownMultiple(flip.input.outs)}× your call or more`,
+    },
   },
   detail(decision) {
     const { flopNeeded, turnNeeded } = decision.detail;

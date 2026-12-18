@@ -1,8 +1,8 @@
 import {
   decisionOf,
   valueOf,
+  type AnyFactorResult,
   type Decision,
-  type FactorResult,
   type Verdict,
 } from '../decision/decision';
 import { potMultiple } from '../outs/decide';
@@ -22,11 +22,14 @@ export interface FacingBetInput {
 }
 
 /** What can flip a river answer: how often the bettor bluffs, and the pot. */
-export type FacingBetFactorId = typeof BLUFFS_BIG.id | 'potMultiple';
+export interface FacingBetFactors {
+  readonly [BLUFFS_BIG.id]: BluffsBigLevel;
+  readonly potMultiple: number;
+}
 /** The numbers behind the answer facing a bet: the chance to win, and the pot multiple needed. */
 export type FacingBetFactId = 'winChance' | 'needed';
-export type FacingBetDecision = Decision<FacingBetInput, FacingBetFactorId, FacingBetFactId>;
-export type FacingBetFactorResult = FactorResult<FacingBetInput, unknown, FacingBetFactorId>;
+export type FacingBetDecision = Decision<FacingBetInput, FacingBetFactors, FacingBetFactId>;
+export type FacingBetFactorResult = AnyFactorResult<FacingBetInput, FacingBetFactors>;
 
 /**
  * The smallest pot, in calls, that pays a call against a bettor who bluffs at `level`; past
