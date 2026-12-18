@@ -57,7 +57,9 @@ export function DrawPrice({ groups, unseen, pot, pots, cards, conditions }: Draw
   const brand = useBrand();
   const outs = outsCount(groups);
   const needed = neededFor(outs, unseen, pricedCards(cards));
-  const multiple = potOf(pot) ?? (pots && settledPot(pots, needed));
+  // A call that may see both cards has a second break-even: its line is part of the answer too.
+  const breakEvens = cards === 'either' ? [needed, neededFor(outs, unseen, 2)] : [needed];
+  const multiple = potOf(pot) ?? (pots && settledPot(pots, breakEvens));
   const steps = potSteps(Math.max(needed, multiple ?? 0));
   // The first price the slider offers that calls.
   const callsFrom = steps.find((step) => step >= needed)!;

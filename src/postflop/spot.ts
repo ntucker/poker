@@ -118,8 +118,8 @@ function potsOf(actions: readonly SeatAction[]): PotRange | undefined {
   if (!bet || bet.size === undefined || bet.size === 'allIn') return undefined;
   if (after.some((action) => action.kind === 'raise')) return undefined;
   const k = after.filter((action) => action.kind === 'call').length;
-  const halfPot = 1 / SMALL_BET_MOST_OF_POT + 1 + k;
-  return bet.size === 'small' ? { low: halfPot } : { low: 1 + k, high: halfPot };
+  const atSmallCap = 1 / SMALL_BET_MOST_OF_POT + 1 + k;
+  return bet.size === 'small' ? { low: atSmallCap } : { low: 1 + k, high: atSmallCap };
 }
 
 /** Whether, after the player calls, a seat still has a turn on this street. */

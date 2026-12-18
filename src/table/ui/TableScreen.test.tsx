@@ -260,14 +260,14 @@ describe('the table screen', () => {
       await prompt('Pot 3× your call');
       await verdict('Call');
       await cleanup();
-      // A Big bet prices below 3×, where 9 outs fold (4.2).
+      // A Big bet prices below 3×, where a gutshot folds on one card (10.75) and on both (5.07).
       saveTable(2, facing('big'));
-      await open('/table?hole=9h8h&board=Kh7h2c&walk=saved:3.7');
+      await open('/table?hole=9s8d&board=Jc7h2d&walk=saved:3.7');
+      await prompt('Pot 3× your call');
       await verdict('Fold');
-      expect(screen.getAllByText('Pot 3× your call').length).toBeGreaterThan(0);
       // A short stack's call is priced past the big bet's range: the slider moves there.
-      await act(() => setParams({ pot: '6' }));
-      await prompt('Pot 6× your call');
+      await act(() => setParams({ pot: '11' }));
+      await prompt('Pot 11× your call');
       await verdict('Call');
       await cleanup();
       // Facing a Big bet, 12 outs call above 2.92 and fold below: only the pot can say.
