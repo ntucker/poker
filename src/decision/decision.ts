@@ -49,23 +49,28 @@ export interface FactorResult<Input, Value, Id extends string> {
   readonly flips: readonly Flip<Input, Value>[]; // empty: this factor changes nothing here
 }
 
-export interface Decision<Input, Id extends string> {
+/**
+ * `FactId` is the feature's own union of the numbers behind its verdict (`never` when it has
+ * none). Like `Id` it has no default, so `detail` holds every fact the feature declares and its
+ * words read one by name without a lookup that could miss.
+ */
+export interface Decision<Input, Id extends string, FactId extends string> {
   readonly verdict: Verdict;
   readonly factors: readonly FactorResult<Input, unknown, Id>[];
   /** Numbers behind the verdict, shown one tap behind. Worded by the feature. */
-  readonly detail: readonly Fact[];
-}
-export interface Fact {
-  readonly id: string;
-  readonly value: number;
+  readonly detail: Readonly<Record<FactId, number>>;
 }
 
-/** The words for one decision. Each feature supplies its own; the panel only lays them out. */
-export interface Wording<Input, Id extends string> {
-  verdict(decision: Decision<Input, Id>): string; // e.g. "Raise to 4"
-  factor(result: FactorResult<Input, unknown, Id>): string; // row label with the value used
-  flip(result: FactorResult<Input, unknown, Id>, flip: Flip<Input, unknown>): string; // the line
-  detail(decision: Decision<Input, Id>): string; // the numbers behind it, one tap away
+/**
+ * The words for one decision. Each feature supplies its own; the panel only lays them out.
+ * Members are function properties, not methods, so their parameters are checked strictly: words
+ * written for fewer ids than the decision has don't fit it.
+ */
+export interface Wording<Input, Id extends string, FactId extends string> {
+  readonly verdict: (decision: Decision<Input, Id, FactId>) => string; // e.g. "Raise to 4"
+  readonly factor: (result: FactorResult<Input, unknown, Id>) => string; // row label, value used
+  readonly flip: (result: FactorResult<Input, unknown, Id>, flip: Flip<Input, unknown>) => string;
+  readonly detail: (decision: Decision<Input, Id, FactId>) => string; // numbers, one tap away
 }
 
 /** A factor's value as `decide` reads it: the input's, else the fallback. */
@@ -89,12 +94,12 @@ function sameSize(a: RaiseTo | undefined, b: RaiseTo | undefined): boolean {
  * factor the nearest such value on each side of the current one, for an unordered factor every
  * such value. One factor changes at a time.
  */
-export function decisionOf<Input, Id extends string>(
+export function decisionOf<Input, Id extends string, FactId extends string>(
   decide: (input: Input) => Verdict,
   input: Input,
   factors: readonly Factor<Input, unknown, Id>[],
-  detail: readonly Fact[] = [],
-): Decision<Input, Id> {
+  detail: Readonly<Record<FactId, number>>,
+): Decision<Input, Id, FactId> {
   const verdict = decide(input);
   return {
     verdict,

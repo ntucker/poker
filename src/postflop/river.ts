@@ -6,6 +6,7 @@ import { HERO } from '../table/table';
 import {
   decideFacingBet,
   neededAgainst,
+  type FacingBetFactId,
   type FacingBetFactorId,
   type FacingBetFactorResult,
   type FacingBetInput,
@@ -36,7 +37,7 @@ type FlipSave =
 
 export interface BetAnswer {
   readonly input: FacingBetInput;
-  readonly decision: Decision<FacingBetInput, FacingBetFactorId>;
+  readonly decision: Decision<FacingBetInput, FacingBetFactorId, FacingBetFactId>;
   /** The pots the slider offers, in calls. */
   readonly steps: readonly number[];
   /** The exact pot that pays a call at the habit used; none when no pot does. */

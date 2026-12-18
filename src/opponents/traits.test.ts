@@ -1,9 +1,23 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { decisionOf, type Verdict } from '../decision/decision';
-import { NO_TRAITS, RAISES, traitFactor, traitsFrom, withTraits, type RaisesLevel } from './traits';
+import {
+  NO_TRAITS,
+  RAISES,
+  traitFactor,
+  traitsFrom,
+  withTraits,
+  type RaisesLevel,
+  type Trait,
+} from './traits';
 
 describe('seat traits', () => {
+  it('only take an id that seats save', () => {
+    // @ts-expect-error A trait no seat saves fails where it is declared.
+    const madeUp: Trait<'x', 'madeUp'> = { id: 'madeUp', levels: ['x', 'x', 'x'], fallback: 'x' };
+    expect(madeUp.id).toBe('madeUp');
+  });
+
   it('set and clear one trait of a seat, dropping a seat left with none', () => {
     const set = withTraits(NO_TRAITS, 3, { raises: 'aLot' });
     expect(withTraits(set, 3, { bluffsBig: 'often' })).toEqual({
@@ -32,7 +46,7 @@ describe('seat traits', () => {
     const decide = ({ raises }: Input): Verdict => ({
       action: raises === 'aLot' ? 'raise' : 'call',
     });
-    const [result] = decisionOf(decide, {}, [factor]).factors;
+    const [result] = decisionOf(decide, {}, [factor], {}).factors;
     expect(result).toMatchObject({ value: 'sometimes', assumed: true });
     expect(result!.flips.map((flip) => flip.value)).toEqual(['aLot']);
   });

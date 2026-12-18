@@ -1,6 +1,13 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { decisionOf, sameVerdict, valueOf, type Factor, type Verdict } from './decision';
+import {
+  decisionOf,
+  sameVerdict,
+  valueOf,
+  type Factor,
+  type Verdict,
+  type Wording,
+} from './decision';
 
 interface Input {
   readonly stack?: number;
@@ -44,7 +51,7 @@ function decide(input: Input): Verdict {
 
 describe('decisionOf', () => {
   it('keeps the nearest value on each side of an ordered factor where the verdict changes', () => {
-    const [result] = decisionOf(decide, {}, [stack]).factors;
+    const [result] = decisionOf(decide, {}, [stack], {}).factors;
     expect(result!.assumed).toBe(true);
     expect(result!.value).toBe(30);
     expect(result!.flips.map((flip) => [flip.value, flip.verdict.action])).toEqual([
@@ -55,7 +62,7 @@ describe('decisionOf', () => {
   });
 
   it('keeps every value of an unordered factor that changes the verdict', () => {
-    const decision = decisionOf(decide, { seat: 'early' }, [seat]);
+    const decision = decisionOf(decide, { seat: 'early' }, [seat], {});
     const [result] = decision.factors;
     expect(decision.verdict).toEqual({ action: 'call' });
     expect(result!.assumed).toBe(false);
@@ -63,12 +70,12 @@ describe('decisionOf', () => {
   });
 
   it('reports a factor that changes nothing with no flips', () => {
-    const [stackResult] = decisionOf(decide, { seat: 'late' }, [stack]).factors;
+    const [stackResult] = decisionOf(decide, { seat: 'late' }, [stack], {}).factors;
     expect(stackResult!.flips).toEqual([]);
   });
 
   it('changes one factor at a time, from the input as given', () => {
-    const decision = decisionOf(decide, { stack: 10 }, [stack, seat]);
+    const decision = decisionOf(decide, { stack: 10 }, [stack, seat], {});
     expect(decision.verdict).toEqual({ action: 'fold' });
     // From the short stack, only "late" flips the seat; the other seats still fold.
     expect(decision.factors[1]!.flips.map((flip) => flip.input)).toEqual([
@@ -76,14 +83,27 @@ describe('decisionOf', () => {
     ]);
   });
 
-  it('passes the detail through', () => {
-    expect(decisionOf(decide, {}, [], [{ id: 'x', value: 1 }]).detail).toEqual([
-      { id: 'x', value: 1 },
-    ]);
+  it('passes the detail through, keyed by the ids the feature declares', () => {
+    const decision = decisionOf(decide, {}, [], { needed: 1 });
+    expect(decision.detail).toEqual({ needed: 1 });
+    // @ts-expect-error A misspelled fact id fails the type check.
+    expect(decision.detail.neded).toBeUndefined();
+  });
+
+  it('refuses words written for fewer factor ids than the decision has', () => {
+    const stackOnly: Wording<Input, 'stack', never> = {
+      verdict: () => '',
+      factor: (result) => result.factor.id,
+      flip: () => '',
+      detail: () => '',
+    };
+    // @ts-expect-error `factor` would be handed a "seat" row it has no words for.
+    const both: Wording<Input, 'stack' | 'seat', never> = stackOnly;
+    expect(both).toBe(stackOnly);
   });
 
   it('refuses a value the factor does not list', () => {
-    expect(() => decisionOf(decide, { stack: 35 }, [stack])).toThrow('"stack" has no value 35');
+    expect(() => decisionOf(decide, { stack: 35 }, [stack], {})).toThrow('"stack" has no value 35');
   });
 });
 
