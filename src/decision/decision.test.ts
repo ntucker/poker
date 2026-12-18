@@ -8,7 +8,7 @@ import {
   type Verdict,
   type Wording,
 } from './decision';
-import { AnswerPanel } from './ui/AnswerPanel';
+import type { AnswerPanel } from './ui/AnswerPanel';
 
 interface Input {
   readonly stack?: number;
@@ -91,7 +91,7 @@ describe('decisionOf', () => {
     expect(decision.detail.neded).toBeUndefined();
   });
 
-  it('refuses words written for fewer factor ids than the decision has', () => {
+  it('refuses words written for fewer factor ids than the decision has (type check only)', () => {
     const stackOnly: Wording<Input, 'stack', never> = {
       verdict: () => '',
       factor: (result) => result.factor.id,
@@ -99,10 +99,10 @@ describe('decisionOf', () => {
       detail: () => '',
     };
     const decision = decisionOf(decide, {}, [stack, seat], {});
-    // Never called: the type check is the test. `factor` would be handed a "seat" row.
-    // @ts-expect-error Words for fewer ids don't fit the panel.
-    const panel = () => AnswerPanel({ decision, wording: stackOnly });
-    expect(panel).toBeInstanceOf(Function);
+    // Never called: it type-checks a call of the panel, inference included.
+    void ((panel: typeof AnswerPanel) =>
+      // @ts-expect-error `factor` would be handed a "seat" row it has no words for.
+      panel({ decision, wording: stackOnly }));
   });
 
   it('refuses a value the factor does not list', () => {

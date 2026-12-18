@@ -96,7 +96,7 @@ function FlipLines<Input, Id extends string>({
   onFlip,
 }: {
   result: FactorResult<Input, unknown, Id>;
-  wording: Pick<Wording<Input, Id, never>, 'flip'>;
+  wording: Pick<Wording<Input, Id, never>, 'flip'>; // flip words never read the facts
   onFlip: ((input: Input) => void) | undefined;
 }) {
   const brand = useBrand();
