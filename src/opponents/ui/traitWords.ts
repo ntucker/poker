@@ -3,7 +3,7 @@ import { BLUFFS_BIG, RAISES } from '../traits';
 
 /** How a trait reads on screen: the question the seat sheet asks, and each level. */
 export interface TraitWords<Level extends string> {
-  readonly trait: Trait<Level>;
+  readonly trait: Trait<Level, string>;
   readonly question: string;
   /** A level on its own button: "A lot". */
   readonly label: Readonly<Record<Level, string>>;

@@ -2,7 +2,7 @@ import type { Action, Wording } from '../../decision/decision';
 import { ACTION_LABEL } from '../../decision/ui/actionLabel';
 import type { Category } from '../../hands/math/evaluate';
 import type { OutGroup } from '../count';
-import type { DrawInput } from '../decide';
+import type { DrawFactorId, DrawInput } from '../decide';
 import { POT_MEANS } from './quickWording';
 
 /** Each hand category as a player says it. */
@@ -50,7 +50,7 @@ export function potFlipWords(action: Action, multiple: number): string {
  * name the pots, in tenths, where the answer changes; the exact break-even sits behind the info
  * button.
  */
-export function handWording(groups: readonly OutGroup[]): Wording<DrawInput> {
+export function handWording(groups: readonly OutGroup[]): Wording<DrawInput, DrawFactorId> {
   return {
     verdict(decision) {
       return ACTION_LABEL[decision.verdict.action];
