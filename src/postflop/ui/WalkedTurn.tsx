@@ -1,17 +1,16 @@
 import { useRouter } from 'expo-router';
 
 import type { Card } from '../../hands/cards';
-import { dealOf } from '../../hands/exactCards';
 import type { JudgedTable } from '../../opponents/traits';
 import type { PlayedTable } from '../../table/hand';
 import { CardsAsk } from '../../table/ui/CardsAsk';
 import type { TableView } from '../../table/ui/tableParams';
 import { Note } from '../../ui/Note';
 import { YesNoQuestion } from '../../ui/YesNoQuestion';
-import { showdownOf } from '../range';
-import { RIVER_BOARD, walkedBetAnswer } from '../river';
+import { walkedBetAnswer } from '../river';
 import { spotOf } from '../spot';
 import { BetAnswerPanel } from './BetAnswerPanel';
+import { useShowdown } from './useShowdown';
 import { NO_ADVICE_WORDS } from './wording';
 
 export interface WalkedTurnProps {
@@ -31,12 +30,13 @@ export interface WalkedTurnProps {
 export function WalkedTurn({ table, view, fill, onCards }: WalkedTurnProps) {
   const router = useRouter();
   const overHalf = yesOrNo(view.turn.overHalf);
-  const spot = spotOf(table.hand, table, overHalf);
   // An all-in bet asks "More than half the pot?", and the question stays so a wrong tap can be
-  // changed.
-  const asksOverHalf = spotOf(table.hand, table, undefined)?.kind === 'askOverHalf';
-  const ask = <CardsAsk {...view} onCards={onCards} />;
-  const deal = dealOf(view.hole, view.board, [RIVER_BOARD]);
+  // changed; the answer then picks the spot.
+  const asked = spotOf(table.hand, table, undefined);
+  const asksOverHalf = asked?.kind === 'askOverHalf';
+  const spot = asksOverHalf && overHalf ? spotOf(table.hand, table, overHalf) : asked;
+  const showdown = useShowdown(view.hole, view.board);
+  const riverBet = spot?.kind === 'riverBet' ? spot : undefined;
   return (
     <>
       {asksOverHalf && (
@@ -49,16 +49,14 @@ export function WalkedTurn({ table, view, fill, onCards }: WalkedTurnProps) {
         />
       )}
       {spot?.kind === 'noAdvice' && <Note>{NO_ADVICE_WORDS[spot.why]}</Note>}
-      {spot?.kind === 'riverBet' &&
-        (deal ? (
-          <BetAnswerPanel
-            answer={walkedBetAnswer(view.turn.pot, showdownOf(deal), spot.bettor, table)}
-            bettor={spot.bettor}
-          />
-        ) : (
-          ask
-        ))}
-      {fill && spot?.kind !== 'riverBet' && ask}
+      {riverBet && showdown && (
+        <BetAnswerPanel
+          answer={walkedBetAnswer(view.turn.pot, showdown, riverBet.bettor, table)}
+          bettor={riverBet.bettor}
+        />
+      )}
+      {/* The river answer asks for the cards it needs; elsewhere, only a tapped slot does. */}
+      {(riverBet ? !showdown : fill) && <CardsAsk {...view} onCards={onCards} />}
     </>
   );
 }

@@ -1,15 +1,14 @@
 import { useRouter } from 'expo-router';
 
 import type { Card } from '../../hands/cards';
-import { dealOf } from '../../hands/exactCards';
 import { CardsAsk } from '../../table/ui/CardsAsk';
 import type { TableView } from '../../table/ui/tableParams';
 import type { TableState } from '../../table/ui/useTable';
 import { Note } from '../../ui/Note';
 import { YesNoQuestion } from '../../ui/YesNoQuestion';
-import { showdownOf } from '../range';
-import { RIVER_BOARD, riverState } from '../river';
+import { riverState } from '../river';
 import { BetAnswerPanel } from './BetAnswerPanel';
+import { useShowdown } from './useShowdown';
 import { NO_ADVICE_WORDS } from './wording';
 
 export interface RiverBetProps extends TableState {
@@ -23,17 +22,14 @@ export interface RiverBetProps extends TableState {
  */
 export function RiverBet({ table, ready, view, onCards }: RiverBetProps) {
   const router = useRouter();
-  const deal = dealOf(view.hole, view.board, [RIVER_BOARD]);
-  // Scored apart from the rest, so the React Compiler keeps it while only the cards stay the
-  // same: a change to the pot or the seats doesn't score the deal again.
-  const showdown = deal && showdownOf(deal);
+  const showdown = useShowdown(view.hole, view.board);
   // A stand-in table has no walk or habits to read: the answer waits for the saved one.
   const state = ready ? riverState(view.turn, showdown, table) : undefined;
   return (
     <>
       <CardsAsk {...view} onCards={onCards} />
       {/* The answer covers a bet from the one other player still in. */}
-      {deal && state && state.twoLeft !== 'known' && (
+      {showdown && state && state.twoLeft !== 'known' && (
         <YesNoQuestion
           question="Only you two left?"
           yes="Just us"
@@ -42,7 +38,7 @@ export function RiverBet({ table, ready, view, onCards }: RiverBetProps) {
           onChange={(twoLeft) => router.setParams({ twoLeft })}
         />
       )}
-      {deal && state?.twoLeft === 'no' && <Note>{NO_ADVICE_WORDS.morePlayers}</Note>}
+      {showdown && state?.twoLeft === 'no' && <Note>{NO_ADVICE_WORDS.morePlayers}</Note>}
       {state?.answer && <BetAnswerPanel answer={state.answer} bettor={state.bettor} />}
     </>
   );

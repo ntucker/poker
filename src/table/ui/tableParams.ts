@@ -25,10 +25,11 @@ type Owned = (typeof OWNED)[keyof typeof OWNED][number];
 export type TableParams = Readonly<Partial<Record<Owned | 'walk', string>>>;
 export type TurnParams = Readonly<Partial<Record<(typeof OWNED.turn)[number], string>>>;
 
-const OWNED_NAMES: readonly Owned[] = Object.values(OWNED).flat();
-
 /** Every param `normalize` owns, to read from the page. */
-export const TABLE_PARAMS: readonly (keyof TableParams)[] = [...OWNED_NAMES, 'walk'];
+export const TABLE_PARAMS: readonly (keyof TableParams)[] = [
+  ...Object.values(OWNED).flat(),
+  'walk',
+];
 
 /** The turn's params, cleared: the row's street changes the turn without a new revision. */
 export const NO_TURN = Object.fromEntries(OWNED.turn.map((name) => [name, undefined]));
@@ -58,13 +59,12 @@ export function tableView(
   ready: boolean,
 ): TableView {
   const read = ready ? normalize(params, table) : params;
-  const walked = isWalked(table);
-  const street = walked ? currentStreet(table.hand, table) : rowStreet(read.street);
+  const street = streetOf(read, table);
   const hole = parseCards(read.hole).slice(0, 2);
   const [a, b] = hole;
   return {
     street,
-    walked,
+    walked: isWalked(table),
     pick: a && b ? pickOf(handOfCards(a, b)) : parsePick(read.hand),
     hole,
     board: parseCards(read.board).slice(0, BOARD_LENGTH[street]),
@@ -94,7 +94,7 @@ export function paramsToFix(
  */
 export function normalize(params: TableParams, table: PlayedTable & HandStamp): TableParams {
   const walked = isWalked(table);
-  const [handId, revision] = stampOf(params.walk);
+  const [handId, revision] = parseWalk(params.walk);
   const plainLink = params.walk === undefined && !walked;
   const sameHand = plainLink || handId === table.handId;
   const sameRevision = plainLink || (sameHand && revision === table.revision);
@@ -107,9 +107,9 @@ export function normalize(params: TableParams, table: PlayedTable & HandStamp): 
   for (const [owner, names] of Object.entries(OWNED) as [keyof typeof OWNED, readonly Owned[]][]) {
     if (keeps[owner]) for (const name of names) out[name] = params[name];
   }
-  const street = walked ? currentStreet(table.hand, table) : rowStreet(out.street);
   if (out.board) {
-    out.board = formatCards(parseCards(out.board).slice(0, BOARD_LENGTH[street])) || undefined;
+    const length = BOARD_LENGTH[streetOf(out, table)];
+    out.board = formatCards(parseCards(out.board).slice(0, length)) || undefined;
   }
   return out;
 }
@@ -120,7 +120,7 @@ function walkParam({ handId, revision }: HandStamp): string {
 }
 
 /** The hand id and revision a `walk` param names; none for a missing or malformed one. */
-function stampOf(walk: string | undefined): [string | undefined, number | undefined] {
+function parseWalk(walk: string | undefined): [string | undefined, number | undefined] {
   const at = walk?.lastIndexOf('.') ?? -1;
   return at < 0 ? [undefined, undefined] : [walk!.slice(0, at), Number(walk!.slice(at + 1))];
 }
@@ -129,6 +129,9 @@ function isWalked(table: PlayedTable): boolean {
   return table.hand.stages.preflop.length > 0;
 }
 
-function rowStreet(param: string | undefined): Street {
-  return STREETS.find((street) => street === param) ?? 'preflop';
+/** The walk's street once a seat is entered; else the row's. */
+function streetOf(params: TableParams, table: PlayedTable): Street {
+  return isWalked(table)
+    ? currentStreet(table.hand, table)
+    : (STREETS.find((street) => street === params.street) ?? 'preflop');
 }

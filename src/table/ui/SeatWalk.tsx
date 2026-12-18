@@ -16,7 +16,7 @@ import {
   type PlayedTable,
   type Turn,
 } from '../hand';
-import { RAISE_SIZES, type RaiseSize } from '../size';
+import { RAISE_SIZES, SMALL_BET_LINE, type RaiseSize } from '../size';
 import { HERO } from '../table';
 import { seatName } from './seatName';
 
@@ -174,12 +174,9 @@ function sizesOf(turn: Turn, preflop: boolean): readonly (RaiseSize | undefined)
 function sizeLabel(size: RaiseSize | undefined, preflop: boolean, reraise: boolean): string {
   if (size === 'allIn') return 'All in';
   if (size === undefined) return ACTION_LABEL.raise;
-  const line = preflop ? smallRaiseLine(reraise, 'theirs') : `${HALF_POT} pot`;
+  const line = preflop ? smallRaiseLine(reraise, 'theirs') : SMALL_BET_LINE;
   return `${size === 'small' ? '≤' : '>'} ${line}`;
 }
-
-/** The bet line after the flop as the buttons print it: size.ts's `SMALL_BET_MOST_OF_POT`. */
-const HALF_POT = '½';
 
 interface WalkButtonProps {
   readonly label: string;
