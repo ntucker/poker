@@ -1,7 +1,7 @@
 import type { Decision } from '../decision/decision';
 import { BLUFFS_BIG, type JudgedTable, type SeatTraits } from '../opponents/traits';
 import { potOf, potSteps } from '../price/price';
-import { seatsIn, type PlayedTable } from '../table/hand';
+import { BOARD_LENGTH, seatsIn, type PlayedTable } from '../table/hand';
 import { HERO } from '../table/table';
 import {
   decideFacingBet,
@@ -13,19 +13,15 @@ import {
 import type { Showdown } from './range';
 
 /** The board length the river answers on. */
-export const RIVER_BOARD = 5;
+export const RIVER_BOARD = BOARD_LENGTH.river;
 
-/**
- * The page's search params on the river: the exact cards, whether only the player and the
- * bettor are left, which seat bet, and the pot in calls.
- */
-export const RIVER_PARAMS = ['hole', 'board', 'twoLeft', 'bettor', 'pot'] as const;
+/** What the player said about a river bet: if only the two are left, which seat bet, the pot. */
 type BetParams = Readonly<Partial<Record<'twoLeft' | 'bettor' | 'pot', string>>>;
 
 /**
  * Whether the bet comes from the one other player still in: `known` when the walk leaves only
- * one, else what the player said, or `unasked`. Folds after the flop aren't entered, so more
- * than one other player left before the flop needs the player's word.
+ * one, else what the player said, or `unasked`. Asked on a river reached from the street row,
+ * where nothing after the flop was entered.
  */
 type TwoLeft = 'known' | 'yes' | 'no' | 'unasked';
 
@@ -56,9 +52,23 @@ export interface RiverState {
 }
 
 /**
- * Where a bet on the river stands: from the page's params, the table, and the player's showdown
- * against the bettor's range once the cards make a deal. The table must be the saved one: a
- * stand-in has no walk or habits to read, and nothing may be saved on its seats.
+ * The answer to a big river bet the walk recorded: from `bettor`, the one other player still in,
+ * so nothing about who is left or who bet is asked.
+ */
+export function walkedBetAnswer(
+  pot: string | undefined,
+  showdown: Showdown,
+  bettor: number,
+  table: JudgedTable,
+): BetAnswer {
+  return betAnswer(showdown, pot, bettor, [bettor], table);
+}
+
+/**
+ * Where a bet on a river reached from the street row stands: from the page's params, the table,
+ * and the player's showdown against the bettor's range once the cards make a deal. The table
+ * must be the saved one: a stand-in has no walk or habits to read, and nothing may be saved on
+ * its seats.
  */
 export function riverState(
   params: BetParams,
@@ -80,26 +90,23 @@ export function riverState(
     twoLeft,
     bettor,
     answer:
-      showdown && headsUp
-        ? betAnswer(
-            {
-              showdown,
-              multiple: potOf(params.pot),
-              bluffsBig: bettor === undefined ? undefined : table.traits[bettor]?.bluffsBig,
-            },
-            bettor,
-            others,
-          )
-        : undefined,
+      showdown && headsUp ? betAnswer(showdown, params.pot, bettor, others, table) : undefined,
   };
 }
 
 function betAnswer(
-  input: FacingBetInput,
-  /** The seat a flip of the habit is saved on; none while there is none to save it on. */
+  showdown: Showdown,
+  pot: string | undefined,
+  /** The seat that bet, whose habit is used and saved on; none while it isn't known. */
   bettor: number | undefined,
   others: readonly number[],
+  table: JudgedTable,
 ): BetAnswer {
+  const input: FacingBetInput = {
+    showdown,
+    multiple: potOf(pot),
+    bluffsBig: bettor === undefined ? undefined : table.traits[bettor]?.bluffsBig,
+  };
   const exact = neededAgainst(input.showdown, input.bluffsBig ?? BLUFFS_BIG.fallback);
   const needed = Number.isFinite(exact) ? exact : undefined;
   const steps = potSteps(Math.max(needed ?? 0, input.multiple ?? 0));

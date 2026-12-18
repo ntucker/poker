@@ -3,7 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import { NO_TRAITS, type JudgedTable } from '../opponents/traits';
 import { NEW_HAND } from '../table/hand';
 import { play } from '../testing/play';
-import { PARAMS_AFTER_WALK, preflopAnswer } from './answer';
+import { preflopAnswer } from './answer';
 import { handFromCode } from './rules';
 
 const QJs = handFromCode('QJs');
@@ -65,16 +65,5 @@ describe('the raiser’s habit', () => {
     const answer = preflopAnswer({ before: 'raise' }, QQ, { ...button, hand: NEW_HAND })!;
     const raises = answer.decision.factors.find((f) => f.factor.id === 'raises')!;
     expect(answer.canFlip(raises)).toBe(false);
-  });
-});
-
-describe('the params after a seat is entered', () => {
-  it('clear the tap and leave the stacks', () => {
-    expect(PARAMS_AFTER_WALK).toStrictEqual({
-      before: undefined,
-      callers: undefined,
-      size: undefined,
-      raiser: undefined,
-    });
   });
 });

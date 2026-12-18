@@ -1,7 +1,7 @@
 import type { Decision } from '../decision/decision';
 import type { Hand } from '../hands/cards';
 import type { JudgedTable, SeatTraits } from '../opponents/traits';
-import type { PlayedTable } from '../table/hand';
+import { isWalked, type PlayedTable } from '../table/hand';
 import { raiserIn } from '../table/situation';
 import { seatsBefore } from '../table/position';
 import {
@@ -45,7 +45,7 @@ export function preflopAnswer(
   cards: Hand | undefined,
   table: PlayedTable & JudgedTable,
 ): PreflopAnswer | undefined {
-  if (table.hand.stages.preflop.length === 0) {
+  if (!isWalked(table.hand)) {
     const tapped = tapInput(params, cards, table);
     if (tapped) {
       const answer = answerOf(tapped, 'tap');
@@ -83,10 +83,6 @@ function whichSeat(
   if (!matters) return undefined;
   return { seats: seatsBefore(table), chosen };
 }
-
-const { stack: _keptOnWalk, ...walkCleared } = clearedParams();
-/** The params to clear once a seat is entered: the walk replaces the tap; the stacks stay. */
-export const PARAMS_AFTER_WALK: Partial<PageParams> = walkCleared;
 
 /** Every param, cleared. */
 export function clearedParams(): PageParams {
