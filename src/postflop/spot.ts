@@ -40,6 +40,7 @@ export function spotOf(
   if (seatsIn(hand, table).length > 2) return noAdvice('morePlayers');
   const [bet, ...raises] = (hand.stages.river ?? []).filter((action) => action.kind === 'raise');
   if (raises.length > 0) return noAdvice('raise');
+  // Owing on the river means a seat bet on it: blinds are owed only before the flop.
   const bettor = bet!.seat;
   if (bet!.size === 'big' || (bet!.size === 'allIn' && overHalf === 'yes')) {
     return { kind: 'riverBet', bettor };

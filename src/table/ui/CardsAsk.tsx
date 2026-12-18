@@ -4,8 +4,10 @@ import { View } from 'react-native';
 import { rankText, type Card, type Rank, type Suit } from '../../hands/cards';
 import { formatCards, holds } from '../../hands/exactCards';
 import { pickedHand, type Pick } from '../../hands/pick';
+import { pickPrompt } from '../../hands/ui/pickPrompt';
 import { CardPicker, SuitKeys } from '../../ui/CardPicker';
 import { SectionLabel } from '../../ui/SectionLabel';
+import { BOARD_LENGTH, type Street } from '../hand';
 
 export interface CardsAskProps {
   /** The player's ranks and whether they share a suit, from before the flop. */
@@ -13,8 +15,8 @@ export interface CardsAskProps {
   /** The exact cards picked so far. */
   readonly hole: readonly Card[];
   readonly board: readonly Card[];
-  /** The board cards the street has. */
-  readonly boardLength: number;
+  /** The street: how many board cards there are to ask for. */
+  readonly street: Street;
   /** The exact cards and board with one more card picked. */
   readonly onCards: (hole: readonly Card[], board: readonly Card[]) => void;
 }
@@ -24,7 +26,7 @@ export interface CardsAskProps {
  * their ranks are known (the ranks and "same suit or not" stay as picked), else the exact cards,
  * then each board card. Nothing once every card is in.
  */
-export function CardsAsk({ pick, hole, board, boardLength, onCards }: CardsAskProps) {
+export function CardsAsk({ pick, hole, board, street, onCards }: CardsAskProps) {
   const ranks = pickedHand(pick);
   const taken = [...hole, ...board];
   if (hole.length < 2 && ranks) {
@@ -38,7 +40,7 @@ export function CardsAsk({ pick, hole, board, boardLength, onCards }: CardsAskPr
       />
     );
   }
-  const prompt = nextPrompt(hole.length, board.length, boardLength);
+  const prompt = pickPrompt(hole.length, board.length, BOARD_LENGTH[street]);
   if (!prompt) return null;
   return (
     <View>
@@ -53,13 +55,6 @@ export function CardsAsk({ pick, hole, board, boardLength, onCards }: CardsAskPr
       />
     </View>
   );
-}
-
-function nextPrompt(holeCards: number, boardCards: number, most: number): string | undefined {
-  if (holeCards < 2) return 'Pick your two cards';
-  if (boardCards >= most) return undefined;
-  if (boardCards < 3) return 'Pick the flop';
-  return boardCards === 3 ? 'Add the turn card' : 'Add the river card';
 }
 
 interface SuitsAskProps {

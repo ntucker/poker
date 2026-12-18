@@ -84,10 +84,6 @@ function whichSeat(
   return { seats: seatsBefore(table), chosen };
 }
 
-const { stack: _keptOnWalk, ...walkCleared } = clearedParams();
-/** The params to clear once a seat is entered: the walk replaces the tap; the stacks stay. */
-export const PARAMS_AFTER_WALK: Partial<PageParams> = walkCleared;
-
 /** Every param, cleared. */
 export function clearedParams(): PageParams {
   return Object.fromEntries(TAP_PARAMS.map((name) => [name, undefined])) as PageParams;

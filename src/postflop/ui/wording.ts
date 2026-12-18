@@ -91,7 +91,10 @@ function rangeWords(decision: Decision<FacingBetInput, FacingBetFactorId>): stri
   );
 }
 
-/** The one line for a turn after the flop with no answer yet: what it lacks, so no turn looks missed. */
+/**
+ * The one line for a turn after the flop with no answer yet: what it lacks, so no turn looks
+ * missed.
+ */
 export const NO_ADVICE_WORDS: Record<NoAdvice, string> = {
   betFirst: 'No advice yet for betting first.',
   flopOrTurnBet: 'No advice yet for a bet on the flop or turn.',

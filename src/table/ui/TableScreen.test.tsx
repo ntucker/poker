@@ -175,10 +175,14 @@ describe('the table screen', () => {
     await cleanup();
 
     saveTable(2, river('allIn'));
-    const router = await open('/table?hole=9h8h&board=Kh7h2c4dAs');
+    const router = await open('/table');
     await prompt('More than half the pot?');
     await press('No');
     await prompt('No advice for a bet of half the pot or less: it covers a bigger bet.');
     expect(router.getSearchParams().overHalf).toBe('no');
+    // The question stays, so a wrong tap can be changed.
+    await press('Yes');
+    await prompt('Pick your two cards');
+    expect(router.getSearchParams().overHalf).toBe('yes');
   });
 });

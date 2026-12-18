@@ -1,45 +1,37 @@
 import { handOfCards, type Card } from '../../hands/cards';
-import { parseCards } from '../../hands/exactCards';
+import { formatCards, parseCards } from '../../hands/exactCards';
 import { parsePick, pickOf, type Pick } from '../../hands/pick';
 import type { HandStamp } from '../../resources/TableSession';
-import { currentStreet, STREETS, type PlayedTable, type Street } from '../hand';
+import { BOARD_LENGTH, currentStreet, STREETS, type PlayedTable, type Street } from '../hand';
 
 /**
- * The table page's own search params. Each belongs to one thing, and is read only while it
- * still belongs to it (`tableView`):
- * - `hand` (ranks, before suits are known) and `hole` (the exact cards): the player's cards;
- * - `board`: the street, so it is cut to the street's length;
- * - `street`: an unwalked hand, the street picked on the row;
- * - `pot`, `twoLeft`, `bettor`, `overHalf`: the player's turn;
- * - `walk`: the saved hand they were set on, `<hand id>.<revision>`.
+ * The table page's params, by what each belongs to. A change to that thing drops it, wherever the
+ * change comes from (`normalize`):
+ * - `hand`: the hand the `walk` param names. The player's ranks (`hand`), exact cards (`hole`) and
+ *   the board, which is also cut to the street's length.
+ * - `unwalked`: that hand while no seat is entered. The row's street and the one-tap answer's
+ *   params; the first seat entered replaces them.
+ * - `turn`: that hand at the revision `walk` names. What the player said about the bet they face.
+ * `walk` itself names the saved hand they were set on, `<hand id>.<revision>`. The stacks (`stack`)
+ * are a read of the table and belong to none of these.
  */
-export const TABLE_PARAMS = [
-  'hand',
-  'hole',
-  'board',
-  'street',
-  'pot',
-  'twoLeft',
-  'bettor',
-  'overHalf',
-  'walk',
-] as const;
-export type TableParams = Readonly<Partial<Record<(typeof TABLE_PARAMS)[number], string>>>;
+const OWNED = {
+  hand: ['hand', 'hole', 'board'],
+  unwalked: ['street', 'before', 'callers', 'size', 'raiser'],
+  turn: ['pot', 'twoLeft', 'bettor', 'overHalf'],
+} as const;
 
-/** The params of one turn: what the player said about the bet they face. */
-export const TURN_PARAMS = ['pot', 'twoLeft', 'bettor', 'overHalf'] as const;
-export type TurnParams = Readonly<Partial<Record<(typeof TURN_PARAMS)[number], string>>>;
+type Owned = (typeof OWNED)[keyof typeof OWNED][number];
+export type TableParams = Readonly<Partial<Record<Owned | 'walk', string>>>;
+export type TurnParams = Readonly<Partial<Record<(typeof OWNED.turn)[number], string>>>;
 
-const cleared = <Name extends string>(names: readonly Name[]) =>
-  Object.fromEntries(names.map((name) => [name, undefined])) as Record<Name, undefined>;
+const OWNED_NAMES: readonly Owned[] = Object.values(OWNED).flat();
 
-/** Every turn param, cleared: set on every act, undo and street change. */
-export const NO_TURN = cleared(TURN_PARAMS);
-/** Every table param, cleared: set on New hand. */
-export const NO_TABLE = cleared(TABLE_PARAMS);
+/** Every param `normalize` owns, to read from the page. */
+export const TABLE_PARAMS: readonly (keyof TableParams)[] = [...OWNED_NAMES, 'walk'];
 
-/** Board cards on each street. */
-export const BOARD_LENGTH: Record<Street, number> = { preflop: 0, flop: 3, turn: 4, river: 5 };
+/** The turn's params, cleared: the row's street changes the turn without a new revision. */
+export const NO_TURN = Object.fromEntries(OWNED.turn.map((name) => [name, undefined]));
 
 /** The page as its params describe it, once each is checked against the saved hand. */
 export interface TableView {
@@ -56,76 +48,85 @@ export interface TableView {
   readonly turn: TurnParams;
 }
 
-/** The `walk` param for the saved hand as it is now. */
-export function walkParam({ handId, revision }: HandStamp): string {
-  return `${handId}.${revision}`;
-}
-
 /**
- * What the params say, read against the saved table once it is `ready`. Cards and the board
- * belong to the hand the `walk` param names, and the turn's params to its revision too. A walked
- * hand takes only params set on it; an unwalked one also takes params with no `walk` (a plain
- * link). Before the saved table is read, nothing is dropped: no answer is shown then.
+ * What the params say. Once the saved table is `ready` they are read as `normalize` leaves them;
+ * before, as they are, since no answer is shown then.
  */
 export function tableView(
   params: TableParams,
   table: PlayedTable & HandStamp,
   ready: boolean,
 ): TableView {
-  const walked = table.hand.stages.preflop.length > 0;
-  const { handMatches, revisionMatches } = belonging(params, table, walked, ready);
-  const street = walked
-    ? currentStreet(table.hand, table)
-    : rowStreet(handMatches ? params.street : undefined);
-  const hole = handMatches ? parseCards(params.hole).slice(0, 2) : [];
+  const read = ready ? normalize(params, table) : params;
+  const walked = isWalked(table);
+  const street = walked ? currentStreet(table.hand, table) : rowStreet(read.street);
+  const hole = parseCards(read.hole).slice(0, 2);
   const [a, b] = hole;
   return {
     street,
     walked,
-    pick: a && b ? pickOf(handOfCards(a, b)) : parsePick(handMatches ? params.hand : undefined),
+    pick: a && b ? pickOf(handOfCards(a, b)) : parsePick(read.hand),
     hole,
-    board: handMatches ? parseCards(params.board).slice(0, BOARD_LENGTH[street]) : [],
-    turn: revisionMatches
-      ? Object.fromEntries(TURN_PARAMS.map((name) => [name, params[name]]))
-      : {},
+    board: parseCards(read.board).slice(0, BOARD_LENGTH[street]),
+    turn: Object.fromEntries(OWNED.turn.map((name) => [name, read[name]])),
   };
 }
 
 /**
- * The params to set so the page's params all belong to the saved hand as it is now, or
- * `undefined` when they do. Params from another hand (or, once a seat is entered, with no `walk`)
- * drop the cards, the street and the turn; params from before the latest change to this hand drop
- * the turn. Then `walk` names the hand as it is, so whatever is set next belongs to it: a plain
- * link to an unwalked hand keeps everything and gains a `walk`.
+ * The params to set so the page holds what `normalize` leaves, or `undefined` when it already
+ * does. The page writes them, so a later tap can't bring a dropped param back.
  */
-export function paramsToDrop(
+export function paramsToFix(
   params: TableParams,
   table: PlayedTable & HandStamp,
-): Partial<Record<keyof TableParams, undefined | string>> | undefined {
-  const walk = walkParam(table);
-  if (params.walk === walk) return undefined;
-  const walked = table.hand.stages.preflop.length > 0;
-  const { handMatches, revisionMatches } = belonging(params, table, walked, true);
-  if (revisionMatches) return { walk };
-  return { ...(handMatches ? NO_TURN : NO_TABLE), walk };
+): TableParams | undefined {
+  const fixed = normalize(params, table);
+  const changed = TABLE_PARAMS.filter((name) => fixed[name] !== params[name]);
+  return changed.length > 0
+    ? Object.fromEntries(changed.map((name) => [name, fixed[name]]))
+    : undefined;
 }
 
-function belonging(
-  params: TableParams,
-  table: HandStamp,
-  walked: boolean,
-  ready: boolean,
-): { handMatches: boolean; revisionMatches: boolean } {
-  if (!ready || (!walked && params.walk === undefined)) {
-    return { handMatches: true, revisionMatches: true };
-  }
-  const at = params.walk?.lastIndexOf('.') ?? -1;
-  const handId = at < 0 ? undefined : params.walk!.slice(0, at);
-  const handMatches = handId === table.handId;
-  return {
-    handMatches,
-    revisionMatches: handMatches && params.walk!.slice(at + 1) === String(table.revision),
+/**
+ * The params with everything that no longer belongs dropped, the board cut to the street, and
+ * `walk` naming the saved hand as it is now. A walked hand takes only params set on it; an
+ * unwalked one also takes params with no `walk` (a plain link). Running it twice changes nothing.
+ */
+export function normalize(params: TableParams, table: PlayedTable & HandStamp): TableParams {
+  const walked = isWalked(table);
+  const [handId, revision] = stampOf(params.walk);
+  const plainLink = params.walk === undefined && !walked;
+  const sameHand = plainLink || handId === table.handId;
+  const sameRevision = plainLink || (sameHand && revision === table.revision);
+  const keeps: Record<keyof typeof OWNED, boolean> = {
+    hand: sameHand,
+    unwalked: sameHand && !walked,
+    turn: sameRevision,
   };
+  const out: Partial<Record<keyof TableParams, string>> = { walk: walkParam(table) };
+  for (const [owner, names] of Object.entries(OWNED) as [keyof typeof OWNED, readonly Owned[]][]) {
+    if (keeps[owner]) for (const name of names) out[name] = params[name];
+  }
+  const street = walked ? currentStreet(table.hand, table) : rowStreet(out.street);
+  if (out.board) {
+    out.board = formatCards(parseCards(out.board).slice(0, BOARD_LENGTH[street])) || undefined;
+  }
+  return out;
+}
+
+/** The `walk` param for the saved hand as it is now. */
+function walkParam({ handId, revision }: HandStamp): string {
+  return `${handId}.${revision}`;
+}
+
+/** The hand id and revision a `walk` param names; none for a missing or malformed one. */
+function stampOf(walk: string | undefined): [string | undefined, number | undefined] {
+  const at = walk?.lastIndexOf('.') ?? -1;
+  return at < 0 ? [undefined, undefined] : [walk!.slice(0, at), Number(walk!.slice(at + 1))];
+}
+
+function isWalked(table: PlayedTable): boolean {
+  return table.hand.stages.preflop.length > 0;
 }
 
 function rowStreet(param: string | undefined): Street {

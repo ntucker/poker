@@ -14,7 +14,7 @@ import { useSearchParam } from '../../navigation/useSearchParam';
 import { RiverBet } from '../../postflop/ui/RiverBet';
 import { WalkedTurn } from '../../postflop/ui/WalkedTurn';
 import { NO_ADVICE_WORDS } from '../../postflop/ui/wording';
-import { clearedParams, PARAMS_AFTER_WALK, preflopAnswer } from '../../preflop/answer';
+import { clearedParams, preflopAnswer } from '../../preflop/answer';
 import { canTap, chosenTap, type OneTap, type PageParams } from '../../preflop/tap';
 import { SituationButtons } from '../../preflop/ui/SituationButtons';
 import { preflopWording } from '../../preflop/ui/wording';
@@ -26,20 +26,12 @@ import {
   stampOf,
   undoAction,
 } from '../../resources/TableSession';
-import type { Move } from '../hand';
+import { BOARD_LENGTH, type Move } from '../hand';
 import { CardsAsk } from './CardsAsk';
 import { SeatedTable } from './SeatedTable';
 import { SeatWalk } from './SeatWalk';
 import { StreetRow } from './StreetRow';
-import {
-  BOARD_LENGTH,
-  NO_TABLE,
-  NO_TURN,
-  paramsToDrop,
-  TABLE_PARAMS,
-  tableView,
-  type TableParams,
-} from './tableParams';
+import { NO_TURN, paramsToFix, TABLE_PARAMS, tableView, type TableParams } from './tableParams';
 import { useTable, type TableState } from './useTable';
 import { WhichSeat } from './WhichSeat';
 import { useHydrated } from '../../theme/useHydrated';
@@ -58,16 +50,17 @@ export function TableScreen() {
   const hydrated = useHydrated();
   const params = useTableParams(hydrated);
   const view = tableView(params, table, ready);
-  // Params from another hand, or from before the hand's latest change, are dropped from the page
-  // too, so a later tap can't bring them back.
-  const drop = ready && hydrated ? paramsToDrop(params, table) : undefined;
+  // The one place params are dropped as the hand moves on (an act, undo, Rest, New hand, a moved
+  // button): what no longer belongs to the saved hand goes from the page too.
+  const fix = ready && hydrated ? paramsToFix(params, table) : undefined;
   useEffect(() => {
-    if (drop) router.setParams(drop);
+    if (fix) router.setParams(fix);
   });
-  const stack = useSearchParam('stack');
-  // The street whose empty board slot was tapped before a turn needed it: its picker shows.
+  // The hand and street whose empty board slot was tapped before a turn needed it: its picker
+  // shows until the street or the hand changes.
+  const fillKey = `${table.handId}.${view.street}`;
   const [fillingOn, setFillingOn] = useState<string>();
-  const filling = fillingOn === view.street;
+  const filling = fillingOn === fillKey;
   const setPick = (next: Pick) =>
     router.setParams({ hand: formatPick(next) || undefined, hole: undefined });
   // Once both exact cards are picked they are the one source of the player's cards.
@@ -77,22 +70,14 @@ export function TableScreen() {
       board: formatCards(board) || undefined,
       ...(hole.length === 2 && { hand: undefined }),
     });
-  const startNewHand = async () => {
-    await ctrl.fetch(newHand, { at: stampOf(table) });
-    router.setParams({ ...clearedParams(), ...NO_TABLE, stack });
-  };
+  // Each change to the hand moves its stamp on, and the params it ends are dropped above.
   const walk = {
     table,
     disabled: !ready,
-    onMove: (move: Move) => changeWalk(ctrl.fetch(recordAction, { move, at: stampOf(table) })),
-    onRestFold: () => changeWalk(ctrl.fetch(foldRest, { at: stampOf(table) })),
-    onUndo: () => changeWalk(ctrl.fetch(undoAction, { at: stampOf(table) })),
-    onNewHand: startNewHand,
-  };
-  // A seat entered or taken back replaces the tap and the row's street, and ends the turn's params.
-  const changeWalk = async (change: Promise<unknown>) => {
-    await change;
-    router.setParams({ ...PARAMS_AFTER_WALK, ...NO_TURN, street: undefined });
+    onMove: (move: Move) => ctrl.fetch(recordAction, { move, at: stampOf(table) }),
+    onRestFold: () => ctrl.fetch(foldRest, { at: stampOf(table) }),
+    onUndo: () => ctrl.fetch(undoAction, { at: stampOf(table) }),
+    onNewHand: () => ctrl.fetch(newHand, { at: stampOf(table) }),
   };
   const afterFlop = view.street !== 'preflop';
   return (
@@ -109,7 +94,7 @@ export function TableScreen() {
                   view.board.filter((_, at) => at !== i),
                 )
               }
-              onEmpty={() => setFillingOn(view.street)}
+              onEmpty={() => setFillingOn(fillKey)}
             />
           )}
           <HandCards
@@ -142,9 +127,7 @@ export function TableScreen() {
         // Nothing on this street uses the cards yet, so they are asked only when a slot is tapped.
         <>
           <Note>{NO_ADVICE_WORDS.flopOrTurnBet}</Note>
-          {filling && (
-            <CardsAsk {...view} boardLength={BOARD_LENGTH[view.street]} onCards={setCards} />
-          )}
+          {filling && <CardsAsk {...view} onCards={setCards} />}
         </>
       )}
     </>

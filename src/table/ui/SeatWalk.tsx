@@ -16,7 +16,7 @@ import {
   type PlayedTable,
   type Turn,
 } from '../hand';
-import { RAISE_SIZES, SMALL_BET_MOST_OF_POT, type RaiseSize } from '../size';
+import { RAISE_SIZES, type RaiseSize } from '../size';
 import { HERO } from '../table';
 import { seatName } from './seatName';
 
@@ -75,7 +75,7 @@ export function SeatWalk({
           sizesOf(turn, preflop).map((size) => (
             <WalkButton
               key={size ?? 'raise'}
-              label={sizeLabel(size, turn, preflop, lastRaise(hand, table) !== undefined)}
+              label={sizeLabel(size, preflop, lastRaise(hand, table) !== undefined)}
               onPress={() => {
                 setSizing(false);
                 onMove({ kind: 'raise', size });
@@ -171,20 +171,15 @@ function sizesOf(turn: Turn, preflop: boolean): readonly (RaiseSize | undefined)
  * A size bucket named by where it ends, the line the rules draw: "≤ 5 blinds", "> 3× theirs" before
  * the flop, "≤ ½ pot" for a bet after it.
  */
-function sizeLabel(
-  size: RaiseSize | undefined,
-  turn: Turn,
-  preflop: boolean,
-  reraise: boolean,
-): string {
+function sizeLabel(size: RaiseSize | undefined, preflop: boolean, reraise: boolean): string {
   if (size === 'allIn') return 'All in';
   if (size === undefined) return ACTION_LABEL.raise;
   const line = preflop ? smallRaiseLine(reraise, 'theirs') : `${HALF_POT} pot`;
   return `${size === 'small' ? '≤' : '>'} ${line}`;
 }
 
-/** The bet line after the flop as the buttons print it. */
-const HALF_POT = SMALL_BET_MOST_OF_POT === 0.5 ? '½' : `${SMALL_BET_MOST_OF_POT}×`;
+/** The bet line after the flop as the buttons print it: size.ts's `SMALL_BET_MOST_OF_POT`. */
+const HALF_POT = '½';
 
 interface WalkButtonProps {
   readonly label: string;

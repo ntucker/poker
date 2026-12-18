@@ -1,23 +1,16 @@
-import { useController } from '@data-client/react';
-import { Text } from '@reactive/silk-native';
 import { useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
 
-import { AnswerPanel } from '../../decision/ui/AnswerPanel';
 import type { Card } from '../../hands/cards';
 import { dealOf } from '../../hands/exactCards';
-import { PotSlider } from '../../outs/ui/PotSlider';
-import { setTraits } from '../../resources/TableSession';
 import { CardsAsk } from '../../table/ui/CardsAsk';
 import type { TableView } from '../../table/ui/tableParams';
 import type { TableState } from '../../table/ui/useTable';
-import { WhichSeat } from '../../table/ui/WhichSeat';
-import { useBrand } from '../../theme/useBrand';
 import { Note } from '../../ui/Note';
-import { Segmented } from '../../ui/Segmented';
+import { YesNoQuestion } from '../../ui/YesNoQuestion';
 import { showdownOf } from '../range';
-import { RIVER_BOARD, riverState, type BetAnswer } from '../river';
-import { facingBetWording, NO_ADVICE_WORDS, neededWords } from './wording';
+import { RIVER_BOARD, riverState } from '../river';
+import { BetAnswerPanel } from './BetAnswerPanel';
+import { NO_ADVICE_WORDS } from './wording';
 
 export interface RiverBetProps extends TableState {
   readonly view: TableView;
@@ -38,9 +31,13 @@ export function RiverBet({ table, ready, view, onCards }: RiverBetProps) {
   const state = ready ? riverState(view.turn, showdown, table) : undefined;
   return (
     <>
-      <CardsAsk {...view} boardLength={RIVER_BOARD} onCards={onCards} />
+      <CardsAsk {...view} onCards={onCards} />
+      {/* The answer covers a bet from the one other player still in. */}
       {deal && state && state.twoLeft !== 'known' && (
-        <TwoLeftQuestion
+        <YesNoQuestion
+          question="Only you two left?"
+          yes="Just us"
+          no="More players"
           value={state.twoLeft === 'unasked' ? undefined : state.twoLeft}
           onChange={(twoLeft) => router.setParams({ twoLeft })}
         />
@@ -50,76 +47,3 @@ export function RiverBet({ table, ready, view, onCards }: RiverBetProps) {
     </>
   );
 }
-
-/** "Only you two left?": the answer covers a bet from the one other player still in. */
-function TwoLeftQuestion({
-  value,
-  onChange,
-}: {
-  value: 'yes' | 'no' | undefined;
-  onChange: (value: 'yes' | 'no') => void;
-}) {
-  const brand = useBrand();
-  return (
-    <View style={styles.question}>
-      <Text role="body" style={[styles.ask, { color: brand('text') }]}>
-        Only you two left?
-      </Text>
-      <Segmented
-        label="Only you two left?"
-        value={value}
-        onChange={onChange}
-        segments={[
-          { value: 'yes', label: 'Just us' },
-          { value: 'no', label: 'More players' },
-        ]}
-      />
-    </View>
-  );
-}
-
-/** The pot on a slider, then the answer: what pot calls until it is set, the action once it is. */
-export function BetAnswerPanel({
-  answer,
-  bettor,
-}: {
-  answer: BetAnswer;
-  bettor: number | undefined;
-}) {
-  const ctrl = useController();
-  const router = useRouter();
-  const { input, decision, steps, needed, whichSeat } = answer;
-  return (
-    <>
-      <PotSlider multiple={input.multiple} steps={steps} needed={needed} />
-      {input.multiple === undefined ? (
-        <Note>{neededWords(needed ?? Infinity)}</Note>
-      ) : (
-        <AnswerPanel
-          decision={decision}
-          wording={facingBetWording(bettor)}
-          onFlip={(next) => {
-            const save = answer.saveFor(next);
-            if ('traits' in save) ctrl.fetch(setTraits, save.traits);
-            else router.setParams(save);
-          }}
-          canFlip={answer.canFlip}
-        >
-          {whichSeat && (
-            <WhichSeat
-              question="Which seat bet?"
-              seats={whichSeat}
-              chosen={bettor}
-              onChange={(seat) => router.setParams({ bettor: String(seat) })}
-            />
-          )}
-        </AnswerPanel>
-      )}
-    </>
-  );
-}
-
-const styles = StyleSheet.create({
-  question: { gap: 6 },
-  ask: { fontWeight: '600' },
-});

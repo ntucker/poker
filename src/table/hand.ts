@@ -6,6 +6,9 @@ import { HERO, isSeat, seatAfter, seatsOf, type Table } from './table';
 export const STREETS = ['preflop', 'flop', 'turn', 'river'] as const;
 export type Street = (typeof STREETS)[number];
 
+/** Board cards on each street. */
+export const BOARD_LENGTH: Record<Street, number> = { preflop: 0, flop: 3, turn: 4, river: 5 };
+
 /**
  * One seat's turn. A check is a `call` of nothing more, and a bet is a street's first `raise`
  * after the flop. A call that puts the seat all-in, for the full amount or less, is marked

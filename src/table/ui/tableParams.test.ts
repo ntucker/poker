@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { play } from '../../testing/play';
 import { NEW_HAND, type Move } from '../hand';
-import { paramsToDrop, tableView } from './tableParams';
+import { normalize, paramsToFix, tableView } from './tableParams';
 
 const CALL: Move = { kind: 'call' };
 const table = { players: 2 as const, dealer: 0, handId: 'h:4', revision: 2 };
@@ -46,14 +46,34 @@ describe('the table page’s params', () => {
   });
 
   it('are put right on the page: a stamp added, then whatever no longer belongs dropped', () => {
-    expect(paramsToDrop({ hand: '98s' }, unwalked)).toEqual({ walk: 'h:4.2' });
-    expect(paramsToDrop({ hand: '98s', walk: 'h:4.2' }, onFlop)).toBeUndefined();
-    expect(paramsToDrop({ hand: '98s', pot: '3', walk: 'h:4.1' }, onFlop)).toMatchObject({
-      pot: undefined,
+    expect(paramsToFix({ hand: '98s', before: 'raise' }, unwalked)).toEqual({ walk: 'h:4.2' });
+    expect(paramsToFix({ hand: '98s', walk: 'h:4.2' }, onFlop)).toBeUndefined();
+    // The first seat entered replaces the row's street and the one tap; the cards stay.
+    expect(
+      paramsToFix(
+        { hand: '98s', street: 'river', before: 'raise', pot: '3', walk: 'h:4.1' },
+        onFlop,
+      ),
+    ).toEqual({ street: undefined, before: undefined, pot: undefined, walk: 'h:4.2' });
+    // A link from another hand loses everything it set.
+    expect(paramsToFix({ hand: '98s', board: 'Kh7h2c', walk: 'x:0.2' }, onFlop)).toEqual({
+      hand: undefined,
+      board: undefined,
       walk: 'h:4.2',
     });
-    const fromElsewhere = paramsToDrop({ hand: '98s', walk: 'x:0.2' }, onFlop)!;
-    expect(fromElsewhere).toMatchObject({ hand: undefined, walk: 'h:4.2' });
-    expect('hand' in fromElsewhere).toBe(true);
+    // Undone back before the flop, the board goes.
+    expect(
+      paramsToFix({ board: 'Kh7h2c', walk: 'h:4.2' }, { ...table, hand: play(table, CALL) }),
+    ).toEqual({
+      board: undefined,
+    });
+  });
+
+  it('are put right once: normalizing twice changes nothing', () => {
+    const params = { hand: '98s', board: 'Kh7h2c4d', street: 'flop', pot: '3', walk: 'h:4.1' };
+    for (const at of [unwalked, onFlop]) {
+      const once = normalize(params, at);
+      expect(normalize(once, at)).toEqual(once);
+    }
   });
 });
