@@ -81,11 +81,13 @@ drawing versus holding the best hand) made into numbers.
   player sets it. Part 3's policies bet one size (2/3 pot), so each opponent policy gains a split of
   its bets by size and class: strong hands and bluffs bet Big more often, medium hands and draws bet
   Small (open point 3). An All-in (the walk's `allIn` bucket) takes the Big share, with the risk
-  rule applied at the whole stack, so it needs no third split and a recount of the session always
-  reads it the same way. On the river, `after-flop.md`'s question "More than half the pot?" stays as
-  that plan has it, and its No moves the All-in to the Small share for this hand's range. A bet on a
-  street reached by the row, with no bucket, takes the Big share, and the line says so. Piece E
-  counts only answers to bets, so none of this changes what it learns.
+  rule applied at the whole stack, so it needs no third split. On the river, `after-flop.md`'s
+  question "More than half the pot?" stays, asked only when the Small and Big shares give different
+  actions (`GOALS.md`); its No moves the All-in to the Small share for this hand's range only, and
+  the risk rule still applies at the whole stack. Piece E counts only answers to bets, so the answer
+  never changes what it learns. A bet on a street reached by the row, with no bucket, takes the Big
+  share, and the line says so. Piece E counts only answers to bets, so none of this changes what it
+  learns.
 - **Bluffing that depends on what the bet risks.** The share of the weakest class (the bottom half,
   no draw) that bets Big falls as the bet takes more of the bettor's chips. The rule: that chance
   times (1 − r × the share of the stack the bet risks), with r = ½ by default, so an all-in bluffs
