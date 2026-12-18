@@ -1,15 +1,15 @@
 {
- "fingerprint": "169e71f36d3fc1",
+ "fingerprint": "17671823083f93",
  "policies": {
   "unraised/1/inPosition": {
    "sweeps": 2,
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.7816,
-    "checksAndCalls": 0.7816,
-    "betsAndRaises": 0.7816,
-    "even": 0.7816
+    "defaultOpponent": 0.7658,
+    "checksAndCalls": 0.7658,
+    "betsAndRaises": 0.7658,
+    "even": 0.7658
    },
    "flop": {
     "c0": {
@@ -103,10 +103,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.8597,
-    "checksAndCalls": 0.8597,
-    "betsAndRaises": 0.8445,
-    "even": 0.8597
+    "defaultOpponent": 0.8443,
+    "checksAndCalls": 0.8443,
+    "betsAndRaises": 0.8292,
+    "even": 0.8443
    },
    "flop": {
     "c0": {
@@ -200,10 +200,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.8848,
-    "checksAndCalls": 0.8848,
-    "betsAndRaises": 0.8848,
-    "even": 0.8848
+    "defaultOpponent": 0.866,
+    "checksAndCalls": 0.866,
+    "betsAndRaises": 0.866,
+    "even": 0.866
    },
    "flop": {
     "c0": {
@@ -297,10 +297,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.9041,
-    "checksAndCalls": 0.8999,
-    "betsAndRaises": 0.9041,
-    "even": 0.9041
+    "defaultOpponent": 0.8814,
+    "checksAndCalls": 0.8773,
+    "betsAndRaises": 0.8814,
+    "even": 0.8814
    },
    "flop": {
     "c0": {
@@ -394,10 +394,10 @@
    "converged": true,
    "start": "checksAndCalls",
    "valueByStart": {
-    "defaultOpponent": 0.9093,
-    "checksAndCalls": 0.9098,
-    "betsAndRaises": 0.9098,
-    "even": 0.9093
+    "defaultOpponent": 0.8841,
+    "checksAndCalls": 0.8849,
+    "betsAndRaises": 0.8849,
+    "even": 0.8841
    },
    "flop": {
     "c0": {
@@ -487,14 +487,14 @@
    }
   },
   "unraised/32/inPosition": {
-   "sweeps": 8,
+   "sweeps": 4,
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.9267,
-    "checksAndCalls": 0.9267,
-    "betsAndRaises": 0.9262,
-    "even": 0.9267
+    "defaultOpponent": 0.899,
+    "checksAndCalls": 0.899,
+    "betsAndRaises": 0.899,
+    "even": 0.899
    },
    "flop": {
     "c0": {
@@ -584,14 +584,14 @@
    }
   },
   "unraised/1/outOfPosition": {
-   "sweeps": 3,
+   "sweeps": 6,
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.5096,
-    "checksAndCalls": 0.5096,
-    "betsAndRaises": 0.5096,
-    "even": 0.5096
+    "defaultOpponent": 0.5447,
+    "checksAndCalls": 0.5447,
+    "betsAndRaises": 0.5447,
+    "even": 0.5447
    },
    "flop": {
     "c0": {
@@ -620,7 +620,7 @@
      "facingRaise": "fold"
     },
     "c3draw": {
-     "first": "bet",
+     "first": "check",
      "facingBet": "raise",
      "facingRaise": "call"
     }
@@ -632,7 +632,7 @@
      "facingRaise": "call"
     },
     "c1": {
-     "first": "bet",
+     "first": "check",
      "facingBet": "raise",
      "facingRaise": "call"
     },
@@ -642,14 +642,14 @@
      "facingRaise": "call"
     },
     "c2draw": {
-     "first": "bet",
+     "first": "check",
      "facingBet": "raise",
      "facingRaise": "call"
     },
     "c3": {
      "first": "bet",
      "facingBet": "fold",
-     "facingRaise": "fold"
+     "facingRaise": "call"
     },
     "c3draw": {
      "first": "bet",
@@ -659,12 +659,12 @@
    },
    "river": {
     "c0": {
-     "first": "bet",
+     "first": "check",
      "facingBet": "raise",
      "facingRaise": "call"
     },
     "c1": {
-     "first": "bet",
+     "first": "check",
      "facingBet": "raise",
      "facingRaise": "call"
     },
@@ -685,10 +685,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.5813,
-    "checksAndCalls": 0.5813,
-    "betsAndRaises": 0.5813,
-    "even": 0.5706
+    "defaultOpponent": 0.619,
+    "checksAndCalls": 0.619,
+    "betsAndRaises": 0.619,
+    "even": 0.6082
    },
    "flop": {
     "c0": {
@@ -778,14 +778,14 @@
    }
   },
   "unraised/4/outOfPosition": {
-   "sweeps": 4,
+   "sweeps": 5,
    "converged": true,
-   "start": "defaultOpponent",
+   "start": "checksAndCalls",
    "valueByStart": {
-    "defaultOpponent": 0.527,
-    "checksAndCalls": 0.527,
-    "betsAndRaises": 0.4917,
-    "even": 0.527
+    "defaultOpponent": 0.5243,
+    "checksAndCalls": 0.5641,
+    "betsAndRaises": 0.5222,
+    "even": 0.5641
    },
    "flop": {
     "c0": {
@@ -805,12 +805,12 @@
     },
     "c2draw": {
      "first": "bet",
-     "facingBet": "raise",
+     "facingBet": "call",
      "facingRaise": "fold"
     },
     "c3": {
      "first": "bet",
-     "facingBet": "raise",
+     "facingBet": "fold",
      "facingRaise": "fold"
     },
     "c3draw": {
@@ -833,12 +833,12 @@
     "c2": {
      "first": "check",
      "facingBet": "raise",
-     "facingRaise": "fold"
+     "facingRaise": "call"
     },
     "c2draw": {
      "first": "check",
      "facingBet": "raise",
-     "facingRaise": "fold"
+     "facingRaise": "call"
     },
     "c3": {
      "first": "check",
@@ -875,14 +875,14 @@
    }
   },
   "unraised/8/outOfPosition": {
-   "sweeps": 5,
+   "sweeps": 3,
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.5099,
-    "checksAndCalls": 0.5066,
-    "betsAndRaises": 0.5099,
-    "even": 0.5099
+    "defaultOpponent": 0.5469,
+    "checksAndCalls": 0.5453,
+    "betsAndRaises": 0.5459,
+    "even": 0.5469
    },
    "flop": {
     "c0": {
@@ -891,23 +891,23 @@
      "facingRaise": "call"
     },
     "c1": {
-     "first": "bet",
-     "facingBet": "call",
+     "first": "check",
+     "facingBet": "raise",
      "facingRaise": "fold"
     },
     "c2": {
      "first": "bet",
-     "facingBet": "fold",
+     "facingBet": "raise",
      "facingRaise": "fold"
     },
     "c2draw": {
      "first": "bet",
-     "facingBet": "call",
+     "facingBet": "raise",
      "facingRaise": "fold"
     },
     "c3": {
      "first": "bet",
-     "facingBet": "fold",
+     "facingBet": "raise",
      "facingRaise": "fold"
     },
     "c3draw": {
@@ -961,7 +961,7 @@
     },
     "c2": {
      "first": "bet",
-     "facingBet": "fold",
+     "facingBet": "raise",
      "facingRaise": "fold"
     },
     "c3": {
@@ -974,12 +974,12 @@
   "unraised/16/outOfPosition": {
    "sweeps": 4,
    "converged": true,
-   "start": "even",
+   "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.5104,
-    "checksAndCalls": 0.5024,
-    "betsAndRaises": 0.5034,
-    "even": 0.5107
+    "defaultOpponent": 0.5451,
+    "checksAndCalls": 0.5317,
+    "betsAndRaises": 0.5399,
+    "even": 0.5451
    },
    "flop": {
     "c0": {
@@ -994,17 +994,17 @@
     },
     "c2": {
      "first": "bet",
-     "facingBet": "raise",
+     "facingBet": "fold",
      "facingRaise": "fold"
     },
     "c2draw": {
      "first": "bet",
-     "facingBet": "raise",
+     "facingBet": "call",
      "facingRaise": "fold"
     },
     "c3": {
      "first": "bet",
-     "facingBet": "raise",
+     "facingBet": "fold",
      "facingRaise": "fold"
     },
     "c3draw": {
@@ -1021,7 +1021,7 @@
     },
     "c1": {
      "first": "bet",
-     "facingBet": "raise",
+     "facingBet": "call",
      "facingRaise": "fold"
     },
     "c2": {
@@ -1030,8 +1030,8 @@
      "facingRaise": "fold"
     },
     "c2draw": {
-     "first": "check",
-     "facingBet": "fold",
+     "first": "bet",
+     "facingBet": "raise",
      "facingRaise": "fold"
     },
     "c3": {
@@ -1054,11 +1054,11 @@
     "c1": {
      "first": "check",
      "facingBet": "raise",
-     "facingRaise": "call"
+     "facingRaise": "fold"
     },
     "c2": {
      "first": "bet",
-     "facingBet": "fold",
+     "facingBet": "raise",
      "facingRaise": "fold"
     },
     "c3": {
@@ -1071,12 +1071,12 @@
   "unraised/32/outOfPosition": {
    "sweeps": 6,
    "converged": true,
-   "start": "defaultOpponent",
+   "start": "betsAndRaises",
    "valueByStart": {
-    "defaultOpponent": 0.5208,
-    "checksAndCalls": 0.4924,
-    "betsAndRaises": 0.5185,
-    "even": 0.5126
+    "defaultOpponent": 0.5385,
+    "checksAndCalls": 0.5297,
+    "betsAndRaises": 0.5555,
+    "even": 0.5555
    },
    "flop": {
     "c0": {
@@ -1128,7 +1128,7 @@
     },
     "c2draw": {
      "first": "bet",
-     "facingBet": "raise",
+     "facingBet": "fold",
      "facingRaise": "fold"
     },
     "c3": {
@@ -1155,7 +1155,7 @@
     },
     "c2": {
      "first": "bet",
-     "facingBet": "fold",
+     "facingBet": "raise",
      "facingRaise": "fold"
     },
     "c3": {
@@ -1170,10 +1170,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.8599,
-    "checksAndCalls": 0.8599,
-    "betsAndRaises": 0.8599,
-    "even": 0.8599
+    "defaultOpponent": 0.7749,
+    "checksAndCalls": 0.7749,
+    "betsAndRaises": 0.7749,
+    "even": 0.7749
    },
    "flop": {
     "c0": {
@@ -1187,7 +1187,7 @@
      "facingRaise": "call"
     },
     "c2": {
-     "facingCheck": "bet",
+     "facingCheck": "check",
      "facingBet": "raise",
      "facingRaise": "call"
     },
@@ -1267,10 +1267,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.9678,
-    "checksAndCalls": 0.9678,
-    "betsAndRaises": 0.9678,
-    "even": 0.9678
+    "defaultOpponent": 0.8686,
+    "checksAndCalls": 0.8667,
+    "betsAndRaises": 0.8686,
+    "even": 0.8686
    },
    "flop": {
     "c0": {
@@ -1345,11 +1345,11 @@
     "c1": {
      "facingCheck": "bet",
      "facingBet": "raise",
-     "facingRaise": "call"
+     "facingRaise": "fold"
     },
     "c2": {
      "facingCheck": "bet",
-     "facingBet": "raise",
+     "facingBet": "fold",
      "facingRaise": "fold"
     },
     "c3": {
@@ -1360,14 +1360,14 @@
    }
   },
   "raisedAndCalled/4/inPosition": {
-   "sweeps": 6,
+   "sweeps": 4,
    "converged": true,
-   "start": "betsAndRaises",
+   "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 1.098,
-    "checksAndCalls": 1.0845,
-    "betsAndRaises": 1.0981,
-    "even": 1.0981
+    "defaultOpponent": 0.9874,
+    "checksAndCalls": 0.9784,
+    "betsAndRaises": 0.9874,
+    "even": 0.9874
    },
    "flop": {
     "c0": {
@@ -1418,9 +1418,9 @@
      "facingRaise": "fold"
     },
     "c2draw": {
-     "facingCheck": "bet",
+     "facingCheck": "check",
      "facingBet": "raise",
-     "facingRaise": "call"
+     "facingRaise": "fold"
     },
     "c3": {
      "facingCheck": "check",
@@ -1457,19 +1457,19 @@
    }
   },
   "raisedAndCalled/8/inPosition": {
-   "sweeps": 4,
+   "sweeps": 3,
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 1.2176,
-    "checksAndCalls": 1.2099,
-    "betsAndRaises": 1.2176,
-    "even": 1.2176
+    "defaultOpponent": 1.0947,
+    "checksAndCalls": 1.079,
+    "betsAndRaises": 1.0947,
+    "even": 1.0947
    },
    "flop": {
     "c0": {
      "facingCheck": "bet",
-     "facingBet": "call",
+     "facingBet": "raise",
      "facingRaise": "call"
     },
     "c1": {
@@ -1494,7 +1494,7 @@
     },
     "c3draw": {
      "facingCheck": "bet",
-     "facingBet": "raise",
+     "facingBet": "call",
      "facingRaise": "call"
     }
    },
@@ -1542,8 +1542,8 @@
      "facingRaise": "call"
     },
     "c2": {
-     "facingCheck": "bet",
-     "facingBet": "raise",
+     "facingCheck": "check",
+     "facingBet": "fold",
      "facingRaise": "fold"
     },
     "c3": {
@@ -1558,10 +1558,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 1.3543,
-    "checksAndCalls": 1.3543,
-    "betsAndRaises": 1.3543,
-    "even": 1.3543
+    "defaultOpponent": 1.2333,
+    "checksAndCalls": 1.2256,
+    "betsAndRaises": 1.231,
+    "even": 1.2311
    },
    "flop": {
     "c0": {
@@ -1576,7 +1576,7 @@
     },
     "c2": {
      "facingCheck": "bet",
-     "facingBet": "raise",
+     "facingBet": "call",
      "facingRaise": "fold"
     },
     "c2draw": {
@@ -1644,21 +1644,21 @@
      "facingRaise": "fold"
     },
     "c3": {
-     "facingCheck": "check",
+     "facingCheck": "bet",
      "facingBet": "fold",
      "facingRaise": "fold"
     }
    }
   },
   "raisedAndCalled/32/inPosition": {
-   "sweeps": 3,
+   "sweeps": 5,
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 1.443,
-    "checksAndCalls": 1.443,
-    "betsAndRaises": 1.443,
-    "even": 1.443
+    "defaultOpponent": 1.3294,
+    "checksAndCalls": 1.3241,
+    "betsAndRaises": 1.3294,
+    "even": 1.3294
    },
    "flop": {
     "c0": {
@@ -1679,7 +1679,7 @@
     "c2draw": {
      "facingCheck": "bet",
      "facingBet": "raise",
-     "facingRaise": "fold"
+     "facingRaise": "call"
     },
     "c3": {
      "facingCheck": "bet",
@@ -1710,7 +1710,7 @@
     },
     "c2draw": {
      "facingCheck": "check",
-     "facingBet": "call",
+     "facingBet": "fold",
      "facingRaise": "fold"
     },
     "c3": {
@@ -1721,7 +1721,7 @@
     "c3draw": {
      "facingCheck": "check",
      "facingBet": "raise",
-     "facingRaise": "fold"
+     "facingRaise": "call"
     }
    },
    "river": {
@@ -1748,14 +1748,14 @@
    }
   },
   "raisedAndCalled/1/outOfPosition": {
-   "sweeps": 5,
+   "sweeps": 4,
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.8506,
-    "checksAndCalls": 0.8501,
-    "betsAndRaises": 0.8501,
-    "even": 0.8506
+    "defaultOpponent": 0.7633,
+    "checksAndCalls": 0.7627,
+    "betsAndRaises": 0.7627,
+    "even": 0.7633
    },
    "flop": {
     "c0": {
@@ -1803,7 +1803,7 @@
     "c2": {
      "first": "check",
      "facingBet": "raise",
-     "facingRaise": "call"
+     "facingRaise": "fold"
     },
     "c2draw": {
      "first": "bet",
@@ -1849,10 +1849,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.9364,
-    "checksAndCalls": 0.9364,
-    "betsAndRaises": 0.9329,
-    "even": 0.9309
+    "defaultOpponent": 0.8378,
+    "checksAndCalls": 0.8322,
+    "betsAndRaises": 0.8357,
+    "even": 0.8322
    },
    "flop": {
     "c0": {
@@ -1942,14 +1942,14 @@
    }
   },
   "raisedAndCalled/4/outOfPosition": {
-   "sweeps": 3,
+   "sweeps": 4,
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.9825,
-    "checksAndCalls": 0.9554,
-    "betsAndRaises": 0.9825,
-    "even": 0.9825
+    "defaultOpponent": 0.8705,
+    "checksAndCalls": 0.8561,
+    "betsAndRaises": 0.8705,
+    "even": 0.8705
    },
    "flop": {
     "c0": {
@@ -1964,7 +1964,7 @@
     },
     "c2": {
      "first": "bet",
-     "facingBet": "raise",
+     "facingBet": "fold",
      "facingRaise": "fold"
     },
     "c2draw": {
@@ -1979,7 +1979,7 @@
     },
     "c3draw": {
      "first": "check",
-     "facingBet": "raise",
+     "facingBet": "call",
      "facingRaise": "call"
     }
    },
@@ -2041,12 +2041,12 @@
   "raisedAndCalled/8/outOfPosition": {
    "sweeps": 4,
    "converged": true,
-   "start": "defaultOpponent",
+   "start": "betsAndRaises",
    "valueByStart": {
-    "defaultOpponent": 1.0407,
-    "checksAndCalls": 0.9911,
-    "betsAndRaises": 1.0407,
-    "even": 1.0407
+    "defaultOpponent": 0.9241,
+    "checksAndCalls": 0.8892,
+    "betsAndRaises": 0.9379,
+    "even": 0.9379
    },
    "flop": {
     "c0": {
@@ -2066,12 +2066,12 @@
     },
     "c2draw": {
      "first": "bet",
-     "facingBet": "call",
+     "facingBet": "raise",
      "facingRaise": "fold"
     },
     "c3": {
      "first": "bet",
-     "facingBet": "fold",
+     "facingBet": "raise",
      "facingRaise": "fold"
     },
     "c3draw": {
@@ -2130,7 +2130,7 @@
     },
     "c3": {
      "first": "bet",
-     "facingBet": "fold",
+     "facingBet": "raise",
      "facingRaise": "fold"
     }
    }
@@ -2140,10 +2140,10 @@
    "converged": true,
    "start": "betsAndRaises",
    "valueByStart": {
-    "defaultOpponent": 1.0646,
-    "checksAndCalls": 1.033,
-    "betsAndRaises": 1.0783,
-    "even": 1.0646
+    "defaultOpponent": 0.9716,
+    "checksAndCalls": 0.9375,
+    "betsAndRaises": 0.9775,
+    "even": 0.9728
    },
    "flop": {
     "c0": {
@@ -2158,7 +2158,7 @@
     },
     "c2": {
      "first": "bet",
-     "facingBet": "raise",
+     "facingBet": "fold",
      "facingRaise": "fold"
     },
     "c2draw": {
@@ -2235,12 +2235,12 @@
   "raisedAndCalled/32/outOfPosition": {
    "sweeps": 4,
    "converged": true,
-   "start": "defaultOpponent",
+   "start": "even",
    "valueByStart": {
-    "defaultOpponent": 1.1202,
-    "checksAndCalls": 1.0786,
-    "betsAndRaises": 1.1171,
-    "even": 1.1202
+    "defaultOpponent": 1.0169,
+    "checksAndCalls": 0.9851,
+    "betsAndRaises": 1.0223,
+    "even": 1.0232
    },
    "flop": {
     "c0": {
@@ -2255,17 +2255,17 @@
     },
     "c2": {
      "first": "bet",
-     "facingBet": "fold",
+     "facingBet": "raise",
      "facingRaise": "fold"
     },
     "c2draw": {
-     "first": "bet",
-     "facingBet": "call",
+     "first": "check",
+     "facingBet": "raise",
      "facingRaise": "fold"
     },
     "c3": {
      "first": "bet",
-     "facingBet": "fold",
+     "facingBet": "raise",
      "facingRaise": "fold"
     },
     "c3draw": {
@@ -2291,7 +2291,7 @@
      "facingRaise": "fold"
     },
     "c2draw": {
-     "first": "bet",
+     "first": "check",
      "facingBet": "fold",
      "facingRaise": "fold"
     },
@@ -2334,10 +2334,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.3686,
-    "checksAndCalls": 0.3686,
-    "betsAndRaises": 0.3686,
-    "even": 0.3686
+    "defaultOpponent": 0.4379,
+    "checksAndCalls": 0.4379,
+    "betsAndRaises": 0.4379,
+    "even": 0.4379
    },
    "flop": {
     "c0": {
@@ -2363,7 +2363,7 @@
     "c3": {
      "facingCheck": "check",
      "facingBet": "fold",
-     "facingRaise": "fold"
+     "facingRaise": "call"
     },
     "c3draw": {
      "facingCheck": "check",
@@ -2415,8 +2415,8 @@
      "facingRaise": "call"
     },
     "c2": {
-     "facingCheck": "check",
-     "facingBet": "fold",
+     "facingCheck": "bet",
+     "facingBet": "raise",
      "facingRaise": "fold"
     },
     "c3": {
@@ -2431,10 +2431,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.3934,
-    "checksAndCalls": 0.3934,
-    "betsAndRaises": 0.3934,
-    "even": 0.3934
+    "defaultOpponent": 0.4727,
+    "checksAndCalls": 0.4726,
+    "betsAndRaises": 0.4726,
+    "even": 0.4727
    },
    "flop": {
     "c0": {
@@ -2477,7 +2477,7 @@
     "c1": {
      "facingCheck": "bet",
      "facingBet": "raise",
-     "facingRaise": "fold"
+     "facingRaise": "call"
     },
     "c2": {
      "facingCheck": "check",
@@ -2512,7 +2512,7 @@
      "facingRaise": "fold"
     },
     "c2": {
-     "facingCheck": "check",
+     "facingCheck": "bet",
      "facingBet": "fold",
      "facingRaise": "fold"
     },
@@ -2526,12 +2526,12 @@
   "calledRaise/4/inPosition": {
    "sweeps": 3,
    "converged": true,
-   "start": "defaultOpponent",
+   "start": "betsAndRaises",
    "valueByStart": {
-    "defaultOpponent": 0.4438,
-    "checksAndCalls": 0.4406,
-    "betsAndRaises": 0.4438,
-    "even": 0.4438
+    "defaultOpponent": 0.533,
+    "checksAndCalls": 0.5214,
+    "betsAndRaises": 0.5334,
+    "even": 0.533
    },
    "flop": {
     "c0": {
@@ -2572,7 +2572,7 @@
      "facingRaise": "call"
     },
     "c1": {
-     "facingCheck": "check",
+     "facingCheck": "bet",
      "facingBet": "raise",
      "facingRaise": "call"
     },
@@ -2583,7 +2583,7 @@
     },
     "c2draw": {
      "facingCheck": "check",
-     "facingBet": "fold",
+     "facingBet": "raise",
      "facingRaise": "fold"
     },
     "c3": {
@@ -2594,7 +2594,7 @@
     "c3draw": {
      "facingCheck": "check",
      "facingBet": "raise",
-     "facingRaise": "fold"
+     "facingRaise": "call"
     }
    },
    "river": {
@@ -2621,19 +2621,19 @@
    }
   },
   "calledRaise/8/inPosition": {
-   "sweeps": 3,
+   "sweeps": 4,
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.4906,
-    "checksAndCalls": 0.4864,
-    "betsAndRaises": 0.4906,
-    "even": 0.4906
+    "defaultOpponent": 0.5826,
+    "checksAndCalls": 0.5629,
+    "betsAndRaises": 0.5716,
+    "even": 0.5826
    },
    "flop": {
     "c0": {
      "facingCheck": "bet",
-     "facingBet": "raise",
+     "facingBet": "call",
      "facingRaise": "call"
     },
     "c1": {
@@ -2665,11 +2665,11 @@
    "turn": {
     "c0": {
      "facingCheck": "bet",
-     "facingBet": "raise",
+     "facingBet": "call",
      "facingRaise": "call"
     },
     "c1": {
-     "facingCheck": "check",
+     "facingCheck": "bet",
      "facingBet": "raise",
      "facingRaise": "fold"
     },
@@ -2702,8 +2702,8 @@
     },
     "c1": {
      "facingCheck": "bet",
-     "facingBet": "call",
-     "facingRaise": "fold"
+     "facingBet": "raise",
+     "facingRaise": "call"
     },
     "c2": {
      "facingCheck": "check",
@@ -2722,10 +2722,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.5627,
-    "checksAndCalls": 0.5624,
-    "betsAndRaises": 0.5624,
-    "even": 0.5627
+    "defaultOpponent": 0.6362,
+    "checksAndCalls": 0.6215,
+    "betsAndRaises": 0.631,
+    "even": 0.6362
    },
    "flop": {
     "c0": {
@@ -2734,7 +2734,7 @@
      "facingRaise": "call"
     },
     "c1": {
-     "facingCheck": "check",
+     "facingCheck": "bet",
      "facingBet": "call",
      "facingRaise": "fold"
     },
@@ -2766,7 +2766,7 @@
      "facingRaise": "call"
     },
     "c1": {
-     "facingCheck": "check",
+     "facingCheck": "bet",
      "facingBet": "call",
      "facingRaise": "fold"
     },
@@ -2787,7 +2787,7 @@
     },
     "c3draw": {
      "facingCheck": "check",
-     "facingBet": "fold",
+     "facingBet": "call",
      "facingRaise": "fold"
     }
    },
@@ -2815,14 +2815,14 @@
    }
   },
   "calledRaise/32/inPosition": {
-   "sweeps": 3,
+   "sweeps": 4,
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.652,
-    "checksAndCalls": 0.6425,
-    "betsAndRaises": 0.6469,
-    "even": 0.6469
+    "defaultOpponent": 0.7217,
+    "checksAndCalls": 0.7068,
+    "betsAndRaises": 0.7217,
+    "even": 0.7217
    },
    "flop": {
     "c0": {
@@ -2831,7 +2831,7 @@
      "facingRaise": "call"
     },
     "c1": {
-     "facingCheck": "check",
+     "facingCheck": "bet",
      "facingBet": "call",
      "facingRaise": "fold"
     },
@@ -2863,7 +2863,7 @@
      "facingRaise": "call"
     },
     "c1": {
-     "facingCheck": "check",
+     "facingCheck": "bet",
      "facingBet": "call",
      "facingRaise": "fold"
     },
@@ -2895,7 +2895,7 @@
      "facingRaise": "call"
     },
     "c1": {
-     "facingCheck": "check",
+     "facingCheck": "bet",
      "facingBet": "call",
      "facingRaise": "fold"
     },
@@ -2916,10 +2916,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.3418,
-    "checksAndCalls": 0.3418,
-    "betsAndRaises": 0.3352,
-    "even": 0.3418
+    "defaultOpponent": 0.4138,
+    "checksAndCalls": 0.4138,
+    "betsAndRaises": 0.4123,
+    "even": 0.4138
    },
    "flop": {
     "c0": {
@@ -2945,7 +2945,7 @@
     "c3": {
      "first": "check",
      "facingBet": "fold",
-     "facingRaise": "fold"
+     "facingRaise": "call"
     },
     "c3draw": {
      "first": "check",
@@ -2966,7 +2966,7 @@
     },
     "c2": {
      "first": "check",
-     "facingBet": "fold",
+     "facingBet": "raise",
      "facingRaise": "fold"
     },
     "c2draw": {
@@ -3009,14 +3009,14 @@
    }
   },
   "calledRaise/2/outOfPosition": {
-   "sweeps": 4,
+   "sweeps": 3,
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.3509,
-    "checksAndCalls": 0.3509,
-    "betsAndRaises": 0.3509,
-    "even": 0.3464
+    "defaultOpponent": 0.4368,
+    "checksAndCalls": 0.4368,
+    "betsAndRaises": 0.4368,
+    "even": 0.4331
    },
    "flop": {
     "c0": {
@@ -3037,7 +3037,7 @@
     "c2draw": {
      "first": "check",
      "facingBet": "raise",
-     "facingRaise": "call"
+     "facingRaise": "fold"
     },
     "c3": {
      "first": "check",
@@ -3059,7 +3059,7 @@
     "c1": {
      "first": "check",
      "facingBet": "raise",
-     "facingRaise": "fold"
+     "facingRaise": "call"
     },
     "c2": {
      "first": "check",
@@ -3073,7 +3073,7 @@
     },
     "c3": {
      "first": "check",
-     "facingBet": "fold",
+     "facingBet": "raise",
      "facingRaise": "fold"
     },
     "c3draw": {
@@ -3106,24 +3106,24 @@
    }
   },
   "calledRaise/4/outOfPosition": {
-   "sweeps": 3,
+   "sweeps": 5,
    "converged": true,
-   "start": "defaultOpponent",
+   "start": "betsAndRaises",
    "valueByStart": {
-    "defaultOpponent": 0.3772,
-    "checksAndCalls": 0.3616,
-    "betsAndRaises": 0.3772,
-    "even": 0.3772
+    "defaultOpponent": 0.4603,
+    "checksAndCalls": 0.4422,
+    "betsAndRaises": 0.4606,
+    "even": 0.4603
    },
    "flop": {
     "c0": {
      "first": "bet",
-     "facingBet": "call",
+     "facingBet": "raise",
      "facingRaise": "call"
     },
     "c1": {
      "first": "bet",
-     "facingBet": "call",
+     "facingBet": "raise",
      "facingRaise": "fold"
     },
     "c2": {
@@ -3132,7 +3132,7 @@
      "facingRaise": "fold"
     },
     "c2draw": {
-     "first": "check",
+     "first": "bet",
      "facingBet": "call",
      "facingRaise": "fold"
     },
@@ -3165,7 +3165,7 @@
     },
     "c2draw": {
      "first": "check",
-     "facingBet": "fold",
+     "facingBet": "raise",
      "facingRaise": "fold"
     },
     "c3": {
@@ -3175,7 +3175,7 @@
     },
     "c3draw": {
      "first": "check",
-     "facingBet": "fold",
+     "facingBet": "raise",
      "facingRaise": "fold"
     }
    },
@@ -3197,20 +3197,20 @@
     },
     "c3": {
      "first": "bet",
-     "facingBet": "fold",
+     "facingBet": "raise",
      "facingRaise": "fold"
     }
    }
   },
   "calledRaise/8/outOfPosition": {
-   "sweeps": 5,
+   "sweeps": 4,
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.4017,
-    "checksAndCalls": 0.3813,
-    "betsAndRaises": 0.4017,
-    "even": 0.4017
+    "defaultOpponent": 0.4866,
+    "checksAndCalls": 0.4466,
+    "betsAndRaises": 0.4866,
+    "even": 0.4866
    },
    "flop": {
     "c0": {
@@ -3220,7 +3220,7 @@
     },
     "c1": {
      "first": "bet",
-     "facingBet": "fold",
+     "facingBet": "call",
      "facingRaise": "fold"
     },
     "c2": {
@@ -3285,7 +3285,7 @@
     "c1": {
      "first": "check",
      "facingBet": "raise",
-     "facingRaise": "fold"
+     "facingRaise": "call"
     },
     "c2": {
      "first": "bet",
@@ -3300,14 +3300,14 @@
    }
   },
   "calledRaise/16/outOfPosition": {
-   "sweeps": 4,
+   "sweeps": 5,
    "converged": true,
-   "start": "checksAndCalls",
+   "start": "even",
    "valueByStart": {
-    "defaultOpponent": 0.4119,
-    "checksAndCalls": 0.4131,
-    "betsAndRaises": 0.4094,
-    "even": 0.4105
+    "defaultOpponent": 0.4777,
+    "checksAndCalls": 0.4728,
+    "betsAndRaises": 0.489,
+    "even": 0.4892
    },
    "flop": {
     "c0": {
@@ -3316,29 +3316,29 @@
      "facingRaise": "call"
     },
     "c1": {
-     "first": "check",
-     "facingBet": "fold",
-     "facingRaise": "call"
+     "first": "bet",
+     "facingBet": "call",
+     "facingRaise": "fold"
     },
     "c2": {
      "first": "check",
      "facingBet": "fold",
-     "facingRaise": "call"
+     "facingRaise": "fold"
     },
     "c2draw": {
      "first": "check",
      "facingBet": "call",
-     "facingRaise": "call"
+     "facingRaise": "fold"
     },
     "c3": {
      "first": "check",
      "facingBet": "fold",
-     "facingRaise": "call"
+     "facingRaise": "fold"
     },
     "c3draw": {
      "first": "check",
      "facingBet": "call",
-     "facingRaise": "call"
+     "facingRaise": "fold"
     }
    },
    "turn": {
@@ -3350,27 +3350,27 @@
     "c1": {
      "first": "check",
      "facingBet": "raise",
-     "facingRaise": "call"
+     "facingRaise": "fold"
     },
     "c2": {
      "first": "check",
      "facingBet": "fold",
-     "facingRaise": "call"
+     "facingRaise": "fold"
     },
     "c2draw": {
      "first": "check",
      "facingBet": "fold",
-     "facingRaise": "call"
+     "facingRaise": "fold"
     },
     "c3": {
-     "first": "check",
+     "first": "bet",
      "facingBet": "fold",
-     "facingRaise": "call"
+     "facingRaise": "fold"
     },
     "c3draw": {
      "first": "check",
-     "facingBet": "fold",
-     "facingRaise": "call"
+     "facingBet": "raise",
+     "facingRaise": "fold"
     }
    },
    "river": {
@@ -3381,30 +3381,30 @@
     },
     "c1": {
      "first": "check",
-     "facingBet": "call",
-     "facingRaise": "call"
+     "facingBet": "raise",
+     "facingRaise": "fold"
     },
     "c2": {
      "first": "check",
      "facingBet": "fold",
-     "facingRaise": "call"
+     "facingRaise": "fold"
     },
     "c3": {
-     "first": "bet",
+     "first": "check",
      "facingBet": "fold",
      "facingRaise": "fold"
     }
    }
   },
   "calledRaise/32/outOfPosition": {
-   "sweeps": 4,
+   "sweeps": 3,
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.4567,
-    "checksAndCalls": 0.4511,
-    "betsAndRaises": 0.4316,
-    "even": 0.4535
+    "defaultOpponent": 0.5223,
+    "checksAndCalls": 0.5136,
+    "betsAndRaises": 0.508,
+    "even": 0.5223
    },
    "flop": {
     "c0": {
@@ -3433,8 +3433,8 @@
      "facingRaise": "fold"
     },
     "c3draw": {
-     "first": "check",
-     "facingBet": "call",
+     "first": "bet",
+     "facingBet": "raise",
      "facingRaise": "call"
     }
    },
@@ -3494,14 +3494,14 @@
    }
   },
   "reraised/1/inPosition": {
-   "sweeps": 4,
+   "sweeps": 3,
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 1.3472,
-    "checksAndCalls": 1.3472,
-    "betsAndRaises": 1.3472,
-    "even": 1.3472
+    "defaultOpponent": 1.3345,
+    "checksAndCalls": 1.3345,
+    "betsAndRaises": 1.3345,
+    "even": 1.3345
    },
    "flop": {
     "c0": {
@@ -3510,7 +3510,7 @@
      "facingRaise": "call"
     },
     "c1": {
-     "facingCheck": "bet",
+     "facingCheck": "check",
      "facingBet": "raise",
      "facingRaise": "call"
     },
@@ -3597,8 +3597,8 @@
      "facingRaise": "call"
     },
     "c3": {
-     "facingCheck": "check",
-     "facingBet": "call",
+     "facingCheck": "bet",
+     "facingBet": "fold",
      "facingRaise": "fold"
     },
     "c3draw": {
@@ -3635,7 +3635,7 @@
     },
     "c3": {
      "facingCheck": "bet",
-     "facingBet": "call",
+     "facingBet": "fold",
      "facingRaise": "fold"
     }
    }
@@ -3645,10 +3645,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 1.7888,
-    "checksAndCalls": 1.7888,
-    "betsAndRaises": 1.7888,
-    "even": 1.7888
+    "defaultOpponent": 1.7019,
+    "checksAndCalls": 1.7019,
+    "betsAndRaises": 1.7019,
+    "even": 1.7019
    },
    "flop": {
     "c0": {
@@ -3792,10 +3792,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 2.5309,
-    "checksAndCalls": 2.5309,
-    "betsAndRaises": 2.5309,
-    "even": 2.5309
+    "defaultOpponent": 2.3033,
+    "checksAndCalls": 2.3033,
+    "betsAndRaises": 2.3033,
+    "even": 2.3033
    },
    "flop": {
     "c0": {
@@ -3939,10 +3939,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 3.4518,
-    "checksAndCalls": 3.4518,
-    "betsAndRaises": 3.4518,
-    "even": 3.4518
+    "defaultOpponent": 2.9767,
+    "checksAndCalls": 2.9733,
+    "betsAndRaises": 2.9767,
+    "even": 2.9767
    },
    "flop": {
     "c0": {
@@ -4035,7 +4035,7 @@
     "c2draw": {
      "facingCheck": "bet",
      "facingBet": "raise",
-     "facingRaise": "call"
+     "facingRaise": "fold"
     },
     "c3": {
      "facingCheck": "check",
@@ -4086,10 +4086,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 4.4273,
-    "checksAndCalls": 4.4273,
-    "betsAndRaises": 4.4273,
-    "even": 4.4273
+    "defaultOpponent": 3.6601,
+    "checksAndCalls": 3.6584,
+    "betsAndRaises": 3.6601,
+    "even": 3.6601
    },
    "flop": {
     "c0": {
@@ -4099,7 +4099,7 @@
     },
     "c1": {
      "facingCheck": "bet",
-     "facingBet": "raise",
+     "facingBet": "call",
      "facingRaise": "call"
     },
     "c2": {
@@ -4176,12 +4176,12 @@
     },
     "c2": {
      "facingCheck": "bet",
-     "facingBet": "call",
+     "facingBet": "fold",
      "facingRaise": "fold"
     },
     "c2draw": {
      "facingCheck": "bet",
-     "facingBet": "raise",
+     "facingBet": "call",
      "facingRaise": "fold"
     },
     "c3": {
@@ -4218,7 +4218,7 @@
     },
     "c2": {
      "facingCheck": "bet",
-     "facingBet": "raise",
+     "facingBet": "call",
      "facingRaise": "fold"
     },
     "c3": {
@@ -4229,14 +4229,14 @@
    }
   },
   "reraised/32/inPosition": {
-   "sweeps": 2,
+   "sweeps": 3,
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 5.0992,
-    "checksAndCalls": 5.086,
-    "betsAndRaises": 5.0992,
-    "even": 5.0992
+    "defaultOpponent": 4.1482,
+    "checksAndCalls": 4.1131,
+    "betsAndRaises": 4.1482,
+    "even": 4.1482
    },
    "flop": {
     "c0": {
@@ -4247,7 +4247,7 @@
     "c1": {
      "facingCheck": "bet",
      "facingBet": "raise",
-     "facingRaise": "call"
+     "facingRaise": "fold"
     },
     "c2": {
      "facingCheck": [
@@ -4323,7 +4323,7 @@
     },
     "c2": {
      "facingCheck": "bet",
-     "facingBet": "call",
+     "facingBet": "fold",
      "facingRaise": "fold"
     },
     "c2draw": {
@@ -4380,10 +4380,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 1.3265,
-    "checksAndCalls": 1.3265,
-    "betsAndRaises": 1.3265,
-    "even": 1.3265
+    "defaultOpponent": 1.3189,
+    "checksAndCalls": 1.3189,
+    "betsAndRaises": 1.3189,
+    "even": 1.3189
    },
    "flop": {
     "c0": {
@@ -4471,7 +4471,7 @@
     "c2": {
      "first": "check",
      "facingBet": "raise",
-     "facingRaise": "fold"
+     "facingRaise": "call"
     },
     "c2draw": {
      "first": "bet",
@@ -4527,10 +4527,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 1.7232,
-    "checksAndCalls": 1.7232,
-    "betsAndRaises": 1.7232,
-    "even": 1.7232
+    "defaultOpponent": 1.6188,
+    "checksAndCalls": 1.6188,
+    "betsAndRaises": 1.6155,
+    "even": 1.6188
    },
    "flop": {
     "c0": {
@@ -4539,7 +4539,7 @@
      "facingRaise": "call"
     },
     "c1": {
-     "first": "bet",
+     "first": "check",
      "facingBet": "call",
      "facingRaise": "call"
     },
@@ -4612,7 +4612,7 @@
     },
     "c1": {
      "first": "bet",
-     "facingBet": "raise",
+     "facingBet": "call",
      "facingRaise": "call"
     },
     "c2": {
@@ -4663,21 +4663,21 @@
      "facingRaise": "fold"
     },
     "c3": {
-     "first": "bet",
-     "facingBet": "call",
+     "first": "check",
+     "facingBet": "fold",
      "facingRaise": "fold"
     }
    }
   },
   "reraised/4/outOfPosition": {
-   "sweeps": 3,
+   "sweeps": 4,
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 2.3652,
-    "checksAndCalls": 2.3652,
-    "betsAndRaises": 2.3652,
-    "even": 2.3652
+    "defaultOpponent": 2.1118,
+    "checksAndCalls": 2.1118,
+    "betsAndRaises": 2.1118,
+    "even": 2.1118
    },
    "flop": {
     "c0": {
@@ -4806,7 +4806,7 @@
     },
     "c2": {
      "first": "bet",
-     "facingBet": "raise",
+     "facingBet": "call",
      "facingRaise": "fold"
     },
     "c3": {
@@ -4817,14 +4817,14 @@
    }
   },
   "reraised/8/outOfPosition": {
-   "sweeps": 2,
+   "sweeps": 3,
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 2.9511,
-    "checksAndCalls": 2.949,
-    "betsAndRaises": 2.9511,
-    "even": 2.9511
+    "defaultOpponent": 2.5235,
+    "checksAndCalls": 2.5235,
+    "betsAndRaises": 2.5224,
+    "even": 2.5235
    },
    "flop": {
     "c0": {
@@ -4915,7 +4915,7 @@
      "facingRaise": "fold"
     },
     "c2draw": {
-     "first": "bet",
+     "first": "check",
      "facingBet": "raise",
      "facingRaise": "fold"
     },
@@ -4953,7 +4953,7 @@
     },
     "c2": {
      "first": "bet",
-     "facingBet": "raise",
+     "facingBet": "call",
      "facingRaise": "fold"
     },
     "c3": {
@@ -4964,14 +4964,14 @@
    }
   },
   "reraised/16/outOfPosition": {
-   "sweeps": 3,
+   "sweeps": 4,
    "converged": true,
-   "start": "defaultOpponent",
+   "start": "betsAndRaises",
    "valueByStart": {
-    "defaultOpponent": 3.3481,
-    "checksAndCalls": 3.3396,
-    "betsAndRaises": 3.3481,
-    "even": 3.3481
+    "defaultOpponent": 2.7917,
+    "checksAndCalls": 2.7624,
+    "betsAndRaises": 2.8043,
+    "even": 2.7917
    },
    "flop": {
     "c0": {
@@ -4985,64 +4985,24 @@
      "facingRaise": "call"
     },
     "c2": {
-     "first": [
-      0.75,
-      0.25
-     ],
-     "facingBet": [
-      0.45,
-      0.55,
-      0
-     ],
-     "facingRaise": [
-      0.75,
-      0.25
-     ]
+     "first": "bet",
+     "facingBet": "raise",
+     "facingRaise": "call"
     },
     "c2draw": {
-     "first": [
-      0.65,
-      0.35
-     ],
-     "facingBet": [
-      0.15,
-      0.8,
-      0.05
-     ],
-     "facingRaise": [
-      0.5,
-      0.5
-     ]
+     "first": "bet",
+     "facingBet": "raise",
+     "facingRaise": "call"
     },
     "c3": {
-     "first": [
-      0.9,
-      0.1
-     ],
-     "facingBet": [
-      0.9,
-      0.1,
-      0
-     ],
-     "facingRaise": [
-      0.97,
-      0.03
-     ]
+     "first": "bet",
+     "facingBet": "raise",
+     "facingRaise": "call"
     },
     "c3draw": {
-     "first": [
-      0.7,
-      0.3
-     ],
-     "facingBet": [
-      0.35,
-      0.6,
-      0.05
-     ],
-     "facingRaise": [
-      0.7,
-      0.3
-     ]
+     "first": "bet",
+     "facingBet": "raise",
+     "facingRaise": "call"
     }
    },
    "turn": {
@@ -5058,7 +5018,7 @@
     },
     "c2": {
      "first": "bet",
-     "facingBet": "call",
+     "facingBet": "fold",
      "facingRaise": "fold"
     },
     "c2draw": {
@@ -5072,19 +5032,9 @@
      "facingRaise": "fold"
     },
     "c3draw": {
-     "first": [
-      0.7,
-      0.3
-     ],
-     "facingBet": [
-      0.35,
-      0.6,
-      0.05
-     ],
-     "facingRaise": [
-      0.7,
-      0.3
-     ]
+     "first": "bet",
+     "facingBet": "raise",
+     "facingRaise": "call"
     }
    },
    "river": {
@@ -5115,10 +5065,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 3.6482,
-    "checksAndCalls": 3.5678,
-    "betsAndRaises": 3.6482,
-    "even": 3.6482
+    "defaultOpponent": 3.0433,
+    "checksAndCalls": 3.0067,
+    "betsAndRaises": 3.0433,
+    "even": 3.0433
    },
    "flop": {
     "c0": {
@@ -5129,7 +5079,7 @@
     "c1": {
      "first": "bet",
      "facingBet": "raise",
-     "facingRaise": "call"
+     "facingRaise": "fold"
     },
     "c2": {
      "first": [
@@ -5262,10 +5212,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.1356,
-    "checksAndCalls": 0.1356,
-    "betsAndRaises": 0.1356,
-    "even": 0.1356
+    "defaultOpponent": 0.1145,
+    "checksAndCalls": 0.1145,
+    "betsAndRaises": 0.1145,
+    "even": 0.1145
    },
    "flop": {
     "c0": {
@@ -5276,7 +5226,7 @@
     "c1": {
      "facingCheck": "check",
      "facingBet": "fold",
-     "facingRaise": "fold"
+     "facingRaise": "call"
     },
     "c2": {
      "facingCheck": "check",
@@ -5289,34 +5239,14 @@
      "facingRaise": "call"
     },
     "c3": {
-     "facingCheck": [
-      0.8,
-      0.2
-     ],
-     "facingBet": [
-      0.9,
-      0.1,
-      0
-     ],
-     "facingRaise": [
-      0.97,
-      0.03
-     ]
+     "facingCheck": "check",
+     "facingBet": "fold",
+     "facingRaise": "fold"
     },
     "c3draw": {
-     "facingCheck": [
-      0.6,
-      0.4
-     ],
-     "facingBet": [
-      0.35,
-      0.6,
-      0.05
-     ],
-     "facingRaise": [
-      0.7,
-      0.3
-     ]
+     "facingCheck": "check",
+     "facingBet": "fold",
+     "facingRaise": "call"
     }
    },
    "turn": {
@@ -5379,10 +5309,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.195,
-    "checksAndCalls": 0.195,
-    "betsAndRaises": 0.195,
-    "even": 0.195
+    "defaultOpponent": 0.1588,
+    "checksAndCalls": 0.1588,
+    "betsAndRaises": 0.1588,
+    "even": 0.1588
    },
    "flop": {
     "c0": {
@@ -5403,37 +5333,17 @@
     "c2draw": {
      "facingCheck": "check",
      "facingBet": "fold",
-     "facingRaise": "call"
+     "facingRaise": "fold"
     },
     "c3": {
-     "facingCheck": [
-      0.8,
-      0.2
-     ],
-     "facingBet": [
-      0.9,
-      0.1,
-      0
-     ],
-     "facingRaise": [
-      0.97,
-      0.03
-     ]
+     "facingCheck": "check",
+     "facingBet": "fold",
+     "facingRaise": "fold"
     },
     "c3draw": {
-     "facingCheck": [
-      0.6,
-      0.4
-     ],
-     "facingBet": [
-      0.35,
-      0.6,
-      0.05
-     ],
-     "facingRaise": [
-      0.7,
-      0.3
-     ]
+     "facingCheck": "check",
+     "facingBet": "call",
+     "facingRaise": "call"
     }
    },
    "turn": {
@@ -5492,14 +5402,14 @@
    }
   },
   "calledReraise/4/inPosition": {
-   "sweeps": 3,
+   "sweeps": 2,
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.2714,
-    "checksAndCalls": 0.2714,
-    "betsAndRaises": 0.2714,
-    "even": 0.2714
+    "defaultOpponent": 0.2142,
+    "checksAndCalls": 0.2142,
+    "betsAndRaises": 0.2142,
+    "even": 0.2142
    },
    "flop": {
     "c0": {
@@ -5519,38 +5429,18 @@
     },
     "c2draw": {
      "facingCheck": "check",
-     "facingBet": "call",
+     "facingBet": "fold",
      "facingRaise": "fold"
     },
     "c3": {
-     "facingCheck": [
-      0.8,
-      0.2
-     ],
-     "facingBet": [
-      0.9,
-      0.1,
-      0
-     ],
-     "facingRaise": [
-      0.97,
-      0.03
-     ]
+     "facingCheck": "check",
+     "facingBet": "fold",
+     "facingRaise": "fold"
     },
     "c3draw": {
-     "facingCheck": [
-      0.6,
-      0.4
-     ],
-     "facingBet": [
-      0.35,
-      0.6,
-      0.05
-     ],
-     "facingRaise": [
-      0.7,
-      0.3
-     ]
+     "facingCheck": "check",
+     "facingBet": "call",
+     "facingRaise": "call"
     }
    },
    "turn": {
@@ -5581,8 +5471,8 @@
     },
     "c3draw": {
      "facingCheck": "check",
-     "facingBet": "call",
-     "facingRaise": "call"
+     "facingBet": "fold",
+     "facingRaise": "fold"
     }
    },
    "river": {
@@ -5613,10 +5503,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.3859,
-    "checksAndCalls": 0.3859,
-    "betsAndRaises": 0.3859,
-    "even": 0.3859
+    "defaultOpponent": 0.3034,
+    "checksAndCalls": 0.3034,
+    "betsAndRaises": 0.3034,
+    "even": 0.3034
    },
    "flop": {
     "c0": {
@@ -5640,34 +5530,14 @@
      "facingRaise": "call"
     },
     "c3": {
-     "facingCheck": [
-      0.8,
-      0.2
-     ],
-     "facingBet": [
-      0.9,
-      0.1,
-      0
-     ],
-     "facingRaise": [
-      0.97,
-      0.03
-     ]
+     "facingCheck": "check",
+     "facingBet": "fold",
+     "facingRaise": "fold"
     },
     "c3draw": {
-     "facingCheck": [
-      0.6,
-      0.4
-     ],
-     "facingBet": [
-      0.35,
-      0.6,
-      0.05
-     ],
-     "facingRaise": [
-      0.7,
-      0.3
-     ]
+     "facingCheck": "check",
+     "facingBet": "call",
+     "facingRaise": "call"
     }
    },
    "turn": {
@@ -5730,10 +5600,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.5666,
-    "checksAndCalls": 0.5666,
-    "betsAndRaises": 0.5666,
-    "even": 0.5666
+    "defaultOpponent": 0.4369,
+    "checksAndCalls": 0.4369,
+    "betsAndRaises": 0.4366,
+    "even": 0.4369
    },
    "flop": {
     "c0": {
@@ -5757,34 +5627,14 @@
      "facingRaise": "call"
     },
     "c3": {
-     "facingCheck": [
-      0.8,
-      0.2
-     ],
-     "facingBet": [
-      0.9,
-      0.1,
-      0
-     ],
-     "facingRaise": [
-      0.97,
-      0.03
-     ]
+     "facingCheck": "check",
+     "facingBet": "fold",
+     "facingRaise": "fold"
     },
     "c3draw": {
-     "facingCheck": [
-      0.6,
-      0.4
-     ],
-     "facingBet": [
-      0.35,
-      0.6,
-      0.05
-     ],
-     "facingRaise": [
-      0.7,
-      0.3
-     ]
+     "facingCheck": "check",
+     "facingBet": "call",
+     "facingRaise": "call"
     }
    },
    "turn": {
@@ -5847,10 +5697,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.8297,
-    "checksAndCalls": 0.8297,
-    "betsAndRaises": 0.8297,
-    "even": 0.8297
+    "defaultOpponent": 0.6171,
+    "checksAndCalls": 0.6171,
+    "betsAndRaises": 0.6171,
+    "even": 0.6171
    },
    "flop": {
     "c0": {
@@ -5869,39 +5719,19 @@
      "facingRaise": "fold"
     },
     "c2draw": {
-     "facingCheck": "bet",
+     "facingCheck": "check",
      "facingBet": "raise",
      "facingRaise": "call"
     },
     "c3": {
-     "facingCheck": [
-      0.8,
-      0.2
-     ],
-     "facingBet": [
-      0.9,
-      0.1,
-      0
-     ],
-     "facingRaise": [
-      0.97,
-      0.03
-     ]
+     "facingCheck": "check",
+     "facingBet": "fold",
+     "facingRaise": "fold"
     },
     "c3draw": {
-     "facingCheck": [
-      0.6,
-      0.4
-     ],
-     "facingBet": [
-      0.35,
-      0.6,
-      0.05
-     ],
-     "facingRaise": [
-      0.7,
-      0.3
-     ]
+     "facingCheck": "bet",
+     "facingBet": "raise",
+     "facingRaise": "call"
     }
    },
    "turn": {
@@ -5932,7 +5762,7 @@
     },
     "c3draw": {
      "facingCheck": "check",
-     "facingBet": "raise",
+     "facingBet": "call",
      "facingRaise": "call"
     }
    },
@@ -5960,14 +5790,14 @@
    }
   },
   "calledReraise/1/outOfPosition": {
-   "sweeps": 4,
+   "sweeps": 3,
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.0945,
-    "checksAndCalls": 0.0945,
-    "betsAndRaises": 0.0945,
-    "even": 0.0945
+    "defaultOpponent": 0.0785,
+    "checksAndCalls": 0.0785,
+    "betsAndRaises": 0.0785,
+    "even": 0.0785
    },
    "flop": {
     "c0": {
@@ -5978,7 +5808,7 @@
     "c1": {
      "first": "check",
      "facingBet": "fold",
-     "facingRaise": "fold"
+     "facingRaise": "call"
     },
     "c2": {
      "first": "check",
@@ -5991,34 +5821,14 @@
      "facingRaise": "call"
     },
     "c3": {
-     "first": [
-      0.9,
-      0.1
-     ],
-     "facingBet": [
-      0.9,
-      0.1,
-      0
-     ],
-     "facingRaise": [
-      0.97,
-      0.03
-     ]
+     "first": "check",
+     "facingBet": "fold",
+     "facingRaise": "fold"
     },
     "c3draw": {
-     "first": [
-      0.7,
-      0.3
-     ],
-     "facingBet": [
-      0.35,
-      0.6,
-      0.05
-     ],
-     "facingRaise": [
-      0.7,
-      0.3
-     ]
+     "first": "check",
+     "facingBet": "fold",
+     "facingRaise": "call"
     }
    },
    "turn": {
@@ -6081,10 +5891,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.1452,
-    "checksAndCalls": 0.1452,
-    "betsAndRaises": 0.1288,
-    "even": 0.1452
+    "defaultOpponent": 0.1129,
+    "checksAndCalls": 0.1129,
+    "betsAndRaises": 0.1129,
+    "even": 0.1129
    },
    "flop": {
     "c0": {
@@ -6105,37 +5915,17 @@
     "c2draw": {
      "first": "check",
      "facingBet": "fold",
-     "facingRaise": "call"
+     "facingRaise": "fold"
     },
     "c3": {
-     "first": [
-      0.9,
-      0.1
-     ],
-     "facingBet": [
-      0.9,
-      0.1,
-      0
-     ],
-     "facingRaise": [
-      0.97,
-      0.03
-     ]
+     "first": "check",
+     "facingBet": "fold",
+     "facingRaise": "fold"
     },
     "c3draw": {
-     "first": [
-      0.7,
-      0.3
-     ],
-     "facingBet": [
-      0.35,
-      0.6,
-      0.05
-     ],
-     "facingRaise": [
-      0.7,
-      0.3
-     ]
+     "first": "check",
+     "facingBet": "fold",
+     "facingRaise": "call"
     }
    },
    "turn": {
@@ -6198,10 +5988,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.2148,
-    "checksAndCalls": 0.2148,
-    "betsAndRaises": 0.1979,
-    "even": 0.2148
+    "defaultOpponent": 0.1651,
+    "checksAndCalls": 0.1651,
+    "betsAndRaises": 0.1209,
+    "even": 0.1651
    },
    "flop": {
     "c0": {
@@ -6221,38 +6011,18 @@
     },
     "c2draw": {
      "first": "check",
-     "facingBet": "call",
+     "facingBet": "fold",
      "facingRaise": "fold"
     },
     "c3": {
-     "first": [
-      0.9,
-      0.1
-     ],
-     "facingBet": [
-      0.9,
-      0.1,
-      0
-     ],
-     "facingRaise": [
-      0.97,
-      0.03
-     ]
+     "first": "check",
+     "facingBet": "fold",
+     "facingRaise": "fold"
     },
     "c3draw": {
-     "first": [
-      0.7,
-      0.3
-     ],
-     "facingBet": [
-      0.35,
-      0.6,
-      0.05
-     ],
-     "facingRaise": [
-      0.7,
-      0.3
-     ]
+     "first": "check",
+     "facingBet": "call",
+     "facingRaise": "fold"
     }
    },
    "turn": {
@@ -6284,7 +6054,7 @@
     "c3draw": {
      "first": "check",
      "facingBet": "fold",
-     "facingRaise": "call"
+     "facingRaise": "fold"
     }
    },
    "river": {
@@ -6315,10 +6085,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.3116,
-    "checksAndCalls": 0.3116,
-    "betsAndRaises": 0.3116,
-    "even": 0.3116
+    "defaultOpponent": 0.2354,
+    "checksAndCalls": 0.2354,
+    "betsAndRaises": 0.2354,
+    "even": 0.2354
    },
    "flop": {
     "c0": {
@@ -6339,37 +6109,17 @@
     "c2draw": {
      "first": "check",
      "facingBet": "call",
-     "facingRaise": "call"
+     "facingRaise": "fold"
     },
     "c3": {
-     "first": [
-      0.9,
-      0.1
-     ],
-     "facingBet": [
-      0.9,
-      0.1,
-      0
-     ],
-     "facingRaise": [
-      0.97,
-      0.03
-     ]
+     "first": "check",
+     "facingBet": "fold",
+     "facingRaise": "fold"
     },
     "c3draw": {
-     "first": [
-      0.7,
-      0.3
-     ],
-     "facingBet": [
-      0.35,
-      0.6,
-      0.05
-     ],
-     "facingRaise": [
-      0.7,
-      0.3
-     ]
+     "first": "check",
+     "facingBet": "call",
+     "facingRaise": "call"
     }
    },
    "turn": {
@@ -6400,7 +6150,7 @@
     },
     "c3draw": {
      "first": "check",
-     "facingBet": "call",
+     "facingBet": "fold",
      "facingRaise": "fold"
     }
    },
@@ -6432,10 +6182,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.4217,
-    "checksAndCalls": 0.4217,
-    "betsAndRaises": 0.4217,
-    "even": 0.4217
+    "defaultOpponent": 0.3108,
+    "checksAndCalls": 0.3108,
+    "betsAndRaises": 0.3108,
+    "even": 0.3108
    },
    "flop": {
     "c0": {
@@ -6459,34 +6209,14 @@
      "facingRaise": "call"
     },
     "c3": {
-     "first": [
-      0.9,
-      0.1
-     ],
-     "facingBet": [
-      0.9,
-      0.1,
-      0
-     ],
-     "facingRaise": [
-      0.97,
-      0.03
-     ]
+     "first": "check",
+     "facingBet": "fold",
+     "facingRaise": "fold"
     },
     "c3draw": {
-     "first": [
-      0.7,
-      0.3
-     ],
-     "facingBet": [
-      0.35,
-      0.6,
-      0.05
-     ],
-     "facingRaise": [
-      0.7,
-      0.3
-     ]
+     "first": "check",
+     "facingBet": "call",
+     "facingRaise": "call"
     }
    },
    "turn": {
@@ -6517,8 +6247,8 @@
     },
     "c3draw": {
      "first": "check",
-     "facingBet": "raise",
-     "facingRaise": "call"
+     "facingBet": "call",
+     "facingRaise": "fold"
     }
    },
    "river": {
@@ -6529,7 +6259,7 @@
     },
     "c1": {
      "first": "check",
-     "facingBet": "raise",
+     "facingBet": "call",
      "facingRaise": "call"
     },
     "c2": {
@@ -6545,14 +6275,14 @@
    }
   },
   "calledReraise/32/outOfPosition": {
-   "sweeps": 5,
+   "sweeps": 4,
    "converged": true,
-   "start": "defaultOpponent",
+   "start": "checksAndCalls",
    "valueByStart": {
-    "defaultOpponent": 0.5756,
-    "checksAndCalls": 0.5756,
-    "betsAndRaises": 0.5178,
-    "even": 0.5756
+    "defaultOpponent": 0.4111,
+    "checksAndCalls": 0.4116,
+    "betsAndRaises": 0.3787,
+    "even": 0.4116
    },
    "flop": {
     "c0": {
@@ -6563,47 +6293,27 @@
     "c1": {
      "first": "check",
      "facingBet": "fold",
-     "facingRaise": "fold"
+     "facingRaise": "call"
     },
     "c2": {
      "first": "check",
      "facingBet": "fold",
-     "facingRaise": "fold"
+     "facingRaise": "call"
     },
     "c2draw": {
      "first": "check",
-     "facingBet": "raise",
+     "facingBet": "call",
      "facingRaise": "call"
     },
     "c3": {
-     "first": [
-      0.9,
-      0.1
-     ],
-     "facingBet": [
-      0.9,
-      0.1,
-      0
-     ],
-     "facingRaise": [
-      0.97,
-      0.03
-     ]
+     "first": "check",
+     "facingBet": "fold",
+     "facingRaise": "call"
     },
     "c3draw": {
-     "first": [
-      0.7,
-      0.3
-     ],
-     "facingBet": [
-      0.35,
-      0.6,
-      0.05
-     ],
-     "facingRaise": [
-      0.7,
-      0.3
-     ]
+     "first": "check",
+     "facingBet": "raise",
+     "facingRaise": "call"
     }
    },
    "turn": {
@@ -6615,26 +6325,26 @@
     "c1": {
      "first": "check",
      "facingBet": "fold",
-     "facingRaise": "fold"
+     "facingRaise": "call"
     },
     "c2": {
      "first": "check",
      "facingBet": "fold",
-     "facingRaise": "fold"
+     "facingRaise": "call"
     },
     "c2draw": {
      "first": "check",
      "facingBet": "fold",
-     "facingRaise": "fold"
+     "facingRaise": "call"
     },
     "c3": {
      "first": "check",
      "facingBet": "fold",
-     "facingRaise": "fold"
+     "facingRaise": "call"
     },
     "c3draw": {
      "first": "check",
-     "facingBet": "call",
+     "facingBet": "fold",
      "facingRaise": "call"
     }
    },
@@ -6652,12 +6362,12 @@
     "c2": {
      "first": "check",
      "facingBet": "fold",
-     "facingRaise": "fold"
+     "facingRaise": "call"
     },
     "c3": {
      "first": "check",
      "facingBet": "fold",
-     "facingRaise": "fold"
+     "facingRaise": "call"
     }
    }
   }

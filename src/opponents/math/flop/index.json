@@ -1,5 +1,5 @@
 {
-  "fingerprint": "169e71f36d3fc1",
+  "fingerprint": "17671823083f93",
   "dealsPerPair": {
     "fewest": 2844,
     "most": 17523
@@ -8,5 +8,35 @@
     "sumOfSquaredScores": 117.7,
     "hands": 169,
     "limit": 243
+  },
+  "ordersUnderTrainedPolicy": {
+    "foldsALot": {
+      "handsChangingPlace": 86,
+      "handsCrossingPlays": [
+        "T5s",
+        "43s",
+        "A3o"
+      ],
+      "handsCrossingRaises": []
+    },
+    "default": {
+      "handsChangingPlace": 58,
+      "handsCrossingPlays": [
+        "54s",
+        "A2o"
+      ],
+      "handsCrossingRaises": [
+        "KQo",
+        "QTs"
+      ]
+    },
+    "paysOff": {
+      "handsChangingPlace": 83,
+      "handsCrossingPlays": [
+        "98o",
+        "K5o"
+      ],
+      "handsCrossingRaises": []
+    }
   }
 }

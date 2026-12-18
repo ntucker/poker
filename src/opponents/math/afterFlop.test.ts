@@ -15,6 +15,7 @@ import {
   POSITIONS,
   REFERENCE_PROFILE,
   referenceRanges,
+  type ReferenceProfile,
   valueAgainstRange,
   valueAt,
   type AfterFlopTable,
@@ -32,6 +33,7 @@ const index = read<{
   fingerprint: string;
   checkDown: { sumOfSquaredScores: number; limit: number };
 }>('flop/index.json');
+const { training } = read<{ training: ReferenceProfile }>('calibration.json');
 const tables: AfterFlopTable[] = HANDS.map((hand) =>
   decodeTable(readFileSync(join(__dirname, 'flop', `${handKey(hand)}.bin`))),
 );
@@ -50,7 +52,7 @@ describe('generated after-flop data', () => {
     // scripts/after-flop.ts.
     expect(orders.fingerprint).toBe(fingerprint(ORDERS_INPUTS));
     const order = orders.orders.default!.order;
-    const tablesFingerprint = fingerprint(flopTablesInputs(order, REFERENCE_PROFILE));
+    const tablesFingerprint = fingerprint(flopTablesInputs(order, training));
     expect(index.fingerprint).toBe(tablesFingerprint);
     expect(read<{ fingerprint: string }>('player-policy.json').fingerprint).toBe(tablesFingerprint);
     tables.forEach((table, h) => {
@@ -67,7 +69,7 @@ describe('generated after-flop data', () => {
     // Any change to the order can move a hand across a range cut, so the tables must go stale.
     const order = [...orders.orders.default!.order];
     [order[10], order[30]] = [order[30]!, order[10]!];
-    expect(fingerprint(flopTablesInputs(order, REFERENCE_PROFILE))).not.toBe(index.fingerprint);
+    expect(fingerprint(flopTablesInputs(order, training))).not.toBe(index.fingerprint);
   });
 
   it('orders every hand once in each order', () => {

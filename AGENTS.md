@@ -61,10 +61,13 @@ with `PLAYWRIGHT_CHROMIUM_PATH`.
   gestures run on the UI thread.
 - Browser storage is shared with every site on the GitHub Pages origin: name every saved key with
   `storageKey()` from `src/storage/key.ts`, which adds the app's prefix and a PR preview's own.
-- The generated after-flop data (`src/opponents/math/orders.json`, `player-policy.json`,
-  `flop/`) is fingerprinted from its input data, not its code. A change to how
-  `src/opponents/math/` deals, classes, plays or trains must raise `AFTER_FLOP_VERSION` and rerun
-  `scripts/orders.ts` then `scripts/after-flop.ts`, or the staleness test stays green.
+- The generated opponent data (`src/opponents/math/orders.json`, `calibration.json`,
+  `calls.bin`, `player-policy.json`, `flop/`) is fingerprinted from its input data, not its code.
+  A change to how `src/opponents/math/` deals, classes, plays or trains must raise
+  `AFTER_FLOP_VERSION`, and a change to how profiles act or the calibration table runs
+  (`src/opponents/profile.ts`, `calls.ts`, `math/tableSim.ts`) must raise `CALIBRATION_VERSION`;
+  then rerun `scripts/orders.ts`, `calibrate.ts`, `calls.ts` and `after-flop.ts`, in that order,
+  or the staleness tests stay green.
 - The app reads a hand's after-flop table (`flop/<hand>.bin`) only through `getAfterFlopTable`,
   which loads that one file when asked; importing table data would bundle all 169. A change to
   the file layout in `src/opponents/math/tableFile.ts` raises its `TABLE_FILE_VERSION`.

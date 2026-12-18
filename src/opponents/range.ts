@@ -57,7 +57,11 @@ export const orderBy = (score: ArrayLike<number>): HandOrder =>
  * How many hands fall on different sides of any of `cuts` (shares of all hands) in the two
  * orders. Near-tied hands that swap places without crossing a cut do not count.
  */
-export function crossing(a: HandOrder, b: HandOrder, cuts: readonly number[]): number {
+export const crossing = (a: HandOrder, b: HandOrder, cuts: readonly number[]): number =>
+  crossedHands(a, b, cuts).length;
+
+/** The hands that fall on different sides of any of `cuts` in the two orders, in chart order. */
+export function crossedHands(a: HandOrder, b: HandOrder, cuts: readonly number[]): Hand[] {
   const crossed = new Set<Hand>();
   for (const cut of cuts) {
     const inA = topShare(a, cut);
@@ -67,7 +71,7 @@ export function crossing(a: HandOrder, b: HandOrder, cuts: readonly number[]): n
       if (inA[holding] !== inB[holding]) crossed.add(hand);
     });
   }
-  return crossed.size;
+  return HANDS.filter((hand) => crossed.has(hand));
 }
 
 /**

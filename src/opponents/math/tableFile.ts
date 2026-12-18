@@ -32,11 +32,7 @@ export function encodeTable({
 }: Omit<AfterFlopTable, 'values'> & { readonly values: ArrayLike<number> }): Uint8Array {
   if (fingerprint.length !== FINGERPRINT_LENGTH) throw new Error(`bad fingerprint ${fingerprint}`);
   if (values.length !== VALUE_COUNT) throw new Error(`${values.length} values, not ${VALUE_COUNT}`);
-  let largest = 0;
-  for (let i = 0; i < values.length; i++) largest = Math.max(largest, Math.abs(values[i]!));
-  if (Number.isNaN(largest)) throw new Error(`${hand}'s values include NaN`);
-  const unit = Math.max(1, Math.ceil((largest * 1000) / INT16_MAX));
-  if (unit > 0xffff) throw new Error(`${hand}'s values reach ${largest} pots`);
+  const unit = int16Unit(values, hand);
   const bytes = new Uint8Array(HEADER_BYTES + 2 * VALUE_COUNT);
   const view = new DataView(bytes.buffer);
   view.setUint16(0, TABLE_FILE_VERSION, true);
@@ -49,6 +45,19 @@ export function encodeTable({
     view.setInt16(HEADER_BYTES + 2 * i, Math.round((values[i]! * 1000) / unit), true);
   }
   return bytes;
+}
+
+/**
+ * The smallest unit, in thousandths of a flop pot, that fits every one of `values` in an int16;
+ * `what` names them in an error.
+ */
+export function int16Unit(values: ArrayLike<number>, what: string): number {
+  let largest = 0;
+  for (let i = 0; i < values.length; i++) largest = Math.max(largest, Math.abs(values[i]!));
+  if (Number.isNaN(largest)) throw new Error(`${what}'s values include NaN`);
+  const unit = Math.max(1, Math.ceil((largest * 1000) / INT16_MAX));
+  if (unit > 0xffff) throw new Error(`${what}'s values reach ${largest} pots`);
+  return unit;
 }
 
 /** The table in a file's bytes; throws when they are not a whole table file. */
