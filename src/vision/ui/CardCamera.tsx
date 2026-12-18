@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentType } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { useTensorflowModel } from 'react-native-fast-tflite';
 import { useSharedValue } from 'react-native-reanimated';
@@ -24,7 +24,7 @@ const { classes, inputSize, minScore } = CARD_MODEL;
  * the model's square on the GPU, the TensorFlow Lite model reads it, and only the sightings
  * come back to the app, so the screen never waits on the model.
  */
-function NativeCardCamera({ onRead }: CardCameraProps) {
+export function CardCamera({ onRead }: CardCameraProps) {
   const { hasPermission, canRequestPermission, requestPermission } = useCameraPermission();
   useEffect(() => {
     if (canRequestPermission) void requestPermission();
@@ -60,15 +60,16 @@ function NativeCardCamera({ onRead }: CardCameraProps) {
         return;
       }
       lastLook.value = started;
-      const resized = scale.resize(frame);
+      let resized: ReturnType<typeof scale.resize> | undefined;
       try {
+        resized = scale.resize(frame);
         const [output] = tflite.runSync([resized.getPixelBuffer()]);
         const sightings = sightingsOfYolo(new Float32Array(output!), classes, minScore);
         scheduleOnRN(look, sightings, (Date.now() - started) / 1000);
       } catch (error) {
         scheduleOnRN(fail, String(error));
       } finally {
-        resized.dispose();
+        resized?.dispose();
         frame.dispose();
       }
     },
@@ -88,8 +89,6 @@ function NativeCardCamera({ onRead }: CardCameraProps) {
     </CameraFrame>
   );
 }
-
-export const CardCamera: ComponentType<CardCameraProps> | undefined = NativeCardCamera;
 
 function cameraState(
   hasPermission: boolean,

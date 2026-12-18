@@ -4,7 +4,10 @@ import type { CardSighting } from '../reader';
 import { LOOK_EVERY_MS, type CameraState } from '../ui/cameraState';
 import { WorkerCardDetector } from './WorkerCardDetector';
 
-/** The model, loaded once and kept for the next time the camera opens. */
+/**
+ * The model, loaded once and kept for the life of the page so the camera opens quickly the
+ * second time. A failed read drops it, so the next open starts a fresh worker.
+ */
 let detector: Promise<WorkerCardDetector> | undefined;
 
 function loadDetector(): Promise<WorkerCardDetector> {
@@ -13,6 +16,11 @@ function loadDetector(): Promise<WorkerCardDetector> {
     throw error;
   });
   return detector;
+}
+
+function dropDetector() {
+  void detector?.then((reader) => reader.close()).catch(() => {});
+  detector = undefined;
 }
 
 /**
@@ -26,13 +34,12 @@ export function useCardCamera(
   useEffect(() => {
     const stop = new AbortController();
     const { signal } = stop;
+    let stream: MediaStream | undefined;
     const watch = async () => {
-      const stream = await navigator.mediaDevices.getUserMedia({
+      stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 1280 } },
       });
-      const release = () => stream.getTracks().forEach((track) => track.stop());
-      if (signal.aborted) return release();
-      signal.addEventListener('abort', release);
+      if (signal.aborted) return;
       const view = video.current!;
       await play(view, stream);
       setState({ kind: 'loading' });
@@ -48,15 +55,23 @@ export function useCardCamera(
         await wait(LOOK_EVERY_MS - took);
       }
     };
-    watch().catch((error: unknown) => {
-      if (signal.aborted) return;
-      setState(
-        error instanceof DOMException && error.name === 'NotAllowedError'
-          ? { kind: 'blocked' }
-          : { kind: 'failed', message: error instanceof Error ? error.message : String(error) },
-      );
-    });
-    return () => stop.abort();
+    const release = () => stream?.getTracks().forEach((track) => track.stop());
+    // Any failure ends reading and turns the camera off; closing and opening it tries again.
+    watch()
+      .catch((error: unknown) => {
+        if (signal.aborted) return;
+        if (!(error instanceof DOMException)) dropDetector();
+        setState(
+          error instanceof DOMException && error.name === 'NotAllowedError'
+            ? { kind: 'blocked' }
+            : { kind: 'failed', message: error instanceof Error ? error.message : String(error) },
+        );
+      })
+      .finally(release);
+    return () => {
+      stop.abort();
+      release();
+    };
   }, [video, see]);
   return state;
 }

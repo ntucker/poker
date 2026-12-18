@@ -60,7 +60,10 @@ async function load(request: Extract<ToWorker, { type: 'load' }>): Promise<Loade
 }
 
 async function detect(frame: ImageBitmap) {
-  if (!loaded) throw new Error('The card model is not loaded yet');
+  if (!loaded) {
+    frame.close();
+    throw new Error('The card model is not loaded yet');
+  }
   const { session, classes, canvas, inputSize, minScore } = loaded;
   const { x, y, side } = centreSquare(frame.width, frame.height);
   canvas.drawImage(frame, x, y, side, side, 0, 0, inputSize, inputSize);

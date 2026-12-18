@@ -43,8 +43,8 @@ export interface DealPickerProps extends DealParams {
 
 /**
  * The player's two cards and the board, each put back with a tap, and the picker for the next
- * card while one is missing. Where there is a camera, it can read the cards instead: the first
- * two it reads are the player's, the rest the board.
+ * card while one is missing. The camera can read the cards instead: the first two it reads are
+ * the player's and the rest the board, so it is shown the player's cards first.
  */
 export function DealPicker({ hole, board, setCards, boardCards }: DealPickerProps) {
   const [watching, setWatching] = useState(false);
@@ -78,9 +78,9 @@ export function DealPicker({ hole, board, setCards, boardCards }: DealPickerProp
         <>
           <View style={styles.prompt}>
             <SectionLabel>{prompt}</SectionLabel>
-            {CardCamera && <CameraToggle on={watching} onChange={setWatching} />}
+            <CameraToggle on={watching} onChange={setWatching} />
           </View>
-          {CardCamera && watching && (
+          {watching && (
             // A card put back by hand isn't read again while the camera stays open.
             <CardCamera onRead={(reads) => add(reads.map((read) => read.card))} />
           )}
