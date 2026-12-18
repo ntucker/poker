@@ -1,4 +1,4 @@
-import { restFold, nextToAct, type HandState, type SeatAction } from './hand';
+import { currentStreet, nextToAct, restFold, type HandState, type SeatAction } from './hand';
 import { blindsOf } from './order';
 import type { RaiseSize } from './size';
 import { HERO, type Table } from './table';
@@ -50,13 +50,15 @@ export function withCallers(situation: Situation, callers: number): Situation {
 }
 
 /**
- * The situation of the player's next turn. Before their turn it answers as if
- * every seat still to act before them folds, so it updates as seats are
- * entered. `undefined` when the player has no decision left in the round.
+ * The situation of the player's next turn before the flop. Before their turn it answers as if
+ * every seat still to act before them folds, so it updates as seats are entered. `undefined`
+ * when the player has no decision left in that round, and once the flop has begun.
  */
 export function situationOf(hand: HandState, table: Table): Situation | undefined {
   const walked = restFold(hand, table);
-  if (nextToAct(walked, table) !== HERO) return undefined;
+  if (currentStreet(walked, table) !== 'preflop' || nextToAct(walked, table) !== HERO) {
+    return undefined;
+  }
   const actions = walked.stages.preflop;
   const heroIn = heroInOf(actions, table);
   const raises = actions.filter((a) => a.kind === 'raise');

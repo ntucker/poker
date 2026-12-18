@@ -19,6 +19,7 @@ import {
   foldRest,
   newHand,
   recordAction,
+  stampOf,
   setTraits,
   undoAction,
 } from '../../resources/TableSession';
@@ -127,8 +128,8 @@ function BeforeTheFlop({
       <SeatWalk
         table={table}
         disabled={!ready}
-        onMove={(move) => changeWalk(ctrl.fetch(recordAction, move))}
-        onRestFold={() => changeWalk(ctrl.fetch(foldRest))}
+        onMove={(move) => changeWalk(ctrl.fetch(recordAction, { move, at: stampOf(table) }))}
+        onRestFold={() => changeWalk(ctrl.fetch(foldRest, { at: stampOf(table) }))}
         onUndo={() => changeWalk(ctrl.fetch(undoAction))}
       />
       {answer && (

@@ -5,7 +5,8 @@ import Svg, { Ellipse } from 'react-native-svg';
 
 import { useBrand } from '../../theme/useBrand';
 import { CHIP_COLORS } from '../../ui/Chip';
-import { checkSeat, latestActions, nextToAct, type PlayedTable, type SeatAction } from '../hand';
+import type { PlayedTable, SeatAction } from '../hand';
+import { checkSeat, latestActions, nextToAct } from '../preflopRound';
 import { HERO } from '../table';
 import { seatName } from './seatName';
 import { OVAL, placed, rimEllipse, seatPoint, type RimPoint } from './oval';

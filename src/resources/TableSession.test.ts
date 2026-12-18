@@ -1,7 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
 import { loadSaved, save } from '../storage/device';
-import { NEW_HAND } from '../table/hand';
+import { NEW_HAND, type Move } from '../table/hand';
 import { setPlayers } from './Settings';
 import {
   foldRest,
@@ -10,10 +10,21 @@ import {
   newHand,
   recordAction,
   setTraits,
+  stampOf,
   undoAction,
+  type HandStamp,
 } from './TableSession';
 
 jest.mock('expo-sqlite/localStorage/install', () => ({}));
+
+/** The stamp of the saved hand: what the screen draws its buttons with. */
+const savedStamp = () => stampOf(loadSaved('table') as HandStamp);
+
+/** `move` tapped on the hand as it is saved now. */
+const tap = (move: Move) => recordAction({ move, at: savedStamp() });
+
+const CALL: Move = { kind: 'call' };
+const ANY_ID = { handId: expect.any(String), revision: 0 };
 
 describe('table session', () => {
   it('starts with the button on the player and no actions', async () => {
@@ -23,6 +34,7 @@ describe('table session', () => {
       players: 6,
       dealer: 0,
       hand: NEW_HAND,
+      ...ANY_ID,
       traits: {},
     });
   });
@@ -30,10 +42,10 @@ describe('table session', () => {
   it('enters, undoes and folds the rest of the actions', async () => {
     await getTableSession({ players: 3 });
     await moveDealer({ seat: 1 }); // seat 1 acts first, the player is the big blind
-    await recordAction({ kind: 'raise', size: 'small' });
-    await recordAction({ kind: 'call' });
+    await tap({ kind: 'raise', size: 'small' });
+    await tap({ kind: 'call' });
     await undoAction();
-    const folded = await foldRest();
+    const folded = await foldRest({ at: savedStamp() });
     expect(folded.hand.stages.preflop).toEqual([
       { seat: 1, kind: 'raise', size: 'small' },
       { seat: 2, kind: 'fold' },
@@ -41,30 +53,114 @@ describe('table session', () => {
     expect(loadSaved('table')).toEqual(folded);
   });
 
-  it('ignores a move once the round is over', async () => {
+  it('records the flop once the pre-flop round is over, and ignores moves once the walk is', async () => {
+    save('table', undefined);
+    await getTableSession({ players: 2 }); // the player is the dealer and small blind
+    await tap(CALL);
+    await tap(CALL); // the big blind checks
+    const flop = await tap(CALL); // the big blind acts first after the flop
+    expect(flop.hand.stages).toEqual({
+      preflop: [
+        { seat: 0, kind: 'call' },
+        { seat: 1, kind: 'call' },
+      ],
+      flop: [{ seat: 1, kind: 'call' }],
+    });
+    await tap({ kind: 'raise', size: 'small' }); // the player bets...
+    const won = await tap({ kind: 'fold' }); // ...and wins
+    expect(await tap(CALL)).toEqual(won);
+  });
+
+  it('refuses the same closing move tapped twice: the flop waits for its first action', async () => {
+    save('table', undefined);
     await getTableSession({ players: 2 });
-    await recordAction({ kind: 'call' });
-    const over = await recordAction({ kind: 'call' });
-    expect(await recordAction({ kind: 'fold' })).toEqual(over);
+    await tap(CALL);
+    const drawn = savedStamp(); // the big blind's buttons
+    await recordAction({ move: CALL, at: drawn });
+    const again = await recordAction({ move: CALL, at: drawn });
+    expect(again.hand.stages).toEqual({
+      preflop: [
+        { seat: 0, kind: 'call' },
+        { seat: 1, kind: 'call' },
+      ],
+    });
+    expect(loadSaved('table')).toEqual(again);
+  });
+
+  it('refuses a move drawn before an undo once a different move was entered', async () => {
+    save('table', undefined);
+    await getTableSession({ players: 6 });
+    await tap({ kind: 'raise', size: 'small' }); // seat 3
+    const drawn = savedStamp(); // seat 4's buttons
+    await undoAction();
+    await tap({ kind: 'raise', size: 'big' }); // seat 3 again, a different line
+    const late = await recordAction({ move: CALL, at: drawn }); // the same count of actions
+    expect(late.hand.stages.preflop).toEqual([{ seat: 3, kind: 'raise', size: 'big' }]);
+  });
+
+  it('refuses a move from the previous hand on a new one, and a Rest from it', async () => {
+    save('table', undefined);
+    const first = await getTableSession({ players: 6 });
+    const next = await newHand();
+    expect(next.handId).not.toBe(first.handId);
+    expect(next.revision).toBe(0);
+    // The new hand has no actions yet, so its revision matches the old one's: only the id differs.
+    expect(await recordAction({ move: CALL, at: stampOf(first) })).toEqual(next);
+    expect(await foldRest({ at: stampOf(first) })).toEqual(next);
+  });
+
+  it('counts a revision for each change to the hand, and none for a refused or empty one', async () => {
+    save('table', undefined);
+    await getTableSession({ players: 3 });
+    expect((await tap(CALL)).revision).toBe(1);
+    expect((await undoAction()).revision).toBe(2);
+    expect((await undoAction()).revision).toBe(2); // nothing to undo
+  });
+
+  it('gives a hand saved before hands had ids an id, and keeps its actions', async () => {
+    const hand = { stages: { preflop: [{ seat: 3, kind: 'call' }] } };
+    save('table', { players: 9, dealer: 0, hand });
+    const session = await getTableSession({ players: 9 });
+    expect(session).toMatchObject({ hand, ...ANY_ID });
+    expect(loadSaved('table')).toMatchObject({ handId: session.handId });
+  });
+
+  it('reloads a hand saved mid-turn on the flop', async () => {
+    const hand = {
+      stages: {
+        preflop: [
+          { seat: 0, kind: 'call' },
+          { seat: 1, kind: 'call' },
+          { seat: 2, kind: 'call' },
+        ],
+        flop: [{ seat: 1, kind: 'raise', size: 'small' }],
+      },
+    };
+    save('table', { players: 3, dealer: 0, hand, handId: 'abc:4', revision: 4 });
+    expect(await getTableSession({ players: 3 })).toMatchObject({
+      hand,
+      handId: 'abc:4',
+      revision: 4,
+    });
   });
 
   it('clears the actions when the dealer button moves', async () => {
     await getTableSession({ players: 3 });
-    await recordAction({ kind: 'call' });
+    await tap({ kind: 'call' });
     expect((await moveDealer({ seat: 2 })).hand).toEqual(NEW_HAND);
-    await recordAction({ kind: 'call' });
+    await tap({ kind: 'call' });
     expect(await newHand()).toMatchObject({ dealer: 0, hand: NEW_HAND });
   });
 
   it('keeps the actions when the button is put on the seat that has it', async () => {
     await getTableSession({ players: 3 });
-    const before = await recordAction({ kind: 'call' });
+    const before = await tap({ kind: 'call' });
     expect(await moveDealer({ seat: before.dealer })).toEqual(before);
   });
 
   it('refuses a dealer seat the table does not have and keeps the hand', async () => {
     await getTableSession({ players: 3 });
-    const before = await recordAction({ kind: 'call' });
+    const before = await tap({ kind: 'call' });
     await expect(moveDealer({ seat: 3 })).rejects.toThrow(RangeError);
     expect(loadSaved('table')).toEqual(before);
   });
@@ -81,6 +177,7 @@ describe('table session', () => {
       players: 4,
       dealer: 0,
       hand: NEW_HAND,
+      ...ANY_ID,
       traits: {},
     });
     expect(loadSaved('table')).toMatchObject({ players: 4, dealer: 0 });
@@ -89,7 +186,14 @@ describe('table session', () => {
   it('sets up the table when the player count is set', async () => {
     save('table', { players: 9, dealer: 5, hand: NEW_HAND });
     const { table } = await setPlayers({ players: 2 });
-    expect(table).toEqual({ id: 'table', players: 2, dealer: 0, hand: NEW_HAND, traits: {} });
+    expect(table).toEqual({
+      id: 'table',
+      players: 2,
+      dealer: 0,
+      hand: NEW_HAND,
+      ...ANY_ID,
+      traits: {},
+    });
   });
 
   it('falls back to the defaults for values it does not recognise', async () => {
@@ -99,6 +203,7 @@ describe('table session', () => {
       players: 9,
       dealer: 0,
       hand: NEW_HAND,
+      ...ANY_ID,
       traits: {},
     });
   });
@@ -107,7 +212,7 @@ describe('table session', () => {
     save('table', undefined);
     await getTableSession({ players: 6 });
     await setTraits({ seat: 4, traits: { raises: 'aLot' } });
-    await recordAction({ kind: 'call' });
+    await tap({ kind: 'call' });
     await moveDealer({ seat: 3 });
     expect((await newHand()).traits).toEqual({ 4: { raises: 'aLot' } });
     expect(loadSaved('table')).toMatchObject({ traits: { 4: { raises: 'aLot' } } });

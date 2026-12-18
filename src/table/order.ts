@@ -22,7 +22,18 @@ export function firstToAct(table: Table): number {
 
 /** Every seat in the order it first acts before the flop; the big blind is last. */
 export function preflopOrder(table: Table): readonly number[] {
-  const order = [firstToAct(table)];
-  while (order.length < table.players) order.push(seatAfter(table, order[order.length - 1]!));
-  return order;
+  return orderFrom(table, firstToAct(table));
+}
+
+/**
+ * Every seat in the order it acts after the flop: the seat after the dealer first, the dealer
+ * last. Heads-up that puts the big blind first, since the dealer is the small blind.
+ */
+export function postflopOrder(table: Table): readonly number[] {
+  return orderFrom(table, seatAfter(table, table.dealer));
+}
+
+/** Every seat once, in the order of play from `first`. */
+function orderFrom(table: Table, first: number): readonly number[] {
+  return Array.from({ length: table.players }, (_, i) => (first + i) % table.players);
 }
