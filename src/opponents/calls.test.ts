@@ -120,5 +120,6 @@ describe('seats at a table', () => {
     expect(answeringSeatOf(8, 7, 9, true, 'inPosition')).toBe('bigBlindAgainstSmallBlind');
     expect(answeringSeatOf(1, 4, 9, false, 'outOfPosition')).toBe('limper');
     expect(answeringSeatOf(1, 8, 9, false, 'inPosition')).toBe('limperInPosition');
+    expect(answeringSeatOf(1, 0, 2, true, 'outOfPosition')).toBe('bigBlind');
   });
 });

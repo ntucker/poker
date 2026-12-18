@@ -185,9 +185,11 @@ export function runTable(
       }
     }
 
-    // Everyone still in who put in less than the re-raise calls or folds it, in acting order.
+    // Everyone still in who put in less than the re-raise calls or folds it, in acting order
+    // from the re-raiser.
     if (reraise) {
-      for (let s = 0; s < players; s++) {
+      for (let k = 1; k < players; k++) {
+        const s = (reraiser + k) % players;
         const seat = seats[s]!;
         if (seat.state === 'folded' || seat.inPot === reraiseTo) continue;
         const calls = chances.reraiseCalls(

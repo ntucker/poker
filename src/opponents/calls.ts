@@ -51,7 +51,8 @@ export interface AnsweringSeat {
 /**
  * Every kind of seat that can face an open. A seat that has not acted and is not a blind always
  * sits after the raiser, so it is in position; the blinds are out of position unless the small
- * blind raised the big blind. A limper put in 1 and is out of position against a later seat;
+ * blind raised the big blind with others folded (heads-up the small blind is the button, so the
+ * big blind stays out of position). A limper put in 1 and is out of position against a later seat;
  * against a raise from the blinds it is in position, read as a raise from the big blind, with
  * only the small blind's half dead.
  */
@@ -263,8 +264,12 @@ export function answeringSeatOf(
 ): AnsweringSeatName {
   if (!fresh) return position === 'inPosition' ? 'limperInPosition' : 'limper';
   if (seat === players - 2) return 'smallBlind';
-  if (seat === players - 1)
-    return opener === players - 2 ? 'bigBlindAgainstSmallBlind' : 'bigBlind';
+  if (seat === players - 1) {
+    // Heads-up the big blind is out of position; it reads as `bigBlind`, whose half blind of
+    // dead money is the only difference (storing its own ranges would pass the size target).
+    if (opener !== players - 2 || players === 2) return 'bigBlind';
+    return 'bigBlindAgainstSmallBlind';
+  }
   return 'late';
 }
 

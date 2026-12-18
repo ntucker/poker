@@ -153,12 +153,16 @@ export const ALL_HANDS: PerHand = new Float64Array(HANDS.length).fill(1);
  */
 function withTricky(tricky: number, { raise, call, fold }: Chances, range: PerHand): Chances {
   const folding = holdingsOf(fold, range);
-  if (tricky === 0 || folding === 0) return { raise, call, fold };
-  // Each folding hand raises this share of its folds, so the moved weight is tricky × raising.
-  const bluffs = Math.min(1, (tricky * holdingsOf(raise, range)) / folding);
+  const raising = holdingsOf(raise, range);
+  if (tricky === 0 || folding === 0 || raising === 0) return { raise, call, fold };
+  // The moved weight is tricky × raising, or every folding hand when there are fewer; the strong
+  // hands give up the same weight, so the raising weight stays the same.
+  const moved = Math.min(tricky * raising, folding);
+  const kept = 1 - moved / raising;
+  const bluffs = moved / folding;
   return {
-    raise: raise.map((r, h) => r * (1 - tricky) + fold[h]! * bluffs),
-    call: call.map((c, h) => c + raise[h]! * tricky),
+    raise: raise.map((r, h) => r * kept + fold[h]! * bluffs),
+    call: call.map((c, h) => c + raise[h]! * (1 - kept)),
     fold: fold.map((f) => f * (1 - bluffs)),
   };
 }
