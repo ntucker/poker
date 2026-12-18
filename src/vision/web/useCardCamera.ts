@@ -8,14 +8,22 @@ import { WorkerCardDetector } from './WorkerCardDetector';
 
 /**
  * The model, loaded once and kept for the life of the page so the camera opens quickly the
- * second time; replaced if its worker crashed.
+ * second time. A load that failed, or a worker that crashed, is replaced on the next call.
  */
 let detector: Promise<WorkerCardDetector> | undefined;
+let loaded: WorkerCardDetector | undefined;
 
-async function loadDetector(): Promise<WorkerCardDetector> {
-  const kept = await detector?.catch(() => undefined);
-  if (kept?.alive) return kept;
-  detector = WorkerCardDetector.load();
+function loadDetector(): Promise<WorkerCardDetector> {
+  if (!detector || (loaded && !loaded.alive)) {
+    loaded = undefined;
+    detector = WorkerCardDetector.load().then(
+      (reader) => (loaded = reader),
+      (error: unknown) => {
+        detector = undefined;
+        throw error;
+      },
+    );
+  }
   return detector;
 }
 
@@ -80,7 +88,7 @@ function modelSquare(view: HTMLVideoElement): Promise<ImageBitmap> {
   return createImageBitmap(view, x, y, side, side, { resizeWidth: size, resizeHeight: size });
 }
 
-// Outside the hook: the compiler's lint forbids changing a hook argument's element.
+// Outside the hook: react-hooks/immutability rejects setting `srcObject` on the ref's element there.
 async function play(view: HTMLVideoElement, stream: MediaStream) {
   view.srcObject = stream;
   await view.play();

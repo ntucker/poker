@@ -20,7 +20,10 @@ export interface CardModel {
    * file is exported at this size.
    */
   readonly inputSize: number;
-  /** Sightings scoring below this are dropped before voting. */
+  /**
+   * A card counts in a look when its best box scores at least this. Low, as YOLO's own default
+   * is: the vote across looks filters out the misreads it lets in.
+   */
   readonly minScore: number;
 }
 

@@ -23,6 +23,11 @@ describe('CardVotes', () => {
     expect(votes.add([ACE])).toEqual([]);
   });
 
+  it('reads a card once even when one look sees it twice', () => {
+    const votes = new CardVotes({ frames: 1, needed: 1 });
+    expect(votes.add([ACE, ACE])).toEqual([ACE]);
+  });
+
   it('ignores a misread that does not repeat', () => {
     const votes = new CardVotes({ frames: 5, needed: 3 });
     const reads = [[SIX], [NINE], [SIX], [SIX]].flatMap((look) => votes.add(look));

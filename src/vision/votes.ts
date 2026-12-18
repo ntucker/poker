@@ -14,7 +14,7 @@ export interface VoteRule {
 export const DEFAULT_VOTE: VoteRule = { frames: 5, needed: 3 };
 
 /**
- * Turns look-by-look sightings into steady reads: a card is read once it shows up in enough
+ * Turns the cards each look sees into steady reads: a card is read once it shows up in enough
  * of the latest looks, and then only once.
  */
 export class CardVotes {
@@ -27,12 +27,13 @@ export class CardVotes {
   add(seen: readonly Card[]): Card[] {
     this.recent.push(seen);
     if (this.recent.length > this.rule.frames) this.recent.shift();
-    const steady = seen.filter(
-      (card) =>
-        !holds(this.read, card) &&
-        this.recent.filter((look) => holds(look, card)).length >= this.rule.needed,
-    );
-    this.read.push(...steady);
+    const steady: Card[] = [];
+    for (const card of seen) {
+      if (holds(this.read, card)) continue;
+      if (this.recent.filter((look) => holds(look, card)).length < this.rule.needed) continue;
+      this.read.push(card);
+      steady.push(card);
+    }
     return steady;
   }
 }
