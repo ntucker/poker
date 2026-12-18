@@ -134,19 +134,19 @@ export function decideDraw({
     );
     return { action: pays(valueOf(pot, input), wins, losses) ? 'call' : 'fold' };
   };
-  const known = cards === 'either' ? undefined : cards;
-  const priced = valueOf(CARDS_SEEN, { outs, unseen, cards: known });
+  // `either` leaves the cards unset, so the factor tries both.
+  const seen = cards === 'either' ? undefined : cards;
   return decisionOf<DrawInput, DrawFactors, DrawFactId>(
     decide,
-    { outs, unseen, multiple, cards: known },
+    { outs, unseen, multiple, cards: seen },
     [
       ...(cards === 'either' ? [CARDS_SEEN] : []),
       pot,
       ...(winningSteps.length > 1 ? [winning] : []),
     ],
     {
-      needed: neededFor(outs, unseen, priced),
-      cards: priced,
+      needed: neededFor(outs, unseen, cards),
+      cards: seen ?? CARDS_SEEN.fallback,
       flopNeeded: neededFor(outs, FLOP_UNSEEN),
       turnNeeded: neededFor(outs, TURN_UNSEEN),
     },

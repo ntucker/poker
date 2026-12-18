@@ -54,7 +54,7 @@ export function DrawPrice({ groups, unseen, pot, start, cards, conditions }: Dra
   const brand = useBrand();
   const multiple = potOf(pot) ?? start;
   const outs = outsCount(groups);
-  const needed = neededFor(outs, unseen, cards === 'either' ? undefined : cards);
+  const needed = neededFor(outs, unseen, cards);
   const steps = potSteps(Math.max(needed, multiple ?? 0));
   // The first price the slider offers that calls.
   const callsFrom = steps.find((step) => step >= needed)!;

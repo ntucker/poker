@@ -13,15 +13,6 @@ export function multipleNeeded(winChance: number): number {
 }
 
 /**
- * `multipleNeeded` for a call on the next card, with `outs` of the `unseen` cards winning:
- * misses per hit, worked from whole numbers so an exact break-even such as 42 / 4 = 10.5 stays
- * exact.
- */
-export function multipleNeededOn(outs: number, unseen: number): number {
-  return (unseen - outs) / outs;
-}
-
-/**
  * Whether a pot of `multiple` calls pays for a call that wins `wins` times for every `losses`:
  * compared as pot × wins against losses, from whole counts, so an exact break-even calls.
  */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { multipleNeededOn, potSteps } from '../price/price';
+import { potSteps } from '../price/price';
 import { decideDraw } from './decide';
 import { DRAWS, neededFor } from './draws';
 
@@ -77,7 +77,7 @@ describe('decideDraw', () => {
 
   it('keeps an exact break-even exact, and calls there', () => {
     // 4 outs on the turn: 42 misses to 4 hits.
-    expect(multipleNeededOn(4, 46)).toBe(10.5);
+    expect(neededFor(4, 46)).toBe(10.5);
     expect(decideDraw({ outs: 4, unseen: 46, multiple: 10.5 }).verdict.action).toBe('call');
     expect(decideDraw({ outs: 4, unseen: 46, multiple: 10.4 }).verdict.action).toBe('fold');
   });
