@@ -73,7 +73,7 @@ export function readCalibration(): Calibration {
   const calibration = read<Calibration>('calibration.json');
   const orders = read<{ fingerprint: string }>('orders.json');
   if (calibration.fingerprint !== fingerprint(calibrationInputs(orders.fingerprint))) {
-    throw new Error('calibration.json is stale: run scripts/calibrate.ts first');
+    throw new Error('calibration.json is stale: run scripts/opponents.ts');
   }
   return calibration;
 }

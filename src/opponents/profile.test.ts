@@ -2,7 +2,9 @@ import { describe, expect, it } from '@jest/globals';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HANDS } from '../hands/cards';
+import { handOfKey, HANDS } from '../hands/cards';
+import { HAND_OF_HOLDING } from '../hands/holdings';
+import orders from './math/orders.json';
 import {
   ANSWERING_SEATS,
   answeringSpot,
@@ -26,7 +28,7 @@ import {
   type Chances,
   type Profile,
 } from './profile';
-import { Range } from './range';
+import { Range, topShare } from './range';
 
 const calls = decodeCalls(readFileSync(join(__dirname, 'math', 'calls.bin')));
 const SIZES = [...OPEN_SIZES, PRESENTED_STACK];
@@ -170,5 +172,21 @@ describe('the calibrated default', () => {
     expect(DEFAULT_PROFILE.plays).toBeGreaterThanOrEqual(0.37);
     expect(DEFAULT_PROFILE.raises).toBeGreaterThan(0.06);
     expect(LEVELS.plays[1]).toBe(DEFAULT_PROFILE.plays);
+  });
+});
+
+describe('topOfOrder', () => {
+  it('cuts the same hands as topShare, counted per hand', () => {
+    const order = orders.orders[DEFAULT_PROFILE.likesDraws].order.map(handOfKey);
+    for (const share of [0, 0.0756, 0.1, 0.4645, 1]) {
+      const perHand = new Float64Array(HANDS.length);
+      const counts = new Float64Array(HANDS.length);
+      topShare(order, share).forEach((weight, holding) => {
+        perHand[HAND_OF_HOLDING[holding]!]! += weight;
+        counts[HAND_OF_HOLDING[holding]!]! += 1;
+      });
+      const top = topOfOrder(DEFAULT_PROFILE, share);
+      HANDS.forEach((_, h) => expect(top[h]).toBeCloseTo(perHand[h]! / counts[h]!, 9));
+    }
   });
 });

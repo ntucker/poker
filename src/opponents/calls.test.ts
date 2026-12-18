@@ -31,8 +31,7 @@ const SEVEN_TWO = handIndex(handOf('7', '2', false));
 
 describe('generated calls data', () => {
   it('was made from the inputs in the code', () => {
-    // A changed input with the data left stale fails here: rerun scripts/calibrate.ts,
-    // scripts/calls.ts and scripts/after-flop.ts.
+    // A changed input with the data left stale fails here: rerun scripts/opponents.ts.
     const orders = read<{ fingerprint: string }>('orders.json');
     expect(calibration.fingerprint).toBe(fingerprint(calibrationInputs(orders.fingerprint)));
     expect(calls.fingerprint).toBe(
