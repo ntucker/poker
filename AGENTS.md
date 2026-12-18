@@ -61,13 +61,18 @@ with `PLAYWRIGHT_CHROMIUM_PATH`.
   gestures run on the UI thread.
 - Browser storage is shared with every site on the GitHub Pages origin: name every saved key with
   `storageKey()` from `src/storage/key.ts`, which adds the app's prefix and a PR preview's own.
-- The generated after-flop data (`src/opponents/math/orders.json`, `player-policy.json`,
-  `flop/`) is fingerprinted from its input data, not its code. A change to how
-  `src/opponents/math/` deals, classes, plays or trains must raise `AFTER_FLOP_VERSION` and rerun
-  `scripts/orders.ts` then `scripts/after-flop.ts`, or the staleness test stays green.
+- The generated opponent data (`src/opponents/math/orders.json`, `calibration.json`,
+  `calls.bin`, `player-policy.json`, `flop/`) is fingerprinted from its input data, not its code.
+  A change to how `src/opponents/math/` deals, classes, plays or trains must raise
+  `AFTER_FLOP_VERSION`, and a change to how profiles act or the calibration table runs
+  (`src/opponents/profile.ts`, `src/opponents/calls.ts`, `src/opponents/math/tableSim.ts`,
+  `src/opponents/math/calibration.ts`) must raise `CALIBRATION_VERSION`,
+  or the staleness tests pass on stale data. Then rerun `scripts/opponents.ts`.
 - The app reads a hand's after-flop table (`flop/<hand>.bin`) only through `getAfterFlopTable`,
   which loads that one file when asked; importing table data would bundle all 169. A change to
-  the file layout in `src/opponents/math/tableFile.ts` raises its `TABLE_FILE_VERSION`.
+  the file layout in `src/opponents/math/tableFile.ts` raises its `TABLE_FILE_VERSION`. The same
+  holds for `calls.bin`: read it through `getCallsTable`, and a layout change in
+  `src/opponents/math/callsFile.ts` raises `CALLS_FILE_VERSION`.
 - Tests sit beside the code and import `describe`, `it` and `expect` from `@jest/globals`.
   Exception: every file in `src/app/` is a route (a test there breaks the static export), so a
   screen lives outside it and its route re-exports it. Screen tests mock `expo-router` (see

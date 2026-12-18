@@ -1,0 +1,19 @@
+{
+  "fingerprint": "0b790717d5783c",
+  "plays": 0.4645,
+  "raises": 0.0756,
+  "training": {
+    "plays": 0.4645,
+    "raises": 0.0756,
+    "continues": 0.1634,
+    "reraises": 0.0059,
+    "callsReraise": 0.0716
+  },
+  "measured": {
+    "rounds": 4,
+    "vpip": 0.3697,
+    "pfr": 0.0602,
+    "callersPerOpen": 1.1831,
+    "openerCallsReraise": 0.9468
+  }
+}

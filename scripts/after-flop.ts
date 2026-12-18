@@ -1,17 +1,19 @@
 /**
- * Writes the after-flop tables of part 3 of docs/plans/opponent-model.md:
+ * Writes the after-flop tables of part 3 of docs/plans/opponent-model.md, for the calibrated
+ * default profile (`calibration.json`, from scripts/calibrate.ts):
  *
  * - src/opponents/math/flop/<hand>.bin: for one of the player's 169 hands, its value per flop
  *   pot against each of the 169 hands, by pre-flop line, position, opponent level and depth
  *   (`src/opponents/math/tableFile.ts`), and flop/files.ts, which bundles them for the app;
- * - src/opponents/math/flop/index.json: the fingerprint and the sanity checks of the run;
+ * - src/opponents/math/flop/index.json: the fingerprint, the sanity checks of the run, and how
+ *   many hands the trained policy would move across a calibrated cut of each hand order;
  * - src/opponents/math/player-policy.json: the player's frozen policy by information key;
  * - the working table piece C prices calls with (not shipped; see `loadWorkingTable`).
  *
- *   npx tsx scripts/orders.ts && npx tsx scripts/after-flop.ts
+ *   npx tsx scripts/opponents.ts (or, once orders and calibration are settled, this alone)
  *
- * The player's policy is trained first, against the reference ranges of each line in the
- * default hand order, and frozen before any table is filled.
+ * The player's policy is trained first, against the calibrated default's ranges on each line
+ * (`Calibration.training`) in the default hand order, and frozen before any table is filled.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -24,9 +26,8 @@ import {
   fingerprint,
   LINES,
   opponentPolicy,
-  ORDERS_INPUTS,
+  ordersInputs,
   POSITIONS,
-  REFERENCE_PROFILE,
   TABLE_GAMES,
   tableOffset,
 } from '../src/opponents/math/afterFlop';
@@ -42,7 +43,8 @@ import {
   strengthOf,
 } from '../src/opponents/math/strength';
 import { encodeTable, flopTablesInputs } from '../src/opponents/math/tableFile';
-import { anyHand, pairWeight } from '../src/opponents/range';
+import type { Calibration } from '../src/opponents/math/calibration';
+import { anyHand, crossedHands, orderBy, pairWeight, type HandOrder } from '../src/opponents/range';
 import {
   errorSummary,
   loadMultiway,
@@ -53,12 +55,14 @@ import {
   checkDownGame,
   gameAt,
   loadDeals,
+  orderScores,
   policyFor,
   policyName,
   trainPolicies,
   writeWorkingTable,
   type TrainedPolicy,
 } from './afterFlopModel';
+import { readCalibration } from './profileModel';
 
 const OUT = join(__dirname, '../src/opponents/math');
 
@@ -68,16 +72,17 @@ async function main() {
     fingerprint: string;
     orders: Record<string, { order: string[] }>;
   };
-  if (orders.fingerprint !== fingerprint(ORDERS_INPUTS)) {
-    throw new Error('orders.json is stale: run scripts/orders.ts first');
+  const calibration = readCalibration();
+  if (orders.fingerprint !== fingerprint(ordersInputs(calibration.training))) {
+    throw new Error('orders.json is stale: run scripts/opponents.ts first');
   }
   const order = orders.orders.default!.order.map(handOfKey);
   const tablesFingerprint = fingerprint(
-    flopTablesInputs(orders.orders.default!.order, REFERENCE_PROFILE),
+    flopTablesInputs(orders.orders.default!.order, calibration.training),
   );
 
   const deals = await loadDeals();
-  const policies = trainPolicies(deals, order, REFERENCE_PROFILE);
+  const policies = trainPolicies(deals, order, calibration.training);
   const stuck = policies.filter(({ trained }) => !trained.converged).map(policyName);
   if (stuck.length > 0)
     throw new Error(`the player's policy did not converge: ${stuck.join(', ')}`);
@@ -99,7 +104,7 @@ async function main() {
   const values = pairValues(deals, [...games, checkDownGame()]);
   const checkDown = checkDownAgainstWinShare(values, games.length);
 
-  const multiway = await loadMultiway(orders.orders.default!.order, REFERENCE_PROFILE);
+  const multiway = await loadMultiway(orders.orders.default!.order, calibration.training);
   const cycled = multiway.policies.filter((p) => !p.converged).map(multiwayPolicyName);
   writeMultiwayPolicies(multiway.policies, tablesFingerprint);
 
@@ -129,6 +134,7 @@ async function main() {
         fingerprint: tablesFingerprint,
         dealsPerPair: { fewest: Math.min(...dealt), most: Math.max(...dealt) },
         checkDown,
+        ordersUnderTrainedPolicy: ordersMoved(deals, policies, orders.orders, calibration),
         multiway: {
           missingBands: multiway.missing,
           cycledPolicies: cycled,
@@ -141,6 +147,34 @@ async function main() {
   );
   await writeWorkingTable(deals);
   console.error(`Done in ${((Date.now() - started) / 1000).toFixed(0)} s`);
+}
+
+/**
+ * A check that the orders and the calibration settled together (`scripts/opponents.ts`): scored
+ * with the shipped policy, how many hands of each order change place, and which cross the
+ * calibrated `plays` or `raises` cut. Settled orders cross neither.
+ */
+function ordersMoved(
+  deals: Parameters<typeof orderScores>[0],
+  policies: readonly TrainedPolicy[],
+  shipped: Record<string, { order: string[] }>,
+  { plays, raises }: Calibration,
+) {
+  const scores = orderScores(deals, policies);
+  return Object.fromEntries(
+    AFTER_FLOP_LEVELS.map((level) => {
+      const before: HandOrder = shipped[level]!.order.map(handOfKey);
+      const after = orderBy(scores[level]);
+      return [
+        level,
+        {
+          handsChangingPlace: before.filter((hand, i) => after[i] !== hand).length,
+          handsCrossingPlays: crossedHands(before, after, [plays]).map(handKey),
+          handsCrossingRaises: crossedHands(before, after, [raises]).map(handKey),
+        },
+      ];
+    }),
+  );
 }
 
 /**

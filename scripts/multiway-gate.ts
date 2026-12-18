@@ -33,7 +33,6 @@ import {
   LINES,
   opponentsBefore,
   PLACES,
-  REFERENCE_PROFILE,
   type AfterFlopLevel,
 } from '../src/opponents/math/afterFlop';
 import { flopFamilies } from '../src/opponents/math/deals';
@@ -54,6 +53,7 @@ import {
   loadMultiwayPolicies,
   multiwayPolicyName,
 } from './afterFlopMultiway';
+import { readCalibration } from './profileModel';
 
 const OUT = join(__dirname, '../src/opponents/math');
 const SPOTS_PER_KIND = 40;
@@ -84,7 +84,7 @@ async function main() {
   };
   const keys = orders.orders.default!.order;
   const order = keys.map(handOfKey);
-  const { policies } = await loadMultiwayPolicies(keys, REFERENCE_PROFILE);
+  const { policies } = await loadMultiwayPolicies(keys, readCalibration().training);
   const policyOf = new Map(
     policies.map((p) => [multiwayPolicyName(p), Float64Array.from(p.policy)]),
   );
