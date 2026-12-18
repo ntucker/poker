@@ -13,5 +13,6 @@ describe('cardOfName', () => {
   it('refuses a name that is not a card', () => {
     expect(() => cardOfName('joker')).toThrow(RangeError);
     expect(() => cardOfName('1H')).toThrow(RangeError);
+    expect(() => cardOfName('AsKs')).toThrow(RangeError);
   });
 });

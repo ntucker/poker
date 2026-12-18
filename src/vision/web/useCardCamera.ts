@@ -10,21 +10,25 @@ import { WorkerCardDetector } from './WorkerCardDetector';
  * The model, loaded once and kept for the life of the page so the camera opens quickly the
  * second time. A load that failed, or a worker that crashed, is replaced on the next call.
  */
-let detector: Promise<WorkerCardDetector> | undefined;
-let loaded: WorkerCardDetector | undefined;
+let detector:
+  { readonly loading: Promise<WorkerCardDetector>; reader?: WorkerCardDetector } | undefined;
 
 function loadDetector(): Promise<WorkerCardDetector> {
-  if (!detector || (loaded && !loaded.alive)) {
-    loaded = undefined;
-    detector = WorkerCardDetector.load().then(
-      (reader) => (loaded = reader),
+  if (detector && (detector.reader?.alive ?? true)) return detector.loading;
+  const next: NonNullable<typeof detector> = {
+    loading: WorkerCardDetector.load().then(
+      (reader) => {
+        next.reader = reader;
+        return reader;
+      },
       (error: unknown) => {
-        detector = undefined;
+        if (detector === next) detector = undefined;
         throw error;
       },
-    );
-  }
-  return detector;
+    ),
+  };
+  detector = next;
+  return next.loading;
 }
 
 /**

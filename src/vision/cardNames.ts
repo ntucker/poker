@@ -6,9 +6,9 @@ import { parseCards } from '../hands/exactCards';
  * that is not a card, so a model with other labels fails when it loads, not while reading.
  */
 export function cardOfName(name: string): Card {
-  const upper = name.trim().toUpperCase().replace(/^10/, 'T');
+  const code = name.trim().toUpperCase().replace(/^10/, 'T');
   // Outs writes a card as rank then suit, the suit in lower case: "Th".
-  const [card, ...rest] = parseCards(upper.slice(0, -1) + upper.slice(-1).toLowerCase());
-  if (!card || rest.length > 0) throw new RangeError(`"${name}" is not a card name`);
-  return card;
+  const cards = parseCards(code.slice(0, -1) + code.slice(-1).toLowerCase());
+  if (cards.length !== 1) throw new RangeError(`"${name}" is not a card name`);
+  return cards[0]!;
 }
