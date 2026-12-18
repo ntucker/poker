@@ -5,7 +5,8 @@ import {
   sameVerdict,
   resultFor,
   valueOf,
-  wordsFor,
+  flipOf,
+  rowOf,
   type Factor,
   type Verdict,
   type Wording,
@@ -116,7 +117,7 @@ describe('a decision typed by factor id', () => {
   it('words each line with the words for its id', () => {
     const wording = { verdict: () => '', detail: () => '', factors: words };
     const decision = decisionOf<Input, Values>(decide, {}, [stack, seat]);
-    expect(decision.factors.map((result) => wordsFor(wording, result).row(result))).toEqual([
+    expect(decision.factors.map((result) => rowOf(wording, result))).toEqual([
       '30 blinds',
       'MIDDLE',
     ]);

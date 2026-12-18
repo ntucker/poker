@@ -61,7 +61,7 @@ export type AnyFactor<Input, Values extends object> = {
 }[FactorId<Values>];
 
 /**
- * Any one line of a feature's answer. Its words come from `wordsFor`, and `resultFor` finds one
+ * Any one line of a feature's answer. Its words come from `rowOf` and `flipOf`, and `resultFor` finds one
  * by id; both give its value the type its id names.
  */
 export type AnyFactorResult<Input, Values extends object> = {
@@ -95,12 +95,21 @@ export interface FactorWords<Input, Value, Id extends string> {
   flip(result: FactorResult<Input, Value, Id>, flip: Flip<Input, Value>): string; // the line
 }
 
-/** The words for the factor of `result`, from the wording of its decision. */
-export function wordsFor<Input, Values extends object, Id extends FactorId<Values>>(
+/** The row for `result`, in the words its factor's id names. */
+export function rowOf<Input, Values extends object, Id extends FactorId<Values>>(
   wording: Wording<Input, Values>,
   result: FactorResult<Input, Values[Id], Id>,
-): FactorWords<Input, Values[Id], Id> {
-  return wording.factors[result.factor.id];
+): string {
+  return wording.factors[result.factor.id].row(result);
+}
+
+/** The line for one of `result`'s flips, in the words its factor's id names. */
+export function flipOf<Input, Values extends object, Id extends FactorId<Values>>(
+  wording: Wording<Input, Values>,
+  result: FactorResult<Input, Values[Id], Id>,
+  flip: Flip<Input, Values[Id]>,
+): string {
+  return wording.factors[result.factor.id].flip(result, flip);
 }
 
 /** The line for factor `id`, when the decision lists it. */

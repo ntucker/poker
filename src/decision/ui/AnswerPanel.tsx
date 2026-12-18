@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { useBrand } from '../../theme/useBrand';
 import { Felt } from '../../ui/Felt';
 import { InfoIcon } from '../../ui/icons';
-import { wordsFor, type AnyFactorResult, type Decision, type Wording } from '../decision';
+import { flipOf, rowOf, type AnyFactorResult, type Decision, type Wording } from '../decision';
 import { ActionChip } from './ActionChip';
 
 export interface AnswerPanelProps<Input, Values extends object> {
@@ -73,7 +73,7 @@ export function AnswerPanel<Input, Values extends object>({
               role="bodySm"
               style={[{ color: brand(inert ? 'muted' : 'text') }, inert && styles.disabled]}
             >
-              {wordsFor(wording, result).row(result)}
+              {rowOf(wording, result)}
             </Text>
             {inert && (
               <Text role="caption" style={{ color: brand('muted') }}>
@@ -108,7 +108,7 @@ function FlipLines<Input, Values extends object>({
           onFlip ? [styles.tapText, { color: brand('accent') }] : { color: brand('textSecondary') }
         }
       >
-        {wordsFor(wording, result).flip(result, flip)}
+        {flipOf(wording, result, flip)}
       </Text>
     );
     return onFlip ? (

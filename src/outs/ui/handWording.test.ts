@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { wordsFor } from '../../decision/decision';
+import { flipOf, rowOf } from '../../decision/decision';
 import { dealOf, parseCards } from '../../hands/exactCards';
 import { outsOf, winningSteps, type OutGroup } from '../count';
 import { decideDraw } from '../decide';
@@ -19,7 +19,7 @@ describe('handWording', () => {
   const lines = (multiple: number) => {
     const decision = decideDraw({ outs: 12, multiple, winningSteps: winningSteps(groups) });
     return decision.factors.flatMap((result) =>
-      result.flips.map((flip) => wordsFor(wording, result).flip(result, flip)),
+      result.flips.map((flip) => flipOf(wording, result, flip)),
     );
   };
 
