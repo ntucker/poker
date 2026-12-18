@@ -56,8 +56,8 @@ export function encodeTable({
 export function decodeTable(bytes: Uint8Array): AfterFlopTable {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   // The version comes first, so a file in another layout says so rather than giving its size.
-  const version = bytes.byteLength >= 2 ? view.getUint16(0, true) : TABLE_FILE_VERSION;
-  if (version !== TABLE_FILE_VERSION) {
+  if (bytes.byteLength >= 2 && view.getUint16(0, true) !== TABLE_FILE_VERSION) {
+    const version = view.getUint16(0, true);
     throw new Error(`a table file in layout ${version}, not ${TABLE_FILE_VERSION}: rerun scripts`);
   }
   if (bytes.byteLength !== FILE_BYTES) {
