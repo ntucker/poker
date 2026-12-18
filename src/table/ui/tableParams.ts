@@ -2,7 +2,15 @@ import { handOfCards, type Card } from '../../hands/cards';
 import { formatCards, parseCards } from '../../hands/exactCards';
 import { parsePick, pickOf, type Pick } from '../../hands/pick';
 import type { HandStamp } from '../../resources/TableSession';
-import { BOARD_LENGTH, currentStreet, STREETS, type PlayedTable, type Street } from '../hand';
+import { TAP_PARAMS } from '../../preflop/tap';
+import {
+  BOARD_LENGTH,
+  currentStreet,
+  isWalked,
+  STREETS,
+  type PlayedTable,
+  type Street,
+} from '../hand';
 
 /**
  * The table page's params, by what each belongs to. A change to that thing drops it, wherever the
@@ -15,9 +23,12 @@ import { BOARD_LENGTH, currentStreet, STREETS, type PlayedTable, type Street } f
  * `walk` itself names the saved hand they were set on, `<hand id>.<revision>`. The stacks (`stack`)
  * are a read of the table and belong to none of these.
  */
+/** The one-tap params but the stacks. */
+type TapAnswer = Exclude<(typeof TAP_PARAMS)[number], 'stack'>;
+
 const OWNED = {
   hand: ['hand', 'hole', 'board'],
-  unwalked: ['street', 'before', 'callers', 'size', 'raiser'],
+  unwalked: ['street', ...TAP_PARAMS.filter((name): name is TapAnswer => name !== 'stack')],
   turn: ['pot', 'twoLeft', 'bettor', 'overHalf'],
 } as const;
 
@@ -32,7 +43,10 @@ export const TABLE_PARAMS: readonly (keyof TableParams)[] = [
 ];
 
 /** The turn's params, cleared: the row's street changes the turn without a new revision. */
-export const NO_TURN = Object.fromEntries(OWNED.turn.map((name) => [name, undefined]));
+export const NO_TURN = Object.fromEntries(OWNED.turn.map((name) => [name, undefined])) as Record<
+  keyof TurnParams,
+  undefined
+>;
 
 /** The page as its params describe it, once each is checked against the saved hand. */
 export interface TableView {
@@ -64,7 +78,7 @@ export function tableView(
   const [a, b] = hole;
   return {
     street,
-    walked: isWalked(table),
+    walked: isWalked(table.hand),
     pick: a && b ? pickOf(handOfCards(a, b)) : parsePick(read.hand),
     hole,
     board: parseCards(read.board).slice(0, BOARD_LENGTH[street]),
@@ -93,7 +107,7 @@ export function paramsToFix(
  * unwalked one also takes params with no `walk` (a plain link). Running it twice changes nothing.
  */
 export function normalize(params: TableParams, table: PlayedTable & HandStamp): TableParams {
-  const walked = isWalked(table);
+  const walked = isWalked(table.hand);
   const [handId, revision] = parseWalk(params.walk);
   const plainLink = params.walk === undefined && !walked;
   const sameHand = plainLink || handId === table.handId;
@@ -125,13 +139,9 @@ function parseWalk(walk: string | undefined): [string | undefined, number | unde
   return at < 0 ? [undefined, undefined] : [walk!.slice(0, at), Number(walk!.slice(at + 1))];
 }
 
-function isWalked(table: PlayedTable): boolean {
-  return table.hand.stages.preflop.length > 0;
-}
-
 /** The walk's street once a seat is entered; else the row's. */
 function streetOf(params: TableParams, table: PlayedTable): Street {
-  return isWalked(table)
+  return isWalked(table.hand)
     ? currentStreet(table.hand, table)
     : (STREETS.find((street) => street === params.street) ?? 'preflop');
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { play } from '../../testing/play';
 import { NEW_HAND, type Move } from '../hand';
-import { normalize, paramsToFix, tableView } from './tableParams';
+import { normalize, paramsToFix, TABLE_PARAMS, tableView } from './tableParams';
 
 const CALL: Move = { kind: 'call' };
 const table = { players: 2 as const, dealer: 0, handId: 'h:4', revision: 2 };
@@ -75,5 +75,10 @@ describe('the table page’s params', () => {
       const once = normalize(params, at);
       expect(normalize(once, at)).toEqual(once);
     }
+  });
+
+  it('leave the stacks alone: they are a read of the table, not of one hand', () => {
+    expect(TABLE_PARAMS).not.toContain('stack');
+    expect(TABLE_PARAMS).toEqual(expect.arrayContaining(['before', 'callers', 'size', 'raiser']));
   });
 });

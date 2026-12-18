@@ -1,7 +1,7 @@
 import type { Decision } from '../decision/decision';
 import type { Hand } from '../hands/cards';
 import type { JudgedTable, SeatTraits } from '../opponents/traits';
-import type { PlayedTable } from '../table/hand';
+import { isWalked, type PlayedTable } from '../table/hand';
 import { raiserIn } from '../table/situation';
 import { seatsBefore } from '../table/position';
 import {
@@ -45,7 +45,7 @@ export function preflopAnswer(
   cards: Hand | undefined,
   table: PlayedTable & JudgedTable,
 ): PreflopAnswer | undefined {
-  if (table.hand.stages.preflop.length === 0) {
+  if (!isWalked(table.hand)) {
     const tapped = tapInput(params, cards, table);
     if (tapped) {
       const answer = answerOf(tapped, 'tap');

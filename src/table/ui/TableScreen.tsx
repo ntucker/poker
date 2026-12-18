@@ -26,7 +26,7 @@ import {
   stampOf,
   undoAction,
 } from '../../resources/TableSession';
-import { BOARD_LENGTH, type Move } from '../hand';
+import { BOARD_LENGTH, isWalked, type Move } from '../hand';
 import { CardsAsk } from './CardsAsk';
 import { SeatedTable } from './SeatedTable';
 import { SeatWalk } from './SeatWalk';
@@ -158,7 +158,7 @@ function BeforeTheFlop({
   return (
     <>
       <SectionLabel>What happened before you?</SectionLabel>
-      {hand.stages.preflop.length === 0 && (
+      {!isWalked(hand) && (
         <SituationButtons
           value={ready ? chosenTap(params, table) : undefined}
           onChange={restartTap}

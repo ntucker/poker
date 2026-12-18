@@ -9,6 +9,11 @@ export type Street = (typeof STREETS)[number];
 /** Board cards on each street. */
 export const BOARD_LENGTH: Record<Street, number> = { preflop: 0, flop: 3, turn: 4, river: 5 };
 
+/** Whether any seat is entered: then the walk, not the street row, says where the hand is. */
+export function isWalked(hand: HandState): boolean {
+  return hand.stages.preflop.length > 0;
+}
+
 /**
  * One seat's turn. A check is a `call` of nothing more, and a bet is a street's first `raise`
  * after the flop. A call that puts the seat all-in, for the full amount or less, is marked
