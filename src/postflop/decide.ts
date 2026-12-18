@@ -5,8 +5,7 @@ import {
   type Decision,
   type Verdict,
 } from '../decision/decision';
-import { potMultiple } from '../outs/decide';
-import { multipleNeeded } from '../outs/price';
+import { multipleNeeded, potMultiple } from '../price/price';
 import { BLUFFS_BIG, traitFactor, type BluffsBigLevel } from '../opponents/traits';
 import { MAX_MULTIPLE, winChanceAgainst, type Showdown } from './range';
 

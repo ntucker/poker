@@ -2,7 +2,7 @@ import { useController } from '@data-client/react';
 import { useRouter } from 'expo-router';
 
 import { AnswerPanel } from '../../decision/ui/AnswerPanel';
-import { PotSlider } from '../../outs/ui/PotSlider';
+import { PotSlider } from '../../price/ui/PotSlider';
 import { setTraits } from '../../resources/TableSession';
 import { WhichSeat } from '../../table/ui/WhichSeat';
 import { Note } from '../../ui/Note';

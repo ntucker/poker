@@ -5,8 +5,8 @@ import {
   type Factor,
   type Verdict,
 } from '../decision/decision';
+import { multipleNeededOn, potMultiple } from '../price/price';
 import { FLOP_UNSEEN, TURN_UNSEEN } from './draws';
-import { multipleNeededOn } from './price';
 
 /**
  * A draw to price: its outs, the unseen cards the next card comes from (the flop's 47 or the
@@ -53,32 +53,6 @@ export type PotDecision = Decision<DrawInput, PotFactors, DrawFactId>;
 
 /** 1 to 30 in steps of 0.1, built from integers so each value is the literal it reads as. */
 const MULTIPLES = Array.from({ length: 291 }, (_, i) => (10 + i) / 10);
-
-/**
- * The pot as a multiple of the call. Unset, it is the largest value, where any hand worth a call
- * calls, so the flip is the largest pot that folds. A price the player entered joins the values
- * as it is, so the verdict uses it exactly.
- */
-export function potMultiple<Input extends { readonly multiple?: number }>(
-  entered: number | undefined,
-  steps: readonly number[],
-): Factor<Input, number, 'potMultiple'> {
-  return {
-    id: 'potMultiple',
-    values:
-      entered === undefined || steps.includes(entered)
-        ? steps
-        : [...steps, entered].sort((a, b) => a - b),
-    ordered: true,
-    fallback: steps.at(-1)!,
-    get(input) {
-      return input.multiple;
-    },
-    set(input, multiple) {
-      return { ...input, multiple };
-    },
-  };
-}
 
 /**
  * How many of the outs win. The answer assumes all of them ("if these cards win"); the flip says
