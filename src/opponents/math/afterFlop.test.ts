@@ -53,7 +53,7 @@ describe('generated after-flop data', () => {
   });
 
   it('goes stale when the order it was trained on changes', () => {
-    // Two hands that trade places across the 8% cut change the ranges training reads.
+    // Any change to the order can move a hand across a range cut, so the tables must go stale.
     const order = [...orders.orders.default!.order];
     [order[10], order[30]] = [order[30]!, order[10]!];
     expect(fingerprint(flopTablesInputs(order, REFERENCE_PROFILE))).not.toBe(index.fingerprint);

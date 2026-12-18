@@ -54,14 +54,18 @@ export function bestOfStarts(
   starts: Readonly<Record<string, Policy>>,
 ): TrainedFromStarts {
   const values: Record<string, number> = {};
-  let best: TrainedFromStarts | undefined;
+  let best: (Trained & { start: string }) | undefined;
+  let bestValue = -Infinity;
   for (const [start, player] of Object.entries(starts)) {
     const trained = bestResponse({ ...game, player }, weights);
     values[start] = policyValue({ ...game, player: trained.policy }, weights);
-    if (!best || values[start] > best.values[best.start]!) best = { ...trained, start, values };
+    if (values[start] > bestValue) {
+      best = { ...trained, start };
+      bestValue = values[start];
+    }
   }
   if (!best) throw new RangeError('training needs at least one start');
-  return best;
+  return { ...best, values };
 }
 
 /** The player's average value per flop pot in `game` over deals weighted by `weights`. */

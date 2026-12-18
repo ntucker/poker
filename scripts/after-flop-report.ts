@@ -37,7 +37,7 @@ import {
   valueAgainst,
   type DealCells,
 } from '../src/opponents/math/deals';
-import { valueTable, type BetSizes } from '../src/opponents/math/game';
+import { cellParts, valueTable, type BetSizes } from '../src/opponents/math/game';
 import { FlopStrengths, STREETS } from '../src/opponents/math/strength';
 import { anyHand, crossing, handWeights, orderBy, type HandOrder } from '../src/opponents/range';
 import {
@@ -325,11 +325,38 @@ function suitPattern(mine: number, theirs: number): string {
   return `${name(a)}${name(b)}/${name(c)}${name(d)}`;
 }
 
+/** Deal counts and sums of a few values, by group. */
+class Groups {
+  private readonly groups = new Map<string, { n: number; sum: number[] }>();
+
+  add(key: string, values: readonly number[]) {
+    const group = this.groups.get(key) ?? { n: 0, sum: values.map(() => 0) };
+    group.n++;
+    values.forEach((v, i) => (group.sum[i]! += v));
+    this.groups.set(key, group);
+  }
+
+  /** The largest gap of any group's mean from the pooled mean, per value. */
+  largestGap(): number[] {
+    const all = [...this.groups.values()];
+    const n = all.reduce((total, g) => total + g.n, 0);
+    const pooled = all[0]!.sum.map((_, i) => all.reduce((t, g) => t + g.sum[i]!, 0) / n);
+    return pooled.map((mean, i) =>
+      Math.max(...all.map((group) => Math.abs(group.sum[i]! / group.n - mean))),
+    );
+  }
+}
+
 /**
- * The error of counting a hand's holdings as equal (part 3): for hand pairs where suits matter,
- * the value of each suit pattern of the two holdings beside the pooled value the tables store,
- * all-in and with the player's unraised in-position policy at 8 and 32 pots. Deals on every
- * fifth flop family, 10 tries per flop.
+ * How far counting a hand's holdings as equal (part 3) moves values, on hand pairs where suits
+ * matter, all-in and with the player's unraised in-position policy at 8 and 32 pots, on every
+ * fifth flop family with 10 tries per flop.
+ *
+ * Only the opponent's suits beside the player's are measured. The player's own holding needs no
+ * measurement: holdings are drawn uniformly, so renaming suits maps each of a hand's holdings onto
+ * the others and every holding's value, averaged over the opponent's, equals the pooled value. A
+ * split by the player's holding on these deals would be wrong, as each flop family is dealt on one
+ * representative flop whose suits are fixed.
  */
 function suitError(policies: readonly TrainedPolicy[]) {
   const depths = [8, 32] as const;
@@ -346,57 +373,30 @@ function suitError(policies: readonly TrainedPolicy[]) {
   const pairs = SUIT_PAIRS.map(([mine, theirs]) => ({
     mine: handIndex(handOfKey(mine)),
     theirs: handIndex(handOfKey(theirs)),
-    // Per suit pattern: deals, then sums of the all-in share and the value at each depth.
-    sums: new Map<string, number[]>(),
+    byPattern: new Groups(),
   }));
   const random = seededRandom(DEALS.seed, 'suit-error');
   flopFamilies()
     .filter((_, i) => i % 5 === 0)
     .forEach(({ cards, weight }) => {
       const flop = new FlopStrengths(cards);
-      for (const { mine, theirs, sums } of pairs) {
+      for (const { mine, theirs, byPattern } of pairs) {
         dealCells(flop, mine, theirs, weight * 10, random, (cell, deal) => {
-          const key = suitPattern(deal.mine, deal.theirs);
-          const sum = sums.get(key) ?? [0, 0, 0, 0];
-          sum[0]! += 1;
-          sum[1]! += (cell % 3) / 2;
-          tablesAt.forEach((values, d) => (sum[2 + d]! += values[cell]!));
-          sums.set(key, sum);
+          const values = [cellParts(cell).result / 2, ...tablesAt.map((table) => table[cell]!)];
+          byPattern.add(suitPattern(deal.mine, deal.theirs), values);
         });
       }
     });
-  const rows: string[][] = [];
-  let largest = [0, 0, 0];
-  for (const { mine, theirs, sums } of pairs) {
-    const all = [...sums.values()].reduce((a, b) => a.map((x, i) => x + b[i]!));
-    const pooled = all.slice(1).map((x) => x / all[0]!);
-    for (const [pattern, sum] of [...sums].sort(([a], [b]) => a.localeCompare(b))) {
-      const means = sum.slice(1).map((x) => x / sum[0]!);
-      largest = largest.map((most, i) => Math.max(most, Math.abs(means[i]! - pooled[i]!)));
-      rows.push([
-        `${handKey(HANDS[mine]!)} v ${handKey(HANDS[theirs]!)}`,
-        pattern,
-        `${sum[0]} (${Math.round((100 * sum[0]!) / all[0]!)}%)`,
-        ...means.map(
-          (m, i) =>
-            `${m.toFixed(3)} (${m - pooled[i]! >= 0 ? '+' : ''}${(m - pooled[i]!).toFixed(3)})`,
-        ),
-      ]);
-    }
-  }
+  const rows = pairs.map(({ mine, theirs, byPattern }) => [
+    `${handKey(HANDS[mine]!)} v ${handKey(HANDS[theirs]!)}`,
+    ...byPattern.largestGap().map((g) => g.toFixed(3)),
+  ]);
   return (
     table(
-      [
-        'Pair',
-        'Suits (player/opponent)',
-        'Deals (share)',
-        'All-in share (vs pooled)',
-        'Value at 8 pots (vs pooled)',
-        'Value at 32 pots (vs pooled)',
-      ],
+      ['Pair', "Opponent's suits: largest gap from pooled, all-in", '8 pots', '32 pots'],
       rows,
     ) +
-    `\n\nLargest gap from the pooled value: ${largest[0]!.toFixed(3)} all-in, ${largest[1]!.toFixed(3)} pots at 8 pots behind, ${largest[2]!.toFixed(3)} pots at 32.`
+    "\n\nThese gaps are not an error in any answer. No answer sees the opponent's suits, and for the player's own holding pooling is exact: holdings are drawn uniformly, so renaming suits maps each of a hand's holdings onto the others, card removal included. The gaps would matter only for a range that weights one hand's holdings unequally, which nothing makes yet."
   );
 }
 

@@ -37,9 +37,9 @@ import {
   type DealCells,
 } from '../src/opponents/math/deals';
 import { BET_SIZES, type BetSizes, type Game } from '../src/opponents/math/game';
-import { policyOf, type Policy } from '../src/opponents/math/policy';
+import { type Policy } from '../src/opponents/math/policy';
 import { anyHand, handWeights, type HandOrder } from '../src/opponents/range';
-import { readDeals } from './after-flop-deals';
+import { dealsFiles, readDeals } from './after-flop-deals';
 import { runParts } from './parts';
 
 /** Where generated data that does not ship is kept between runs. */
@@ -48,14 +48,14 @@ const CACHE = join(__dirname, '../node_modules/.cache/outs-after-flop');
 /** Every hand pair's deals, from the cache or dealt now on every core (a few minutes). */
 export async function loadDeals(): Promise<DealCells[]> {
   const directory = join(CACHE, fingerprint(DEAL_INPUTS));
-  const manifest = join(directory, 'files.json');
-  if (!existsSync(manifest)) {
+  const done = join(directory, 'done');
+  if (!existsSync(done)) {
     const started = Date.now();
-    const files = await runParts<string>(join(__dirname, 'after-flop-deals.ts'), [directory]);
-    writeFileSync(manifest, JSON.stringify(files));
+    await runParts<string>(join(__dirname, 'after-flop-deals.ts'), [directory]);
+    writeFileSync(done, '');
     console.error(`Dealt in ${((Date.now() - started) / 1000).toFixed(0)} s`);
   }
-  return (JSON.parse(readFileSync(manifest, 'utf8')) as string[]).map(readDeals);
+  return dealsFiles(directory).map(readDeals);
 }
 
 /** A game's setup for the player in `position` at `depth`. */
@@ -133,12 +133,7 @@ export function trainPolicies(
 
 /** A game where both players check and call: its value is the all-in share. */
 export function checkDownGame(): Game {
-  const passive = policyOf(() => ({
-    first: [1, 0],
-    facingCheck: [1, 0],
-    facingBet: [0, 1, 0],
-    facingRaise: [0, 1],
-  }));
+  const passive = startPolicy('checksAndCalls');
   return gameAt(passive, passive, 'inPosition', DEPTHS.at(-1)!);
 }
 

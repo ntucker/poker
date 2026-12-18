@@ -396,8 +396,10 @@ shares them.
 Because both policies are fixed tables, the value of a hand against a range is the weighted
 average of its value against each holding in that range. So one hand-against-hand table prices
 any range, whatever order, trust or current read made the weights. It is exact up to suits:
-holdings of one hand (the 4 AKs, say) count as equal, though blockers make them differ a little.
-Piece B measures that error on reference spots.
+the opponent's holdings of one hand (the 4 AKs, say) count as equal, though beside the player's
+suits they differ. For the player's own holding this is exact, as renaming suits maps each of a
+hand's holdings onto the others. It matters only for a range that weights one hand's holdings
+unequally; piece B measures how far those holdings spread on reference spots.
 
 **Position** is who acts first. The player in position sees a check or a bet before deciding.
 Because the player's policy is a best response, it can use what it sees, so in position is

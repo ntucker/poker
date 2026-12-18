@@ -13,7 +13,7 @@ import { policyOf, type Habits, type Policy } from './policy';
 import { CLASS_CUTS, DRAW_CLASS, DRAW_OUTS, strengthName } from './strength';
 
 /** Raise this when the generators change what they compute, so stale tables fail their test. */
-export const AFTER_FLOP_VERSION = 1;
+export const AFTER_FLOP_VERSION = 2;
 
 /**
  * Chips behind at the flop, in flop pots, where the tables store values (part 3, "Stack depth").
@@ -356,7 +356,7 @@ export function startPolicy(name: keyof typeof TRAINING_STARTS): Policy {
  * profile, so calibrating later leaves them alone. Evaluating a hand against a random hand picks
  * no range from an order, but training the player's policy does, so the orders are a fixed
  * point found in rounds: the first round's ranges come from the all-in share against one random
- * hand (`seed`, from win-share.json); each later round uses the default order the round before
+ * hand (win-share.json, whose fingerprint is `firstRanges`); each later round uses the default order the round before
  * it found, until no hand crosses a reference cut or `rounds` runs out.
  */
 export const ORDERS_INPUTS = {
@@ -365,7 +365,7 @@ export const ORDERS_INPUTS = {
   starts: TRAINING_STARTS,
   orderDepth: ORDER_DEPTH,
   orderLine: ORDER_LINE,
-  orders: { seed: fingerprint(winShare.hands), rounds: 8 },
+  orders: { firstRanges: fingerprint(winShare.hands), rounds: 8 },
 };
 
 /**

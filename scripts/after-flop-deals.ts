@@ -28,6 +28,12 @@ function dealsFile(directory: string, shard: number): string {
   return join(directory, `shard-${shard}-of-${DEALS.shards}.bin`);
 }
 
+/** Every shard's cache file in `directory`, in shard order, so sums over them never depend on
+ * how many cores dealt them. */
+export function dealsFiles(directory: string): string[] {
+  return Array.from({ length: DEALS.shards }, (_, shard) => dealsFile(directory, shard));
+}
+
 /** Reads one shard's cells back, checking that the file holds all of them. */
 export function readDeals(file: string): DealCells {
   const bytes = readFileSync(file);
