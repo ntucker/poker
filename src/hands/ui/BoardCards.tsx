@@ -20,10 +20,12 @@ export interface BoardCardsProps {
   readonly size: BoardCardsSize;
   /** Tapping a card hands back its place; leave out for cards that can't be taken back. */
   readonly onRemove?: (index: number) => void;
+  /** Tapping an empty slot asks for its card; leave out for slots that aren't filled by a tap. */
+  readonly onEmpty?: () => void;
 }
 
 /** Cards laid flat in a row, face up, as the board lies on the table. */
-export function BoardCards({ cards, size, onRemove }: BoardCardsProps) {
+export function BoardCards({ cards, size, onRemove, onEmpty }: BoardCardsProps) {
   const width = WIDTH[size];
   return (
     <View style={[styles.row, { gap: width * 0.12 }]}>
@@ -31,12 +33,13 @@ export function BoardCards({ cards, size, onRemove }: BoardCardsProps) {
         // A card keeps its key when an earlier one is put back.
         const key = card ? card.rank + card.suit : `slot ${i}`;
         const drawn = <PlayingCard card={card} width={width} />;
-        return onRemove && card ? (
+        const onPress = card ? onRemove && (() => onRemove(i)) : onEmpty;
+        return onPress ? (
           <Pressable
             key={key}
             role="button"
-            aria-label={`Put back the ${cardLabel(card)}`}
-            onPress={() => onRemove(i)}
+            aria-label={card ? `Put back the ${cardLabel(card)}` : 'Add a board card'}
+            onPress={onPress}
             style={styles.press}
           >
             {drawn}

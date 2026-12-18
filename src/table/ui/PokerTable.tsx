@@ -5,8 +5,13 @@ import Svg, { Ellipse } from 'react-native-svg';
 
 import { useBrand } from '../../theme/useBrand';
 import { CHIP_COLORS } from '../../ui/Chip';
-import type { PlayedTable, SeatAction } from '../hand';
-import { checkSeat, latestActions, nextToAct } from '../preflopRound';
+import {
+  latestActions,
+  nextToAct,
+  type ActionWord,
+  type PlayedTable,
+  type ShownAction,
+} from '../hand';
 import { HERO, seatsOf } from '../table';
 import { seatName } from './seatName';
 import { OVAL, placed, rimEllipse, seatPoint, type RimPoint } from './oval';
@@ -23,9 +28,8 @@ export interface PokerTableProps {
 /** The table seen from above: the player at the bottom, each seat a button, and the dealer button. */
 export function PokerTable({ table, onSeat, children }: PokerTableProps) {
   const seats = seatsOf(table);
-  const acted = latestActions(table.hand);
+  const acted = latestActions(table.hand, table);
   const next = nextToAct(table.hand, table);
-  const checker = checkSeat(table.hand, table);
   return (
     <View style={styles.area}>
       <Rim />
@@ -38,7 +42,6 @@ export function PokerTable({ table, onSeat, children }: PokerTableProps) {
           seat={seat}
           dealer={seat === table.dealer}
           acted={acted.get(seat)}
-          callIsCheck={seat === checker}
           next={seat === next}
           at={seatPoint(seat, table.players)}
           onPress={onSeat && (() => onSeat(seat))}
@@ -68,31 +71,24 @@ function Rim() {
 interface SeatProps {
   readonly seat: number;
   readonly dealer: boolean;
-  /** The seat's latest action this hand. */
-  readonly acted: SeatAction | undefined;
-  /** Whether a call by this seat is a check. */
-  readonly callIsCheck: boolean;
+  /** The seat's latest action on this street, or its fold or all-in on an earlier one. */
+  readonly acted: ShownAction | undefined;
   /** Whether it is this seat's turn. */
   readonly next: boolean;
   readonly at: RimPoint;
   readonly onPress: (() => void) | undefined;
 }
 
-function Seat({ seat, dealer, acted, callIsCheck, next, at, onPress }: SeatProps) {
+function Seat({ seat, dealer, acted, next, at, onPress }: SeatProps) {
   const brand = useBrand();
   const hero = seat === HERO;
-  const kind = acted?.kind;
+  const kind = acted?.action.kind;
   const [raiseFace, raiseInk] = CHIP_COLORS.raise;
   const [callFace] = CHIP_COLORS.play;
   return (
     <Pressable
       role="button"
-      aria-label={[
-        seatName(seat),
-        dealer && 'dealer',
-        actedWords(acted, callIsCheck),
-        next && 'to act',
-      ]
+      aria-label={[seatName(seat), dealer && 'dealer', acted && actedWords(acted), next && 'to act']
         .filter(Boolean)
         .join(', ')}
       disabled={!onPress}
@@ -129,16 +125,16 @@ function Seat({ seat, dealer, acted, callIsCheck, next, at, onPress }: SeatProps
   );
 }
 
-const ACTED_WORDS: Record<SeatAction['kind'], string> = {
+const ACTED_WORDS: Record<ActionWord, string> = {
   fold: 'folded',
+  check: 'checked',
   call: 'called',
+  bet: 'bet',
   raise: 'raised',
 };
 
-function actedWords(acted: SeatAction | undefined, callIsCheck: boolean): string | undefined {
-  if (!acted) return undefined;
-  if (callIsCheck && acted.kind === 'call') return 'checked';
-  return acted.size === 'allIn' ? 'all in' : ACTED_WORDS[acted.kind];
+function actedWords({ action, word }: ShownAction): string {
+  return action.size === 'allIn' || action.allIn ? 'all in' : ACTED_WORDS[word];
 }
 
 /** The dealer button, on the felt in front of the dealer's seat. Its seat's label names it. */
