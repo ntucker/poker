@@ -38,8 +38,12 @@ export interface DrawQuery {
 
 /** What can flip a draw's answer: the pot, and how many of the outs win. */
 export type DrawFactorId = 'potMultiple' | 'winningOuts';
-/** The break-even pot multiples behind a draw's answer: at its own street, the flop and the turn. */
+/**
+ * The break-even pot multiples behind a draw's answer: `needed` for the next card from the
+ * query's unseen count, `flopNeeded` and `turnNeeded` for each street whatever the query says.
+ */
 export type DrawFactId = 'needed' | 'flopNeeded' | 'turnNeeded';
+export type DrawDecision = Decision<DrawInput, DrawFactorId, DrawFactId>;
 
 /** 1 to 30 in steps of 0.1, built from integers so each value is the literal it reads as. */
 const MULTIPLES = Array.from({ length: 291 }, (_, i) => (10 + i) / 10);
@@ -100,7 +104,7 @@ export function decideDraw({
   multiple,
   potSteps = MULTIPLES,
   winningSteps = [],
-}: DrawQuery): Decision<DrawInput, DrawFactorId, DrawFactId> {
+}: DrawQuery): DrawDecision {
   const pot = potMultiple<DrawInput>(multiple, potSteps);
   const winning = winningOuts(winningSteps.length > 0 ? winningSteps : [outs]);
   const decide = (input: DrawInput): Verdict => ({

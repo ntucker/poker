@@ -8,6 +8,7 @@ import {
   type Verdict,
   type Wording,
 } from './decision';
+import { AnswerPanel } from './ui/AnswerPanel';
 
 interface Input {
   readonly stack?: number;
@@ -97,9 +98,11 @@ describe('decisionOf', () => {
       flip: () => '',
       detail: () => '',
     };
-    // @ts-expect-error `factor` would be handed a "seat" row it has no words for.
-    const both: Wording<Input, 'stack' | 'seat', never> = stackOnly;
-    expect(both).toBe(stackOnly);
+    const decision = decisionOf(decide, {}, [stack, seat], {});
+    // Never called: the type check is the test. `factor` would be handed a "seat" row.
+    // @ts-expect-error Words for fewer ids don't fit the panel.
+    const panel = () => AnswerPanel({ decision, wording: stackOnly });
+    expect(panel).toBeInstanceOf(Function);
   });
 
   it('refuses a value the factor does not list', () => {

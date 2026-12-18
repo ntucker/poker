@@ -90,13 +90,13 @@ export function AnswerPanel<Input, Id extends string, FactId extends string>({
 }
 
 /** One line per value that would change the answer; a tap sets that value when it can. */
-function FlipLines<Input, Id extends string, FactId extends string>({
+function FlipLines<Input, Id extends string>({
   result,
   wording,
   onFlip,
 }: {
   result: FactorResult<Input, unknown, Id>;
-  wording: Wording<Input, Id, FactId>;
+  wording: Pick<Wording<Input, Id, never>, 'flip'>;
   onFlip: ((input: Input) => void) | undefined;
 }) {
   const brand = useBrand();

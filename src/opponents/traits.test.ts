@@ -13,7 +13,8 @@ import {
 
 describe('seat traits', () => {
   it('only take an id that seats save', () => {
-    // @ts-expect-error A trait no seat saves fails where it is declared.
+    // The type check is the test: a trait no seat saves fails where it is declared.
+    // @ts-expect-error `madeUp` is not a TraitId.
     const madeUp: Trait<'x', 'madeUp'> = { id: 'madeUp', levels: ['x', 'x', 'x'], fallback: 'x' };
     expect(madeUp.id).toBe('madeUp');
   });

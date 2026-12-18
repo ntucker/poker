@@ -40,6 +40,7 @@ export interface PreflopInput {
 export type PreflopFactorId = 'size' | 'stack' | 'raises' | 'callers' | 'behind';
 /** Pre-flop answers have no numbers behind them; their info button explains the rules. */
 export type PreflopFactId = never;
+export type PreflopDecision = Decision<PreflopInput, PreflopFactorId, PreflopFactId>;
 type PreflopFactor<Value> = Factor<PreflopInput, Value, PreflopFactorId>;
 /** One line of a pre-flop answer: a factor and the values that would change it. */
 export type PreflopFactorResult = FactorResult<PreflopInput, unknown, PreflopFactorId>;
@@ -67,9 +68,7 @@ export function isRaiserTrait({ factor }: PreflopFactorResult): boolean {
 }
 
 /** The answer: what to do, and each input that changes it. */
-export function decidePreflop(
-  input: PreflopInput,
-): Decision<PreflopInput, PreflopFactorId, PreflopFactId> {
+export function decidePreflop(input: PreflopInput): PreflopDecision {
   return decisionOf(verdictOf, input, factorsFor(input), {});
 }
 

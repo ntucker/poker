@@ -25,6 +25,7 @@ export interface FacingBetInput {
 export type FacingBetFactorId = typeof BLUFFS_BIG.id | 'potMultiple';
 /** The numbers behind the answer facing a bet: the chance to win, and the pot multiple needed. */
 export type FacingBetFactId = 'winChance' | 'needed';
+export type FacingBetDecision = Decision<FacingBetInput, FacingBetFactorId, FacingBetFactId>;
 export type FacingBetFactorResult = FactorResult<FacingBetInput, unknown, FacingBetFactorId>;
 
 /**
@@ -49,7 +50,7 @@ const bluffsBig = traitFactor(
 export function decideFacingBet(
   input: FacingBetInput,
   potSteps: readonly number[],
-): Decision<FacingBetInput, FacingBetFactorId, FacingBetFactId> {
+): FacingBetDecision {
   const pot = potMultiple<FacingBetInput>(input.multiple, potSteps);
   const decide = (at: FacingBetInput): Verdict => ({
     action:

@@ -1,4 +1,4 @@
-import type { Decision, Wording } from '../../decision/decision';
+import type { Wording } from '../../decision/decision';
 import { ACTION_LABEL } from '../../decision/ui/actionLabel';
 import { rowWords } from '../../decision/ui/rowWords';
 import { BLUFFS_BIG, type BluffsBigLevel } from '../../opponents/traits';
@@ -7,7 +7,12 @@ import { upToPotStep } from '../../outs/price';
 import { POT_MEANS } from '../../outs/ui/quickWording';
 import { potFlipWords, potRowWords } from '../../outs/ui/handWording';
 import { seatName } from '../../table/ui/seatName';
-import type { FacingBetFactId, FacingBetFactorId, FacingBetInput } from '../decide';
+import type {
+  FacingBetDecision,
+  FacingBetFactId,
+  FacingBetFactorId,
+  FacingBetInput,
+} from '../decide';
 import { BLUFF_POOL, BLUFF_SHARE, MAX_MULTIPLE, VALUE_SHARE } from '../range';
 
 /**
@@ -70,7 +75,7 @@ export function facingBetWording(
   };
 }
 
-function winWords(decision: Decision<FacingBetInput, FacingBetFactorId, FacingBetFactId>): string {
+function winWords(decision: FacingBetDecision): string {
   const { needed, winChance } = decision.detail;
   const breakEven =
     needed > MAX_MULTIPLE
@@ -80,9 +85,7 @@ function winWords(decision: Decision<FacingBetInput, FacingBetFactorId, FacingBe
 }
 
 /** How the range behind a big bet is built, at the level the answer used. */
-function rangeWords(
-  decision: Decision<FacingBetInput, FacingBetFactorId, FacingBetFactId>,
-): string {
+function rangeWords(decision: FacingBetDecision): string {
   const level = decision.factors.find((r) => r.factor.id === BLUFFS_BIG.id)!
     .value as BluffsBigLevel;
   return (

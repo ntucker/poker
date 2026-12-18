@@ -58,8 +58,10 @@ export interface Decision<Input, Id extends string, FactId extends string> {
   readonly verdict: Verdict;
   readonly factors: readonly FactorResult<Input, unknown, Id>[];
   /** Numbers behind the verdict, shown one tap behind. Worded by the feature. */
-  readonly detail: Readonly<Record<FactId, number>>;
+  readonly detail: Facts<FactId>;
 }
+/** The numbers behind a verdict, by the feature's fact ids. */
+export type Facts<FactId extends string> = Readonly<Record<FactId, number>>;
 
 /**
  * The words for one decision. Each feature supplies its own; the panel only lays them out.
@@ -98,7 +100,7 @@ export function decisionOf<Input, Id extends string, FactId extends string>(
   decide: (input: Input) => Verdict,
   input: Input,
   factors: readonly Factor<Input, unknown, Id>[],
-  detail: Readonly<Record<FactId, number>>,
+  detail: Facts<FactId>,
 ): Decision<Input, Id, FactId> {
   const verdict = decide(input);
   return {
