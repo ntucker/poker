@@ -13,3 +13,16 @@ export function Button({ children, ...rest }: { children?: ReactNode }) {
     </Pressable>
   );
 }
+
+export function Slider({ children }: { children?: ReactNode }) {
+  return <>{children}</>;
+}
+
+export function useSliderMarkStyle() {
+  return () => ({});
+}
+
+const Pass = ({ children }: { children?: ReactNode }) => <>{children}</>;
+
+/** A tooltip's trigger draws; its content opens only on a tap, which tests don't need. */
+export const Tooltip = { Root: Pass, Trigger: Pressable, Content: () => null };

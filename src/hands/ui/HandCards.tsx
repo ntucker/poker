@@ -12,7 +12,7 @@ const WIDTH: Record<HandCardsSize, number> = {
   deal: 78,
   /** Beside a verdict chip. */
   panel: 40,
-  /** In a line of text, such as a list row. */
+  /** In a line of text, such as a list row; also beside a board, whose cards are this size. */
   inline: 28,
 };
 

@@ -9,7 +9,16 @@ import {
 } from '../opponents/traits';
 import { DEFAULT_PLAYERS, isPlayerCount, type PlayerCount } from '../players/players';
 import { loadSaved, save } from '../storage/device';
-import { act, handFrom, NEW_HAND, restFold, undo, type HandState, type Move } from '../table/hand';
+import {
+  act,
+  handFrom,
+  legacyHandFrom,
+  NEW_HAND,
+  restFold,
+  undo,
+  type HandState,
+  type Move,
+} from '../table/hand';
 import { HERO, isSeat, nextHand, type Table } from '../table/table';
 
 /** The player's table and the hand being played on it, saved on the device. */
@@ -25,11 +34,19 @@ export class TableSession extends Entity implements Table {
   readonly revision: number = 0;
   /** How the player judges each other seat; kept from hand to hand. */
   readonly traits: TableTraits = NO_TRAITS;
+  /** The rules the saved hand was written under; a save without one used the first walk's. */
+  readonly version: number = HAND_FORMAT;
 
   static key = 'TableSession';
 }
 
-type Saved = Pick<TableSession, 'players' | 'dealer' | 'hand' | 'handId' | 'revision' | 'traits'>;
+/** The save format: 1 from the walk after the flop, whose replay refuses what its buttons don't offer. */
+const HAND_FORMAT = 1;
+
+type Saved = Pick<
+  TableSession,
+  'players' | 'dealer' | 'hand' | 'handId' | 'revision' | 'traits' | 'version'
+>;
 
 /**
  * The hand and its revision as the screen drew them. A move (with its size), a Rest, an undo or
@@ -57,15 +74,18 @@ function stored(): Saved {
     dealer,
     ...storedHand(saved, { players, dealer }),
     traits: traitsFrom(saved?.traits, { players }),
+    version: HAND_FORMAT,
   };
 }
 
 /**
- * The saved hand with its id and revision. One that doesn't replay starts over as a new hand; one
- * saved before hands had ids keeps its actions and gets an id.
+ * The saved hand with its id and revision, read by the rules of the format it was saved in. One
+ * that doesn't replay starts over as a new hand; one saved before hands had ids keeps its actions
+ * and gets an id.
  */
 function storedHand(saved: Partial<Record<keyof Saved, unknown>> | undefined, table: Table) {
-  const hand = handFrom(saved?.hand, table);
+  const read = saved?.version === HAND_FORMAT ? handFrom : legacyHandFrom;
+  const hand = read(saved?.hand, table);
   const handId = typeof saved?.handId === 'string' ? saved.handId : undefined;
   if (!hand) return freshHand(handId);
   if (!handId) return { hand, handId: freshHand().handId, revision: 0 };
@@ -133,6 +153,7 @@ export function fitToPlayers(session: Saved | undefined, players: PlayerCount) {
     dealer: HERO,
     ...(session ? freshHand(session.handId) : STAND_IN_HAND),
     traits: traitsFrom(session?.traits, { players }),
+    version: HAND_FORMAT,
   });
 }
 
