@@ -137,10 +137,10 @@ function walkParam({ handId, revision }: HandStamp): string {
   return `${handId}.${revision}`;
 }
 
-/** The hand id and revision a `walk` param names; none for a missing or malformed one. */
+/** The hand id and revision a `walk` param names; none for a missing one, or one with no id. */
 function parseWalk(walk: string | undefined): [string | undefined, number | undefined] {
   const at = walk?.lastIndexOf('.') ?? -1;
-  return at < 0 ? [undefined, undefined] : [walk!.slice(0, at), Number(walk!.slice(at + 1))];
+  return at < 1 ? [undefined, undefined] : [walk!.slice(0, at), Number(walk!.slice(at + 1))];
 }
 
 /** The walk's street once a seat is entered; else the row's. */

@@ -52,6 +52,7 @@ describe('the table page’s params', () => {
     // From this device's earlier hand (New hand, a moved button), the cards go.
     expect(tableView({ ...copied, walk: 'h:3.2' }, unwalked, true).pick.ranks).toEqual([]);
     expect(tableView(copied, onFlop, true).pick.ranks).toEqual([]);
+    expect(tableView({ ...copied, walk: '.2' }, unwalked, true).pick.ranks).toEqual([]);
   });
 
   it('are put right on the page: a stamp added, then whatever no longer belongs dropped', () => {
