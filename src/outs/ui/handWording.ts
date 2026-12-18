@@ -1,9 +1,9 @@
 import type { Wording } from '../../decision/decision';
 import { ACTION_LABEL } from '../../decision/ui/actionLabel';
 import type { Category } from '../../hands/math/evaluate';
-import { POT_MEANS, potFlipWords, potRowWords } from '../../price/ui/words';
+import { POT_MEANS, potWords } from '../../price/ui/words';
 import type { OutGroup } from '../count';
-import type { DrawFactId, DrawFactors, DrawInput } from '../decide';
+import type { CardsSeen, DrawFactId, DrawFactors, DrawInput } from '../decide';
 
 /** Each hand category as a player says it. */
 export const CATEGORY_NAME: Record<Category, string> = {
@@ -38,10 +38,13 @@ export function handWording(
       return ACTION_LABEL[decision.verdict.action];
     },
     factors: {
-      potMultiple: {
-        row: (result) => potRowWords(result.value),
-        flip: (_result, flip) => potFlipWords(flip.verdict.action, flip.value),
+      cardsSeen: {
+        row: (result) => CARDS_SEEN_WORDS[result.value],
+        flip: (_result, flip) =>
+          `${ACTION_LABEL[flip.verdict.action]} if you see both cards: ` +
+          'your call is all-in, or no one else can bet again',
       },
+      potMultiple: potWords(),
       winningOuts: {
         row: (result) => `If all ${result.value} outs win`,
         flip: (_result, flip) =>
@@ -50,10 +53,45 @@ export function handWording(
       },
     },
     detail(decision) {
-      return `Breaks even at ${decision.detail.needed.toFixed(2)}× for the next card only. ${POT_MEANS}`;
+      const { needed, cards } = decision.detail;
+      return `Breaks even at ${needed.toFixed(2)}× ${cards === 2 ? 'with both cards to come' : 'for the next card only'}. ${POT_MEANS}`;
     },
   };
 }
+
+/** What an outs answer assumes, each a condition of its verdict. */
+export interface Conditions {
+  /** The hand needs to improve to win: true at a table, where it may already be winning. */
+  readonly improve?: boolean;
+  /** The outs win once they come. */
+  readonly cardsWin?: boolean;
+  /** No one still to act after the player raises before the next card. */
+  readonly behind?: boolean;
+}
+
+/**
+ * The conditions as one clause, "If you need to improve, and these cards win", or with `lead`
+ * "if" for the middle of a sentence; `undefined` when there are none.
+ */
+export function conditionWords(
+  { improve, cardsWin, behind }: Conditions,
+  lead: 'If' | 'if' = 'If',
+): string | undefined {
+  const clauses = [
+    improve && 'you need to improve',
+    cardsWin && 'these cards win',
+    behind && 'no one behind you raises',
+  ].filter((clause) => typeof clause === 'string');
+  if (clauses.length === 0) return undefined;
+  const last = clauses.pop()!;
+  return `${lead} ${clauses.length > 0 ? `${clauses.join(', ')}, and ${last}` : last}`;
+}
+
+/** The cards a call sees, as a row reads. */
+const CARDS_SEEN_WORDS: Record<CardsSeen, string> = {
+  1: 'The next card only',
+  2: 'Both cards to come',
+};
 
 /** The best groups that hold `outs` outs between them. */
 function groupsUpTo(groups: readonly OutGroup[], outs: number): readonly OutGroup[] {

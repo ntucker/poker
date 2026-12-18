@@ -21,6 +21,14 @@ export function multipleNeededOn(outs: number, unseen: number): number {
   return (unseen - outs) / outs;
 }
 
+/**
+ * Whether a pot of `multiple` calls pays for a call that wins `wins` times for every `losses`:
+ * compared as pot × wins against losses, from whole counts, so an exact break-even calls.
+ */
+export function pays(multiple: number, wins: number, losses: number): boolean {
+  return multiple * wins >= losses;
+}
+
 /** The win chance a call needs to break even when the pot is `multiple` times the call. */
 export function winChanceNeeded(multiple: number): number {
   return 1 / (multiple + 1);

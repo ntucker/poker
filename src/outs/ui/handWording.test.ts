@@ -4,7 +4,7 @@ import { flipOf } from '../../decision/decision';
 import { dealOf, parseCards } from '../../hands/exactCards';
 import { outsOf, winningSteps, type OutGroup } from '../count';
 import { decideDraw } from '../decide';
-import { groupsWords, handWording } from './handWording';
+import { conditionWords, groupsWords, handWording } from './handWording';
 
 /** The groups of outs for A♥9♥ on K♥7♥2♣: 9 for a flush, 3 for a pair. */
 function aceNineGroups(): readonly OutGroup[] {
@@ -32,5 +32,18 @@ describe('handWording', () => {
     expect(groupsWords(groups)).toBe('9 for a flush, 3 for a pair');
     expect(lines(3)[1]).toBe('Fold if only the 9 for a flush win');
     expect(lines(5)).toHaveLength(1);
+  });
+});
+
+describe('conditionWords', () => {
+  it('joins what the answer assumes into one clause', () => {
+    expect(conditionWords({ cardsWin: true })).toBe('If these cards win');
+    expect(conditionWords({ improve: true, cardsWin: true })).toBe(
+      'If you need to improve, and these cards win',
+    );
+    expect(conditionWords({ improve: true, cardsWin: true, behind: true }, 'if')).toBe(
+      'if you need to improve, these cards win, and no one behind you raises',
+    );
+    expect(conditionWords({})).toBeUndefined();
   });
 });
