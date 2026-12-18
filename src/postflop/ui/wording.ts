@@ -13,6 +13,7 @@ import type {
   FacingBetFactorId,
   FacingBetInput,
 } from '../decide';
+import type { NoAdvice } from '../spot';
 import { BLUFF_POOL, BLUFF_SHARE, MAX_MULTIPLE, VALUE_SHARE } from '../range';
 
 /**
@@ -93,3 +94,15 @@ function rangeWords(decision: FacingBetDecision): string {
     `bluffs from the weakest ${percent(BLUFF_POOL)} making ${percent(BLUFF_SHARE[level])} of bets.`
   );
 }
+
+/**
+ * The one line for a turn after the flop with no answer yet: what it lacks, so no turn looks
+ * missed.
+ */
+export const NO_ADVICE_WORDS: Record<NoAdvice, string> = {
+  betFirst: 'No advice yet for betting first.',
+  flopOrTurnBet: 'No advice yet for a bet on the flop or turn.',
+  morePlayers: 'No advice with more players in: it covers a bet when only you two are left.',
+  smallBet: 'No advice for a bet of half the pot or less: it covers a bigger bet.',
+  raise: 'No advice yet facing a raise on the river.',
+};

@@ -6,8 +6,10 @@ import {
   handFrom,
   lastRaise,
   latestActions,
+  legacyHandFrom,
   NEW_HAND,
   nextToAct,
+  restChecks,
   restFold,
   seatsIn,
   turnOf,
@@ -224,7 +226,7 @@ describe('a saved hand', () => {
     expect(roundTrip(callDown(three), three)).toEqual(callDown(three));
   });
 
-  it('reloads what today’s walk writes unchanged: a free fold, and a raise against an all-in', () => {
+  it('reloads a free fold, which the first walk offered and the rules still take', () => {
     const freeFold = {
       stages: {
         preflop: [
@@ -234,6 +236,11 @@ describe('a saved hand', () => {
       },
     };
     expect(handFrom(freeFold, two)).toEqual(freeFold);
+    expect(legacyHandFrom(freeFold, two)).toEqual(freeFold);
+  });
+
+  it('loads a log saved without a format that today’s rules refuse as ended, never reset', () => {
+    // Heads-up, the player is all-in and seat 1 raises: the first walk allowed it.
     const overAllIn = {
       stages: {
         preflop: [
@@ -242,7 +249,36 @@ describe('a saved hand', () => {
         ],
       },
     };
-    expect(handFrom(overAllIn, two)).toEqual(overAllIn);
+    expect(handFrom(overAllIn, two)).toBeUndefined();
+    const ended = legacyHandFrom(overAllIn, two)!;
+    expect(ended).toEqual({ ...overAllIn, ended: true });
+    expect(walkOver(ended, two)).toBe(true);
+    expect(latestActions(ended, two).get(1)?.word).toBe('raise');
+    expect(undo(ended)).toBe(ended);
+    // Saved again in today's format, it stays ended.
+    expect(handFrom(JSON.parse(JSON.stringify(ended)), two)).toEqual(ended);
+  });
+
+  it('refuses moves the buttons don’t offer: a call all-in owing nothing, a bet with no size', () => {
+    const flop = play(two, CALL, CALL);
+    expect(act(flop, two, CALL_ALL_IN)).toBe(flop);
+    expect(act(flop, two, { kind: 'raise' })).toBe(flop);
+    expect(act(play(two, ALL_IN), two, SMALL)).toEqual(play(two, ALL_IN)); // no one to answer
+    const saved = (flopAction: SeatAction) => ({
+      stages: { preflop: flop.stages.preflop, flop: [flopAction] },
+    });
+    expect(handFrom(saved({ seat: 1, kind: 'call', allIn: true }), two)).toBeUndefined();
+    expect(handFrom(saved({ seat: 1, kind: 'raise' }), two)).toBeUndefined();
+    expect(handFrom(saved({ seat: 1, kind: 'raise', size: 'big' }), two)).toEqual(
+      act(flop, two, { kind: 'raise', size: 'big' }),
+    );
+  });
+
+  it('tells Rest check from Rest fold by what it does', () => {
+    const flop = play(four, CALL, CALL, CALL, CALL); // seats 1 to 3 then the player
+    expect(restChecks(flop, four)).toBe(true);
+    expect(restChecks(act(flop, four, SMALL), four)).toBe(false);
+    expect(restChecks(play(four), four)).toBe(false); // before the flop, seat 3 owes the blind
   });
 
   it('reloads a log where the player folded and the others went on', () => {
