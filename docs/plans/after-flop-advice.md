@@ -82,10 +82,11 @@ drawing versus holding the best hand) made into numbers.
   its bets by size and class: strong hands and bluffs bet Big more often, medium hands and draws bet
   Small (open point 3). An All-in (the walk's `allIn` bucket) takes the Big share, with the risk
   rule applied at the whole stack, so it needs no third split and a recount of the session always
-  reads it the same way. Piece C drops `after-flop.md`'s river question "More than half the pot?":
-  it existed because piece H answers only big bets, and the model answers both sizes, so the answer
-  can no longer flip on it (`GOALS.md`: ask only what can flip the choice). The price still comes
-  from the slider.
+  reads it the same way. `after-flop.md`'s question "More than half the pot?" stays: its No moves an
+  All-in to the Small share for this hand's range, and the question is now asked on any street, only
+  when its answer flips the action (`GOALS.md`). A bet on a street reached by the row, with no
+  bucket, takes the Big share, and the line says so. Piece E counts only answers to bets, so none of
+  this changes what it learns.
 - **Bluffing that depends on what the bet risks.** The share of the weakest class (the bottom half,
   no draw) that bets Big falls as the bet takes more of the bettor's chips. The rule: that chance
   times (1 − r × the share of the stack the bet risks), with r = ½ by default, so an all-in bluffs
@@ -225,8 +226,8 @@ planner's proposal.
 | The model leads for draws; the line keeps the outs price                         | Claude (open point 6)                                                                                  |
 | Unwalked streets assume no earlier bets                                          | Claude (open point 7)                                                                                  |
 | No answer after a raise over a raise                                             | Claude (open point 9)                                                                                  |
-| Drop the river question "More than half the pot?"                                | Claude: it no longer changes the answer                                                                |
-| `afterFlop` level learned from answers to bets                                   | Claude (open point 8)                                                                                  |
+
+| `afterFlop` level learned from answers to bets | Claude (open point 8) |
 
 ## Pieces
 
@@ -312,7 +313,7 @@ Each point says what merging this plan decides when you leave it as it is.
 
 ## Cuts
 
-None. Every spot `after-flop.md` and `opponent-model.md` sent here is answered: betting first, a
+None of what you asked for. Every spot `after-flop.md` and `opponent-model.md` sent here is answered: betting first, a
 made hand facing a bet, a raise faced, the river range from the model, ranges narrowed by earlier
 streets, and bluffing by risk; presented hand and consistency; learning after-flop play; reading an
 opponent's draw (goal 2), on the Table tab. The defend screen keeps the status it has today:
@@ -320,5 +321,4 @@ deferred, as `advisor-and-outs.md` left it when he merged that plan (PR 11). Ope
 the Table tab answer for reading a draw meanwhile. Three or more players come in piece D, after the
 multiway tables. Shown cards at showdown were never asked for. One spot stays without a chip: a
 raise over a raise, which the game cannot play yet. It is put to you as open point 9 rather than cut
-silently. The river question "More than half the pot?" goes, because it can no longer change the
-answer; it was a planner's question, not a request of yours.
+silently.
