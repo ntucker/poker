@@ -1,5 +1,4 @@
 import { useController } from '@data-client/react';
-import { Button } from '@reactive/silk-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -30,7 +29,7 @@ import {
 import { BOARD_LENGTH, isWalked, type Move } from '../hand';
 import { CardsAsk } from './CardsAsk';
 import { SeatedTable } from './SeatedTable';
-import { SeatWalk } from './SeatWalk';
+import { NewHandButton, SeatWalk } from './SeatWalk';
 import { StreetRow } from './StreetRow';
 import { NO_TURN, paramsToFix, TABLE_PARAMS, tableView, type TableParams } from './tableParams';
 import { useTable, type TableState } from './useTable';
@@ -110,10 +109,10 @@ export function TableScreen() {
         street={view.street}
         walked={view.walked}
         // Another street is another turn: what was said about this one goes.
-        onChange={(street) =>
-          street !== view.street &&
-          router.setParams({ ...NO_TURN, street: street === 'preflop' ? undefined : street })
-        }
+        onChange={(street) => {
+          if (street === view.street) return;
+          router.setParams({ ...NO_TURN, street: street === 'preflop' ? undefined : street });
+        }}
       />
       {!afterFlop ? (
         <BeforeTheFlop {...tableState} pick={view.pick} setPick={setPick}>
@@ -136,15 +135,9 @@ export function TableScreen() {
             </>
           )}
           {/* With no walk on screen, New hand is still one tap away. */}
-          <Button
-            variant="soft"
-            size="sm"
-            disabled={!ready}
-            onPress={walk.onNewHand}
-            style={styles.newHand}
-          >
-            New hand
-          </Button>
+          <View style={styles.newHand}>
+            <NewHandButton disabled={walk.disabled} onPress={walk.onNewHand} />
+          </View>
         </>
       )}
     </>

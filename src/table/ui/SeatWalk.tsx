@@ -124,9 +124,7 @@ export function SeatWalk({
               >
                 {turn && restChecks(hand, table) ? 'Rest check' : 'Rest fold'}
               </Button>
-              <Button variant="soft" size="sm" disabled={disabled} onPress={onNewHand}>
-                New hand
-              </Button>
+              <NewHandButton disabled={disabled} onPress={onNewHand} />
             </>
           ))}
         <Pressable
@@ -176,6 +174,15 @@ function sizeLabel(size: RaiseSize | undefined, preflop: boolean, reraise: boole
   if (size === undefined) return ACTION_LABEL.raise;
   const line = preflop ? smallRaiseLine(reraise, 'theirs') : SMALL_BET_LINE;
   return `${size === 'small' ? '≤' : '>'} ${line}`;
+}
+
+/** New hand, beside the walk's other steps: the big button once the walk is over. */
+export function NewHandButton({ disabled, onPress }: { disabled: boolean; onPress: () => void }) {
+  return (
+    <Button variant="soft" size="sm" disabled={disabled} onPress={onPress}>
+      New hand
+    </Button>
+  );
 }
 
 interface WalkButtonProps {
