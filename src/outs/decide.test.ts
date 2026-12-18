@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { multipleNeededOn, potSteps } from './price';
+import { multipleNeededOn, potSteps } from '../price/price';
 import { decideDraw } from './decide';
 import { DRAWS } from './draws';
 

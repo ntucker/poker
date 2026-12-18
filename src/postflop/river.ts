@@ -1,5 +1,5 @@
 import { BLUFFS_BIG, type JudgedTable, type SeatTraits } from '../opponents/traits';
-import { potOf, potSteps } from '../outs/price';
+import { potOf, potSteps } from '../price/price';
 import { BOARD_LENGTH, seatsIn, type PlayedTable } from '../table/hand';
 import { HERO } from '../table/table';
 import {

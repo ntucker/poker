@@ -1,12 +1,8 @@
 import type { Wording } from '../../decision/decision';
 import { ACTION_LABEL } from '../../decision/ui/actionLabel';
+import { POT_MEANS, potRowWords } from '../../price/ui/words';
 import type { DrawFactId, DrawInput, PotFactors } from '../decide';
 import { shownMultiple } from '../draws';
-
-/** What "the pot" means in every outs answer. */
-export const POT_MEANS =
-  'The pot is everything you can win: the middle plus every bet this round, before your call. ' +
-  'Players still to act after you are not counted.';
 
 /**
  * Quick pick's words. It knows no price, so it states the pot multiple to look for, rounded
@@ -18,7 +14,7 @@ export const quickWording: Wording<DrawInput, PotFactors, DrawFactId> = {
   },
   factors: {
     potMultiple: {
-      row: (result) => `Pot ${String(result.value)}× your call`,
+      row: (result) => potRowWords(result.value),
       flip: (_result, flip) =>
         `when the pot is about ${shownMultiple(flip.input.outs)}× your call or more`,
     },
