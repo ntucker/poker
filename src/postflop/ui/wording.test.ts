@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { flipOf, rowOf } from '../../decision/decision';
 import { potSteps } from '../../price/price';
 import { decideFacingBet } from '../decide';
 import { facingBetWording, neededWords, roundedMultiple } from './wording';
@@ -21,8 +22,8 @@ describe('the words facing a river bet', () => {
     );
     const words = facingBetWording(3);
     const habit = decision.factors[0]!;
-    expect(words.factor(habit)).toBe('Assumed: seat 4 rarely bluffs a big bet');
-    expect(words.flip(habit, habit.flips[0]!)).toBe('Call if seat 4 sometimes bluffs a big bet');
+    expect(rowOf(words, habit)).toBe('Assumed: seat 4 rarely bluffs a big bet');
+    expect(flipOf(words, habit, habit.flips[0]!)).toBe('Call if seat 4 sometimes bluffs a big bet');
     expect(words.detail(decision)).toMatch(/^You win 10% against their bets\./);
   });
 });

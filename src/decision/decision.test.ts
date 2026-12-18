@@ -3,6 +3,8 @@ import { describe, expect, it } from '@jest/globals';
 import {
   decisionOf,
   sameVerdict,
+  resultFor,
+  rowOf,
   valueOf,
   type Factor,
   type Verdict,
@@ -92,21 +94,60 @@ describe('decisionOf', () => {
   });
 
   it('refuses words written for fewer factor ids than the decision has (type check only)', () => {
-    const stackOnly: Wording<Input, 'stack', never> = {
+    const stackOnly: Wording<Input, { readonly stack: number }, never> = {
       verdict: () => '',
-      factor: (result) => result.factor.id,
-      flip: () => '',
+      factors: { stack: { row: (result) => result.factor.id, flip: () => '' } },
       detail: () => '',
     };
     const decision = decisionOf(decide, {}, [stack, seat], {});
     // Never called: it type-checks a call of the panel, inference included.
     void ((panel: typeof AnswerPanel) =>
-      // @ts-expect-error `factor` would be handed a "seat" row it has no words for.
+      // @ts-expect-error The panel would look up words for a "seat" row that has none.
       panel({ decision, wording: stackOnly }));
   });
 
   it('refuses a value the factor does not list', () => {
     expect(() => decisionOf(decide, { stack: 35 }, [stack], {})).toThrow('"stack" has no value 35');
+  });
+});
+
+describe('a decision typed by factor id', () => {
+  interface Values {
+    readonly stack: number;
+    readonly seat: string;
+  }
+  const words: Wording<Input, Values, never>['factors'] = {
+    stack: { row: (r) => `${r.value} blinds`, flip: (_r, f) => `at ${f.value.toFixed(0)}` },
+    seat: { row: (r) => r.value.toUpperCase(), flip: (_r, f) => `from ${f.value}` },
+  };
+
+  it('finds a line by id, its value typed as the id names', () => {
+    const decision = decisionOf<Input, Values, never>(decide, {}, [stack, seat], {});
+    expect(resultFor(decision, 'stack')?.value.toFixed(1)).toBe('30.0');
+    expect(resultFor(decision, 'seat')?.value.toUpperCase()).toBe('MIDDLE');
+    expect(
+      resultFor(decisionOf<Input, Values, never>(decide, {}, [stack], {}), 'seat'),
+    ).toBeUndefined();
+  });
+
+  it('words each line with the words for its id', () => {
+    const wording = { verdict: () => '', detail: () => '', factors: words };
+    const decision = decisionOf<Input, Values, never>(decide, {}, [stack, seat], {});
+    expect(decision.factors.map((result) => rowOf(wording, result))).toEqual([
+      '30 blinds',
+      'MIDDLE',
+    ]);
+  });
+
+  it('does not compile words that miss an id or mistype its values (tsc checks this)', () => {
+    // @ts-expect-error: no words for the seat
+    const missing: Wording<Input, Values, never>['factors'] = { stack: words.stack };
+    const mistyped: Wording<Input, Values, never>['factors'] = {
+      ...words,
+      // @ts-expect-error: a stack is a number
+      stack: { row: (r) => r.value.toUpperCase(), flip: () => '' },
+    };
+    expect([missing, mistyped]).toHaveLength(2);
   });
 });
 

@@ -36,14 +36,20 @@ export interface DrawQuery {
   readonly winningSteps?: readonly number[];
 }
 
-/** What can flip a draw's answer: the pot, and how many of the outs win. */
-export type DrawFactorId = 'potMultiple' | 'winningOuts';
+/** What can flip a draw's answer: the pot, and how many of the outs win, both numbers. */
+export interface DrawFactors {
+  readonly potMultiple: number;
+  readonly winningOuts: number;
+}
+/** A draw priced without `winningSteps` lists only the pot. */
+export type PotFactors = Pick<DrawFactors, 'potMultiple'>;
 /**
  * The break-even pot multiples behind a draw's answer: `needed` for the next card from the
  * query's unseen count, `flopNeeded` and `turnNeeded` for each street whatever the query says.
  */
 export type DrawFactId = 'needed' | 'flopNeeded' | 'turnNeeded';
-export type DrawDecision = Decision<DrawInput, DrawFactorId, DrawFactId>;
+export type DrawDecision = Decision<DrawInput, DrawFactors, DrawFactId>;
+export type PotDecision = Decision<DrawInput, PotFactors, DrawFactId>;
 
 /** 1 to 30 in steps of 0.1, built from integers so each value is the literal it reads as. */
 const MULTIPLES = Array.from({ length: 291 }, (_, i) => (10 + i) / 10);
@@ -70,15 +76,18 @@ function winningOuts(steps: readonly number[]): Factor<DrawInput, number, 'winni
 /**
  * The answer for a draw: call or fold at the price, and what would flip it: the pot multiple,
  * and, given `winningSteps`, how many of the outs win. With no street known it prices the flop,
- * whose multiple is the larger, so the answer is safe on the turn too.
+ * whose multiple is the larger, so the answer is safe on the turn too. Without `winningSteps`
+ * it lists only the pot, so words for the pot alone fit its answer.
  */
+export function decideDraw(query: DrawQuery & { readonly winningSteps?: undefined }): PotDecision;
+export function decideDraw(query: DrawQuery): DrawDecision;
 export function decideDraw({
   outs,
   unseen = FLOP_UNSEEN,
   multiple,
   potSteps = MULTIPLES,
   winningSteps = [],
-}: DrawQuery): DrawDecision {
+}: DrawQuery): PotDecision | DrawDecision {
   const pot = potMultiple<DrawInput>(multiple, potSteps);
   const winning = winningOuts(winningSteps.length > 0 ? winningSteps : [outs]);
   const decide = (input: DrawInput): Verdict => ({
@@ -87,7 +96,7 @@ export function decideDraw({
         ? 'call'
         : 'fold',
   });
-  return decisionOf(
+  return decisionOf<DrawInput, DrawFactors, DrawFactId>(
     decide,
     { outs, unseen, multiple },
     winningSteps.length > 1 ? [pot, winning] : [pot],
