@@ -109,6 +109,9 @@ describe('seats at a table', () => {
     expect(positionAgainst(8, 2, 9)).toBe('outOfPosition');
     expect(positionAgainst(8, 7, 9)).toBe('inPosition');
     expect(positionAgainst(7, 0, 9)).toBe('outOfPosition');
+    // Heads-up the small blind (seat 0) is the button.
+    expect(positionAgainst(0, 1, 2)).toBe('inPosition');
+    expect(positionAgainst(1, 0, 2)).toBe('outOfPosition');
   });
 
   it('names the kind of answering seat', () => {

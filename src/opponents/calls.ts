@@ -18,6 +18,7 @@ import {
 import {
   ALL_HANDS,
   answerChances,
+  type Chances,
   continueChances,
   MOST_BEHIND,
   openChances,
@@ -222,6 +223,18 @@ export const continuesAgainst = (
   spot: CallSpot,
 ): PerHand => continueChances(profile, callValues(table, presented, profile.afterFlop, spot));
 
+/**
+ * How a seat acting from `from` (all hands, or what it limped with) answers `presented` in
+ * `spot`: the chance each hand re-raises, and calls.
+ */
+export const answerTo = (
+  profile: Profile,
+  table: CallsTable,
+  presented: Presented,
+  spot: CallSpot,
+  from: PerHand,
+): Chances => answerChances(profile, continuesAgainst(profile, table, presented, spot), from);
+
 /** The range a seat that limped with `behind` players left acts from when it faces a raise. */
 export const limpedRange = (profile: Profile, behind: number): PerHand =>
   openChances(profile, behind).call;
@@ -231,6 +244,8 @@ export const limpedRange = (profile: Profile, behind: number): PerHand =>
  * (seats in pre-flop acting order, the blinds last): after the flop the blinds act first.
  */
 export function positionAgainst(seat: number, other: number, players: number): Position {
+  // Heads-up the small blind is the button: first before the flop, last after it.
+  if (players === 2) return seat === 0 ? 'inPosition' : 'outOfPosition';
   const flopRank = (s: number) => (s >= players - 2 ? s - (players - 2) : s + 2);
   return flopRank(seat) > flopRank(other) ? 'inPosition' : 'outOfPosition';
 }
@@ -267,8 +282,7 @@ export function reraiseRange(
   // players behind it): later seats limp wider only when `positional` is above 0.
   const from = seat.range === 'fresh' ? ALL_HANDS : limpedRange(profile, MOST_BEHIND);
   const open: Presented = { action: 'open', behind: seat.raiserBehind };
-  const continues = continuesAgainst(profile, opens, open, answeringSpot(seat, size));
-  return weighted(answerChances(profile, continues, from).raise, from);
+  return weighted(answerTo(profile, opens, open, answeringSpot(seat, size), from).raise, from);
 }
 
 /**

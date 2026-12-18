@@ -3,12 +3,12 @@
  * docs/plans/opponent-model.md. A hand's score is its after-flop value per flop pot against a
  * random hand, played with the player's policy against each opponent level, at a 100-blind
  * stack behind a 6-blind pot, averaged over the two positions. The policy trains on the ranges
- * of the calibrated default (`calibration.json`), or of `REFERENCE_PROFILE` before there is
- * one; `scripts/opponents.ts` runs this and the calibration in turns until both settle.
+ * of the calibrated default (`calibration.json`); `scripts/opponents.ts` runs this and the
+ * calibration in turns until both settle.
  *
  *   npx tsx scripts/orders.ts
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { handKey, HANDS, type Hand } from '../src/hands/cards';
@@ -18,7 +18,6 @@ import {
   cutsOf,
   fingerprint,
   ordersInputs,
-  REFERENCE_PROFILE,
   type AfterFlopLevel,
   type ReferenceProfile,
 } from '../src/opponents/math/afterFlop';
@@ -26,15 +25,11 @@ import { crossing, orderBy, type HandOrder } from '../src/opponents/range';
 import { loadDeals, orderScores, trainPolicies } from './afterFlopModel';
 
 const MATH = join(__dirname, '../src/opponents/math');
-const readIfThere = <T>(file: string): T | undefined =>
-  existsSync(join(MATH, file))
-    ? (JSON.parse(readFileSync(join(MATH, file), 'utf8')) as T)
-    : undefined;
+const read = <T>(file: string) => JSON.parse(readFileSync(join(MATH, file), 'utf8')) as T;
 
 async function main() {
   const deals = await loadDeals();
-  const profile =
-    readIfThere<{ training: ReferenceProfile }>('calibration.json')?.training ?? REFERENCE_PROFILE;
+  const profile = read<{ training: ReferenceProfile }>('calibration.json').training;
   const inputs = ordersInputs(profile);
   const cuts = cutsOf(profile);
   // Rounds start from the all-in share against a random hand, so the orders depend on nothing

@@ -55,9 +55,9 @@ export interface ReferenceProfile {
 }
 
 /**
- * The profile the first round of `scripts/opponents.ts` trains on, before any calibration: the
- * published 37% played and 6% raised taken as settings. Every later round trains on the
- * calibrated default's ranges (`calibration.json`, `training`).
+ * Piece B's training ranges: the published 37% played and 6% raised taken as settings. The
+ * shipped data trains on the calibrated default's instead (`calibration.json`, `training`); this
+ * stays as the reference that tests and reports compare against.
  */
 export const REFERENCE_PROFILE: ReferenceProfile = {
   /** `plays`: hands put in when nobody raised. */

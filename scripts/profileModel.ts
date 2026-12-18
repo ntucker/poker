@@ -7,6 +7,7 @@ import { handKey, HANDS } from '../src/hands/cards';
 import { headsUpShare } from '../src/hands/math/headsUp';
 import {
   CALL_VALUES,
+  callValueOffset,
   callsTableOf,
   type CallsTable,
   type RangeValues,
@@ -33,13 +34,19 @@ export function workingPricer(working: WorkingTable): (range: PerHand) => RangeV
   if (CALL_VALUES !== 1 + working.games.length) {
     throw new Error('the working table has another layout');
   }
-  // Each pair's values in the layout of `CALL_VALUES`: the all-in share, then the games.
+  // Each pair's values in the layout of `CALL_VALUES`: the all-in share, then each game where
+  // `callValueOffset` puts it.
+  const offsets = working.games.map(({ level, position, depth }) =>
+    callValueOffset(level, position, depth),
+  );
   const values = new Float64Array(HANDS.length * HANDS.length * CALL_VALUES);
   HANDS.forEach((caller, c) => {
     HANDS.forEach((raiser, r) => {
       const at = (c * HANDS.length + r) * CALL_VALUES;
       values[at] = headsUpShare(caller, raiser);
-      values.set(working.values[handKey(caller)]![handKey(raiser)]!, at + 1);
+      working.values[handKey(caller)]![handKey(raiser)]!.forEach((value, g) => {
+        values[at + offsets[g]!] = value;
+      });
     });
   });
   return (range) => {

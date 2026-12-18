@@ -12,6 +12,7 @@
 import { HAND_OF_HOLDING, holdingIndex } from '../../hands/holdings';
 import { seededRandom, shuffleFront } from '../../hands/math/simulate';
 import {
+  answerTo,
   answeringSeatOf,
   continuesAgainst,
   limpedRange,
@@ -24,7 +25,6 @@ import {
 } from '../calls';
 import {
   ALL_HANDS,
-  answerChances,
   openChances,
   RERAISE_TIMES,
   type Chances,
@@ -267,9 +267,8 @@ class ChanceCache {
       const profile = this.#profile;
       const open: Presented = { action: 'open', behind: raiserBehind };
       const spot = spotAt(pot, inPot, profile.opensTo, position);
-      const continues = continuesAgainst(profile, this.#calls, open, spot);
       const from = limpedBehind === undefined ? ALL_HANDS : limpedRange(profile, limpedBehind);
-      return answerChances(profile, continues, from);
+      return answerTo(profile, this.#calls, open, spot, from);
     });
   }
 

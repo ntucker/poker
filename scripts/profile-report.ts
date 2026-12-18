@@ -22,6 +22,7 @@ import {
   ANSWERING_SEATS,
   answeringSpot,
   answeringSeatOf,
+  answerTo,
   continuesAgainst,
   positionAgainst,
   OPEN_SIZES,
@@ -41,7 +42,6 @@ import { decodeCalls } from '../src/opponents/math/callsFile';
 import { decodeTable } from '../src/opponents/math/tableFile';
 import {
   ALL_HANDS,
-  answerChances,
   DEFAULT_PROFILE,
   MOST_BEHIND,
   openChances,
@@ -148,9 +148,11 @@ function continueSection(calls: CallsTable): string[] {
 
 function answerShares(profile: Profile, calls: CallsTable, seat: AnsweringSeat, size: number) {
   const open = { action: 'open', behind: seat.raiserBehind } as const;
-  const continues = continuesAgainst(profile, calls, open, answeringSpot(seat, size));
-  const { raise } = answerChances(profile, continues, ALL_HANDS);
-  return { continues: shareOfHands(continues), reraises: shareOfHands(raise) };
+  const { raise, call } = answerTo(profile, calls, open, answeringSpot(seat, size), ALL_HANDS);
+  return {
+    continues: shareOfHands(raise) + shareOfHands(call),
+    reraises: shareOfHands(raise),
+  };
 }
 
 /**
