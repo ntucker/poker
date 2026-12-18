@@ -154,28 +154,31 @@ Actions are saved on the device; cards and prices are page params, as today. Eac
 to one thing, and a change to that thing clears it, wherever the change comes from (a tap, an
 undo, a moved dealer button, a player count changed on the Hands tab, a reload):
 
-| Params                     | Belong to          | Cleared or trimmed when                                                                     |
-| -------------------------- | ------------------ | ------------------------------------------------------------------------------------------- |
-| `hand`, `hole`             | the player's cards | New hand; `hole` also when the player changes any part of `hand` (a rank, same suit or not) |
-| `board`                    | the street         | Trimmed to the street's length whenever the street changes (pre-flop: none)                 |
-| `street`                   | an unwalked hand   | New hand, and the first seat entered                                                        |
-| `pot`, `twoLeft`, `bettor` | one turn           | Every act, undo and street change, and New hand                                             |
-| `walk`                     | the saved hand     | Set with the params above in a walked hand: the hand's number and its revision              |
+| Params                     | Belong to          | Cleared or trimmed when                                                                         |
+| -------------------------- | ------------------ | ----------------------------------------------------------------------------------------------- |
+| `hand`, `hole`             | the player's cards | A new hand id (New hand, a moved button, a new player count); `hole` also when `hand` changes   |
+| `board`                    | the street         | Trimmed to the street's length whenever the street changes (pre-flop: none)                     |
+| `street`                   | an unwalked hand   | New hand, and the first seat entered                                                            |
+| `pot`, `twoLeft`, `bettor` | one turn           | Every act, undo and street change, and New hand                                                 |
+| `walk`                     | the saved hand     | Written on every page: the hand's id and revision (else `hand` drops at the first seat entered) |
 
 - **The street** of a walked hand is the walk's current stage; of an unwalked hand, the `street`
   param. Once the walk ends it stays on the street where it ended, and nothing more is asked.
   The screen derives the trims above from the street on every render, so no path can skip them.
 - **An old link.** `TableSession` gives each hand a random id, never reused (New hand, a moved
   dealer button and a player count change start a new one), so a link from another device or from
-  before the app's data was cleared never matches. Walked links are meant for this device only. Once
-  the saved table is ready, a link's cards and board are dropped when its hand id does not match the
-  saved hand, and its price (`pot`, `twoLeft`, `bettor`) also when its revision does not match. So a
-  flop link from an earlier hand cannot price this one, a price from before an undo cannot price the
-  new line, and moving to the next street keeps the player's cards.
-- **A link without `walk`** is an unwalked hand, valid while the saved hand has no seat
-  actions. Once a walked hand is saved, the walk wins: a bare launch (no params) resumes it and
-  asks for its cards in place, and a link without `walk` that names a street, cards or a price
-  is dropped like an old link, so it cannot lend them to the walk. New hand frees the row again.
+  before the app's data was cleared never names this device's hand. Walked links are meant for
+  this device only. Once the saved table is ready, a link's cards and board are dropped when it
+  names another hand (except a link from another device or another series, before a seat is
+  entered: see the next point), and its price (`pot`, `twoLeft`, `bettor`) also when its revision does not
+  match. So a flop link from an earlier hand cannot price this one, a price from before an undo
+  cannot price the new line, and moving to the next street keeps the player's cards.
+- **A link without `walk`** is an unwalked hand, valid while the saved hand has no seat actions.
+  So is a link whose `walk` names a hand from another series of ids (another device, or this one
+  before its data was cleared), such as a copied pre-flop link (Nathaniel's choice, 2026-12-18):
+  it names nothing here. Once a walked hand is saved, the walk wins: a bare launch (no params)
+  resumes it and asks for its cards in place, and a link without `walk` that names a street,
+  cards or a price is dropped like an old link, so it cannot lend them to the walk. New hand frees the row again.
 - Before the flop the player picks ranks with `RankPad`, as today (`hand`).
 - Board cards and suits are asked for in the answer area when the player's turn needs them (a bet
   to price); before that the board slots can be filled with a tap. At the first such turn the
@@ -197,6 +200,11 @@ undo, a moved dealer button, a player count changed on the Hands tab, a reload):
   board picker, the player's cards and the outs answer with the pot slider (piece C); River shows
   PR 19's flow, which asks "Only you two left?" and "Which seat bet?". No walk buttons show on a
   street reached this way. Tapping Pre-flop returns to the one-tap answer.
+- Until piece C gives the flop and turn an answer, those streets ask for no cards, whether reached
+  by the row or by a bet in the walk: they show the board slots and one line. Cards that change
+  nothing would break "show only what changes the decision". Piece C adds the asks with the answer.
+- New hand sits below the row, to leave room at 360 px: in the walk's bottom row while the walk
+  goes on, as the only button once it ends, and under the answer on a street picked from the row.
 
 ### Answers on each street
 

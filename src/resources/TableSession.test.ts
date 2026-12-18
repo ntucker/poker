@@ -175,6 +175,17 @@ describe('table session', () => {
     });
   });
 
+  it('starts a new hand from a save in a format it has no reader for', async () => {
+    const hand = { stages: { preflop: [{ seat: 0, kind: 'call' }] } };
+    for (const version of [99, 'constructor']) {
+      save('table', { players: 2, dealer: 0, hand, handId: 'abc:1', revision: 1, version });
+      expect(await getTableSession({ players: 2 })).toMatchObject({
+        hand: NEW_HAND,
+        handId: 'abc:2',
+      });
+    }
+  });
+
   it('reloads a hand saved mid-turn on the flop', async () => {
     const hand = {
       stages: {
