@@ -118,6 +118,14 @@ function freshHand(lastId?: string): HandFields {
   return { hand: NEW_HAND, handId, revision: 0 };
 }
 
+/**
+ * Whether two hand ids come from the same series: the same device, since its data was last
+ * cleared.
+ */
+export function sameSeries(a: string, b: string): boolean {
+  return a.split(':')[0] === b.split(':')[0];
+}
+
 /** The id of a table drawn before the saved one is read; no change is accepted on it. */
 const STAND_IN_ID = '';
 const STAND_IN_HAND: HandFields = { hand: NEW_HAND, handId: STAND_IN_ID, revision: 0 };

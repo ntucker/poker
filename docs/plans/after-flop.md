@@ -168,12 +168,13 @@ undo, a moved dealer button, a player count changed on the Hands tab, a reload):
 - **An old link.** `TableSession` gives each hand a random id, never reused (New hand, a moved
   dealer button and a player count change start a new one), so a link from another device or from
   before the app's data was cleared never matches. Walked links are meant for this device only. Once
-  the saved table is ready, a link's cards and board are dropped when its hand id does not match the
-  saved hand, and its price (`pot`, `twoLeft`, `bettor`) also when its revision does not match. So a
+  the saved table is ready, a link's cards and board are dropped when it names an earlier hand of
+  this device, or the saved hand is walked and the link names another, and its price (`pot`, `twoLeft`, `bettor`) also when its revision does not match. So a
   flop link from an earlier hand cannot price this one, a price from before an undo cannot price the
   new line, and moving to the next street keeps the player's cards.
-- **A link without `walk`** is an unwalked hand, valid while the saved hand has no seat
-  actions. Once a walked hand is saved, the walk wins: a bare launch (no params) resumes it and
+- **A link without `walk`**, or one whose `walk` names a hand from another device (a copied
+  pre-flop link; Nathaniel's choice, 2026-12-18), is an unwalked hand, valid while the saved hand
+  has no seat actions. Once a walked hand is saved, the walk wins: a bare launch (no params) resumes it and
   asks for its cards in place, and a link without `walk` that names a street, cards or a price
   is dropped like an old link, so it cannot lend them to the walk. New hand frees the row again.
 - Before the flop the player picks ranks with `RankPad`, as today (`hand`).
@@ -186,8 +187,6 @@ undo, a moved dealer button, a player count changed on the Hands tab, a reload):
   cards and the board in place (validated together, as `exactCards` does), with no Undo or New
   hand needed.
 - "New hand" also moves the dealer button, as today.
-- A pre-flop link copied with its `walk` keeps its cards only on the hand it was set on, so on
-  another device it opens with none. A link without `walk` works as before.
 
 ### The street row
 
