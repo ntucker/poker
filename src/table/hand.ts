@@ -141,7 +141,7 @@ export function undo(hand: HandState): HandState {
  * left.
  */
 export function restFold(hand: HandState, table: Table): HandState {
-  const { street } = currentRound(replay(hand, table));
+  const street = currentStreet(hand, table);
   let rested = hand;
   for (;;) {
     const round = currentRound(replay(rested, table));

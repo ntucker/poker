@@ -96,14 +96,6 @@ function freshHand(lastId?: string): HandFields {
 const STAND_IN_ID = '';
 const STAND_IN_HAND: HandFields = { hand: NEW_HAND, handId: STAND_IN_ID, revision: 0 };
 
-/**
- * Whether `session` is no longer the hand `at` names: a stamped change on `at` was applied, or
- * something else changed the hand first. False when the change was refused as stale.
- */
-export function movedOn(session: HandStamp, at: HandStamp): boolean {
-  return session.handId !== at.handId || session.revision !== at.revision;
-}
-
 /** `session` with `hand`, one revision on; the same session when the hand did not change. */
 function withHand(session: Saved, hand: HandState): Saved {
   return hand === session.hand ? session : { ...session, hand, revision: session.revision + 1 };
@@ -119,7 +111,9 @@ function stampedChange<Params extends object = object>(
   change: (session: Saved, params: Params) => Saved,
 ) {
   return sessionChange(name, (session, params: Params & { at: HandStamp }) =>
-    params.at.handId !== STAND_IN_ID && !movedOn(session, params.at)
+    params.at.handId !== STAND_IN_ID &&
+    session.handId === params.at.handId &&
+    session.revision === params.at.revision
       ? change(session, params)
       : session,
   );
