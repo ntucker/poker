@@ -44,34 +44,35 @@ type ModelState =
 function useCardModel(): ModelState {
   const [state, setState] = useState<ModelState>({ state: 'loading' });
   useEffect(() => {
-    let open = true;
+    let mounted = true;
     loadModel().then(
-      (loaded) => open && setState({ state: 'loaded', model: loaded }),
+      (loaded) => mounted && setState({ state: 'loaded', model: loaded }),
       (error: unknown) =>
-        open &&
+        mounted &&
         setState({
           state: 'error',
           error: error instanceof Error ? error : new Error(String(error)),
         }),
     );
     return () => {
-      open = false;
+      mounted = false;
     };
   }, []);
   return state;
 }
 
 /**
- * The phone's back camera. Each look runs on the camera's own thread: the frame is scaled to
- * the model's square on the GPU, the TensorFlow Lite model reads it, and only the
- * cards come back to the app, so the screen never waits on the model.
+ * The phone's back camera. Each look runs on the camera's own thread: the camera turns the
+ * frame upright (a CPU frame, since GPU frames can't be turned), the resizer scales it to the
+ * model's square on the GPU, the TensorFlow Lite model reads it, and only the cards come back
+ * to the app, so the screen never waits on the model.
  */
 export function CardCamera({ onRead }: CardCameraProps) {
   const { hasPermission, canRequestPermission, requestPermission } = useCameraPermission();
   useEffect(() => {
     if (canRequestPermission) void requestPermission();
   }, [canRequestPermission, requestPermission]);
-  const card = useCardModel();
+  const modelState = useCardModel();
   const resizer = useResizer({
     width: inputSize,
     height: inputSize,
@@ -88,7 +89,7 @@ export function CardCamera({ onRead }: CardCameraProps) {
   };
   const fail = (message: string) => setLookState({ kind: 'failed', message });
   const lastLook = useSharedValue(0);
-  const tflite = card.state === 'loaded' ? card.model : undefined;
+  const tflite = modelState.state === 'loaded' ? modelState.model : undefined;
   const scale = resizer.resizer;
   const frames = useFrameOutput({
     // The model reads cards upright. The camera can only turn CPU buffers, not GPU ones.
@@ -116,7 +117,7 @@ export function CardCamera({ onRead }: CardCameraProps) {
       }
     },
   });
-  const state = cameraState(hasPermission, canRequestPermission, card, resizer, lookState);
+  const state = cameraState(hasPermission, canRequestPermission, modelState, resizer, lookState);
   return (
     <CameraFrame state={state}>
       {hasPermission && (

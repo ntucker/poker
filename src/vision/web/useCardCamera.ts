@@ -14,6 +14,7 @@ let detector:
   { readonly loading: Promise<WorkerCardDetector>; reader?: WorkerCardDetector } | undefined;
 
 function loadDetector(): Promise<WorkerCardDetector> {
+  // A load still in flight is kept too: it has no reader yet to have crashed.
   if (detector && (detector.reader?.alive ?? true)) return detector.loading;
   const next: NonNullable<typeof detector> = {
     loading: WorkerCardDetector.load().then(
