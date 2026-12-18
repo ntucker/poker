@@ -63,31 +63,36 @@ const drawsIn = (n: number, offset: number, from: number, to: number, total: num
 
 function train(directory: string, part: number, parts: number) {
   const { order, profile } = readInputs(directory);
-  const families = flopFamilies();
-  const flops = flopsByWeight(families, MULTIWAY_DEALS.trainingFlops, 0.5).map(
-    ({ cards }) => new FlopStrengths(cards),
-  );
   const starts = Object.fromEntries(
     Object.keys(TRAINING_STARTS).map((name) => [
       name,
       startPolicy(name as keyof typeof TRAINING_STARTS),
     ]),
   );
-  TRAINING_GROUPS.forEach(({ count, line, place }, g) => {
-    if (g % parts !== part) return;
+  const groups = TRAINING_GROUPS.filter((_, g) => g % parts === part).map((group) => {
+    const { count, line, place } = group;
     const ranges = multiwayReferenceRanges(line, profile, place, count);
-    const mine = drawOf(order, ranges.player);
-    const opponents = ranges.opponents.map((range) => drawOf(order, range));
-    const random = seededRandom(MULTIWAY_DEALS.seed, `train ${count} ${line} ${place}`);
-    const seat = opponentsBefore(place, count);
-    const deals: MultiwayDeal[] = [];
-    const perFlop = MULTIWAY_DEALS.trainingDeals / flops.length;
-    for (const flop of flops) {
-      for (let i = 0; i < perFlop; i++) {
+    return {
+      ...group,
+      mine: drawOf(order, ranges.player),
+      opponents: ranges.opponents.map((range) => drawOf(order, range)),
+      random: seededRandom(MULTIWAY_DEALS.seed, `train ${count} ${line} ${place}`),
+      deals: [] as MultiwayDeal[],
+    };
+  });
+  // One flop's strengths at a time: every group deals on it, then it is dropped, since all the
+  // flops' strengths together would not fit in memory.
+  const { trainingDeals, trainingFlops } = MULTIWAY_DEALS;
+  for (const { cards } of flopsByWeight(flopFamilies(), trainingFlops, 0.5)) {
+    const flop = new FlopStrengths(cards);
+    for (const { count, place, mine, opponents, random, deals } of groups) {
+      for (let i = 0; i < trainingDeals / trainingFlops; i++) {
         const dealt = dealCards(flop, mine(random), opponents, random);
-        if (dealt) deals.push(seatDeal(flop, dealt, seat));
+        if (dealt) deals.push(seatDeal(flop, dealt, opponentsBefore(place, count)));
       }
     }
+  }
+  for (const { count, line, place, deals } of groups) {
     for (const depth of DEPTHS) {
       const game = gameOf(count, place, 'default', depth, starts.defaultOpponent!);
       const trained = multiwayBestOfStarts(game, deals, starts);
@@ -104,7 +109,7 @@ function train(directory: string, part: number, parts: number) {
       };
       console.log(JSON.stringify(line_));
     }
-  });
+  }
 }
 
 function values(directory: string, part: number, parts: number) {
