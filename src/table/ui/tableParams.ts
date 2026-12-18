@@ -1,7 +1,7 @@
 import { handOfCards, type Card } from '../../hands/cards';
 import { formatCards, parseCards } from '../../hands/exactCards';
 import { parsePick, pickCards, pickOf, withoutCard, type Pick } from '../../hands/pick';
-import type { HandStamp } from '../../resources/TableSession';
+import { sameSeries, type HandStamp } from '../../resources/TableSession';
 import { TAP_PARAMS } from '../../preflop/tap';
 import {
   BOARD_LENGTH,
@@ -119,12 +119,14 @@ export function paramsToFix(
 /**
  * The params with everything that no longer belongs dropped, the board cut to the street, and
  * `walk` naming the saved hand as it is now. A walked hand takes only params set on it; an
- * unwalked one also takes params with no `walk` (a plain link). Running it twice changes nothing.
+ * unwalked one also takes a plain link: one with no `walk`, or one whose `walk` names a hand from
+ * another device, which means nothing here. Running it twice changes nothing.
  */
 export function normalize(params: TableParams, table: PlayedTable & HandStamp): TableParams {
   const walked = isWalked(table.hand);
   const [handId, revision] = parseWalk(params.walk);
-  const plainLink = params.walk === undefined && !walked;
+  const foreign = handId !== undefined && !sameSeries(handId, table.handId);
+  const plainLink = (params.walk === undefined || foreign) && !walked;
   const sameHand = plainLink || handId === table.handId;
   const sameRevision = plainLink || (sameHand && revision === table.revision);
   const keeps: Record<keyof typeof OWNED, boolean> = {
@@ -155,10 +157,10 @@ function walkParam({ handId, revision }: HandStamp): string {
   return `${handId}.${revision}`;
 }
 
-/** The hand id and revision a `walk` param names; none for a missing or malformed one. */
+/** The hand id and revision a `walk` param names; none for a missing one, or one with no id. */
 function parseWalk(walk: string | undefined): [string | undefined, number | undefined] {
   const at = walk?.lastIndexOf('.') ?? -1;
-  return at < 0 ? [undefined, undefined] : [walk!.slice(0, at), Number(walk!.slice(at + 1))];
+  return at < 1 ? [undefined, undefined] : [walk!.slice(0, at), Number(walk!.slice(at + 1))];
 }
 
 /** The walk's street once a seat is entered; else the row's. */

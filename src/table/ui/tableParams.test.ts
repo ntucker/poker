@@ -55,6 +55,21 @@ describe('the table page’s params', () => {
     expect(tableView(params, onFlop, false).pick.ranks).toEqual(['9', '8']);
   });
 
+  it('read a link from another device as a plain link until a seat is entered', () => {
+    const copied = { hand: '98s', before: 'raise', walk: 'x:0.2' };
+    expect(tableView(copied, unwalked, true).pick.ranks).toEqual(['9', '8']);
+    expect(paramsToFix(copied, unwalked)).toEqual({ walk: 'h:4.2' });
+    // From this device's earlier hand (New hand, a new player count), the cards go.
+    expect(tableView({ ...copied, walk: 'h:3.2' }, unwalked, true).pick.ranks).toEqual([]);
+    expect(tableView(copied, onFlop, true).pick.ranks).toEqual([]);
+    // A link copied on a later street keeps what any plain link keeps.
+    const river = { street: 'river', hole: 'AhQd', board: 'Kh7h2c4d9s', pot: '3', walk: 'x:0.9' };
+    expect(tableView(river, unwalked, true)).toMatchObject({ street: 'river', turn: { pot: '3' } });
+    expect(tableView(river, unwalked, true).board).toHaveLength(5);
+    // A malformed walk (no hand id) names no hand at all: dropped, as before.
+    expect(tableView({ ...copied, walk: '.2' }, unwalked, true).pick.ranks).toEqual([]);
+  });
+
   it('are put right on the page: a stamp added, then whatever no longer belongs dropped', () => {
     expect(paramsToFix({ hand: '98s', before: 'raise' }, unwalked)).toEqual({ walk: 'h:4.2' });
     expect(paramsToFix({ hand: '98s', walk: 'h:4.2' }, onFlop)).toBeUndefined();
