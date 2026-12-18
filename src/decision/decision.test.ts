@@ -122,7 +122,7 @@ describe('a decision typed by factor id', () => {
     ]);
   });
 
-  it('refuses words that miss an id or mistype its values', () => {
+  it('does not compile words that miss an id or mistype its values (tsc checks this)', () => {
     // @ts-expect-error: no words for the seat
     const missing: Wording<Input, Values>['factors'] = { stack: words.stack };
     const mistyped: Wording<Input, Values>['factors'] = {

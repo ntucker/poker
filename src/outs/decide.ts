@@ -3,7 +3,6 @@ import {
   valueOf,
   type Decision,
   type Factor,
-  type FactorId,
   type Verdict,
 } from '../decision/decision';
 import { FLOP_UNSEEN, TURN_UNSEEN } from './draws';
@@ -42,7 +41,8 @@ export interface DrawFactors {
   readonly potMultiple: number;
   readonly winningOuts: number;
 }
-export type DrawFactorId = FactorId<DrawFactors>;
+/** A draw priced without `winningSteps` lists only the pot. */
+export type PotFactors = Pick<DrawFactors, 'potMultiple'>;
 
 /** 1 to 30 in steps of 0.1, built from integers so each value is the literal it reads as. */
 const MULTIPLES = Array.from({ length: 291 }, (_, i) => (10 + i) / 10);
@@ -95,15 +95,20 @@ function winningOuts(steps: readonly number[]): Factor<DrawInput, number, 'winni
 /**
  * The answer for a draw: call or fold at the price, and what would flip it: the pot multiple,
  * and, given `winningSteps`, how many of the outs win. With no street known it prices the flop,
- * whose multiple is the larger, so the answer is safe on the turn too.
+ * whose multiple is the larger, so the answer is safe on the turn too. Without `winningSteps`
+ * it lists only the pot, so words for the pot alone fit its answer.
  */
+export function decideDraw(
+  query: DrawQuery & { readonly winningSteps?: undefined },
+): Decision<DrawInput, PotFactors>;
+export function decideDraw(query: DrawQuery): Decision<DrawInput, DrawFactors>;
 export function decideDraw({
   outs,
   unseen = FLOP_UNSEEN,
   multiple,
   potSteps = MULTIPLES,
   winningSteps = [],
-}: DrawQuery): Decision<DrawInput, DrawFactors> {
+}: DrawQuery): Decision<DrawInput, PotFactors> | Decision<DrawInput, DrawFactors> {
   const pot = potMultiple<DrawInput>(multiple, potSteps);
   const winning = winningOuts(winningSteps.length > 0 ? winningSteps : [outs]);
   const decide = (input: DrawInput): Verdict => ({

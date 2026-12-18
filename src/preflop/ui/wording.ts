@@ -6,7 +6,7 @@ import { isRaised, raiserIn } from '../../table/situation';
 import type { RaiseSize } from '../../table/size';
 import { RAISES_WORDS } from '../../opponents/ui/traitWords';
 import { seatName } from '../../table/ui/seatName';
-import type { PreflopFactorId, PreflopFactors, PreflopInput } from '../decide';
+import type { PreflopFactors, PreflopInput } from '../decide';
 import {
   DEEP_STACK_BLINDS,
   OPEN_BLINDS,
@@ -15,6 +15,7 @@ import {
   RERAISE_TIMES,
   SMALL_RAISE_MAX_BLINDS,
   SMALL_RERAISE_MAX_TIMES,
+  type StackDepth,
 } from '../policy';
 
 /** "Raise to 5" (blinds, as the chips say), "Raise to 3× theirs", "Call". */
@@ -24,24 +25,17 @@ export function verdictWords(verdict: Verdict): string {
   return 'blinds' in size ? `Raise to ${size.blinds}` : `Raise to ${size.timesTheirRaise}× theirs`;
 }
 
-/** One value of each factor, as a condition: "the raise is bigger", "2 players called". */
-function valueWords(input: PreflopInput): {
-  readonly [Id in PreflopFactorId]: (value: PreflopFactors[Id]) => string;
-} {
-  return {
-    size: (size) => sizeWords(size, input),
-    stack: (stack) =>
-      stack === 'deep'
-        ? `you and the raiser each have ${DEEP_STACK_BLINDS} blinds or more`
-        : `you or the raiser have under ${DEEP_STACK_BLINDS} blinds`,
-    raises: (level) => `${raiserName(input)} ${RAISES_WORDS.phrase[level]}`,
-    callers: (count) => callersWords(count, input),
-    behind: (count) => `${count} ${count === 1 ? 'player' : 'players'} behind you`,
-  };
+function stackWords(stack: StackDepth): string {
+  return stack === 'deep'
+    ? `you and the raiser each have ${DEEP_STACK_BLINDS} blinds or more`
+    : `you or the raiser have under ${DEEP_STACK_BLINDS} blinds`;
 }
 
-/** A row naming the value used, and a line naming the value that flips the answer. */
-function conditionWords<Value, Id extends PreflopFactorId>(
+/**
+ * A row naming the value used, and a line naming the value that flips the answer, each from
+ * `words`, the value as a condition: "the raise is bigger", "2 players called".
+ */
+function conditionWords<Value, Id extends string>(
   words: (value: Value) => string,
 ): FactorWords<PreflopInput, Value, Id> {
   return {
@@ -75,6 +69,10 @@ function sizeWords(size: RaiseSize, input: PreflopInput): string {
   return size === 'small' ? `the raise is ${small} or less` : `the raise is over ${small}`;
 }
 
+function behindWords(count: number): string {
+  return `${count} ${count === 1 ? 'player' : 'players'} behind you`;
+}
+
 function callersWords(count: number, input: PreflopInput): string {
   const who = count === 0 ? 'nobody' : count === 1 ? '1 player' : `${count} players`;
   return isRaised(input.situation) ? `${who} called the raise` : `${who} called`;
@@ -87,18 +85,17 @@ function callersWords(count: number, input: PreflopInput): string {
  */
 export function preflopWording(input: PreflopInput): Wording<PreflopInput, PreflopFactors> {
   const kind = kindOf(input.hand);
-  const words = valueWords(input);
   return {
     verdict(decision) {
       return verdictWords(decision.verdict);
     },
     factors: {
-      size: conditionWords(words.size),
-      stack: conditionWords(words.stack),
-      raises: conditionWords(words.raises),
-      callers: conditionWords(words.callers),
+      size: conditionWords((size) => sizeWords(size, input)),
+      stack: conditionWords(stackWords),
+      raises: conditionWords((level) => `${raiserName(input)} ${RAISES_WORDS.phrase[level]}`),
+      callers: conditionWords((count) => callersWords(count, input)),
       behind: {
-        ...conditionWords(words.behind),
+        row: (result) => rowWords(behindWords(result.value), result.assumed),
         flip(result, flip) {
           // Opening rules only narrow with more players behind, so the line holds past the flip.
           const more = flip.value > result.value ? 'more' : 'fewer';

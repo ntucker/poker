@@ -3,7 +3,6 @@ import {
   valueOf,
   type AnyFactorResult,
   type Decision,
-  type FactorId,
   type Verdict,
 } from '../decision/decision';
 import { potMultiple } from '../outs/decide';
@@ -27,7 +26,6 @@ export interface FacingBetFactors {
   readonly [BLUFFS_BIG.id]: BluffsBigLevel;
   readonly potMultiple: number;
 }
-export type FacingBetFactorId = FactorId<FacingBetFactors>;
 export type FacingBetFactorResult = AnyFactorResult<FacingBetInput, FacingBetFactors>;
 
 /**
@@ -59,7 +57,7 @@ export function decideFacingBet(
       valueOf(pot, at) >= neededAgainst(at.showdown, valueOf(bluffsBig, at)) ? 'call' : 'fold',
   });
   const winChance = winChanceAgainst(input.showdown, valueOf(bluffsBig, input));
-  return decisionOf<FacingBetInput, FacingBetFactors>(
+  return decisionOf(
     decide,
     input,
     [bluffsBig, pot],
