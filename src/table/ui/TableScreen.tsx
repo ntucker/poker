@@ -108,7 +108,7 @@ export function TableScreen() {
             cards={view.cards}
             // Beside the board the cards shrink to its size, so the column clears the top seats.
             size={afterFlop ? 'inline' : 'panel'}
-            // After the flop the picker then asks for the card given back.
+            // The picker then asks for the card given back; it is drawn only after the flop.
             onRemove={(i) => {
               setPick(withoutHandCard(view, i));
               setAskingOn(askKey);
@@ -132,7 +132,7 @@ export function TableScreen() {
       ) : view.walked ? (
         <>
           <SeatWalk {...walk} />
-          {ready && <WalkedTurn table={table} view={view} fill={asking} onCards={setCards} />}
+          {ready && <WalkedTurn table={table} view={view} asking={asking} onCards={setCards} />}
         </>
       ) : (
         <>

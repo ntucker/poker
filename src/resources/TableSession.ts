@@ -202,7 +202,8 @@ function sessionChange<Params = void>(
 /**
  * Put the dealer button on `seat`. Blinds and order change, so the actions start over. The hand
  * id stays, so the page keeps the player's cards, which were dealt all the same; the revision
- * moves on, so a tap drawn before the move lands nowhere. On the seat that already has it, nothing changes.
+ * moves on, so a tap drawn before the move lands nowhere. On the seat that already has it,
+ * nothing changes.
  */
 export const moveDealer = sessionChange('moveDealer', (session, { seat }: { seat: number }) => {
   if (!isSeat(session, seat))

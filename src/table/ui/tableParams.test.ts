@@ -94,7 +94,7 @@ describe('the table page’s params', () => {
     const moved = { ...unwalked, revision: 3 };
     expect(
       paramsToFix({ hand: '98s', street: 'flop', before: 'raise', walk: 'h:4.2' }, moved),
-    ).toEqual({ before: undefined, walk: 'h:4.3' });
+    ).toStrictEqual({ before: undefined, walk: 'h:4.3' });
   });
 
   it('drop more than two cards of the player’s, so they are asked again', () => {

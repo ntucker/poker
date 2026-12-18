@@ -17,8 +17,11 @@ export interface WalkedTurnProps {
   /** The saved table: a stand-in has no walk to read. */
   readonly table: PlayedTable & JudgedTable;
   readonly view: TableView;
-  /** Whether the player tapped a card or an empty board slot: the picker shows though no answer needs it. */
-  readonly fill: boolean;
+  /**
+   * Whether the player tapped a card or an empty board slot: the picker shows though no answer
+   * needs it.
+   */
+  readonly asking: boolean;
   readonly onCards: (hole: readonly Card[], board: readonly Card[]) => void;
 }
 
@@ -27,7 +30,7 @@ export interface WalkedTurnProps {
  * bet from the one other player still in, asking only for the cards and the pot; else one line
  * saying what has no answer yet. Nothing on another seat's turn.
  */
-export function WalkedTurn({ table, view, fill, onCards }: WalkedTurnProps) {
+export function WalkedTurn({ table, view, asking, onCards }: WalkedTurnProps) {
   const router = useRouter();
   const overHalf = yesOrNo(view.turn.overHalf);
   // An all-in bet asks "More than half the pot?", and the question stays so a wrong tap can be
@@ -56,7 +59,7 @@ export function WalkedTurn({ table, view, fill, onCards }: WalkedTurnProps) {
         />
       )}
       {/* The river answer asks for the cards it needs; elsewhere, only a tapped card does. */}
-      {(riverBet ? !showdown : fill) && <CardsAsk {...view} onCards={onCards} />}
+      {(riverBet ? !showdown : asking) && <CardsAsk {...view} onCards={onCards} />}
     </>
   );
 }

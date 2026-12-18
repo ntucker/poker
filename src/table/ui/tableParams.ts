@@ -137,11 +137,12 @@ export function normalize(params: TableParams, table: PlayedTable & HandStamp): 
   for (const [owner, names] of Object.entries(OWNED) as [keyof typeof OWNED, readonly Owned[]][]) {
     if (keeps[owner]) for (const name of names) out[name] = params[name];
   }
-  // The ranks and the exact cards are never both partial: the exact cards are written without
-  // ranks, so a partial `hole` beside any ranks, or more than two cards, comes from a link and
-  // is dropped, and the cards are asked again.
+  // Exact cards and ranks never coexist half-picked: the exact cards are written without ranks.
+  // So a partial `hole` beside any ranks, or more than two cards, comes from a link and is
+  // dropped, and the cards are asked again.
   const holeCards = parseCards(out.hole).length;
-  if (holeCards > 2 || (holeCards < 2 && out.hand)) out.hole = undefined;
+  const ranked = parsePick(out.hand).ranks.length > 0;
+  if (holeCards > 2 || (holeCards < 2 && ranked)) out.hole = undefined;
   if (out.board) {
     const length = BOARD_LENGTH[streetOf(out, table)];
     out.board = formatCards(parseCards(out.board).slice(0, length)) || undefined;
