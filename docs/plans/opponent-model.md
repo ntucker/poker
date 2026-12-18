@@ -432,10 +432,15 @@ about 10 pots.
 
 **More than one opponent.** The same policies run with every player still in, acting in seat
 order; the pot goes to the best hand among those left at the river. Multiway values are stored
-by the true number of opponents (2 to 8), each opponent's range as a band of the default hand
-order (top cut and bottom cut, on a grid of 0, 2, 5, 8, 12, 17, 25, 35, 50, 70 and 100%), depth,
-the player's place in the acting order (first, middle, last) and the opponents' `afterFlop`
-policy. The true count matters even all-in: AA wins about 49.2% against five random hands and
+for 2, 3, 4, 6 and 8 opponents, and 5 and 7 are read straight between their neighbours. Each
+opponent's range is a band of the default hand order (top cut and bottom cut, on a grid of 0, 5,
+12, 25, 50 and 100%), and values are also stored by depth, the player's place in the acting order
+(first, middle, last) and the opponents' `afterFlop` policy. A band too narrow for every opponent
+to hold a hand is read with its bottom cut one grid step lower. The owner chose this grid
+(2026-12-18) over every count and an 11-point grid: the multiway game is sampled, not enumerated,
+and the full grid's values would carry 0.2 to 1.7 pots of sampling error. Piece B2 measured the
+stored values' standard error at 0.01 pots all-in and a median of 0.2 pots at 32 pots behind,
+and reading 5 or 7 opponents between counts adds about as much again. The true count matters even all-in: AA wins about 49.2% against five random hands and
 34.6% against eight, and nine equal 10-blind stacks with 72o, 4 in and 6 to call for a final pot
 of 90, are worth about −1.16 blinds at the real eight opponents (5.38%) but +1.74 if read as five
 (8.60%).
@@ -483,8 +488,9 @@ Expensive work runs once in scripts; the answer is arithmetic over stored tables
 | `src/preflop/snapshot.json`          | `scripts/preflop-snapshot.ts` | The default profile's answer in every situation; a test fixture and the review sheet, not read by the app                                                                                                                                |
 
 The player holds one hand per answer, so the app loads only that hand's file: about
-169 × 5 lines × 7 depths × 2 positions × 3 policies ≈ 35,000 numbers heads-up, plus about
-7 counts × 55 bands × 5 lines × 7 depths × 3 places × 3 policies ≈ 121,000 multiway (piece B2). The
+169 × 5 lines × 7 depths × 2 positions × 3 policies ≈ 35,000 numbers heads-up, plus
+5 counts × 15 bands × (1 all-in + 5 lines × 6 depths × 3 places × 3 policies) ≈ 20,000 multiway
+(piece B2; about 101 KB, 83 KB compressed, per hand file). The
 pre-flop line is part of the key because the player's policy depends on it, so one hand can be
 worth different amounts on different lines. There are five lines: nobody raised; the player
 raised and was only called; the player called one raise; the player made the last re-raise; the
@@ -743,6 +749,13 @@ Split from piece B by the owner (2026-12-17): piece B ships the heads-up tables,
 and the working table; piece B2 adds the multiway values of part 3 ("More than one opponent") to
 each hand's file, with the player's policy trained per number of opponents, and the multiway
 band error gate. Piece C does not need it; piece D does.
+
+Built in PR 45 (2026-12-18). The tables take about 90 minutes on 4 cores. 16 of the 450 trained
+policies cycle between sweeps and keep the best policy seen (`flop/index.json`,
+`cycledPolicies`). The band error gate (`flop/multiway-gate.json`) found soft ranges rough (27
+of 400 answers change); differing bands, mixed policies and 5 or 7 opponents read between counts
+pass. Piece D's near-tie margin includes the stored values' standard errors in `flop/index.json`,
+not only the gate.
 
 ### Piece C: profiles and responses
 

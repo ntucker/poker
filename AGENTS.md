@@ -62,9 +62,11 @@ with `PLAYWRIGHT_CHROMIUM_PATH`.
 - Browser storage is shared with every site on the GitHub Pages origin: name every saved key with
   `storageKey()` from `src/storage/key.ts`, which adds the app's prefix and a PR preview's own.
 - The generated after-flop data (`src/opponents/math/orders.json`, `player-policy.json`,
-  `flop/`) is fingerprinted from its input data, not its code. A change to how
-  `src/opponents/math/` deals, classes, plays or trains must raise `AFTER_FLOP_VERSION` and rerun
-  `scripts/orders.ts` then `scripts/after-flop.ts`, or the staleness test stays green.
+  `multiway-policy.json`, `flop/`) is fingerprinted from its input data, not its code. A change to
+  what `src/opponents/math/` deals, classes, plays or trains must raise `AFTER_FLOP_VERSION` and
+  rerun `scripts/orders.ts` then `scripts/after-flop.ts`, or the staleness test stays green; a
+  refactor shown to give identical results needs neither. `scripts/after-flop.ts` runs for over
+  an hour and reuses its cache (`node_modules/.cache/outs-after-flop/`) by the same inputs.
 - The app reads a hand's after-flop table (`flop/<hand>.bin`) only through `getAfterFlopTable`,
   which loads that one file when asked; importing table data would bundle all 169. A change to
   the file layout in `src/opponents/math/tableFile.ts` raises its `TABLE_FILE_VERSION`.
