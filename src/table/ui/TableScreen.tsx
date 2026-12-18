@@ -1,4 +1,5 @@
 import { useController } from '@data-client/react';
+import { Button } from '@reactive/silk-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -108,7 +109,9 @@ export function TableScreen() {
       <StreetRow
         street={view.street}
         walked={view.walked}
+        // Another street is another turn: what was said about this one goes.
         onChange={(street) =>
+          street !== view.street &&
           router.setParams({ ...NO_TURN, street: street === 'preflop' ? undefined : street })
         }
       />
@@ -121,13 +124,27 @@ export function TableScreen() {
           <SeatWalk {...walk} />
           {ready && <WalkedTurn table={table} view={view} fill={filling} onCards={setCards} />}
         </>
-      ) : view.street === 'river' ? (
-        <RiverBet {...tableState} view={view} onCards={setCards} />
       ) : (
-        // Nothing on this street uses the cards yet, so they are asked only when a slot is tapped.
         <>
-          <Note>{NO_ADVICE_WORDS.flopOrTurnBet}</Note>
-          {filling && <CardsAsk {...view} onCards={setCards} />}
+          {view.street === 'river' ? (
+            <RiverBet {...tableState} view={view} onCards={setCards} />
+          ) : (
+            // Nothing on this street uses the cards yet: they are asked only when a slot is tapped.
+            <>
+              <Note>{NO_ADVICE_WORDS.flopOrTurnBet}</Note>
+              {filling && <CardsAsk {...view} onCards={setCards} />}
+            </>
+          )}
+          {/* With no walk on screen, New hand is still one tap away. */}
+          <Button
+            variant="soft"
+            size="sm"
+            disabled={!ready}
+            onPress={walk.onNewHand}
+            style={styles.newHand}
+          >
+            New hand
+          </Button>
         </>
       )}
     </>
@@ -212,4 +229,5 @@ function useTapParams(): PageParams {
 const styles = StyleSheet.create({
   // Lifted clear of the dealer button in front of the player's seat.
   felt: { alignItems: 'center', gap: 4, marginBottom: 24 },
+  newHand: { alignSelf: 'flex-start' },
 });

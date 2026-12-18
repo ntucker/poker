@@ -81,4 +81,9 @@ describe('the table page’s params', () => {
     expect(TABLE_PARAMS).not.toContain('stack');
     expect(TABLE_PARAMS).toEqual(expect.arrayContaining(['before', 'callers', 'size', 'raiser']));
   });
+
+  it('drop more than two cards of the player’s, so they are asked again', () => {
+    expect(normalize({ hole: '9h8h7h' }, unwalked).hole).toBeUndefined();
+    expect(normalize({ hole: '9h8h' }, unwalked).hole).toBe('9h8h');
+  });
 });

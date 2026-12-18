@@ -121,6 +121,8 @@ export function normalize(params: TableParams, table: PlayedTable & HandStamp): 
   for (const [owner, names] of Object.entries(OWNED) as [keyof typeof OWNED, readonly Owned[]][]) {
     if (keeps[owner]) for (const name of names) out[name] = params[name];
   }
+  // More than two cards of the player's is no hand: dropped, so the cards are asked again.
+  if (parseCards(out.hole).length > 2) out.hole = undefined;
   if (out.board) {
     const length = BOARD_LENGTH[streetOf(out, table)];
     out.board = formatCards(parseCards(out.board).slice(0, length)) || undefined;

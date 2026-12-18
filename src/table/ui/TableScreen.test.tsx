@@ -185,4 +185,14 @@ describe('the table screen', () => {
     await prompt('Pick your two cards');
     expect(router.getSearchParams().overHalf).toBe('yes');
   });
+
+  it('keeps New hand on a street picked from the row, and a tap on the same street keeps the pot', async () => {
+    saveTable(2, {});
+    const router = await open('/table?street=river&pot=3');
+    await press('River');
+    expect(router.getSearchParams().pot).toBe('3');
+    await press('New hand');
+    await waitFor(() => expect(router.getSearchParams().walk).not.toBe('saved:3.7'));
+    expect(router.getSearchParams()).toMatchObject({ street: undefined, pot: undefined });
+  });
 });
