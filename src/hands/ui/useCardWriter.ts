@@ -71,9 +71,10 @@ export function useCardWriter(
             missing(current.cards[1], missing(board, nextBoard)),
           ]
         : [missingFromEnd(nextHole, addedHole), missingFromEnd(nextBoard, addedBoard)];
-      // Each card keeps the group it was added to. Hand cards fill only free hand slots; board
-      // cards wait for a full hand, since one added while the hand looked full is stale once a
-      // hand card has gone, and they fill the board up to `most` of the latest cards.
+      // Each card keeps the group it was added to. Hand cards fill only free hand slots (a board
+      // limit of its own length lets the board take none). Board cards are dropped while the hand
+      // isn't full, since one added while the hand looked full is stale once a hand card has
+      // gone; otherwise they fill the board up to `most` of the latest cards.
       const [hand] = dealt(fromHole, fromBoard, addedHole, fromBoard.length);
       const cards: Cards =
         hand.length < 2 ? [hand, fromBoard] : dealt(hand, fromBoard, addedBoard, most);
