@@ -443,12 +443,12 @@ sampling error. Piece B2 measured the stored values' standard error at 0.01 pots
 of 0.2 pots at 32 pots behind (`flop/index.json`, by depth). Predicting 3 from 2 and 4 differs from
 the stored 3 by a median of 0.014 pots all-in and 0.14 at 32 pots behind. These gaps only describe
 the tables: sampling noise can cancel the error of reading between counts as well as add to it (AA
-all-in: the midpoint of 2 and 4 misses the stored 3 by 0.001, but the midpoint of 4 and 6 gives
-0.515 at 5 against 0.492 computed exactly), so they are neither a bound on reading 5 or 7 nor an
-error term to add. The true count matters even all-in: AA wins about 49.2% against five random hands
-and 34.6% against eight, and nine equal 10-blind stacks with 72o, 4 in and 6 to call for a final pot
-of 90, are worth about −1.16 blinds at the real eight opponents (5.38%) but +1.74 if read as five
-(8.60%).
+all-in against the raw 0–100% band: the midpoint of 2 and 4 misses the stored 3 by 0.001, but the
+midpoint of 4 and 6 gives 0.515 at 5 against 0.492 from the independent 10-million-deal simulation
+in `win-share.json`), so they are neither a bound on reading 5 or 7 nor an error term to add. The
+true count matters even all-in: AA wins about 49.2% against five random hands and 34.6% against
+eight, and nine equal 10-blind stacks with 72o, 4 in and 6 to call for a final pot of 90, are worth
+about −1.16 blinds at the real eight opponents (5.38%) but +1.74 if read as five (8.60%).
 
 - **Projection.** A seat's weighted range is summarised by the points of the default order holding
   10% and 90% of its weight. Half trust in a top-10% raise leaves 55% of the weight in the top tenth
@@ -541,7 +541,7 @@ also reports how many hands would move in each order under the retrained policy;
 cross the calibrated `plays` or `raises` cutoff, the PR says so and waits for the owner instead of
 shipping. Every fingerprinted file (the orders, policies and tables) records a fingerprint of all
 its own generator inputs (for the player tables: the policy tables, the grids, the default settings,
-the fingerprint of `orders.json` and the script version), and a test recomputes the fingerprints and
+the default order's hand keys and the script version), and a test recomputes the fingerprints and
 fails on any mismatch, so no change of input can ship stale tables. The gate report
 `flop/multiway-gate.json` has no fingerprint and is rerun separately (AGENTS.md).
 
@@ -759,16 +759,18 @@ policies hit the 30-sweep limit without converging and keep the best policy seen
 `cycledPolicies`). The band error gate (`flop/multiway-gate.json`, from `scripts/multiway-gate.ts`)
 compares two simulations at 40 spots per kind, at positive depths only: the real ranges, and the
 projected band at the stored counts that bracket the real one, mixed by count and policy as the
-reader mixes them; for 5 or 7 opponents both play the policy of the count below. It scores the
-call-or-fold answer at 10 prices and never raise sizes, and a kind is rough when more than 5% of its
-answers change by more than two combined standard errors. Soft ranges are rough (35 of 400 answers
-change, 27 beyond noise); 5 or 7 opponents (14, 10), differing bands (13, 3) and mixed
-policies (9, 6) pass. The gate does not read the stored tables. Read through `multiwayValueAt`
-instead, more answers change against the same real-range simulations: soft 59, differing 25 and 5 or 7 opponents
-29 of 400 (58, 24 and 28 beyond two of that simulation's standard errors, the tables' own error not
-counted; mixed policies not checked), so differing bands and 5 or 7 opponents may be rough as the
-app reads them. Piece D scores the reader before it relies on the gate's verdicts. Piece D's
-near-tie margin includes the stored values' standard errors in `flop/index.json`, not only the gate.
+reader mixes them; for 5 or 7 opponents the direct simulation plays the policy of the count below,
+and each projected count plays its own. It scores the call-or-fold answer at 10 prices and never
+raise sizes, and a kind is rough when more than 5% of its answers change by more than two combined
+standard errors. Soft ranges are rough (35 of 400 answers change, 27 beyond noise); 5 or 7 opponents
+(14, 10), differing bands (13, 3) and mixed policies (9, 6) pass. The gate does not read the stored
+tables. Read through `multiwayValueAt` instead, more answers change against the same real-range
+simulations: soft 59, differing 25, mixed policies 18 and 5 or 7 opponents 29 of 400 (58, 24, 15 and
+28 beyond two of that simulation's standard errors, the tables' own error not counted), so differing
+bands and 5 or 7 opponents may be rough as the app reads them. Piece D scores the reader before it
+relies on the gate's verdicts. Piece D's near-tie margin includes the stored values' standard
+errors, not only the gate; `flop/index.json` summarises them by depth (median and largest) and
+stores no error per value, so piece D states which estimate it uses when it scores the reader.
 
 ### Piece C: profiles and responses
 
