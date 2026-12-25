@@ -60,4 +60,18 @@ describe('NextCardPicker', () => {
     mockCamera.onRead!(parseCards('9h'));
     expect(formatCards(onCards.mock.calls.at(-1)![1])).toBe('2c3d9h');
   });
+
+  it('keeps both of two quick reads when the page shows the first before the second', async () => {
+    const onCards = jest.fn<(hole: readonly Card[], board: readonly Card[]) => void>();
+    const picker = (board: string) => (
+      <NextCardPicker hole={HOLE} board={parseCards(board)} boardCards={5} onCards={onCards} />
+    );
+    const view = await render(picker('2c3d'));
+    await fireEvent.press(screen.getByRole('switch', { name: 'Read cards with the camera' }));
+    mockCamera.onRead!(parseCards('Th'));
+    mockCamera.onRead!(parseCards('9h'));
+    await view.rerender(picker('2c3dTh'));
+    mockCamera.onRead!(parseCards('8h'));
+    expect(formatCards(onCards.mock.calls.at(-1)![1])).toBe('2c3dTh9h8h');
+  });
 });

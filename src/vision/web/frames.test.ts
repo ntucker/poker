@@ -55,6 +55,20 @@ describe('nextFrame', () => {
   });
 });
 
+describe('nextFrame when the session already ended', () => {
+  it('rejects without asking for a frame', async () => {
+    const view = {
+      requestVideoFrameCallback: jest.fn(() => 1),
+      cancelVideoFrameCallback: jest.fn(),
+    };
+    const session = new AbortController();
+    session.abort();
+    await expect(nextFrame(view, 4, session.signal)).rejects.toBeDefined();
+    expect(view.requestVideoFrameCallback).not.toHaveBeenCalled();
+    expect(view.cancelVideoFrameCallback).not.toHaveBeenCalled();
+  });
+});
+
 describe('canReadFrames', () => {
   const real = Object.getOwnPropertyDescriptor(globalThis, 'HTMLVideoElement');
   const stub = (video: unknown) =>

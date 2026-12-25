@@ -55,7 +55,7 @@ function useCardModel(): ModelState {
         mounted &&
         setState({
           state: 'error',
-          error: error instanceof Error ? error : new Error(String(error)),
+          error: errorOf(error),
         }),
     );
     return () => {
@@ -73,16 +73,14 @@ function useCardModel(): ModelState {
  */
 export function CardCamera({ onRead }: CardCameraProps) {
   const { hasPermission, canRequestPermission, requestPermission } = useCameraPermission();
-  // A refused request can leave `canRequestPermission` true, so the answer is kept here: false
-  // for refused, or the error if the request itself failed.
-  const [answer, setAnswer] = useState<false | Error>();
+  // A refused request can leave `canRequestPermission` true, so the answer is kept here.
+  const [answer, setAnswer] = useState<PermissionAnswer>();
   useEffect(() => {
     if (!canRequestPermission) return;
     let mounted = true;
     requestPermission().then(
-      (granted) => mounted && !granted && setAnswer(false),
-      (error: unknown) =>
-        mounted && setAnswer(error instanceof Error ? error : new Error(String(error))),
+      (granted) => mounted && !granted && setAnswer({ refused: true }),
+      (error: unknown) => mounted && setAnswer({ refused: false, error: errorOf(error) }),
     );
     return () => {
       mounted = false;
@@ -143,10 +141,14 @@ export function CardCamera({ onRead }: CardCameraProps) {
       }
     },
   });
-  const state =
-    answer instanceof Error
-      ? { kind: 'failed' as const, message: answer.message }
-      : cameraState(hasPermission, canRequestPermission && answer !== false, modelState, lookState);
+  const permission: Permission = hasPermission
+    ? 'granted'
+    : answer?.error
+      ? answer.error
+      : canRequestPermission && !answer?.refused
+        ? 'asking'
+        : 'blocked';
+  const state = cameraState(permission, modelState, lookState);
   return (
     <CameraFrame state={state}>
       {/* Unmounted on failure, which stops the camera and its frame reads. */}
@@ -166,15 +168,27 @@ export function CardCamera({ onRead }: CardCameraProps) {
   );
 }
 
+type PermissionAnswer = { refused: true; error?: never } | { refused: false; error: Error };
+/** Where camera access stands: an Error when the request itself failed. */
+type Permission = 'granted' | 'asking' | 'blocked' | Error;
+
+/** Native rejections are often plain `{ code, message }` objects, not Errors. */
+function errorOf(error: unknown): Error {
+  if (error instanceof Error) return error;
+  const message = (error as { message?: unknown } | null)?.message;
+  return new Error(typeof message === 'string' ? message : String(error));
+}
+
 function cameraState(
-  hasPermission: boolean,
-  canRequestPermission: boolean,
+  permission: Permission,
   model: ModelState,
   lookState: CameraState,
 ): CameraState {
-  // A failure wins over the rest: the permission request or the camera can fail at any stage.
+  if (permission instanceof Error) return { kind: 'failed', message: permission.message };
+  if (permission === 'asking') return { kind: 'starting' };
+  if (permission === 'blocked') return { kind: 'blocked' };
+  // The camera mounts only once access is granted, so its failure can win over loading.
   if (lookState.kind === 'failed') return lookState;
-  if (!hasPermission) return canRequestPermission ? { kind: 'starting' } : { kind: 'blocked' };
   if (model.state === 'error') return { kind: 'failed', message: model.error.message };
   if (model.state === 'loading') return { kind: 'loading' };
   return lookState;

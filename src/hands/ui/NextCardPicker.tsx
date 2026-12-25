@@ -40,6 +40,9 @@ export function NextCardPicker({ hole, board, boardCards, onCards }: NextCardPic
   );
 }
 
+const shownCards = (hole: readonly Card[], board: readonly Card[]) =>
+  `${formatCards(hole)}/${formatCards(board)}`;
+
 function CardAsk({
   prompt,
   hole,
@@ -51,16 +54,18 @@ function CardAsk({
   const taken = [...hole, ...board];
   // A pick and a camera read, or two reads, can land before the page shows the first: each adds
   // to the deal the last one made, not to the cards on screen, so neither is lost.
-  // Once the page shows a different deal (that one, or a card put back), it is the base again.
-  const pending = useRef<DealtCards>(undefined);
-  const shown = `${formatCards(hole)}/${formatCards(board)}`;
+  // Once the page shows a deal it didn't get from here (a card put back by hand), that is the base
+  // again. Checked as each render commits, so a pick right after a put-back already sees it.
+  const pending = useRef<{ deal: DealtCards; sent: Set<string> }>(undefined);
+  const shown = shownCards(hole, board);
   useLayoutEffect(() => {
-    pending.current = undefined;
+    if (!pending.current?.sent.has(shown)) pending.current = undefined;
   }, [shown]);
   const add = (cards: readonly Card[]) => {
-    const [fromHole, fromBoard] = pending.current ?? [hole, board];
+    const [fromHole, fromBoard] = pending.current?.deal ?? [hole, board];
     const deal = dealt(fromHole, fromBoard, cards, boardCards);
-    pending.current = deal;
+    const sent = pending.current?.sent ?? new Set();
+    pending.current = { deal, sent: sent.add(shownCards(...deal)) };
     onCards(...deal);
   };
   return (
