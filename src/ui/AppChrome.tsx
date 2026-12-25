@@ -1,11 +1,12 @@
 import { Heading, Pressable, Text } from '@reactive/silk-native';
-import { Link, type Href } from 'expo-router';
-import type { ComponentType, ReactNode } from 'react';
+import { Link, useGlobalSearchParams, usePathname, type Href } from 'expo-router';
+import { useEffect, type ComponentType, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Mark } from '../brand/Mark';
 import { useBrand } from '../theme/useBrand';
+import { useHydrated } from '../theme/useHydrated';
 import { useScheme } from '../theme/useScheme';
 import { Backdrop } from './Backdrop';
 import { HandsIcon, OutsIcon, PreflopIcon } from './icons';
@@ -44,6 +45,7 @@ export function AppChrome({ area, children }: { area: Area; children: ReactNode 
 /** The three tools, each a link, the one showing in the accent. */
 function BottomNav({ area }: { area: Area }) {
   const brand = useBrand();
+  const tableHref = useTablePage(area);
   return (
     <View
       role="tablist"
@@ -51,10 +53,35 @@ function BottomNav({ area }: { area: Area }) {
       style={[styles.nav, { borderTopColor: brand('line'), backgroundColor: brand('felt') }]}
     >
       <Tab label="Hands" href="/" Icon={HandsIcon} current={area === 'Hands'} />
-      <Tab label="Table" href="/table" Icon={PreflopIcon} current={area === 'Table'} />
+      <Tab label="Table" href={tableHref} Icon={PreflopIcon} current={area === 'Table'} />
       <Tab label="Outs" href="/outs" Icon={OutsIcon} current={area === 'Outs'} />
     </View>
   );
+}
+
+/**
+ * The Table page as the player left it. Its params hold the cards picked there, so the Table tab
+ * goes back to them; the table itself drops whatever no longer fits the saved hand, such as cards
+ * from before a player count change. It lives outside React because each tool's layout, nav
+ * included, unmounts when its tab is left; it lasts as long as the app runs, as page params do.
+ */
+let tablePage: Href = '/table';
+
+/**
+ * Where the Table tab goes: this page while it is the table, else the table as it was left. The
+ * route read is the one showing, and the Table layout can stay mounted under another page (a link
+ * opened while the app runs pushes it), so the page is the table only when the route says so.
+ */
+function useTablePage(area: Area): Href {
+  const pathname = usePathname();
+  const params = useGlobalSearchParams();
+  const hydrated = useHydrated();
+  const page: Href | undefined =
+    area === 'Table' && hydrated && pathname === '/table' ? { pathname, params } : undefined;
+  useEffect(() => {
+    if (page) tablePage = page;
+  });
+  return page ?? tablePage;
 }
 
 interface TabProps {
