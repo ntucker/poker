@@ -69,9 +69,8 @@ export function useCardWriter(
       write(...cards);
     },
     elsewhere: (shows, change) => {
-      // A change that leaves the cards on screen as they are, with no write on its way, has nothing
-      // for a write to undo, and would never release the hold.
-      if (ahead.current || keyOf(...shows) !== shown) ahead.current = { elsewhereFrom: shown };
+      // A change that leaves the cards on screen as they are would never release a hold.
+      if (keyOf(...shows) !== shown) ahead.current = { elsewhereFrom: shown };
       change();
     },
   };
