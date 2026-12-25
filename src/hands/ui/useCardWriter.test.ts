@@ -17,9 +17,14 @@ async function page(board: string, hole = 'AsKs', most = 5) {
     /** Writes `next` as a change from the board on screen. */
     change: (next: string, nextHole = hole) =>
       act(() => view.result.current.write(parseCards(nextHole), parseCards(next))),
-    /** Sets the board to `shows` through other params, without showing it yet. */
+    /** Changes the board through other params to `shows`, without showing it yet. */
     elsewhere: (shows: string) =>
-      act(() => view.result.current.elsewhere([parseCards(hole), parseCards(shows)], () => {})),
+      act(() =>
+        view.result.current.elsewhere(
+          (_, shown) => formatCards(shown) === shows,
+          () => {},
+        ),
+      ),
     renderUnchanged: () => view.rerender({ shown: board }),
     show: (shown: string) => view.rerender({ shown }),
     writes: () => write.mock.calls.length,
@@ -97,17 +102,20 @@ describe('useCardWriter', () => {
     const { change, elsewhere, renderUnchanged, show, writes, written } = await page('2c3d');
     await elsewhere('2c');
     await change('2c3dTh');
-    // A render for something else doesn't show the change yet.
+    // A render for something else, or cards that aren't the change's, don't show it yet.
     await renderUnchanged();
-    await change('2c3dTh');
+    await show('2c3d9h');
+    await change('2c3d9hTh');
     expect(writes()).toBe(0);
     await show('2c');
     await change('2cTh');
     expect(written()).toBe('2cTh');
   });
 
-  it('keeps writing after a change through other params that leaves the cards alone', async () => {
+  it('forgets writes still on their way when a change is made through other params', async () => {
     const { change, elsewhere, written } = await page('2c3d');
+    await change('2c3d9h');
+    // The change leaves the cards on screen as they are, so it is done at once.
     await elsewhere('2c3d');
     await change('2c3dTh');
     expect(written()).toBe('2c3dTh');

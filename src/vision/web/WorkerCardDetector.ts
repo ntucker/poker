@@ -12,6 +12,7 @@ export class WorkerCardDetector {
   private readonly waiting = new Map<number, Waiter>();
   /** Why the worker stopped, once it has: every read after that fails at once. */
   private stopped: Error | undefined;
+  private readonly onStop = new Set<(reason: Error) => void>();
 
   private constructor(private readonly worker: Worker) {
     worker.addEventListener('message', ({ data }: MessageEvent<FromWorker>) => {
@@ -54,6 +55,13 @@ export class WorkerCardDetector {
     return !this.stopped;
   }
 
+  /** Calls `listener` once the worker stops, at once if it has, until `signal` aborts. */
+  whenStopped(listener: (reason: Error) => void, signal: AbortSignal): void {
+    if (this.stopped) return listener(this.stopped);
+    this.onStop.add(listener);
+    signal.addEventListener('abort', () => this.onStop.delete(listener), { once: true });
+  }
+
   /**
    * Reads one frame, already cropped and scaled to the model's square. The frame moves to the
    * worker; resolves with the cards it found.
@@ -75,5 +83,7 @@ export class WorkerCardDetector {
     this.stopped ??= reason;
     for (const waiter of this.waiting.values()) waiter.reject(this.stopped);
     this.waiting.clear();
+    for (const listener of this.onStop) listener(this.stopped);
+    this.onStop.clear();
   }
 }

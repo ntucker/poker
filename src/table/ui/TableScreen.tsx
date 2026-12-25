@@ -116,8 +116,11 @@ export function TableScreen() {
             size={afterFlop ? 'inline' : 'panel'}
             // The picker then asks for the card given back; it is drawn only after the flop.
             onRemove={(i) => {
-              // Back to ranks: the exact cards go.
-              elsewhere([[], view.board], () => setPick(withoutHandCard(view, i)));
+              // Back to ranks: done once the exact cards are gone.
+              elsewhere(
+                (hole) => hole.length === 0,
+                () => setPick(withoutHandCard(view, i)),
+              );
               setAskingOn(askKey);
             }}
           />

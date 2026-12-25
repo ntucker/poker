@@ -9,9 +9,21 @@ const NINE: Card = { rank: '9', suit: 'h' };
 /** Reads the test answers by hand, one at a time. */
 const mockReads: ((cards: readonly Card[]) => void)[] = [];
 /** Every reader loaded: each test marks them dead, so the page's kept model loads again. */
-const mockReaders: { alive: boolean }[] = [];
+interface MockReader {
+  alive: boolean;
+  crash?: (reason: Error) => void;
+  detect: () => Promise<unknown>;
+  whenStopped: (listener: (reason: Error) => void) => void;
+}
+const mockReaders: MockReader[] = [];
 const mockLoad = jest.fn(() => {
-  const reader = { alive: true, detect: () => new Promise((resolve) => mockReads.push(resolve)) };
+  const reader: MockReader = {
+    alive: true,
+    detect: () => new Promise((resolve) => mockReads.push(resolve)),
+    whenStopped: (listener: (reason: Error) => void) => {
+      reader.crash = listener;
+    },
+  };
   mockReaders.push(reader);
   return Promise.resolve(reader);
 });
@@ -105,8 +117,20 @@ describe('useCardCamera', () => {
   it('ends at once when the model fails to load, while the video still starts', async () => {
     mockLoad.mockImplementationOnce(() => Promise.reject(new Error('No model')));
     const { video, track } = browser({ play: () => new Promise(() => {}) });
-    const { result } = await renderHook(() => useCardCamera(video, jest.fn()));
+    const see = jest.fn();
+    const { result } = await renderHook(() => useCardCamera(video, see));
     await waitFor(() => expect(result.current).toEqual({ kind: 'failed', message: 'No model' }));
+    expect(track.stop).toHaveBeenCalled();
+  });
+
+  it('ends at once when the card reader crashes between looks', async () => {
+    const { video, track } = browser();
+    const see = jest.fn();
+    const { result } = await renderHook(() => useCardCamera(video, see));
+    await waitFor(() => expect(result.current.kind).toBe('reading'));
+    // No frame comes after the crash.
+    await act(async () => mockReaders.at(-1)!.crash!(new Error('The card reader crashed')));
+    expect(result.current).toEqual({ kind: 'failed', message: 'The card reader crashed' });
     expect(track.stop).toHaveBeenCalled();
   });
 });

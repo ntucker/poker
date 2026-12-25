@@ -7,13 +7,17 @@ type Cards = readonly [hole: readonly Card[], board: readonly Card[]];
 type WriteCards = (hole: readonly Card[], board: readonly Card[]) => void;
 
 /**
- * Writes the page's cards. `elsewhere` runs `change`, which sets them through other params to
- * `shows`: writes from here are dropped until the page shows cards other than those on screen
- * when it ran, since they would start from the cards the change replaces.
+ * Writes the page's cards. `elsewhere` runs `change`, which sets them through other params: the
+ * writes still on their way are forgotten, and writes from here are dropped until the page shows
+ * cards that `shown` accepts, since they would start from the cards the change replaces. The
+ * change must make `shown` true, or writes stay dropped.
  */
 export interface CardWriter {
   readonly write: WriteCards;
-  readonly elsewhere: (shows: Cards, change: () => void) => void;
+  readonly elsewhere: (
+    shown: (hole: readonly Card[], board: readonly Card[]) => boolean,
+    change: () => void,
+  ) => void;
 }
 
 /**
@@ -32,17 +36,23 @@ export function useCardWriter(
   write: WriteCards,
 ): CardWriter {
   // Set only while a change is on its way: the cards last written and the keys of the writes the
-  // page hasn't shown yet, oldest first; or, after a change through other params, the cards on
-  // screen then, until the page shows different ones.
-  const ahead = useRef<{ cards: Cards; unshown: string[] } | { elsewhereFrom: string }>(undefined);
+  // page hasn't shown yet, oldest first; or, after a change through other params, what the page
+  // must show for it to be done.
+  const ahead = useRef<
+    | { cards: Cards; unshown: string[] }
+    | { elsewhere: (hole: readonly Card[], board: readonly Card[]) => boolean }
+  >(undefined);
   const shown = keyOf(hole, board);
+  // Checked on every render: a render for something else, or showing only some of the cards,
+  // leaves the change on its way.
   useLayoutEffect(() => {
     const current = ahead.current;
-    if (current === undefined) return;
-    if ('elsewhereFrom' in current) {
-      if (current.elsewhereFrom !== shown) ahead.current = undefined;
-      return;
-    }
+    if (current && 'elsewhere' in current && current.elsewhere(hole, board))
+      ahead.current = undefined;
+  });
+  useLayoutEffect(() => {
+    const current = ahead.current;
+    if (current === undefined || 'elsewhere' in current) return;
     const at = current.unshown.indexOf(shown);
     // Caught up, or showing cards set some other way: the screen is the base again.
     if (at < 0 || at === current.unshown.length - 1) ahead.current = undefined;
@@ -52,7 +62,7 @@ export function useCardWriter(
     write: (nextHole, nextBoard) => {
       const current = ahead.current;
       // Written from cards the other change replaces, so it would undo that change.
-      if (current && 'elsewhereFrom' in current) return;
+      if (current && 'elsewhere' in current) return;
       const addedHole = missing(nextHole, hole);
       const addedBoard = missing(nextBoard, board);
       // With nothing on its way the cards asked for are kept in the order given, so putting back
@@ -68,9 +78,8 @@ export function useCardWriter(
       ahead.current = { cards, unshown: [...(current?.unshown ?? []), keyOf(...cards)] };
       write(...cards);
     },
-    elsewhere: (shows, change) => {
-      // A change that leaves the cards on screen as they are would never release a hold.
-      if (keyOf(...shows) !== shown) ahead.current = { elsewhereFrom: shown };
+    elsewhere: (done, change) => {
+      ahead.current = done(hole, board) ? undefined : { elsewhere: done };
       change();
     },
   };

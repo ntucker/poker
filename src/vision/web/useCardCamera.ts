@@ -83,6 +83,8 @@ export function useCardCamera(
       setState({ kind: 'loading' });
       const reader = await loading;
       if (signal.aborted) return;
+      // A crash ends the session at once, without waiting for a frame that may never come.
+      reader.whenStopped((reason) => end(stateOfError(reason)), signal);
       setState({ kind: 'reading' });
       // Each look reads a frame the last one didn't, so a frozen feed can't vote a card in.
       let presented = 0;
