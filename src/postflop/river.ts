@@ -55,8 +55,8 @@ export interface RiverState {
  * so nothing about who is left or who bet is asked.
  */
 export function walkedBetAnswer(
-  pot: string | undefined,
   showdown: Showdown,
+  pot: string | undefined,
   bettor: number,
   table: JudgedTable,
 ): BetAnswer {
@@ -75,12 +75,7 @@ export function riverState(
   table: PlayedTable & JudgedTable,
 ): RiverState {
   const others = seatsIn(table.hand, table).filter((seat) => seat !== HERO);
-  const twoLeft: TwoLeft =
-    others.length === 1
-      ? 'known'
-      : params.twoLeft === 'yes' || params.twoLeft === 'no'
-        ? params.twoLeft
-        : 'unasked';
+  const twoLeft: TwoLeft = others.length === 1 ? 'known' : (yesOrNo(params.twoLeft) ?? 'unasked');
   const named = Number(params.bettor);
   const bettor =
     params.bettor && others.includes(named) ? named : others.length === 1 ? others[0] : undefined;
@@ -91,6 +86,11 @@ export function riverState(
     answer:
       showdown && headsUp ? betAnswer(showdown, params.pot, bettor, others, table) : undefined,
   };
+}
+
+/** A yes-or-no question's answer as the page keeps it; none when unanswered or malformed. */
+export function yesOrNo(param: string | undefined): 'yes' | 'no' | undefined {
+  return param === 'yes' || param === 'no' ? param : undefined;
 }
 
 function betAnswer(

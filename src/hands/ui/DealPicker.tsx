@@ -1,19 +1,13 @@
-import { Pressable } from '@reactive/silk-native';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useSearchParam } from '../../navigation/useSearchParam';
-import { useBrand } from '../../theme/useBrand';
-import { CardPicker } from '../../ui/CardPicker';
-import { CameraIcon } from '../../ui/icons';
 import { SectionLabel } from '../../ui/SectionLabel';
-import { CardCamera } from '../../vision/ui/CardCamera';
 import type { Card } from '../cards';
-import { dealt, formatCards, parseCards } from '../exactCards';
+import { formatCards, parseCards } from '../exactCards';
 import { BoardCards } from './BoardCards';
 import { HandCards } from './HandCards';
-import { FLOP, pickPrompt } from './pickPrompt';
+import { FLOP, NextCardPicker } from './NextCardPicker';
 
 /** The exact cards picked on this page: the player's in `hole`, the board in `board`. */
 export interface DealParams {
@@ -42,17 +36,9 @@ export interface DealPickerProps extends DealParams {
 
 /**
  * The player's two cards and the board, each put back with a tap, and the picker for the next
- * card while one is missing. The camera can read the cards instead: the first two it reads are
- * the player's and the rest the board, so it is shown the player's cards first.
+ * card while one is missing.
  */
 export function DealPicker({ hole, board, setCards, boardCards }: DealPickerProps) {
-  const [watching, setWatching] = useState(false);
-  const add = (cards: readonly Card[]) => {
-    const [nextHole, nextBoard] = dealt(hole, board, cards, boardCards);
-    setCards(nextHole, nextBoard);
-  };
-  const prompt = pickPrompt(hole.length, board.length, boardCards);
-  const taken = [...hole, ...board];
   return (
     <>
       <View style={styles.deal}>
@@ -73,36 +59,8 @@ export function DealPicker({ hole, board, setCards, boardCards }: DealPickerProp
           />
         </View>
       </View>
-      {prompt && (
-        <>
-          <View style={styles.prompt}>
-            <SectionLabel>{prompt}</SectionLabel>
-            <CameraToggle on={watching} onChange={setWatching} />
-          </View>
-          {watching && (
-            // A card put back by hand isn't read again while the camera stays open.
-            <CardCamera onRead={add} />
-          )}
-          {/* Keyed by the cards, so a rank picked for one slot doesn't carry over to another. */}
-          <CardPicker key={formatCards(taken)} taken={taken} onPick={(card) => add([card])} />
-        </>
-      )}
+      <NextCardPicker hole={hole} board={board} boardCards={boardCards} onCards={setCards} />
     </>
-  );
-}
-
-function CameraToggle({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
-  const brand = useBrand();
-  return (
-    <Pressable
-      role="switch"
-      aria-label="Read cards with the camera"
-      aria-checked={on}
-      onPress={() => onChange(!on)}
-      style={[styles.toggle, on && { backgroundColor: brand('accent') }]}
-    >
-      <CameraIcon color={brand(on ? 'onAccent' : 'text')} />
-    </Pressable>
   );
 }
 
@@ -113,12 +71,4 @@ function without(cards: readonly Card[], index: number): readonly Card[] {
 const styles = StyleSheet.create({
   deal: { flexDirection: 'row', gap: 20, flexWrap: 'wrap' },
   part: { gap: 6 },
-  prompt: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  toggle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
 });

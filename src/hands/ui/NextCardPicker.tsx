@@ -1,0 +1,86 @@
+import { Pressable } from '@reactive/silk-native';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { useBrand } from '../../theme/useBrand';
+import { CardPicker } from '../../ui/CardPicker';
+import { CameraIcon } from '../../ui/icons';
+import { SectionLabel } from '../../ui/SectionLabel';
+import { CardCamera } from '../../vision/ui/CardCamera';
+import type { Card } from '../cards';
+import { dealt, formatCards } from '../exactCards';
+
+/** The flop's card count: the board's first cards come down together. */
+export const FLOP = 3;
+
+export interface NextCardPickerProps {
+  /** The player's exact cards picked so far. */
+  readonly hole: readonly Card[];
+  readonly board: readonly Card[];
+  /** The most board cards to ask for. */
+  readonly boardCards: number;
+  /** The cards with the picked ones added: the player's two first, then the board. */
+  readonly onCards: (hole: readonly Card[], board: readonly Card[]) => void;
+}
+
+/**
+ * The prompt and picker for the next exact card; nothing once every card is in. The camera can
+ * read the cards instead: the first two it reads are the player's and the rest the board, so it
+ * is shown the player's cards first.
+ */
+export function NextCardPicker({ hole, board, boardCards, onCards }: NextCardPickerProps) {
+  const [watching, setWatching] = useState(false);
+  const prompt = pickPrompt(hole.length, board.length, boardCards);
+  if (!prompt) return null;
+  const taken = [...hole, ...board];
+  const add = (cards: readonly Card[]) => onCards(...dealt(hole, board, cards, boardCards));
+  return (
+    <View>
+      <View style={styles.prompt}>
+        <SectionLabel>{prompt}</SectionLabel>
+        <CameraToggle on={watching} onChange={setWatching} />
+      </View>
+      {watching && (
+        // A card put back by hand isn't read again while the camera stays open.
+        <CardCamera onRead={add} />
+      )}
+      {/* Keyed by the cards, so a rank picked for one slot doesn't carry over to another. */}
+      <CardPicker key={formatCards(taken)} taken={taken} onPick={(card) => add([card])} />
+    </View>
+  );
+}
+
+function CameraToggle({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+  const brand = useBrand();
+  return (
+    <Pressable
+      role="switch"
+      aria-label="Read cards with the camera"
+      aria-checked={on}
+      onPress={() => onChange(!on)}
+      style={[styles.toggle, on && { backgroundColor: brand('accent') }]}
+    >
+      <CameraIcon color={brand(on ? 'onAccent' : 'text')} />
+    </Pressable>
+  );
+}
+
+/** What to pick next, or nothing once the board is down. */
+function pickPrompt(holeCount: number, boardCount: number, most: number): string | undefined {
+  if (holeCount < 2) return 'Pick your two cards';
+  // Only a link can hold more cards than this: the cards show, to be put back.
+  if (holeCount > 2 || boardCount >= most) return undefined;
+  if (boardCount < FLOP) return 'Pick the flop';
+  return boardCount === FLOP ? 'Add the turn card' : 'Add the river card';
+}
+
+const styles = StyleSheet.create({
+  prompt: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  toggle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

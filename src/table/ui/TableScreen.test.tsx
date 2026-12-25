@@ -11,6 +11,8 @@ import { TableScreen } from './TableScreen';
 jest.mock('expo-sqlite/localStorage/install', () => ({}));
 // The seat sheet is a Silk dialog, which the test stand-in for Silk doesn't draw.
 jest.mock('./SeatSheet', () => ({ SeatSheet: () => null }));
+// The camera needs native modules Jest doesn't have; these tests pick cards by hand.
+jest.mock('../../vision/ui/CardCamera', () => ({ CardCamera: () => null }));
 // The page's search params, as the router keeps them: `setParams` merges, as Expo Router's does.
 jest.mock('expo-router', () => {
   const { useSyncExternalStore } = jest.requireActual<typeof import('react')>('react');
@@ -211,6 +213,41 @@ describe('the table screen', () => {
     await press('New hand');
     await waitFor(() => expect(router.getSearchParams().walk).not.toBe('saved:3.7'));
     expect(router.getSearchParams()).toMatchObject({ street: undefined, pot: undefined });
+  });
+  describe('after the flop, the player’s cards', () => {
+    // The flop, with the big blind checked to the player.
+    const onFlop = () => saveTable(2, { ...LIMPED, flop: [call(1)] });
+
+    it('show one exact card as soon as it is picked, and give it back on a tap', async () => {
+      onFlop();
+      const router = await open('/table?hole=Ah&walk=saved:3.7');
+      await fireEvent.press(screen.getByLabelText('Put back the Ace of hearts'));
+      expect(router.getSearchParams().hole).toBeUndefined();
+    });
+
+    it('give a rank back on a tap, and ask for the exact cards in its place', async () => {
+      onFlop();
+      const router = await open('/table?hand=98s&walk=saved:3.7');
+      await fireEvent.press(screen.getByLabelText('Put back the 9 of spades'));
+      expect(router.getSearchParams().hand).toBe('8');
+      await prompt('Pick your two cards');
+    });
+
+    it('go back to their ranks on a tap once exact, and the suits are asked again', async () => {
+      onFlop();
+      const router = await open('/table?hole=9h8h&walk=saved:3.7');
+      await fireEvent.press(screen.getByLabelText('Put back the 9 of hearts'));
+      expect(router.getSearchParams()).toMatchObject({ hand: '98s', hole: undefined });
+      await prompt('Which suit are your cards?');
+    });
+
+    it('are asked for when an empty board slot is tapped before a turn needs them', async () => {
+      onFlop();
+      await open('/table?hand=98s&walk=saved:3.7');
+      expect(screen.queryByText('Which suit are your cards?')).toBeNull();
+      await fireEvent.press(screen.getAllByLabelText('Add a board card')[0]!);
+      await prompt('Which suit are your cards?');
+    });
   });
 
   describe('a bet on the flop or turn', () => {

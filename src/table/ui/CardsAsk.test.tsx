@@ -5,6 +5,9 @@ import { parseCards } from '../../hands/exactCards';
 import { parsePick } from '../../hands/pick';
 import { CardsAsk } from './CardsAsk';
 
+// The camera needs native modules Jest doesn't have; these tests pick cards by hand.
+jest.mock('../../vision/ui/CardCamera', () => ({ CardCamera: () => null }));
+
 const NONE = parseCards(undefined);
 
 describe('CardsAsk', () => {
