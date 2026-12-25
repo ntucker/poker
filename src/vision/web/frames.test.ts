@@ -35,4 +35,8 @@ describe('nextFrame', () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(next).not.toHaveBeenCalled();
   });
+
+  it('refuses a browser that cannot say when a frame arrives', async () => {
+    await expect(nextFrame({} as FrameSource, 0)).rejects.toThrow('too old');
+  });
 });
