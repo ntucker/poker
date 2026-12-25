@@ -70,7 +70,8 @@ with `PLAYWRIGHT_CHROMIUM_PATH`.
   the file layout in `src/opponents/math/tableFile.ts` raises its `TABLE_FILE_VERSION`.
 - Camera card reading (`src/vision/`) runs one model exported twice: `public/models/cards.onnx`
   for the web and `assets/models/cards.tflite` (input 416) for Android, with the class names in
-  `assets/models/cards.json`; swap the three together. The web loads ONNX Runtime from
+  `assets/models/cards.json`; swap the three together, and for a model that isn't YOLO also its
+  `read` in `src/vision/model.ts` (a worklet: Android runs it on the camera thread). The web loads ONNX Runtime from
   `public/ort/`, symlinks into `node_modules` that `scripts/publish-pages.sh` copies with `cp -L`.
   On Android the camera sends CPU RGB frames that the worklet scales: the GPU resizer failed on
   every emulator frame, and the preview must stay a TextureView (`implementationMode="compatible"`)

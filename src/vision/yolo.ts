@@ -3,20 +3,21 @@ import type { Card } from '../hands/cards';
 /** Boxes that overlap more than this share one card corner, so only the best of them counts. */
 const SAME_CORNER = 0.5;
 
-/** How much two boxes overlap: their shared area over their combined area (0 to 1). */
-function overlap(output: Float32Array, count: number, a: number, b: number): number {
+/** How much boxes `a` and `b` overlap: shared area over combined area, 0 to 1. */
+function overlap(output: Float32Array, boxes: number, a: number, b: number): number {
   'worklet';
-  const edges = (box: number) => {
-    const [x, y, w, h] = [0, 1, 2, 3].map((row) => output[row * count + box]!);
-    return { left: x! - w! / 2, right: x! + w! / 2, top: y! - h! / 2, bottom: y! + h! / 2 };
-  };
-  const p = edges(a);
-  const q = edges(b);
-  const width = Math.max(0, Math.min(p.right, q.right) - Math.max(p.left, q.left));
-  const height = Math.max(0, Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top));
-  const shared = width * height;
-  const area = (e: typeof p) => (e.right - e.left) * (e.bottom - e.top);
-  return shared / (area(p) + area(q) - shared);
+  const ax = output[a]!;
+  const ay = output[boxes + a]!;
+  const aw = output[2 * boxes + a]!;
+  const ah = output[3 * boxes + a]!;
+  const bx = output[b]!;
+  const by = output[boxes + b]!;
+  const bw = output[2 * boxes + b]!;
+  const bh = output[3 * boxes + b]!;
+  const width = Math.min(ax + aw / 2, bx + bw / 2) - Math.max(ax - aw / 2, bx - bw / 2);
+  const height = Math.min(ay + ah / 2, by + bh / 2) - Math.max(ay - ah / 2, by - bh / 2);
+  const shared = Math.max(0, width) * Math.max(0, height);
+  return shared / (aw * ah + bw * bh - shared);
 }
 
 /**
@@ -25,8 +26,8 @@ function overlap(output: Float32Array, count: number, a: number, b: number): num
  * then a score per class). Each box counts as its best class only, and of boxes on the same
  * spot only the best scoring one counts, so a corner that scores as both 6♥ and 9♥ gives one
  * card. The model finds each card's corner index, so one card can show up in two corners; a
- * card counts once. Boxes under `minScore` are ignored. A worklet, so Android can run it on the
- * camera's thread.
+ * card counts once. Boxes under `minScore`, or with no area, are ignored. A worklet, so Android
+ * can run it on the camera's thread; it sticks to index loops for that runtime.
  */
 export function cardsOfYolo(
   output: Float32Array,
@@ -34,28 +35,41 @@ export function cardsOfYolo(
   minScore: number,
 ): Card[] {
   'worklet';
-  const count = output.length / (4 + classes.length);
-  if (!Number.isInteger(count)) {
+  const boxes = output.length / (4 + classes.length);
+  if (!Number.isInteger(boxes)) {
     throw new RangeError(
       `An output of ${output.length} values doesn't fit ${classes.length} classes`,
     );
   }
-  const found: { box: number; card: number; score: number }[] = [];
-  for (let box = 0; box < count; box++) {
-    let card = 0;
+  // Each box's best class, for boxes that clear the score.
+  const found: { box: number; classIndex: number; score: number }[] = [];
+  for (let box = 0; box < boxes; box++) {
+    if (!(output[2 * boxes + box]! > 0 && output[3 * boxes + box]! > 0)) continue;
+    let classIndex = 0;
+    let score = output[4 * boxes + box]!;
     for (let c = 1; c < classes.length; c++) {
-      if (output[(4 + c) * count + box]! > output[(4 + card) * count + box]!) card = c;
+      const s = output[(4 + c) * boxes + box]!;
+      if (s > score) {
+        score = s;
+        classIndex = c;
+      }
     }
-    const score = output[(4 + card) * count + box]!;
-    if (score >= minScore) found.push({ box, card, score });
+    if (score >= minScore) found.push({ box, classIndex, score });
   }
+  // Best first; a box on the spot of a better one is the same corner and drops out.
   found.sort((a, b) => b.score - a.score);
   const kept: number[] = [];
-  const cards = new Set<number>();
-  for (const { box, card } of found) {
-    if (kept.some((other) => overlap(output, count, box, other) > SAME_CORNER)) continue;
+  const cards: Card[] = [];
+  for (let i = 0; i < found.length; i++) {
+    const { box, classIndex } = found[i]!;
+    let sameCorner = false;
+    for (let k = 0; k < kept.length && !sameCorner; k++) {
+      sameCorner = overlap(output, boxes, box, kept[k]!) > SAME_CORNER;
+    }
+    if (sameCorner) continue;
     kept.push(box);
-    cards.add(card);
+    const card = classes[classIndex]!;
+    if (cards.indexOf(card) < 0) cards.push(card);
   }
-  return [...cards].map((c) => classes[c]!);
+  return cards;
 }
