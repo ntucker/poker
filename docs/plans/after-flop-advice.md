@@ -211,8 +211,7 @@ answer for a big bet moves to the model.
   when the model's answer differs from what main shows there today. Yes gets the model's answer
   against one opponent whose range is the pre-flop range of a raise and one call (part 3's
   `raisedAndCalled`, the most common heads-up line), narrowed only by the bet faced; the line says
-  "Assumes a raise and a call before the flop, and no earlier bets" (open point 7). No or no answer
-  keeps what main shows (the outs answer for a draw, otherwise no chip). Piece C tests both paths
+  "Assumes a raise and a call before the flop, and no earlier bets" (open point 7). No or no answer keeps what main shows: on the flop and turn the outs answer for a draw, otherwise no chip; on the river, where main already asks this question, No keeps the more-players line and no answer keeps no call or fold. Piece C tests both paths
   from the same link.
 - **Three or more players in**: until piece D, every spot keeps what main shows today. A draw on the
   flop or turn keeps `after-flop.md` piece C's outs answer (main answers it with any number of
