@@ -91,11 +91,12 @@ export function tableView(
 }
 
 /**
- * The player's cards with slot `index` given back: the exact cards go back to their ranks, a rank
- * goes back to an empty slot.
+ * The player's cards with slot `index` given back. Before the flop only ranks count, so the card's
+ * rank goes back to an empty slot. After it the exact cards go back to their ranks, so the suits
+ * are asked again; a rank goes back to an empty slot.
  */
-export function withoutHandCard({ hole, pick }: TableView, index: number): Pick {
-  return hole.length > 0 ? pick : withoutCard(pick, index);
+export function withoutHandCard({ street, hole, pick }: TableView, index: number): Pick {
+  return street !== 'preflop' && hole.length > 0 ? pick : withoutCard(pick, index);
 }
 
 /**

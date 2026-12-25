@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { play } from '../../testing/play';
 import { NEW_HAND, type Move } from '../hand';
-import { normalize, paramsToFix, TABLE_PARAMS, tableView } from './tableParams';
+import { normalize, paramsToFix, TABLE_PARAMS, tableView, withoutHandCard } from './tableParams';
 
 const CALL: Move = { kind: 'call' };
 const table = { players: 2 as const, dealer: 0, handId: 'h:4', revision: 2 };
@@ -110,5 +110,13 @@ describe('the table page’s params', () => {
   it('drop more than two cards of the player’s, so they are asked again', () => {
     expect(normalize({ hole: '9h8h7h' }, unwalked).hole).toBeUndefined();
     expect(normalize({ hole: '9h8h' }, unwalked).hole).toBe('9h8h');
+  });
+
+  it('give back one card: its rank before the flop, its suit after it', () => {
+    const exact = { hole: '9h8h', walk: 'h:4.2' };
+    expect(withoutHandCard(tableView(exact, unwalked, true), 0).ranks).toEqual(['8']);
+    const flop = tableView({ ...exact, street: 'flop' }, unwalked, true);
+    expect(withoutHandCard(flop, 0)).toEqual({ ranks: ['9', '8'], suited: true });
+    expect(withoutHandCard(tableView({ hand: '98s' }, unwalked, true), 0).ranks).toEqual(['8']);
   });
 });
