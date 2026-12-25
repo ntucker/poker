@@ -94,12 +94,13 @@ describe('generated after-flop data', () => {
       stored: number;
     }
     const gate = read<{
-      inputs: { prices: number[]; roughShare: number };
+      inputs: { policies: string; prices: number[]; roughShare: number };
       summary: Record<string, { changedBeyondNoise: number; rough: boolean }>;
       spots: Spot[];
     }>('flop/multiway-gate.json');
     // Settings changed without rerunning the gate fail here.
-    expect(gate.inputs).toMatchObject(GATE_SETTINGS);
+    const { policies: _, ...settings } = gate.inputs;
+    expect(settings).toEqual(GATE_SETTINGS);
     expect(gate.spots).toHaveLength(160);
     const beyondNoise: Record<string, number> = {};
     for (const spot of gate.spots) {
