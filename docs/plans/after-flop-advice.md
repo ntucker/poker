@@ -77,7 +77,7 @@ drawing versus holding the best hand) made into numbers.
 - **Trust and the current read** work as before the flop (`opponent-model.md` part 1): a per-action
   mix between the action's likelihood and its average rate, the 2% floor, and the current read
   moving `tricky`. After-flop actions go through the same `Range.update` (`src/opponents/range.ts`);
-  this plan only supplies their likelihoods.
+  this plan supplies their likelihoods. It also adds one operation to `Range`: when a street's card is revealed, every holding that contains it drops to zero weight and the rest renormalize, whatever the trust, before that street's actions are applied. `Range.update` cannot do this (at zero trust it returns the range unchanged; at full trust it floors a zero likelihood). Order matters: starting the replay with the whole final board removed changes the average rates that half-trusted earlier actions mix with, and in a reviewer's river fixture (Q♠J♦ on K♥7♥2♣ 7♠ 2♥, facing 14 into 63) it turned Call (15.48% against the 15.39% needed) into Fold (15.22%). The same steps apply to presented ranges. Piece B tests that live play and a reload give the same range and that a blocked holding has zero weight at every trust.
 - **Bet size is evidence.** The walk records a bet in `src/table/size.ts`'s buckets (Small: at most
   `SMALL_BET_MOST_OF_POT`, half the pot; Big; All-in), and the slider gives the exact price when the
   player sets it. Part 3's policies bet one size (2/3 pot), so each opponent policy gains a split of
@@ -106,8 +106,7 @@ default player would hold after the same actions; every opponent reads every oth
 action keeps each holding's chance relative to the class most likely to take it, so a line a strong
 hand takes at full rate keeps a consistency of 1. A raise before the flop, a check on a dry flop and
 a big bet on a four-flush river scores low. Neither is a new input. The detail shows the presented
-hand as up to three kinds of hand that make sense of the line (for example "a set or better 40%, a
-flush 25%, a missed draw 35%"), each with the player's win share against it, and the consistency.
+hand as up to three kinds of hand that make sense of the line (for example "a flush or better 25%, a set or two pair 40%, a missed draw 35%"). The kinds do not overlap: each holding counts once, in the strongest kind it fits, and whatever no named kind takes shows as "other", so the shares total 100% (piece B tests this). Each kind is shown with the player's win share against it, beside the consistency.
 Win shares on the flop and turn come from the spot evaluator's runouts (every turn and river card,
 scored as `src/opponents/math/deals.ts` scores a showdown); on the river the caller scores each holding with `scorer` (`src/postflop/range.ts`) and weights it by the range (not `holdingScores`, which sorts the scores and drops which holding each belongs to). Not `showdownAgainst`, which splits
 holdings by piece H's retiring `VALUE_SHARE` and `BLUFF_POOL`. The answer asks for the current read
@@ -186,8 +185,7 @@ answer for a big bet moves to the model.
 
 - **Chip**: the action worth most (Check, Bet, Fold, Call, Raise), and the size for Bet and Raise.
 - **One line**: the first factor that flips the action or size, in this order: the bettor's
-  `bluffsBig` when facing a bet (said as the bluff share where the chip would change, found by
-  moving the bluff share of the range and comparing every action and size again at each share,
+  `bluffsBig` when facing a bet (said as the bluff share where the chip would change, found only where the chip differs between two of the three `bluffsBig` settings run through the trusted range updates, since a share no setting reaches is no flip; between those two settings the share is found by moving the bluff share of the range and comparing every action and size again at each share,
   exactly as the chip is chosen, not by the bluff-catcher formula: "Call if seat 3 bluffs more than
   1 in 4 of these bets"; where Raise can beat both Fold and Call, the line names the share where
   the chip turns to Raise, which can sit below where a call breaks even), the opponent's `afterFlop` level, the price, the depth,
@@ -207,7 +205,7 @@ answer for a big bet moves to the model.
   only heads-up, so it asks the river's question "Only you two left?" (`RiverBet.tsx`), and only
   when the model's answer differs from what main shows there today. Yes gets the model's answer
   against one opponent whose range is the pre-flop range of a raise and one call (part 3's
-  `raisedAndCalled`, the most common heads-up line), narrowed only by the bet faced; the line says "Assumes a raise and a call before the flop, and no earlier bets" (open point 7). The answer also needs position, which the policies tell apart (`POSITIONS` in `src/opponents/math/afterFlop.ts`): with A♠Q♦ on K♥7♥2♣4♦ facing a 2/3-pot turn bet, a reviewer's fixture made Raise worth +0.25 pots in position and Fold best out of position. Position comes from the bettor's seat and the button (`postflopOrder` in `src/table/order.ts`; the helpers in `position.ts` use the pre-flop order, which reverses the two seats heads-up) when the bettor is known, as on the river when the player names the seat (`river.ts`). Otherwise the answer values every seat that could have bet, and asks which seat bet only when the action or size differs between them; until answered, it keeps today's answer. No or no answer keeps what main shows: on the flop and turn the outs answer for a draw, otherwise no chip; on the river, where main already asks this question, No keeps the more-players line and no answer keeps no call or fold. Piece C tests both paths
+  `raisedAndCalled`, the most common heads-up line), narrowed only by the bet faced; the line says "Assumes a raise and a call before the flop, and no earlier bets" (open point 7). The answer also needs position, which the policies tell apart (`POSITIONS` in `src/opponents/math/afterFlop.ts`): with A♠Q♦ on K♥7♥2♣4♦ facing a 2/3-pot turn bet, a reviewer's fixture made Raise worth +0.25 pots in position and Fold best out of position. Position comes from the bettor's seat and the button (`postflopOrder` in `src/table/order.ts`; the helpers in `position.ts` use the pre-flop order, which reverses the two seats heads-up) when the bettor is known, as on the river when the player names the seat (`river.ts`). Otherwise the answer values every seat that could have bet. If they all give the same chip, it shows that chip. If they differ, it asks "Which seat bet?" and shows no model chip until the player picks one: on the flop and turn a draw keeps the outs answer meanwhile, and on the river nothing (piece H's range, which main uses for an unknown bettor today, retires with piece C). Piece C tests both cases with the price set. No or no answer keeps what main shows: on the flop and turn the outs answer for a draw, otherwise no chip; on the river, where main already asks this question, No keeps the more-players line and no answer keeps no call or fold. Piece C tests both paths
   from the same link.
 - **Three or more players in**: until piece D, every spot keeps what main shows today. A draw on the
   flop or turn keeps `after-flop.md` piece C's outs answer (main answers it with any number of
