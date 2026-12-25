@@ -80,24 +80,48 @@ describe('generated after-flop data', () => {
   });
 
   it('judged the multiway gate on the values the app reads', () => {
-    // Rows of one level at a stored count: the stored value is one table lookup.
-    const rows = read<{ spots: string[] }>('flop/multiway-gate.json').spots.filter((row) =>
-      /^(soft|differing) /.test(row),
-    );
-    const pattern =
-      /: (\w+) vs (\d+), (\w+) (\w+) depth ([\d.]+), band ([\d.]+)–([\d.]+):.* stored (-?[\d.]+),/;
-    expect(rows).toHaveLength(80);
-    for (const row of rows) {
-      const [, hand, count, line, place, depth, from, to, stored] = pattern.exec(row)!;
-      const table = tables[HANDS.findIndex((h) => handKey(h) === hand)]!;
-      const key = {
-        opponents: Number(count),
-        band: { from: Number(from), to: Number(to) },
-        line: line as (typeof LINES)[number],
-        place: place as (typeof PLACES)[number],
-        level: 'default' as const,
-      };
-      expect(multiwayValueAt(table.multiway, key, Number(depth))).toBeCloseTo(Number(stored), 3);
+    interface Spot {
+      kind: string;
+      hand: string;
+      opponents: number;
+      line: (typeof LINES)[number];
+      place: (typeof PLACES)[number];
+      depth: number;
+      band: Band;
+      levels: Record<(typeof AFTER_FLOP_LEVELS)[number], number>;
+      direct: { mean: number; error: number };
+      stored: number;
+    }
+    const gate = read<{
+      inputs: { prices: number[]; roughShare: number };
+      summary: Record<string, { changedBeyondNoise: number; rough: boolean }>;
+      spots: Spot[];
+    }>('flop/multiway-gate.json');
+    expect(gate.spots).toHaveLength(160);
+    const beyondNoise: Record<string, number> = {};
+    for (const spot of gate.spots) {
+      const { multiway } = tables[HANDS.findIndex((h) => handKey(h) === spot.hand)]!;
+      // The app's reading: each level's stored value, weighted by the seats that play it.
+      const stored = AFTER_FLOP_LEVELS.filter((level) => spot.levels[level] > 0).reduce(
+        (sum, level) =>
+          sum +
+          (spot.levels[level] / spot.opponents) *
+            multiwayValueAt(multiway, { ...spot, level }, spot.depth),
+        0,
+      );
+      expect(stored).toBeCloseTo(spot.stored, 9);
+      const { mean, error } = spot.direct;
+      beyondNoise[spot.kind] =
+        (beyondNoise[spot.kind] ?? 0) +
+        gate.inputs.prices.filter(
+          (price) => stored >= price !== mean >= price && Math.abs(mean - price) > 2 * error,
+        ).length;
+    }
+    for (const [kind, { changedBeyondNoise, rough }] of Object.entries(gate.summary)) {
+      expect(beyondNoise[kind]).toBe(changedBeyondNoise);
+      const answers =
+        gate.spots.filter((spot) => spot.kind === kind).length * gate.inputs.prices.length;
+      expect(rough).toBe(changedBeyondNoise / answers > gate.inputs.roughShare);
     }
   });
 
@@ -259,17 +283,42 @@ describe('multiwaySeatings', () => {
     const reraiser = { from: 0, to: training.reraises };
     const others = { from: training.othersCallFrom, to: training.othersCallTo };
 
-    it('makes the first opponent the opener when the player re-raised', () => {
-      expect(multiwaySeatings('reraised', training, 'first', 3)).toEqual(
-        only(reraiser, [opener, others, others]),
-      );
+    it('makes each opponent the opener as often when the player re-raised', () => {
+      expect(multiwaySeatings('reraised', training, 'first', 3)).toEqual([
+        { share: 1 / 3, player: reraiser, opponents: [opener, others, others] },
+        { share: 1 / 3, player: reraiser, opponents: [others, opener, others] },
+        { share: 1 / 3, player: reraiser, opponents: [others, others, opener] },
+      ]);
     });
 
     it('makes each caller the opener as often when the player called the re-raise', () => {
       expect(multiwaySeatings('calledReraise', training, 'middle', 3)).toEqual([
         { share: 1 / 3, player: opener, opponents: [others, others, reraiser] },
-        { share: 1 - 1 / 3, player: others, opponents: [opener, others, reraiser] },
+        { share: 1 / 3, player: others, opponents: [opener, others, reraiser] },
+        { share: 1 / 3, player: others, opponents: [others, opener, reraiser] },
       ]);
+    });
+
+    it('seats exactly one opener, in every seat that could have opened as often', () => {
+      for (const line of ['reraised', 'calledReraise'] as const) {
+        for (const count of [2, 3, 4, 6, 8]) {
+          for (const place of PLACES) {
+            const seatings = multiwaySeatings(line, training, place, count);
+            // Seats in order: the player, then the opponents.
+            const openerShare = Array<number>(count + 1).fill(0);
+            for (const { share, player, opponents } of seatings) {
+              const isOpener = [player, ...opponents].map(
+                (band) => band.from === opener.from && band.to === opener.to,
+              );
+              expect(isOpener.filter(Boolean)).toHaveLength(1);
+              openerShare[isOpener.indexOf(true)]! += share;
+            }
+            // The re-raiser can't have opened: the player when it re-raised, else the last seat.
+            const eligible = line === 'reraised' ? openerShare.slice(1) : openerShare.slice(0, -1);
+            for (const share of eligible) expect(share).toBeCloseTo(1 / count, 12);
+          }
+        }
+      }
     });
 
     it('measures callers that did not open as holding hands an opener would not', () => {

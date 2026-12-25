@@ -91,6 +91,21 @@ interface Tally {
   projectionLargestGap: number;
 }
 
+/** One reference spot as `flop/multiway-gate.json` records it, unrounded. */
+interface GateSpot extends ReferenceSpot {
+  readonly kind: Kind;
+  readonly hand: string;
+  readonly opponents: number;
+  /** The projected band the app reads. */
+  readonly band: { readonly from: number; readonly to: number };
+  /** How many seats play each `afterFlop` level. */
+  readonly levels: Record<AfterFlopLevel, number>;
+  readonly direct: { readonly mean: number; readonly error: number };
+  /** The shipped answer: the stored values, averaged over the seats' levels. */
+  readonly stored: number;
+  readonly projection: { readonly mean: number; readonly error: number };
+}
+
 /** The multiway values the app reads for `hand`, from its shipped table file. */
 const storedValues = (hand: number) =>
   decodeTable(readFileSync(join(OUT, 'flop', `${handKey(HANDS[hand]!)}.bin`))).multiway;
@@ -170,7 +185,7 @@ async function main() {
       },
     ]),
   ) as never;
-  const rows: string[] = [];
+  const rows: GateSpot[] = [];
 
   for (const kind of KINDS) {
     for (let s = 0; s < SPOTS_PER_KIND; s++) {
@@ -265,9 +280,25 @@ async function main() {
           if (gap > noise) entry.projectionBeyondNoise++;
         }
       }
-      const row = `${name}: ${handKey(HANDS[hand]!)} vs ${count}, ${spot.line} ${spot.place} depth ${spot.depth}, band ${projected.from}–${projected.to}: direct ${direct.mean.toFixed(3)} ± ${direct.error.toFixed(3)}, stored ${stored.toFixed(3)}, projection ${mean.toFixed(3)}`;
-      rows.push(row);
-      console.error(row);
+      rows.push({
+        kind,
+        hand: handKey(HANDS[hand]!),
+        opponents: count,
+        ...spot,
+        band: projected,
+        levels: Object.fromEntries(
+          AFTER_FLOP_LEVELS.map((level) => [
+            level,
+            seats.filter((seat) => seat.level === level).length,
+          ]),
+        ) as Record<AfterFlopLevel, number>,
+        direct,
+        stored,
+        projection: { mean, error: Math.sqrt(variance) },
+      });
+      console.error(
+        `${name}: ${handKey(HANDS[hand]!)} vs ${count}, ${spot.line} ${spot.place} depth ${spot.depth}, band ${projected.from}–${projected.to}: direct ${direct.mean.toFixed(3)} ± ${direct.error.toFixed(3)}, stored ${stored.toFixed(3)}, projection ${mean.toFixed(3)}`,
+      );
     }
   }
   const summary = Object.fromEntries(
@@ -309,6 +340,7 @@ function gateInputs() {
     deals: DEALS,
     flops: FLOPS,
     prices: PRICES,
+    roughShare: ROUGH_SHARE,
   };
 }
 

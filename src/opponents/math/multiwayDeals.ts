@@ -4,7 +4,7 @@
  */
 import { TOTAL_DEALS } from '../../hands/cards';
 import { HOLDINGS } from '../../hands/holdings';
-import type { PerHolding } from '../range';
+import type { Band, PerHolding } from '../range';
 import { strengthSlot, winnersSharing, type MultiwayDeal } from './multiway';
 import { FLOP, RIVER, STREETS, TURN, type FlopStrengths } from './strength';
 
@@ -37,6 +37,23 @@ export interface Dealt {
   readonly river: number;
   /** Names the random numbers every seat acts on (`decisionNumber`). */
   readonly seed: number;
+}
+
+/**
+ * `dealt`, dealt with each seat on its band in `drawn` (the player first, then the opponents),
+ * with the holdings moved so each seat holds one of its band in `seated`, a reordering of the
+ * same bands. Dealing by band and seating afterwards keeps which seat holds a band from changing
+ * which deals are kept: `dealCards` drops a deal at once when the player's holding meets the flop
+ * but gives each opponent more tries.
+ */
+export function reseat(dealt: Dealt, drawn: readonly Band[], seated: readonly Band[]): Dealt {
+  const unused = drawn.map((_, i) => i);
+  const holdings = Int32Array.from(seated, (band) => {
+    const at = unused.findIndex((i) => drawn[i]!.from === band.from && drawn[i]!.to === band.to);
+    if (at < 0) throw new RangeError('seated bands must reorder the drawn ones');
+    return dealt.holdings[unused.splice(at, 1)[0]!]!;
+  });
+  return { ...dealt, holdings };
 }
 
 /** Tries per opponent before a deal gives up: a range can be too narrow for every seat. */

@@ -13,7 +13,7 @@ import { policyOf, type Habits, type Policy } from './policy';
 import { CLASS_CUTS, DRAW_CLASS, DRAW_OUTS, strengthName } from './strength';
 
 /** Raise this when the generators change what they compute, so stale tables fail their test. */
-export const AFTER_FLOP_VERSION = 4;
+export const AFTER_FLOP_VERSION = 5;
 
 /**
  * Chips behind at the flop, in flop pots, where the tables store values (part 3, "Stack depth").
@@ -146,10 +146,10 @@ export interface Seating {
  * opponent acting last and the other opponents called it, as the player did.
  *
  * After a re-raise, one seat is the opener, holding the top of its raising range (no 4-bets), and
- * the rest called the re-raise without opening (`othersCallFrom` to `othersCallTo`). When the
- * player re-raised, the opener is the first opponent. When the player called the re-raise, the
- * re-raiser acts last, and the line does not say which caller opened: each of the `opponents`
- * callers, the player included, is the opener as often.
+ * the rest called the re-raise without opening (`othersCallFrom` to `othersCallTo`). The line does
+ * not say where the opener sits after the flop, so each seat that could have opened is the opener
+ * as often: every opponent when the player re-raised; when the player called the re-raise, the
+ * re-raiser acts last and each caller, the player included, is the opener as often.
  */
 export function multiwaySeatings(
   line: Line,
@@ -160,6 +160,11 @@ export function multiwaySeatings(
   const callers = referenceRanges(line, profile, 'outOfPosition');
   const others = { from: profile.othersCallFrom, to: profile.othersCallTo };
   const only = (player: Band, seats: readonly Band[]) => [{ share: 1, player, opponents: seats }];
+  /** For each of `slots` seats, the seats with that one holding `opener` and the rest `others`. */
+  const openerIn = (slots: number, opener: Band) =>
+    Array.from({ length: slots }, (_, slot) =>
+      Array.from({ length: slots }, (_, i) => (i === slot ? opener : others)),
+    );
   switch (line) {
     case 'unraised': {
       const { player: checks, opponent: limps } = callers;
@@ -171,7 +176,11 @@ export function multiwaySeatings(
     case 'calledRaise':
       return only(callers.player, [...Array(opponents - 1).fill(callers.player), callers.opponent]);
     case 'reraised':
-      return only(callers.player, [callers.opponent, ...Array(opponents - 1).fill(others)]);
+      return openerIn(opponents, callers.opponent).map((seats) => ({
+        share: 1 / opponents,
+        player: callers.player,
+        opponents: seats,
+      }));
     case 'calledReraise': {
       const { player: opener, opponent: reraiser } = callers;
       return [
@@ -180,11 +189,11 @@ export function multiwaySeatings(
           player: opener,
           opponents: [...Array(opponents - 1).fill(others), reraiser],
         },
-        {
-          share: 1 - 1 / opponents,
+        ...openerIn(opponents - 1, opener).map((seats) => ({
+          share: 1 / opponents,
           player: others,
-          opponents: [opener, ...Array(opponents - 2).fill(others), reraiser],
-        },
+          opponents: [...seats, reraiser],
+        })),
       ];
     }
   }
