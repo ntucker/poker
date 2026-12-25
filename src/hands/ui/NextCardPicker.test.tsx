@@ -7,10 +7,10 @@ import { NextCardPicker } from './NextCardPicker';
 
 // The camera needs native modules Jest doesn't have. The stand-in keeps its `onRead`, so a test
 // can deliver reads.
-const mockCamera: { onRead?: (cards: readonly Card[]) => void } = {};
+const mockCamera: { onRead?: (cards: readonly Card[]) => void; hint?: string } = {};
 jest.mock('../../vision/ui/CardCamera', () => ({
-  CardCamera: ({ onRead }: { onRead: (cards: readonly Card[]) => void }) => {
-    mockCamera.onRead = onRead;
+  CardCamera: ({ onRead, hint }: { onRead: (cards: readonly Card[]) => void; hint: string }) => {
+    Object.assign(mockCamera, { onRead, hint });
     return null;
   },
 }));
@@ -53,5 +53,16 @@ describe('NextCardPicker', () => {
     await fireEvent.press(camera());
     mockCamera.onRead!(parseCards('9h'));
     expect(formatCards(onCards.mock.calls.at(-1)![1])).toBe('2c3d9h');
+  });
+
+  it('asks for the player’s cards alone first, then the board', async () => {
+    const picker = (hole: string) => (
+      <NextCardPicker hole={parseCards(hole)} board={[]} boardCards={5} onCards={jest.fn()} />
+    );
+    const view = await render(picker('As'));
+    await fireEvent.press(screen.getByRole('switch', { name: 'Read cards with the camera' }));
+    expect(mockCamera.hint).toBe('Show only your cards first');
+    await view.rerender(picker('AsKs'));
+    expect(mockCamera.hint).toBe('Hold each board card close');
   });
 });

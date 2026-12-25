@@ -6,11 +6,11 @@ import type { CardCameraProps } from './cameraProps';
 import { CameraFrame } from './CameraFrame';
 
 /** The browser's camera; the model reads its frames in a Web Worker, so the page stays smooth. */
-export function CardCamera({ onRead }: CardCameraProps) {
+export function CardCamera({ onRead, hint }: CardCameraProps) {
   const video = useRef<HTMLVideoElement>(null);
   const state = useCardCamera(video, useCardVotes(onRead));
   return (
-    <CameraFrame state={state}>
+    <CameraFrame state={state} hint={hint}>
       <video ref={video} muted playsInline style={VIDEO} />
     </CameraFrame>
   );

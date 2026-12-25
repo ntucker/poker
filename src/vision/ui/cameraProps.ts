@@ -6,4 +6,6 @@ export interface CardCameraProps {
    * camera is open. Cards that become steady in the same look come together, in no set order.
    */
   readonly onRead: (cards: readonly Card[]) => void;
+  /** What to show the camera, under its view while it reads. */
+  readonly hint: string;
 }

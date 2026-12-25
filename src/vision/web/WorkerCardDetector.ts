@@ -17,10 +17,15 @@ export class WorkerCardDetector {
   private constructor(private readonly worker: Worker) {
     worker.addEventListener('message', ({ data }: MessageEvent<FromWorker>) => {
       if (data.type === 'loaded' || data.id === undefined) return;
+      if (data.type === 'failed') {
+        // A model that fails on a frame may keep failing: the worker is retired, so the camera
+        // opened again loads a fresh one.
+        this.stop(new Error(data.message));
+        return;
+      }
       const waiter = this.waiting.get(data.id);
       this.waiting.delete(data.id);
-      if (data.type === 'cards') waiter?.resolve(data.cards);
-      else waiter?.reject(new Error(data.message));
+      waiter?.resolve(data.cards);
     });
     worker.addEventListener('error', (event) =>
       this.stop(new Error(event.message || 'The card reader crashed')),

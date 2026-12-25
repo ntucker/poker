@@ -10,7 +10,15 @@ import { cameraStateText, lookTimeText, type CameraState } from './cameraState';
  * under it. Screen readers hear each change of state, such as a failure, but not the timing of
  * every look.
  */
-export function CameraFrame({ state, children }: { state: CameraState; children: ReactNode }) {
+export function CameraFrame({
+  state,
+  hint,
+  children,
+}: {
+  state: CameraState;
+  hint: string;
+  children: ReactNode;
+}) {
   const brand = useBrand();
   const time = lookTimeText(state);
   return (
@@ -21,7 +29,7 @@ export function CameraFrame({ state, children }: { state: CameraState; children:
       </View>
       <View style={styles.caption}>
         <Text role="caption" aria-live="polite" style={[styles.status, { color: brand('muted') }]}>
-          {cameraStateText(state)}
+          {cameraStateText(state, hint)}
         </Text>
         {time && (
           <Text role="caption" style={{ color: brand('muted') }}>

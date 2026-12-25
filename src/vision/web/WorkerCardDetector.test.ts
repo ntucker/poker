@@ -1,8 +1,9 @@
-import { afterEach, describe, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { WorkerCardDetector } from './WorkerCardDetector';
 
-/** A worker that loads at once and can't take a frame. */
+/** A worker that loads at once, then fails each frame as `onFrame` says. */
+let onFrame: 'throw' | 'fail' = 'throw';
 class FakeWorker {
   private readonly listeners: ((event: { data: unknown }) => void)[] = [];
   addEventListener(type: string, listener: (event: { data: unknown }) => void) {
@@ -17,7 +18,13 @@ class FakeWorker {
       );
       return;
     }
-    throw new Error('DataCloneError');
+    if (onFrame === 'throw') throw new Error('DataCloneError');
+    const { id } = message as unknown as { id: number };
+    queueMicrotask(() =>
+      this.listeners.forEach((listener) =>
+        listener({ data: { type: 'failed', id, message: 'Session failed' } }),
+      ),
+    );
   }
 }
 
@@ -27,11 +34,24 @@ afterEach(() => {
 });
 
 describe('WorkerCardDetector', () => {
-  it('closes a frame it could not send, and rejects with why', async () => {
+  beforeEach(() => {
     Object.assign(globalThis, {
       Worker: FakeWorker,
       window: { location: { href: 'http://localhost/' } },
     });
+  });
+
+  it('retires the worker once the model fails on a frame', async () => {
+    onFrame = 'fail';
+    const reader = await WorkerCardDetector.load();
+    await expect(reader.detect({ close: jest.fn() } as unknown as ImageBitmap)).rejects.toThrow(
+      'Session failed',
+    );
+    expect(reader.alive).toBe(false);
+  });
+
+  it('closes a frame it could not send, and rejects with why', async () => {
+    onFrame = 'throw';
     const reader = await WorkerCardDetector.load();
     const frame = { close: jest.fn() } as unknown as ImageBitmap;
     await expect(reader.detect(frame)).rejects.toThrow('DataCloneError');

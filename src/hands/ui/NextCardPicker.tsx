@@ -74,7 +74,13 @@ function CardAsk({
         <SectionLabel>{prompt}</SectionLabel>
         <CameraToggle on={watching} onChange={watch} />
       </View>
-      {watching && <CardCamera onRead={read} />}
+      {watching && (
+        // The first two cards it reads are the player's, so the board waits until those are in.
+        <CardCamera
+          onRead={read}
+          hint={hole.length < 2 ? 'Show only your cards first' : 'Hold each board card close'}
+        />
+      )}
       {/* Keyed by the cards, so a rank picked for one slot doesn't carry over to another. */}
       <CardPicker key={takenKey} taken={taken} onPick={(card) => add([card])} />
     </View>

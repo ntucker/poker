@@ -71,7 +71,7 @@ function useCardModel(): ModelState {
  * CPU, the TensorFlow Lite model reads it, and only the cards come back to the app, so the
  * screen never waits on the model.
  */
-export function CardCamera({ onRead }: CardCameraProps) {
+export function CardCamera({ onRead, hint }: CardCameraProps) {
   const { hasPermission, canRequestPermission, requestPermission } = useCameraPermission();
   // A refused request can leave `canRequestPermission` true, so the answer is kept here.
   const [answer, setAnswer] = useState<Answer>();
@@ -147,7 +147,7 @@ export function CardCamera({ onRead }: CardCameraProps) {
     lookState,
   );
   return (
-    <CameraFrame state={state}>
+    <CameraFrame state={state} hint={hint}>
       {/* Unmounted on failure, which stops the camera and its frame reads. */}
       {hasPermission && state.kind !== 'failed' && (
         <Camera

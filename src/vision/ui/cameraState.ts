@@ -9,15 +9,18 @@ export type CameraState =
   | { readonly kind: 'unsupported' }
   | { readonly kind: 'failed'; readonly message: string };
 
-/** What the camera is doing, without the look timing: it changes only when the state does. */
-export function cameraStateText(state: CameraState): string {
+/**
+ * What the camera is doing, without the look timing: it changes only when the state does. While
+ * it reads, that is `hint`, what to show it.
+ */
+export function cameraStateText(state: CameraState, hint: string): string {
   switch (state.kind) {
     case 'starting':
       return 'Starting the camera…';
     case 'loading':
       return 'Loading the card reader…';
     case 'reading':
-      return 'Hold each card close';
+      return hint;
     case 'unsupported':
       return 'This browser is too old to read cards: update it';
     case 'blocked':
