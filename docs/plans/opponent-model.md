@@ -793,6 +793,15 @@ hands, and the estimates above. The seat sheet shows an estimate beside the leve
 
 Order: A, B, C, D, then E; B2 after B and before D.
 
+## Cuts
+
+- **Multiway grid.** The full grid (every opponent count from 2 to 8, 55 bands, about 121,000
+  numbers per hand) is cut to counts 2, 3, 4, 6 and 8 and the six-point band grid (about 20,000
+  numbers per hand), because the full grid's sampled values would carry 0.2 to 1.7 pots of error.
+  Nathaniel chose "Smaller grid, accurate" on the decision card of 2026-12-18 in the
+  [B2 build thread](https://claude.ai/code/project/chan_01WHbjnAQZP6RiaeJ1FGq9k7?thread=cmsg_01WHbjnAQZP6RiaeJ1FGq9k77ipJBwU2TqLp2u1oiJPWxK);
+  see "More than one opponent".
+
 ## Open points for the owner
 
 Each point says what merging this plan decides when you leave it as it is.
