@@ -19,7 +19,10 @@ export interface NextCardPickerProps {
   readonly board: readonly Card[];
   /** The most board cards to ask for. */
   readonly boardCards: number;
-  /** The cards with the picked ones added: the player's two first, then the board. */
+  /**
+   * The cards with the picked ones added: the player's two first, then the board, past
+   * `boardCards` too. The page writes them with `useCardWriter`, which applies the limit.
+   */
   readonly onCards: (hole: readonly Card[], board: readonly Card[]) => void;
 }
 
@@ -47,7 +50,9 @@ function CardAsk({
 }: NextCardPickerProps & { readonly prompt: string }) {
   const [watching, setWatching] = useState(false);
   const taken = [...hole, ...board];
-  const add = (cards: readonly Card[]) => onCards(...dealt(hole, board, cards, boardCards));
+  // No board limit here: a card put back just before may have freed a slot the screen doesn't
+  // show yet, and the page's card writer applies the limit to the latest cards.
+  const add = (cards: readonly Card[]) => onCards(...dealt(hole, board, cards, Infinity));
   // Every card on screen since the camera opened, including ones since put back: the camera may
   // still be voting on a card put back as misread, so its reads leave these out until it reopens.
   // A pick by hand can still bring one back.
@@ -62,8 +67,10 @@ function CardAsk({
     if (on) shownWhileWatching.current = taken;
     setWatching(on);
   };
-  const read = (cards: readonly Card[]) =>
-    add(cards.filter((card) => !holds(shownWhileWatching.current, card)));
+  const read = (cards: readonly Card[]) => {
+    const fresh = cards.filter((card) => !holds(shownWhileWatching.current, card));
+    if (fresh.length > 0) add(fresh);
+  };
   return (
     <View>
       <View style={styles.prompt}>

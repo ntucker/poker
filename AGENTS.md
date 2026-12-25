@@ -59,7 +59,8 @@ with `PLAYWRIGHT_CHROMIUM_PATH`.
 - UI rules: explanations live in tooltips (a tap on a phone), not text blocks; icons over text
   labels; each area of a screen has one way to change what it shows; motion is springs, and
   gestures run on the UI thread.
-- A page writes its exact cards through `useCardWriter` (`src/hands/ui/`), puts back included:
+- A page writes its exact cards through `useCardWriter` (`src/hands/ui/`), puts back included,
+  and runs any other change to them (such as back to a starting hand) through its `elsewhere`:
   page params show a write a render later, so a write from the cards on screen undoes one made
   just before it.
 - Browser storage is shared with every site on the GitHub Pages origin: name every saved key with

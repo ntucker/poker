@@ -5,20 +5,23 @@ import type { Card } from '../cards';
 import { formatCards, parseCards } from '../exactCards';
 import { useCardWriter } from './useCardWriter';
 
-const HOLE = parseCards('AsKs');
-
 /** A page showing `board`, whose writes the test shows by rerendering. */
-async function page(board: string) {
+async function page(board: string, hole = 'AsKs', most = 5) {
   const write = jest.fn<(hole: readonly Card[], board: readonly Card[]) => void>();
   const view = await renderHook(
-    ({ shown }: { shown: string }) => useCardWriter(HOLE, parseCards(shown), 5, write),
+    ({ shown }: { shown: string }) =>
+      useCardWriter(parseCards(hole), parseCards(shown), most, write),
     { initialProps: { shown: board } },
   );
   return {
     /** Writes `next` as a change from the board on screen. */
-    change: (next: string) => act(() => view.result.current(HOLE, parseCards(next))),
+    change: (next: string, nextHole = hole) =>
+      act(() => view.result.current.write(parseCards(nextHole), parseCards(next))),
+    elsewhere: () => act(() => view.result.current.elsewhere(() => {})),
     show: (shown: string) => view.rerender({ shown }),
+    writes: () => write.mock.calls.length,
     written: () => formatCards(write.mock.calls.at(-1)![1]),
+    writtenHole: () => formatCards(write.mock.calls.at(-1)![0]),
   };
 }
 
@@ -67,5 +70,33 @@ describe('useCardWriter', () => {
     await show('2c3d4s');
     await change('2c3d4s8h');
     expect(written()).toBe('2c3d4s8h');
+  });
+
+  it('fills a slot a put-back freed before the page shows it', async () => {
+    const { change, written } = await page('2c3d9h', 'AsKs', 4);
+    await change('2c3d');
+    // The screen still shows three board cards, so the read comes past the limit.
+    await change('2c3d9hTh8h');
+    expect(written()).toBe('2c3dTh8h');
+  });
+
+  it('puts back one copy of a card a link holds twice', async () => {
+    const across = await page('2c3dAs');
+    await across.change('2c3d');
+    expect(across.written()).toBe('2c3d');
+    expect(across.writtenHole()).toBe('AsKs');
+    const within = await page('2c2c3d');
+    await within.change('2c3d');
+    expect(within.written()).toBe('2c3d');
+  });
+
+  it('drops changes from here until the page shows a change made through other params', async () => {
+    const { change, elsewhere, show, writes, written } = await page('2c3d');
+    await elsewhere();
+    await change('2c3dTh');
+    expect(writes()).toBe(0);
+    await show('2c3d');
+    await change('2c3dTh');
+    expect(written()).toBe('2c3dTh');
   });
 });

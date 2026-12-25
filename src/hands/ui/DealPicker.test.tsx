@@ -44,4 +44,22 @@ describe('DealPicker', () => {
     });
     expect(formatCards(setCards.mock.calls.at(-1)![1])).toBe('2c3dTh');
   });
+
+  it('fills the slot a put-back freed with a read that lands before the page shows it', async () => {
+    const setCards = jest.fn<(hole: readonly Card[], board: readonly Card[]) => void>();
+    await render(
+      <DealPicker
+        hole={parseCards('AsKs')}
+        board={parseCards('2c3d9h')}
+        setCards={setCards}
+        boardCards={4}
+      />,
+    );
+    await fireEvent.press(screen.getByRole('switch', { name: 'Read cards with the camera' }));
+    await act(async () => {
+      await fireEvent.press(screen.getByLabelText('Put back the 9 of hearts'));
+      mockCamera.onRead!(parseCards('Th8h'));
+    });
+    expect(formatCards(setCards.mock.calls.at(-1)![1])).toBe('2c3dTh8h');
+  });
 });

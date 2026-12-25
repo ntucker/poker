@@ -40,7 +40,7 @@ export interface DealPickerProps extends DealParams {
  * card while one is missing.
  */
 export function DealPicker({ hole, board, setCards: writeCards, boardCards }: DealPickerProps) {
-  const setCards = useCardWriter(hole, board, boardCards, writeCards);
+  const { write: setCards } = useCardWriter(hole, board, boardCards, writeCards);
   return (
     <>
       <View style={styles.deal}>
