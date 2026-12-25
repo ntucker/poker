@@ -90,6 +90,7 @@ const saved = ['HTMLVideoElement', 'navigator', 'createImageBitmap'].map(
 beforeEach(() => {
   mockReads.length = 0;
   mockStoppedWith = undefined;
+  mockLoad.mockClear();
   for (const reader of mockReaders) reader.alive = false;
 });
 afterEach(() => {
@@ -168,5 +169,21 @@ describe('useCardCamera', () => {
     await present();
     expect(result.current.kind).toBe('failed');
     expect(mockReads).toHaveLength(0);
+  });
+
+  it('loads the card reader again on the next open once it stopped, and reuses a live one', async () => {
+    const { video } = browser();
+    const see = jest.fn();
+    const first = await renderHook(() => useCardCamera(video, see));
+    await waitFor(() => expect(first.result.current.kind).toBe('reading'));
+    await first.unmount();
+    const second = await renderHook(() => useCardCamera(video, see));
+    await waitFor(() => expect(second.result.current.kind).toBe('reading'));
+    expect(mockLoad).toHaveBeenCalledTimes(1);
+    await second.unmount();
+    mockReaders.at(-1)!.alive = false;
+    const third = await renderHook(() => useCardCamera(video, see));
+    await waitFor(() => expect(third.result.current.kind).toBe('reading'));
+    expect(mockLoad).toHaveBeenCalledTimes(2);
   });
 });
