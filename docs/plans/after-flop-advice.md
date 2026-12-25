@@ -364,7 +364,7 @@ Each point says what merging this plan decides when you leave it as it is.
     piece H's chip before you pick which seat bet. Piece H's range retires with piece C, so the model
     shows a chip only when every seat that could have bet gives the same one, and otherwise asks
     "Which seat bet?" first. That removes a chip in one case, so it needs your yes. The other way
-    keeps piece H's range for this one case. Merging approves asking.
+    keeps piece H's range for this one case. Decided: Nathaniel chose asking which seat bet first (decision card, Dec 25).
 
 14. **The 20-call cap.** Piece H folds rather than calls whenever a call needs more than 20 times the call to break even, whatever the price, by your approved rule; the plan keeps that for Call only, so a profitable raise still shows. The model would call some of those: at a 4% win
     share a call needs 24 times, and at a price of 25 it earns 0.04 calls. Merging keeps the cap; the
@@ -372,7 +372,7 @@ Each point says what merging this plan decides when you leave it as it is.
 
 ## Cuts
 
-One, put to you as open point 13: on the river from the row, after Yes to "Only you two left?" and
+One, approved by Nathaniel on Dec 25 (open point 13): on the river from the row, after Yes to "Only you two left?" and
 before a seat is picked, main shows piece H's chip; the plan shows one only when every seat that
 could have bet agrees, and otherwise asks which seat bet. Nothing else is cut. Every spot `after-flop.md` and `opponent-model.md` sent here is answered: betting first, a
 made hand facing a bet, a raise faced, the river range from the model, ranges narrowed by earlier
