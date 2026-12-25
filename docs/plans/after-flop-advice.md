@@ -149,7 +149,7 @@ measures (`opponent-model.md` found no data on folds by bet size). Open point 5.
 
 The answer names the size as the walk's bucket and a fraction: "Bet Big: about the pot". As before
 the flop, it names the smallest size worth within 0.1 blinds of the best, and never crosses the
-action boundary to do so.
+action boundary to do so. Piece H's cap stays as a stated exception: when calling needs more than 20 times the call to break even, the chip is Fold whatever the price, and the flip search keeps it (`advisor-and-outs.md` made the cap policy; `src/postflop/decide.test.ts` tests it). At exactly 20 the cap does not apply. Whether to retire it is open point 14.
 
 **Depth.** Values need the chips behind in pots. Once `opponent-model.md` piece D records pre-flop
 amounts and stacks, the depth at the flop is exact. Later bets are buckets, so a Small bet counts as 1/3 of the pot and a Big one as 3/4 unless the slider says otherwise (open point 10). A raise that is not all-in is saved without a size (`src/table/hand.ts`), and the slider clears on a new revision, so a raise counts as 3 times the bet it raised (the game's raise size) on every street: on later streets and on reload, and on its own street when the player faces it, unless the pot slider is set. Then the raise R follows from the price m (the pot already in the middle over the call, `src/price/price.ts`) and every contribution the walk records this street, including those of seats that folded since. With M the middle just before the raiser adds chips, a the raiser's earlier contribution this street and h the player's, a fully covered raise with nothing added after it is priced m = (M + R − a) ÷ (R − h), so R = (m·h + M − a) ÷ (m − 1), with no finite raise at a price of 1; later contributions add to M, and chips a short call cannot match come back before pricing. Heads-up from the start of the street (M = P + b, a = 0, h = b): with P = 12 and b = 4, a raise to 8 is a price of 6 and a raise to 24 a price of 2, and both come back. A street that became heads-up is the case two-seat arithmetic gets wrong: three seats, 12 in the middle, seat 2 bets 4, seat 0 calls, seat 1 raises to 10 and seat 2 folds; seat 0 faces 6 into 30, a price of 5, and M = 20, a = 0, h = 4 give back 10, where the two-seat formula gives 9. Piece A tests all three through the walk and a reload. The walk saves only Small or Big for a bet that is not all-in, so b is a confirmed amount where the walk has one, and otherwise the bucket's size above. Every estimate is kept to the sizes the walk allows: within the stack, consistent with the all-in flags, and leaving chips behind when the walk shows betting on a later street (with 10 behind, "bet 4, raise to 8, call" followed by turn betting cannot be a raise to 12). When the estimate flips the answer, the answer asks for the amount, and the test runs through a reload; this matters, since with 12 blinds in the pot and 96 behind, "bet 4, raise to 8, call" leaves 3.1 pots for the turn and "raise to 24" leaves 1.2. When depth flips the answer, the line names the assumption and the depth question lets the player correct it. Until piece D,
@@ -185,7 +185,7 @@ answer for a big bet moves to the model.
 
 - **Chip**: the action worth most (Check, Bet, Fold, Call, Raise), and the size for Bet and Raise.
 - **One line**: the first factor that flips the action or size, in this order: the bettor's
-  `bluffsBig` when facing a bet (said as the bluff share where the chip would change, found only where another of the three `bluffsBig` settings, run through the trusted range updates, gives a different chip from the seat's current setting, since a share no setting reaches is no flip; the search runs from the current setting toward the nearest setting with a different chip, so the line names the first share where the chip on screen changes, and to what. That share is found by moving the bluff share of the range and comparing every action and size again at each share,
+  `bluffsBig` when facing a bet (said as the bluff share where the chip would change, found only where another of the three `bluffsBig` settings, run through the trusted range updates, gives a different chip from the seat's current setting, since a share no setting reaches is no flip; the search runs from the current setting toward the nearest setting with a different chip, and the line names the chip at that nearest setting, which is what tapping the line applies (`decisionOf` saves the verdict and input at the next setting): "Raise if seat 3 bluffs often". Between two settings the winner can change more than once (a reviewer's fixture goes Fold, then Call from 28.6%, then Raise from 34.3%); the line still names the reachable verdict, and the detail shows the in-between interval. Piece C tests that tapping the line gives exactly the action and size it names. That share is found by moving the bluff share of the range and comparing every action and size again at each share,
   exactly as the chip is chosen, not by the bluff-catcher formula: "Call if seat 3 bluffs more than
   1 in 4 of these bets"; where Raise can beat both Fold and Call, the line names the share where
   the chip turns to Raise, which can sit below where a call breaks even), the opponent's `afterFlop` level, the price, the depth,
@@ -271,7 +271,7 @@ bet equals exact arithmetic over the range; the nuts never folds; averaged over 
 reference ranges, with the first decision also taken from the frozen policy (as the tables were
 made), the value matches the hand's table in `flop/<hand>.bin` (read through `getAfterFlopTable`)
 within the dealing noise piece B reported; with the first decision chosen from the real cards, the
-value is never lower than that. Spikes, in the PR description: time per answer on Android for flop,
+value is never lower than that. These comparisons use the raw best value, before the 0.1-blind preference for a smaller size, since the size shown can rightly earn a little less than the frozen choice; the preference has its own test. Spikes, in the PR description: time per answer on Android for flop,
 turn and river (Remote Control device check); the flop sample if needed, with its flip rate; and on
 turn spots, where it is cheap, how often the frozen-policy answer differs from choosing every later
 decision exactly.
@@ -368,6 +368,11 @@ Each point says what merging this plan decides when you leave it as it is.
     shows a chip only when every seat that could have bet gives the same one, and otherwise asks
     "Which seat bet?" first. That removes a chip in one case, so it needs your yes. The other way
     keeps piece H's range for this one case. Merging approves asking.
+
+14. **The 20-call cap.** Piece H folds whenever a call needs more than 20 times the call to break
+    even, whatever the price, by your approved rule. The model would call some of those: at a 4% win
+    share a call needs 24 times, and at a price of 25 it earns 0.04 calls. Merging keeps the cap; the
+    other way retires it and replaces its test with that case.
 
 ## Cuts
 
