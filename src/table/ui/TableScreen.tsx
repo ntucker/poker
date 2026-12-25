@@ -76,6 +76,23 @@ export function TableScreen() {
       board: formatCards(board) || undefined,
       ...(hole.length > 0 && { hand: undefined }),
     });
+  // What a card tap changes depends on the street, which the saved walk sets, so the taps wait for
+  // it, as seat taps do. A tap on the player's card asks for the card given back; the picker is
+  // drawn only after the flop.
+  const cardTaps = ready
+    ? {
+        hand: (i: number) => {
+          setPick(withoutHandCard(view, i));
+          setAskingOn(askKey);
+        },
+        board: (i: number) =>
+          setCards(
+            view.hole,
+            view.board.filter((_, at) => at !== i),
+          ),
+        empty: () => setAskingOn(askKey),
+      }
+    : undefined;
   // Each change to the hand moves its stamp on, and the params it ends are dropped above.
   const walk = {
     table,
@@ -94,24 +111,15 @@ export function TableScreen() {
             <BoardCards
               size="list"
               cards={Array.from({ length: BOARD_LENGTH[view.street] }, (_, i) => view.board[i])}
-              onRemove={(i) =>
-                setCards(
-                  view.hole,
-                  view.board.filter((_, at) => at !== i),
-                )
-              }
-              onEmpty={() => setAskingOn(askKey)}
+              onRemove={cardTaps?.board}
+              onEmpty={cardTaps?.empty}
             />
           )}
           <HandCards
             cards={view.cards}
             // Beside the board the cards shrink to its size, so the column clears the top seats.
             size={afterFlop ? 'inline' : 'panel'}
-            // The picker then asks for the card given back; it is drawn only after the flop.
-            onRemove={(i) => {
-              setPick(withoutHandCard(view, i));
-              setAskingOn(askKey);
-            }}
+            onRemove={cardTaps?.hand}
           />
         </View>
       </SeatedTable>
