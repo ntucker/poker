@@ -37,15 +37,18 @@ export function NextCardPicker({ hole, board, boardCards, onCards }: NextCardPic
   // Unmounted once every card is in, so the camera closes with it and stays closed when a card
   // is put back: reopening on its own could read the misread card straight back.
   if (!prompt) return null;
-  return <CardAsk prompt={prompt} hole={hole} board={board} onCards={onCards} />;
+  return (
+    <CardAsk prompt={prompt} hole={hole} board={board} boardCards={boardCards} onCards={onCards} />
+  );
 }
 
 function CardAsk({
   prompt,
   hole,
   board,
+  boardCards,
   onCards,
-}: Omit<NextCardPickerProps, 'boardCards'> & { readonly prompt: string }) {
+}: NextCardPickerProps & { readonly prompt: string }) {
   const [watching, setWatching] = useState(false);
   const taken = [...hole, ...board];
   // No limits here: a card put back just before may have freed a slot the screen doesn't show
@@ -55,14 +58,17 @@ function CardAsk({
   // Every card on screen since the camera was turned on, including ones since put back. The camera
   // offers every steady card with each look, so its reads leave these out: the cards already in,
   // and a card put back as misread, until the camera is turned off and on (moving between hand
-  // and board keeps them). A pick by hand can still bring one back.
+  // and board keeps them). A pick by hand can still bring one back. Going back a street forgets
+  // the cards it took off: they weren't put back as misread.
   const shownWhileWatching = useRef<readonly Card[]>([]);
+  const lastBoardCards = useRef(boardCards);
   const takenKey = formatCards(taken);
   useLayoutEffect(() => {
-    const seen = shownWhileWatching.current;
     const now = parseCards(takenKey);
+    const seen = boardCards < lastBoardCards.current ? [] : shownWhileWatching.current;
+    lastBoardCards.current = boardCards;
     shownWhileWatching.current = [...seen, ...now.filter((card) => !holds(seen, card))];
-  }, [takenKey]);
+  }, [takenKey, boardCards]);
   const watch = (on: boolean) => {
     if (on) shownWhileWatching.current = taken;
     setWatching(on);

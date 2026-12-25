@@ -63,6 +63,31 @@ describe('NextCardPicker', () => {
     expect(formatCards(onCards.mock.calls.at(-1)![1])).toBe('2c3d9h');
   });
 
+  it('reads a card again once a street back took it off, but not one put back', async () => {
+    const onCards = jest.fn<(hole: readonly Card[], board: readonly Card[]) => void>();
+    const picker = (board: string, boardCards: number) => (
+      <NextCardPicker
+        hole={parseCards('As')}
+        board={parseCards(board)}
+        boardCards={boardCards}
+        onCards={onCards}
+      />
+    );
+    const view = await render(picker('2c3d4h', 4));
+    await fireEvent.press(screen.getByRole('switch', { name: 'Read cards with the camera' }));
+    // A card put back on this street stays out (the hand still has a free slot).
+    await view.rerender(picker('2c3d4h9h', 4));
+    await view.rerender(picker('2c3d4h', 4));
+    mockCamera.onRead!(parseCards('9h'));
+    expect(onCards).not.toHaveBeenCalled();
+    // Turn, back to the flop (which trims the turn card), and on to the turn again.
+    await view.rerender(picker('2c3d4hTh', 4));
+    await view.rerender(picker('2c3d4h', 3));
+    await view.rerender(picker('2c3d4h', 4));
+    mockCamera.onRead!(parseCards('Th'));
+    expect(formatCards(onCards.mock.calls.at(-1)![0])).toBe('AsTh');
+  });
+
   it('asks for the player’s cards alone first, then the board, in separate sessions', async () => {
     const picker = (hole: string) => (
       <NextCardPicker hole={parseCards(hole)} board={[]} boardCards={5} onCards={jest.fn()} />

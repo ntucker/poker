@@ -18,9 +18,11 @@ describe('the card model', () => {
   it("lists its classes in the order the web model's own metadata gives", () => {
     // The ONNX export stores its class names as a Python dict: {0: '10C', 1: '10D', ...}.
     const file = readFileSync(join(__dirname, '../../public/models/cards.onnx')).toString('latin1');
-    const dict = /\{0: '[^}]*\}/.exec(file)?.[0];
-    const names = [...(dict ?? '').matchAll(/(\d+): '([^']+)'/g)].map(([, , name]) => name);
-    expect(names).toEqual(info.names);
+    const dict = /\{\d+: '[^}]*\}/.exec(file)?.[0];
+    const pairs = [...(dict ?? '').matchAll(/(\d+): '([^']+)'/g)]
+      .map(([, id, name]) => [Number(id), name] as const)
+      .sort(([a], [b]) => a - b);
+    expect(pairs).toEqual(info.names.map((name, id) => [id, name]));
   });
 
   it("reads the model's output with the class names from its file", () => {
