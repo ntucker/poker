@@ -363,10 +363,17 @@ Each point says what merging this plan decides when you leave it as it is.
     after 20 recorded answers a seat's own play weighs as much as your setting. Merging approves 20.
 12. **Time per answer.** 300 ms on Android, off the render path; over it, the flop samples turn
     cards (piece A) and multiway spots keep today's answers (piece D). Merging approves the budget.
+13. **River from the row, bettor not named.** Today, after "Only you two left?" Yes, the river shows
+    piece H's chip before you pick which seat bet. Piece H's range retires with piece C, so the model
+    shows a chip only when every seat that could have bet gives the same one, and otherwise asks
+    "Which seat bet?" first. That removes a chip in one case, so it needs your yes. The other way
+    keeps piece H's range for this one case. Merging approves asking.
 
 ## Cuts
 
-None. Every spot `after-flop.md` and `opponent-model.md` sent here is answered: betting first, a
+One, put to you as open point 13: on the river from the row, after Yes to "Only you two left?" and
+before a seat is picked, main shows piece H's chip; the plan shows one only when every seat that
+could have bet agrees, and otherwise asks which seat bet. Nothing else is cut. Every spot `after-flop.md` and `opponent-model.md` sent here is answered: betting first, a
 made hand facing a bet, a raise faced, the river range from the model, ranges narrowed by earlier
 streets, and bluffing by risk; presented hand and consistency; learning after-flop play; reading an
 opponent's draw (goal 2), on the Table tab. The defend screen keeps the status it has today:
