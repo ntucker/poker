@@ -74,7 +74,14 @@ export class WorkerCardDetector {
     const id = this.next++;
     return new Promise((resolve, reject) => {
       this.waiting.set(id, { resolve, reject });
-      this.worker.postMessage({ type: 'detect', id, frame } satisfies ToWorker, [frame]);
+      try {
+        this.worker.postMessage({ type: 'detect', id, frame } satisfies ToWorker, [frame]);
+      } catch (error) {
+        // The frame never moved, so it is still this side's to close.
+        this.waiting.delete(id);
+        frame.close();
+        reject(error);
+      }
     });
   }
 

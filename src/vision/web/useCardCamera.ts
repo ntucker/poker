@@ -60,9 +60,15 @@ export function useCardCamera(
       setState(next);
     };
     const watch = async () => {
-      // The model loads while the camera starts; a failed load ends the session at once.
+      // The model loads while the camera starts. A failed load, or a reader that stops at any time
+      // after, ends the session at once, without waiting for the camera or a frame.
       const loading = loadDetector();
-      loading.catch((error: unknown) => end(stateOfError(error)));
+      loading.then(
+        (reader) => {
+          if (!signal.aborted) reader.whenStopped((reason) => end(stateOfError(reason)), signal);
+        },
+        (error: unknown) => end(stateOfError(error)),
+      );
       stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 1280 } },
       });
@@ -82,10 +88,7 @@ export function useCardCamera(
       if (signal.aborted) return;
       setState({ kind: 'loading' });
       const reader = await loading;
-      if (signal.aborted) return;
-      // A crash ends the session at once, without waiting for a frame that may never come.
-      reader.whenStopped((reason) => end(stateOfError(reason)), signal);
-      // A reader that stopped before this session listened ends it right there.
+      // Also ended by a reader that stopped while the camera started.
       if (signal.aborted) return;
       setState({ kind: 'reading' });
       // Each look reads a frame the last one didn't, so a frozen feed can't vote a card in.

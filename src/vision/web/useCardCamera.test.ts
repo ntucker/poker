@@ -151,4 +151,22 @@ describe('useCardCamera', () => {
     );
     expect(track.stop).toHaveBeenCalled();
   });
+
+  it('ends at once when the card reader crashes while the video still starts', async () => {
+    let started = () => {};
+    const { video, track, present } = browser({
+      play: () => new Promise<void>((resolve) => (started = resolve)),
+    });
+    const see = jest.fn();
+    const { result } = await renderHook(() => useCardCamera(video, see));
+    await waitFor(() => expect(mockReaders.at(-1)?.crash).toBeDefined());
+    await act(async () => mockReaders.at(-1)!.crash!(new Error('The card reader crashed')));
+    expect(result.current).toEqual({ kind: 'failed', message: 'The card reader crashed' });
+    expect(track.stop).toHaveBeenCalled();
+    // The video starting late doesn't start reading.
+    await act(async () => started());
+    await present();
+    expect(result.current.kind).toBe('failed');
+    expect(mockReads).toHaveLength(0);
+  });
 });
