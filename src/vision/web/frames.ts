@@ -12,12 +12,12 @@ export type FrameSource = Pick<
  */
 export function nextFrame(view: FrameSource, after: number, signal: AbortSignal): Promise<number> {
   return new Promise((resolve, reject) => {
+    if (signal.aborted) return reject(signal.reason);
     let request = 0;
     const stop = () => {
       view.cancelVideoFrameCallback(request);
       reject(signal.reason);
     };
-    if (signal.aborted) return stop();
     signal.addEventListener('abort', stop, { once: true });
     const wait = () => {
       request = view.requestVideoFrameCallback((_, { presentedFrames }) => {

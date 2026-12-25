@@ -45,4 +45,19 @@ describe('NextCardPicker', () => {
     expect(formatCards(hole)).toBe('AsKs');
     expect(formatCards(board)).toBe('2c3dTh9h');
   });
+
+  it('adds to the cards on screen once a card has been put back', async () => {
+    const onCards = jest.fn<(hole: readonly Card[], board: readonly Card[]) => void>();
+    const picker = (board: string) => (
+      <NextCardPicker hole={HOLE} board={parseCards(board)} boardCards={5} onCards={onCards} />
+    );
+    const view = await render(picker('2c3d'));
+    await fireEvent.press(screen.getByRole('switch', { name: 'Read cards with the camera' }));
+    mockCamera.onRead!(parseCards('Th'));
+    await view.rerender(picker('2c3dTh'));
+    // The ten goes back by hand.
+    await view.rerender(picker('2c3d'));
+    mockCamera.onRead!(parseCards('9h'));
+    expect(formatCards(onCards.mock.calls.at(-1)![1])).toBe('2c3d9h');
+  });
 });

@@ -73,14 +73,16 @@ function useCardModel(): ModelState {
  */
 export function CardCamera({ onRead }: CardCameraProps) {
   const { hasPermission, canRequestPermission, requestPermission } = useCameraPermission();
-  // A refused request can leave `canRequestPermission` true, so the answer is kept here.
-  const [refused, setRefused] = useState(false);
+  // A refused request can leave `canRequestPermission` true, so the answer is kept here: false
+  // for refused, or the error if the request itself failed.
+  const [answer, setAnswer] = useState<false | Error>();
   useEffect(() => {
     if (!canRequestPermission) return;
     let mounted = true;
     requestPermission().then(
-      (granted) => mounted && !granted && setRefused(true),
-      () => mounted && setRefused(true),
+      (granted) => mounted && !granted && setAnswer(false),
+      (error: unknown) =>
+        mounted && setAnswer(error instanceof Error ? error : new Error(String(error))),
     );
     return () => {
       mounted = false;
@@ -141,7 +143,10 @@ export function CardCamera({ onRead }: CardCameraProps) {
       }
     },
   });
-  const state = cameraState(hasPermission, canRequestPermission && !refused, modelState, lookState);
+  const state =
+    answer instanceof Error
+      ? { kind: 'failed' as const, message: answer.message }
+      : cameraState(hasPermission, canRequestPermission && answer !== false, modelState, lookState);
   return (
     <CameraFrame state={state}>
       {/* Unmounted on failure, which stops the camera and its frame reads. */}
@@ -167,9 +172,9 @@ function cameraState(
   model: ModelState,
   lookState: CameraState,
 ): CameraState {
-  if (!hasPermission) return canRequestPermission ? { kind: 'starting' } : { kind: 'blocked' };
-  // A failure wins over loading: the camera can fail while the model still loads.
+  // A failure wins over the rest: the permission request or the camera can fail at any stage.
   if (lookState.kind === 'failed') return lookState;
+  if (!hasPermission) return canRequestPermission ? { kind: 'starting' } : { kind: 'blocked' };
   if (model.state === 'error') return { kind: 'failed', message: model.error.message };
   if (model.state === 'loading') return { kind: 'loading' };
   return lookState;

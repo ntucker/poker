@@ -1,5 +1,5 @@
 import { Pressable } from '@reactive/silk-native';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useBrand } from '../../theme/useBrand';
@@ -10,7 +10,7 @@ import { CardCamera } from '../../vision/ui/CardCamera';
 import type { Card } from '../cards';
 import { dealt, formatCards } from '../exactCards';
 
-type Deal = [hole: readonly Card[], board: readonly Card[]];
+type DealtCards = [hole: readonly Card[], board: readonly Card[]];
 
 /** The flop's card count: the board's first cards come down together. */
 export const FLOP = 3;
@@ -51,13 +51,16 @@ function CardAsk({
   const taken = [...hole, ...board];
   // A pick and a camera read, or two reads, can land before the page shows the first: each adds
   // to the deal the last one made, not to the cards on screen, so neither is lost.
+  // Once the page shows a different deal (that one, or a card put back), it is the base again.
+  const pending = useRef<DealtCards>(undefined);
   const shown = `${formatCards(hole)}/${formatCards(board)}`;
-  const pending = useRef<{ shown: string; deal: Deal }>(undefined);
+  useLayoutEffect(() => {
+    pending.current = undefined;
+  }, [shown]);
   const add = (cards: readonly Card[]) => {
-    const [fromHole, fromBoard] =
-      pending.current?.shown === shown ? pending.current.deal : [hole, board];
+    const [fromHole, fromBoard] = pending.current ?? [hole, board];
     const deal = dealt(fromHole, fromBoard, cards, boardCards);
-    pending.current = { shown, deal };
+    pending.current = deal;
     onCards(...deal);
   };
   return (

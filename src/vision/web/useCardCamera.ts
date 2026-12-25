@@ -66,7 +66,10 @@ export function useCardCamera(
       stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 1280 } },
       });
-      if (signal.aborted) return release();
+      if (signal.aborted) {
+        release();
+        return;
+      }
       stream
         .getVideoTracks()[0]
         ?.addEventListener(
@@ -87,7 +90,10 @@ export function useCardCamera(
         presented = await nextFrame(view, presented, signal);
         const started = performance.now();
         const square = await modelSquare(view);
-        if (signal.aborted) return square.close();
+        if (signal.aborted) {
+          square.close();
+          return;
+        }
         const seen = await reader.detect(square);
         if (signal.aborted) return;
         see(seen);
