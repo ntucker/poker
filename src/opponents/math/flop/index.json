@@ -1,5 +1,5 @@
 {
-  "fingerprint": "0a384f5ffca68b",
+  "fingerprint": "112445c1d7a1a4",
   "dealsPerPair": {
     "fewest": 2844,
     "most": 17523
@@ -29,18 +29,19 @@
   "multiway": {
     "missingBands": [],
     "cycledPolicies": [
-      "2/reraised/last/4",
+      "2/calledReraise/middle/32",
+      "2/reraised/first/32",
       "2/unraised/last/8",
+      "3/calledReraise/middle/2",
       "3/raisedAndCalled/last/1",
       "3/raisedAndCalled/middle/8",
       "3/unraised/middle/1",
+      "4/calledReraise/middle/2",
       "4/raisedAndCalled/last/16",
       "4/unraised/last/1",
       "4/unraised/middle/4",
-      "6/reraised/first/8",
-      "8/calledReraise/middle/2",
       "8/raisedAndCalled/middle/4",
-      "8/reraised/first/16"
+      "8/reraised/middle/4"
     ],
     "standardErrors": {
       "0": {
@@ -50,33 +51,33 @@
       },
       "1": {
         "median": 0.029,
-        "within5Hundredths": 0.971,
+        "within5Hundredths": 0.97,
         "largest": 0.101
       },
       "2": {
-        "median": 0.041,
-        "within5Hundredths": 0.727,
+        "median": 0.04,
+        "within5Hundredths": 0.722,
         "largest": 0.186
       },
       "4": {
-        "median": 0.061,
-        "within5Hundredths": 0.335,
-        "largest": 0.351
+        "median": 0.06,
+        "within5Hundredths": 0.333,
+        "largest": 0.353
       },
       "8": {
         "median": 0.09,
-        "within5Hundredths": 0.14,
-        "largest": 0.675
+        "within5Hundredths": 0.135,
+        "largest": 0.674
       },
       "16": {
         "median": 0.133,
         "within5Hundredths": 0.053,
-        "largest": 1.301
+        "largest": 1.298
       },
       "32": {
         "median": 0.195,
-        "within5Hundredths": 0.021,
-        "largest": 2.47
+        "within5Hundredths": 0.02,
+        "largest": 2.07
       }
     }
   }

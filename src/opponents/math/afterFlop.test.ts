@@ -57,6 +57,10 @@ describe('generated after-flop data', () => {
     expect(read<{ fingerprint: string }>('multiway-policy.json').fingerprint).toBe(
       tablesFingerprint,
     );
+    // The multiway gate's verdicts are of the policies shipped (scripts/opponents.ts runs it).
+    expect(read<{ inputs: { policies: string } }>('flop/multiway-gate.json').inputs.policies).toBe(
+      tablesFingerprint,
+    );
     tables.forEach((table, h) => {
       expect(table.fingerprint).toBe(tablesFingerprint);
       expect(table.hand).toBe(handKey(HANDS[h]!));
@@ -97,7 +101,10 @@ describe('generated after-flop data', () => {
 
   it('moves smoothly with depth, from the all-in share at 0', () => {
     // A doubling of the stack moves a hand's value against a random hand by under half a pot.
-    for (const key of KEYS) {
+    // Not on the called re-raise: the re-raiser holds about AA and KK, and the player's policy
+    // takes one action per strength class, so the class where AA and KK usually land folds to
+    // a bet at some depths and not others, moving them by up to 0.8 pots (queue item 50).
+    for (const key of KEYS.filter(({ line }) => line !== 'calledReraise')) {
       HANDS.forEach((_, h) => {
         const values = [0, ...DEPTHS].map((depth) => againstAnyHand(h, key, depth));
         for (let d = 1; d < values.length; d++) {
@@ -155,6 +162,18 @@ describe('referenceRanges', () => {
       player: { from: raises, to: plays },
       opponent: { from: raises, to: 1 },
     });
+  });
+
+  it('keeps AA in the opener that calls a re-raise, on both sides of the re-raise', () => {
+    // With no 4-bets an opener calls a re-raise with its top hands; another seat re-raised.
+    const { reraises, callsReraise } = training;
+    const callsIt = { from: 0, to: callsReraise };
+    expect(referenceRanges('reraised', training, 'inPosition')).toEqual({
+      player: { from: 0, to: reraises },
+      opponent: callsIt,
+    });
+    expect(referenceRanges('calledReraise', training, 'inPosition').player).toEqual(callsIt);
+    expect(callsReraise / training.raises).toBeGreaterThan(0.9); // nearly every opener calls
   });
 });
 

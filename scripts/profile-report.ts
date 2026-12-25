@@ -46,7 +46,6 @@ import {
   MOST_BEHIND,
   openChances,
   shareOfHands,
-  topOfOrder,
   UNCALIBRATED,
   type PerHand,
   type Profile,
@@ -107,11 +106,17 @@ function presentedSection(calls: CallsTable): string[] {
   const seats = Object.keys(ANSWERING_SEATS) as (keyof typeof ANSWERING_SEATS)[];
   const share = (weights: PerHand) => weights.reduce((sum, w) => sum + w, 0) / TOTAL_DEALS;
   const opens = shareOfHands(openChances(DEFAULT_PROFILE, MOST_BEHIND).raise);
-  // The hands a limper raises without `tricky`: any of them it limped with, it limped instead.
-  const raising = topOfOrder(DEFAULT_PROFILE, DEFAULT_PROFILE.raises);
+  // The part of each hand's limps that are raises `tricky` moved: every raise gives up the same
+  // share, which AA (raised whole without `tricky`) shows.
+  const straight = openChances({ ...DEFAULT_PROFILE, tricky: 0 }, MOST_BEHIND);
+  const limped = openChances(DEFAULT_PROFILE, MOST_BEHIND);
+  const given = 1 - limped.raise[0]! / straight.raise[0]!;
+  const displaced = limped.call.map((c, h) =>
+    c > 0 ? Math.min(1, (straight.raise[h]! * given) / c) : 0,
+  );
   const strongLimps = (size: number) => {
     const weights = reraiseRange(DEFAULT_PROFILE, calls, ANSWERING_SEATS.limper, size);
-    return share(weights.map((w, h) => w * raising[h]!)) / share(weights);
+    return share(weights.map((w, h) => w * displaced[h]!)) / share(weights);
   };
   return [
     '## Presented ranges',
@@ -125,7 +130,7 @@ function presentedSection(calls: CallsTable): string[] {
         `| ${name} | ${OPEN_SIZES.map((size) => pct(share(reraiseRange(DEFAULT_PROFILE, calls, ANSWERING_SEATS[name], size)), 2)).join(' | ')} |`,
     ),
     '',
-    `A limper re-raises from what it limped with: the strong hands it limped instead of raising (\`tricky\`), and the hands just below its opening range. The strong hands make up ${[2.5, DEFAULT_PROFILE.opensTo, 15].map((size, i) => `${pct(strongLimps(size), 0)}${i === 0 ? ' of its re-raise weight against an open' : ''} to ${size}`).join(', ')}.`,
+    `A limper re-raises from what it limped with: raises it limped instead (\`tricky\`), and the hands just below its opening range. Raises it limped instead make up ${[2.5, DEFAULT_PROFILE.opensTo, 15].map((size, i) => `${pct(strongLimps(size), 0)}${i === 0 ? ' of its re-raise weight against an open' : ''} to ${size}`).join(', ')}.`,
     '',
   ];
 }

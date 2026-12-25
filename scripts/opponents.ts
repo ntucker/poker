@@ -4,7 +4,8 @@
  * a policy trained on the calibrated default's ranges, and the calibration cuts its ranges from
  * the orders, so each waits on the other: this runs scripts/orders.ts and scripts/calibrate.ts
  * in turns until the orders were made from the training ranges the calibration then measures,
- * and then scripts/calls.ts and scripts/after-flop.ts.
+ * and then scripts/calls.ts and scripts/after-flop.ts, and last the multiway band error gate
+ * (scripts/multiway-gate.ts) on the policies just trained.
  *
  *   npx tsx scripts/opponents.ts
  */
@@ -40,6 +41,7 @@ function main() {
     throw new Error(`orders and calibration did not settle in ${ROUNDS} rounds`);
   run('calls.ts');
   run('after-flop.ts');
+  run('multiway-gate.ts');
 }
 
 main();

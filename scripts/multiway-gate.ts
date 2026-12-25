@@ -237,9 +237,23 @@ async function main() {
   );
   writeFileSync(
     join(OUT, 'flop/multiway-gate.json'),
-    JSON.stringify({ summary, spots: rows }, null, 1) + '\n',
+    JSON.stringify({ inputs: gateInputs(), summary, spots: rows }, null, 1) + '\n',
   );
   console.log(JSON.stringify(summary, null, 2));
+}
+
+/** What the gate measured: the trained multiway policies it read, and its own settings. */
+function gateInputs() {
+  const policies = JSON.parse(readFileSync(join(OUT, 'multiway-policy.json'), 'utf8')) as {
+    fingerprint: string;
+  };
+  return {
+    policies: policies.fingerprint,
+    spotsPerKind: SPOTS_PER_KIND,
+    deals: DEALS,
+    flops: FLOPS,
+    prices: PRICES,
+  };
 }
 
 void main();

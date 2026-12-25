@@ -51,7 +51,7 @@ async function main() {
       raises,
       continues: round(counts.freshContinues),
       reraises: round(reraises),
-      callsReraise: round(Math.max(raises * counts.openerCallsReraise, reraises)),
+      callsReraise: round(raises * counts.openerCallsReraise),
     },
     measured: {
       rounds: solved.rounds,

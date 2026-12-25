@@ -13,7 +13,7 @@ import { policyOf, type Habits, type Policy } from './policy';
 import { CLASS_CUTS, DRAW_CLASS, DRAW_OUTS, strengthName } from './strength';
 
 /** Raise this when the generators change what they compute, so stale tables fail their test. */
-export const AFTER_FLOP_VERSION = 2;
+export const AFTER_FLOP_VERSION = 3;
 
 /**
  * Chips behind at the flop, in flop pots, where the tables store values (part 3, "Stack depth").
@@ -68,7 +68,7 @@ export const REFERENCE_PROFILE: ReferenceProfile = {
   continues: 0.2,
   /** Hands that re-raise: `reraises` 4% of the 20% that continue. */
   reraises: 0.008,
-  /** Hands that call a re-raise: the top half of the raising range, below the re-raisers. */
+  /** Hands an opener calls a re-raise with: the top of its raising range (no 4-bets). */
   callsReraise: 0.03,
 };
 
@@ -92,7 +92,9 @@ export function referenceRanges(
   const opens = { from: 0, to: raises };
   const calls = { from: reraises, to: continues };
   const reraise = { from: 0, to: reraises };
-  const callsIt = { from: reraises, to: callsReraise };
+  // Another seat re-raised, so the opener's calling range keeps its top hands: with no 4-bets
+  // in the model, an opener calls a re-raise with AA too.
+  const callsIt = { from: 0, to: callsReraise };
   const checks = { from: raises, to: 1 };
   switch (line) {
     case 'unraised':
