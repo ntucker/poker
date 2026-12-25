@@ -53,6 +53,8 @@ export function useCardWriter(
     const current = ahead.current;
     if (current === undefined || 'elsewhere' in current) return;
     // Cards last written with more board cards than the page now takes are no base for the next.
+    // Writes still on their way are dropped with them; a card they added comes again with the
+    // camera's next look, and the street only moves back by a tap.
     if (current.cards[1].length > most) {
       ahead.current = undefined;
       return;

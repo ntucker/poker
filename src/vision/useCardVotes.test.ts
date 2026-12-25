@@ -7,11 +7,13 @@ import { useCardVotes } from './useCardVotes';
 const NINE: Card = { rank: '9', suit: 'h' };
 
 describe('useCardVotes', () => {
-  it('reads a card once enough looks see it', async () => {
+  it('reads a card once enough looks see it, and again with each look after', async () => {
     const onRead = jest.fn();
     const { result } = await renderHook(() => useCardVotes(onRead));
     [1, 2, 3].forEach(() => result.current([NINE]));
     expect(onRead).toHaveBeenCalledWith([NINE]);
+    result.current([NINE]);
+    expect(onRead).toHaveBeenCalledTimes(2);
   });
 
   it('drops a look that arrives after the camera closes', async () => {
