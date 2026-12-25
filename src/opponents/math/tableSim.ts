@@ -9,6 +9,7 @@
  * seat to re-raise does so to 3 times the open. Everyone still in then calls or folds the
  * re-raise; nobody raises a third time. Stacks are `PRESENTED_STACK`.
  */
+import { HANDS } from '../../hands/cards';
 import { HAND_OF_HOLDING, holdingIndex } from '../../hands/holdings';
 import { seededRandom, shuffleFront } from '../../hands/math/simulate';
 import {
@@ -50,6 +51,8 @@ export interface TableCounts {
   readonly freshReraises: number;
   /** Of openers facing a re-raise: the share that called. */
   readonly openerCallsReraise: number;
+  /** Seats other than the opener that called a re-raise, counted by hand (indexed as `HANDS`). */
+  readonly othersCallingReraise: Float64Array;
 }
 
 interface Seat {
@@ -88,6 +91,7 @@ export function runTable(
     openerFaced: 0,
     openerCalled: 0,
   };
+  const othersCallingReraise = new Float64Array(HANDS.length);
   const deck = Array.from({ length: 52 }, (_, c) => c);
   const smallBlind = players - 2;
   const bigBlind = players - 1;
@@ -217,6 +221,9 @@ export function runTable(
           if (called) counts.openerCalled++;
         }
       }
+      seats.forEach((seat, s) => {
+        if (s !== opener && seat.state === 'called') othersCallingReraise[seat.hand]! += 1;
+      });
     }
     countSeats(seats, counts);
   }
@@ -230,6 +237,7 @@ export function runTable(
     freshContinues: counts.freshContinued / counts.freshFaced,
     freshReraises: counts.freshReraised / counts.freshFaced,
     openerCallsReraise: counts.openerCalled / counts.openerFaced,
+    othersCallingReraise,
   };
 }
 

@@ -22,6 +22,7 @@ import { handKey, handOfKey, HANDS } from '../src/hands/cards';
 import winShare from '../src/hands/math/win-share.json';
 import {
   AFTER_FLOP_LEVELS,
+  cutsOf,
   DEPTHS,
   fingerprint,
   LINES,
@@ -152,13 +153,14 @@ async function main() {
 /**
  * A check that the orders and the calibration settled together (`scripts/opponents.ts`): scored
  * with the shipped policy, how many hands of each order change place, and which cross the
- * calibrated `plays` or `raises` cut. Settled orders cross neither.
+ * calibrated `plays` or `raises` cut or any edge of the training ranges. Settled orders cross
+ * none (a test checks).
  */
 function ordersMoved(
   deals: Parameters<typeof orderScores>[0],
   policies: readonly TrainedPolicy[],
   shipped: Record<string, { order: string[] }>,
-  { plays, raises }: Calibration,
+  { plays, raises, training }: Calibration,
 ) {
   const scores = orderScores(deals, policies);
   return Object.fromEntries(
@@ -171,6 +173,7 @@ function ordersMoved(
           handsChangingPlace: before.filter((hand, i) => after[i] !== hand).length,
           handsCrossingPlays: crossedHands(before, after, [plays]).map(handKey),
           handsCrossingRaises: crossedHands(before, after, [raises]).map(handKey),
+          handsCrossingTrainingCuts: crossedHands(before, after, cutsOf(training)).map(handKey),
         },
       ];
     }),

@@ -9,7 +9,7 @@ import headsUp from '../../hands/math/headsup.json';
 import { fingerprint, GAME_INPUTS, type ReferenceProfile } from './afterFlop';
 
 /** Raise this when calibration changes what it computes. */
-export const CALIBRATION_VERSION = 4;
+export const CALIBRATION_VERSION = 5;
 
 /**
  * The published totals of Las Vegas $1/$2 games (PokerNews, 2017): VPIP 37%, PFR 6%, at a full
@@ -55,7 +55,9 @@ export interface Calibration {
    * The ranges the player's after-flop policy is trained on (part 3), as shares of all hands,
    * measured on the calibrated table: `continues` is the share of hands that continue facing an
    * open, `reraises` the share that re-raise it, and `callsReraise` the cut below which an opener
-   * calls a re-raise (`raises` times the share of openers that call one).
+   * calls a re-raise (`raises` times the share of openers that call one). `othersCallFrom` and
+   * `othersCallTo` are the band the other seats that call a re-raise hold: the points of the
+   * default order holding 10% and 90% of their hands (part 3, "Projection").
    */
   readonly training: ReferenceProfile;
   /** What the calibrated table counted, for the review sheet. */

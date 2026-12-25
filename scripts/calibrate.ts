@@ -14,7 +14,10 @@ import {
   solveCalibration,
   type Calibration,
 } from '../src/opponents/math/calibration';
+import { dealsOf, handOfKey, HANDS } from '../src/hands/cards';
+import { HAND_OF_HOLDING } from '../src/hands/holdings';
 import { fingerprint } from '../src/opponents/math/afterFlop';
+import { weightBand } from '../src/opponents/math/multiwayTable';
 import { UNCALIBRATED } from '../src/opponents/profile';
 import { loadWorkingTable } from './afterFlopModel';
 import { measureProfile, workingPricer } from './profileModel';
@@ -24,6 +27,7 @@ const OUT = join(__dirname, '../src/opponents/math');
 async function main() {
   const orders = JSON.parse(readFileSync(join(OUT, 'orders.json'), 'utf8')) as {
     fingerprint: string;
+    orders: Record<string, { order: string[] }>;
   };
   const price = workingPricer(await loadWorkingTable());
   const measure = (plays: number, raises: number) => {
@@ -42,6 +46,8 @@ async function main() {
   const raises = round(solved.raises);
   const { counts } = measureProfile({ ...UNCALIBRATED, plays, raises }, price);
   const reraises = counts.freshReraises;
+  const order = orders.orders.default!.order.map(handOfKey);
+  const othersCall = weightBand(perHolding(counts.othersCallingReraise), order);
   const calibration: Calibration = {
     fingerprint: fingerprint(calibrationInputs(orders.fingerprint)),
     plays,
@@ -52,6 +58,8 @@ async function main() {
       continues: round(counts.freshContinues),
       reraises: round(reraises),
       callsReraise: round(raises * counts.openerCallsReraise),
+      othersCallFrom: round(othersCall.from),
+      othersCallTo: round(othersCall.to),
     },
     measured: {
       rounds: solved.rounds,
@@ -66,5 +74,9 @@ async function main() {
 }
 
 const round = (x: number) => Number(x.toFixed(4));
+
+/** Counts by hand spread evenly over each hand's holdings. */
+const perHolding = (byHand: Float64Array) =>
+  Float64Array.from(HAND_OF_HOLDING, (h) => byHand[h]! / dealsOf(HANDS[h]!));
 
 void main();

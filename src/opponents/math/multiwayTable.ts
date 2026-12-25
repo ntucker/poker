@@ -145,6 +145,15 @@ export function projectedBand(ranges: readonly PerHolding[], order: HandOrder): 
 }
 
 /**
+ * A weighted range read as one band of `order` (part 3, "Projection"), from the point holding 10%
+ * of its weight to the point holding 90%, not rounded to the grid.
+ */
+export function weightBand(weights: PerHolding, order: HandOrder): Band {
+  const [from, to] = weightCuts(weights, order);
+  return { from, to };
+}
+
+/**
  * The shares of all hands, counted in holdings down `order`, at which `weights` reaches 10% and
  * 90% of its total: within a hand, its holdings' weight counts as spread evenly over it.
  */

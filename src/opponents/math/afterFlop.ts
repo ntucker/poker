@@ -13,7 +13,7 @@ import { policyOf, type Habits, type Policy } from './policy';
 import { CLASS_CUTS, DRAW_CLASS, DRAW_OUTS, strengthName } from './strength';
 
 /** Raise this when the generators change what they compute, so stale tables fail their test. */
-export const AFTER_FLOP_VERSION = 3;
+export const AFTER_FLOP_VERSION = 4;
 
 /**
  * Chips behind at the flop, in flop pots, where the tables store values (part 3, "Stack depth").
@@ -52,6 +52,12 @@ export interface ReferenceProfile {
   readonly continues: number;
   readonly reraises: number;
   readonly callsReraise: number;
+  /**
+   * The band a seat other than the opener calls a re-raise with: below the re-raises when it
+   * called the open first, or any strong hand when it had not acted yet (there are no 4-bets).
+   */
+  readonly othersCallFrom: number;
+  readonly othersCallTo: number;
 }
 
 /**
@@ -70,6 +76,9 @@ export const REFERENCE_PROFILE: ReferenceProfile = {
   reraises: 0.008,
   /** Hands an opener calls a re-raise with: the top of its raising range (no 4-bets). */
   callsReraise: 0.03,
+  /** Piece B gave every caller of a re-raise one band: below the re-raises, to `callsReraise`. */
+  othersCallFrom: 0.008,
+  othersCallTo: 0.03,
 };
 
 /** A profile's shares as cuts of a hand order: every range edge it makes. */
@@ -122,35 +131,62 @@ export function opponentsBefore(place: Place, opponents: number): number {
   return place === 'last' ? opponents : Math.floor(opponents / 2);
 }
 
+/** Who holds what in a multiway spot: the player's band and each opponent's, in acting order. */
+export interface Seating {
+  /** How often the line is played with this seating. */
+  readonly share: number;
+  readonly player: Band;
+  readonly opponents: readonly Band[];
+}
+
 /**
- * The player's and each opponent's range on `line` with `opponents` opponents, the opponents in
- * acting order, as `referenceRanges` gives them heads-up. When nobody raised, the seat acting
- * first after the flop is the big blind, holding every hand it did not raise, and the rest
- * limped. When the player called a raise or a re-raise, the raiser is the opponent acting last;
- * the other opponents called it, as the player did.
+ * The seatings of `line` with `opponents` opponents, as `referenceRanges` gives them heads-up.
+ * When nobody raised, the seat acting first after the flop is the big blind, holding every hand
+ * it did not raise, and the rest limped. When the player called a raise, the raiser is the
+ * opponent acting last and the other opponents called it, as the player did.
+ *
+ * After a re-raise, one seat is the opener, holding the top of its raising range (no 4-bets), and
+ * the rest called the re-raise without opening (`othersCallFrom` to `othersCallTo`). When the
+ * player re-raised, the opener is the first opponent. When the player called the re-raise, the
+ * re-raiser acts last, and the line does not say which caller opened: each of the `opponents`
+ * callers, the player included, is the opener as often.
  */
-export function multiwayReferenceRanges(
+export function multiwaySeatings(
   line: Line,
   profile: ReferenceProfile,
   place: Place,
   opponents: number,
-): { readonly player: Band; readonly opponents: readonly Band[] } {
+): readonly Seating[] {
   const callers = referenceRanges(line, profile, 'outOfPosition');
+  const others = { from: profile.othersCallFrom, to: profile.othersCallTo };
+  const only = (player: Band, seats: readonly Band[]) => [{ share: 1, player, opponents: seats }];
   switch (line) {
     case 'unraised': {
       const { player: checks, opponent: limps } = callers;
-      if (place === 'first') return { player: checks, opponents: Array(opponents).fill(limps) };
-      return { player: limps, opponents: [checks, ...Array(opponents - 1).fill(limps)] };
+      if (place === 'first') return only(checks, Array(opponents).fill(limps));
+      return only(limps, [checks, ...Array(opponents - 1).fill(limps)]);
     }
     case 'raisedAndCalled':
-    case 'reraised':
-      return { player: callers.player, opponents: Array(opponents).fill(callers.opponent) };
+      return only(callers.player, Array(opponents).fill(callers.opponent));
     case 'calledRaise':
-    case 'calledReraise':
-      return {
-        player: callers.player,
-        opponents: [...Array(opponents - 1).fill(callers.player), callers.opponent],
-      };
+      return only(callers.player, [...Array(opponents - 1).fill(callers.player), callers.opponent]);
+    case 'reraised':
+      return only(callers.player, [callers.opponent, ...Array(opponents - 1).fill(others)]);
+    case 'calledReraise': {
+      const { player: opener, opponent: reraiser } = callers;
+      return [
+        {
+          share: 1 / opponents,
+          player: opener,
+          opponents: [...Array(opponents - 1).fill(others), reraiser],
+        },
+        {
+          share: 1 - 1 / opponents,
+          player: others,
+          opponents: [opener, ...Array(opponents - 2).fill(others), reraiser],
+        },
+      ];
+    }
   }
 }
 

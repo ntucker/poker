@@ -1,5 +1,5 @@
 {
-  "fingerprint": "1e5a4a3253306a",
+  "fingerprint": "07160913170224",
   "plays": 0.4678,
   "raises": 0.0758,
   "training": {
@@ -7,7 +7,9 @@
     "raises": 0.0758,
     "continues": 0.1633,
     "reraises": 0.0059,
-    "callsReraise": 0.0711
+    "callsReraise": 0.0711,
+    "othersCallFrom": 0.0247,
+    "othersCallTo": 0.3388
   },
   "measured": {
     "rounds": 2,
