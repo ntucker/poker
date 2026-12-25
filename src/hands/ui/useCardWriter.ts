@@ -8,8 +8,8 @@ type WriteCards = (hole: readonly Card[], board: readonly Card[]) => void;
 
 /**
  * Writes the page's cards. `elsewhere` runs `change`, which sets them through other params to
- * `shows`: writes from here are dropped until the page shows those cards, since they would start
- * from the cards it replaces.
+ * `shows`: writes from here are dropped until the page shows cards other than those on screen
+ * when it ran, since they would start from the cards the change replaces.
  */
 export interface CardWriter {
   readonly write: WriteCards;
@@ -69,8 +69,9 @@ export function useCardWriter(
       write(...cards);
     },
     elsewhere: (shows, change) => {
-      // A change that leaves the cards as they are has nothing for a write to undo.
-      if (keyOf(...shows) !== shown) ahead.current = { elsewhereFrom: shown };
+      // A change that leaves the cards on screen as they are, with no write on its way, has nothing
+      // for a write to undo, and would never release the hold.
+      if (ahead.current || keyOf(...shows) !== shown) ahead.current = { elsewhereFrom: shown };
       change();
     },
   };
