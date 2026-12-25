@@ -2,8 +2,8 @@ import type { Card } from '../../hands/cards';
 
 export interface CardCameraProps {
   /**
-   * Cards read steadily, in the order they became steady: each card comes once while the
-   * camera is open. Cards that become steady in the same look come together, in no set order.
+   * The cards steady in each look, in no set order. A card comes again with every look while it
+   * stays steady, so the page leaves out the cards it already has.
    */
   readonly onRead: (cards: readonly Card[]) => void;
   /** What to show the camera, under its view while it reads. */

@@ -16,14 +16,15 @@ describe('CardVotes', () => {
     expect(votes.add([ACE])).toEqual([ACE]);
   });
 
-  it('reads each card only once', () => {
+  it('reports a card again with each look while it stays steady', () => {
     const votes = new CardVotes({ frames: 2, needed: 2 });
     votes.add([ACE]);
     expect(votes.add([ACE])).toEqual([ACE]);
-    expect(votes.add([ACE])).toEqual([]);
+    expect(votes.add([ACE])).toEqual([ACE]);
+    expect(votes.add([])).toEqual([]);
   });
 
-  it('reads a card once even when one look sees it twice', () => {
+  it('reports a card once even when one look sees it twice', () => {
     const votes = new CardVotes({ frames: 1, needed: 1 });
     expect(votes.add([ACE, ACE])).toEqual([ACE]);
   });

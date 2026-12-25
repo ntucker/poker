@@ -5,7 +5,7 @@ import { CardVotes } from './votes';
 
 /**
  * A stable `see` for each look's cards while the camera is open. It votes across looks and
- * calls the latest `onRead` with the cards each look makes steady. Once the camera closes, a
+ * calls the latest `onRead` with the cards steady in each look. Once the camera closes, a
  * look still on its way is dropped, so it can't undo a card picked by hand afterwards.
  */
 export function useCardVotes(

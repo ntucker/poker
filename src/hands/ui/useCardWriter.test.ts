@@ -172,4 +172,19 @@ describe('useCardWriter', () => {
     await change('2c3d4hTh', 'AsKs');
     expect(writes()).toBe(1);
   });
+
+  it('starts from the screen when the cards last written hold more board cards than the limit', async () => {
+    const write = jest.fn<(hole: readonly Card[], board: readonly Card[]) => void>();
+    const view = await renderHook(
+      ({ board, most }: { board: string; most: number }) =>
+        useCardWriter(parseCards('AsKs'), parseCards(board), most, write),
+      { initialProps: { board: '2c3d', most: 4 } },
+    );
+    await act(() => view.result.current.write(parseCards('AsKs'), parseCards('2c3d4h')));
+    await act(() => view.result.current.write(parseCards('AsKs'), parseCards('2c3dTh')));
+    // Back to the flop: the page shows the first write, trimmed to three.
+    await view.rerender({ board: '2c3d4h', most: 3 });
+    await act(() => view.result.current.write(parseCards('AsKs'), parseCards('2c3d')));
+    expect(formatCards(write.mock.calls.at(-1)![1])).toBe('2c3d');
+  });
 });

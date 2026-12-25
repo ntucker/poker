@@ -97,4 +97,23 @@ describe('DealPicker', () => {
     const [hole, board] = setCards.mock.calls.at(-1)!;
     expect([formatCards(hole), formatCards(board)]).toEqual(['KsQh', '2c3d4h']);
   });
+
+  it('fills a slot freed after a look with the next look, when a put-back lands after it', async () => {
+    const setCards = jest.fn<(hole: readonly Card[], board: readonly Card[]) => void>();
+    const picker = (hole: readonly Card[], board: readonly Card[]) => (
+      <DealPicker hole={hole} board={board} setCards={setCards} boardCards={5} />
+    );
+    const view = await render(picker(parseCards('As'), parseCards('2c3d4h')));
+    await fireEvent.press(screen.getByRole('switch', { name: 'Read cards with the camera' }));
+    // The look first, while the hand has one free slot; then the ace goes back.
+    await act(async () => {
+      mockCamera.onRead!(parseCards('KsQh'));
+      await fireEvent.press(screen.getByLabelText('Put back the Ace of spades'));
+    });
+    await view.rerender(picker(...setCards.mock.calls.at(-1)!));
+    expect(formatCards(setCards.mock.calls.at(-1)![0])).toBe('Ks');
+    // The camera offers both steady cards again with its next look.
+    await act(async () => mockCamera.onRead!(parseCards('KsQh')));
+    expect(formatCards(setCards.mock.calls.at(-1)![0])).toBe('KsQh');
+  });
 });

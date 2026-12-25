@@ -52,10 +52,10 @@ function CardAsk({
   // yet, and the page's card writer applies the limits to the latest cards.
   const readingHand = hole.length < 2;
   const add = (cards: readonly Card[]) => onCards(...dealt(hole, board, cards, Infinity));
-  // Every card on screen since the camera was turned on, including ones since put back: the camera
-  // may still be voting on a card put back as misread, so its reads leave these out until it is
-  // turned off and on (moving between hand and board keeps them). A pick by hand can still bring
-  // one back.
+  // Every card on screen since the camera was turned on, including ones since put back. The camera
+  // offers every steady card with each look, so its reads leave these out: the cards already in,
+  // and a card put back as misread, until the camera is turned off and on (moving between hand
+  // and board keeps them). A pick by hand can still bring one back.
   const shownWhileWatching = useRef<readonly Card[]>([]);
   const takenKey = formatCards(taken);
   useLayoutEffect(() => {

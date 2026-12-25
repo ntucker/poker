@@ -52,6 +52,11 @@ export function useCardWriter(
   useLayoutEffect(() => {
     const current = ahead.current;
     if (current === undefined || 'elsewhere' in current) return;
+    // Cards last written with more board cards than the page now takes are no base for the next.
+    if (current.cards[1].length > most) {
+      ahead.current = undefined;
+      return;
+    }
     const at = current.unshown.indexOf(shown);
     // Caught up, or showing cards set some other way: the screen is the base again.
     if (at < 0 || at === current.unshown.length - 1) ahead.current = undefined;
