@@ -15,12 +15,13 @@ describe('the card model', () => {
     expect(cards).toHaveLength(52);
   });
 
-  it("lists its classes in the order the web model's own metadata gives", () => {
+  it("gives each class the id the web model's own metadata gives it", () => {
     // The ONNX export stores its class names as a Python dict: {0: '10C', 1: '10D', ...}.
     const file = readFileSync(join(__dirname, '../../public/models/cards.onnx')).toString('latin1');
     const dict = /\{\d+: '[^}]*\}/.exec(file)?.[0];
     const pairs = [...(dict ?? '').matchAll(/(\d+): '([^']+)'/g)]
       .map(([, id, name]) => [Number(id), name] as const)
+      // Compared by id, not by where the dict lists them.
       .sort(([a], [b]) => a - b);
     expect(pairs).toEqual(info.names.map((name, id) => [id, name]));
   });

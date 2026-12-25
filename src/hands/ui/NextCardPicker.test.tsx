@@ -84,6 +84,9 @@ describe('NextCardPicker', () => {
     await view.rerender(picker('2c3d4hTh', 4));
     await view.rerender(picker('2c3d4h', 3));
     await view.rerender(picker('2c3d4h', 4));
+    // The street back didn't take off the nine: it stays out.
+    mockCamera.onRead!(parseCards('9h'));
+    expect(onCards).not.toHaveBeenCalled();
     mockCamera.onRead!(parseCards('Th'));
     expect(formatCards(onCards.mock.calls.at(-1)![0])).toBe('AsTh');
   });
