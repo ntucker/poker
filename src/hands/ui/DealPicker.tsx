@@ -13,8 +13,7 @@ import type { Card } from '../cards';
 import { dealt, formatCards, parseCards } from '../exactCards';
 import { BoardCards } from './BoardCards';
 import { HandCards } from './HandCards';
-
-const FLOP = 3;
+import { FLOP, pickPrompt } from './pickPrompt';
 
 /** The exact cards picked on this page: the player's in `hole`, the board in `board`. */
 export interface DealParams {
@@ -105,15 +104,6 @@ function CameraToggle({ on, onChange }: { on: boolean; onChange: (on: boolean) =
       <CameraIcon color={brand(on ? 'onAccent' : 'text')} />
     </Pressable>
   );
-}
-
-/** What to pick next, or nothing once the board is down. */
-function pickPrompt(holeCards: number, boardCards: number, most: number): string | undefined {
-  if (holeCards < 2) return 'Pick your two cards';
-  // Only a link can hold more cards than this; they show above, to be put back.
-  if (holeCards > 2 || boardCards >= most) return undefined;
-  if (boardCards < FLOP) return 'Pick the flop';
-  return boardCards === FLOP ? 'Add the turn card' : 'Add the river card';
 }
 
 function without(cards: readonly Card[], index: number): readonly Card[] {

@@ -10,7 +10,8 @@ import { HANDS } from '../../hands/cards';
 import { pairWeight } from '../range';
 import { HOLDINGS, HOLDINGS_OF_HAND } from '../../hands/holdings';
 import { cardOf } from '../../hands/math/evaluate';
-import { CELLS, cellOf, valueTable, type Game } from './game';
+import { CELLS, cellOf } from './cells';
+import { valueTable, type Game } from './game';
 import { BLOCKED, FlopStrengths } from './strength';
 
 /** The cards of one deal besides its flop: two holdings (indices in `HOLDINGS`), turn and river. */

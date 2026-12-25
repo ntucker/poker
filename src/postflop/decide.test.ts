@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { parseCards } from '../hands/exactCards';
 import { BLUFFS_BIG_LEVELS } from '../opponents/traits';
-import { potSteps } from '../outs/price';
+import { potSteps } from '../price/price';
 import { decideFacingBet, neededAgainst } from './decide';
 import { showdownOf } from './range';
 

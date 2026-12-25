@@ -4,7 +4,7 @@
  * `scripts/orders.ts` play the game (`game.ts`) with them; every number below is an input of the
  * tables, so each one is part of their fingerprint.
  */
-import { handIndex, handKey, handOfKey, HANDS, type Hand } from '../../hands/cards';
+import { handIndex, handOfKey, HANDS, type Hand } from '../../hands/cards';
 import { pairWeight, type Band } from '../range';
 import { headsUpShare } from '../../hands/math/headsUp';
 import winShare from '../../hands/math/win-share.json';
@@ -110,6 +110,48 @@ export function referenceRanges(
   }
 }
 
+/** The player's place in the acting order after the flop, with two or more opponents. */
+export const PLACES = ['first', 'middle', 'last'] as const;
+export type Place = (typeof PLACES)[number];
+
+/** How many opponents act before the player in `place`, with `opponents` of them. */
+export function opponentsBefore(place: Place, opponents: number): number {
+  if (place === 'first') return 0;
+  return place === 'last' ? opponents : Math.floor(opponents / 2);
+}
+
+/**
+ * The player's and each opponent's range on `line` with `opponents` opponents, the opponents in
+ * acting order, as `referenceRanges` gives them heads-up. When nobody raised, the seat acting
+ * first after the flop is the big blind, holding every hand it did not raise, and the rest
+ * limped. When the player called a raise or a re-raise, the raiser is the opponent acting last;
+ * the other opponents called it, as the player did.
+ */
+export function multiwayReferenceRanges(
+  line: Line,
+  profile: ReferenceProfile,
+  place: Place,
+  opponents: number,
+): { readonly player: Band; readonly opponents: readonly Band[] } {
+  const callers = referenceRanges(line, profile, 'outOfPosition');
+  switch (line) {
+    case 'unraised': {
+      const { player: checks, opponent: limps } = callers;
+      if (place === 'first') return { player: checks, opponents: Array(opponents).fill(limps) };
+      return { player: limps, opponents: [checks, ...Array(opponents - 1).fill(limps)] };
+    }
+    case 'raisedAndCalled':
+    case 'reraised':
+      return { player: callers.player, opponents: Array(opponents).fill(callers.opponent) };
+    case 'calledRaise':
+    case 'calledReraise':
+      return {
+        player: callers.player,
+        opponents: [...Array(opponents - 1).fill(callers.player), callers.opponent],
+      };
+  }
+}
+
 /**
  * The hand order is part 3's value against a random hand at a 100-blind stack behind a 6-blind
  * pot, in flop pots, on the line where nobody raised (the ranges carry no information).
@@ -203,6 +245,9 @@ export const GAME_INPUTS = {
   layout: { lines: LINES, positions: POSITIONS, levels: AFTER_FLOP_LEVELS, depths: DEPTHS },
 };
 
+/** How many hex digits a fingerprint has. */
+export const FINGERPRINT_LENGTH = 14;
+
 /**
  * A short fingerprint of `inputs` (cyrb53 of their JSON): equal inputs give equal fingerprints,
  * and any change almost surely gives another.
@@ -218,18 +263,25 @@ export function fingerprint(inputs: unknown): string {
   }
   h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
   h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(14, '0');
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(FINGERPRINT_LENGTH, '0');
 }
 
+/** How many values a hand's table holds against each hand: one per line, position, level and depth. */
+export const TABLE_GAMES =
+  LINES.length * POSITIONS.length * AFTER_FLOP_LEVELS.length * DEPTHS.length;
+
 /**
- * One hand's after-flop table, as `scripts/after-flop.ts` writes `flop/<hand>.json`: for each
- * hand against it, value per flop pot by line, position, opponent level and depth, laid out in
- * that order with depths fastest.
+ * One hand's after-flop table, as `scripts/after-flop.ts` writes `flop/<hand>.bin` (`tableFile.ts`):
+ * for each hand against it in `HANDS` order, value per flop pot by line, position, opponent level
+ * and depth, laid out in that order with depths fastest.
  */
 export interface AfterFlopTable {
   readonly fingerprint: string;
   readonly hand: string;
-  readonly against: Readonly<Record<string, readonly number[]>>;
+  /** Value per flop pot, `TABLE_GAMES` per hand against it; 32 bits hold the file's precision. */
+  readonly values: Float32Array;
+  /** Value per flop pot against several opponents, laid out as `multiwayTable.ts` says. */
+  readonly multiway: Float32Array;
 }
 
 /**
@@ -278,13 +330,28 @@ export function valueAt(
   key: TableKey,
   depth: number,
 ): number {
-  const values = table.against[handKey(against)]!;
-  const at = tableOffset(key.line, key.position, key.level);
+  const at = handIndex(against) * TABLE_GAMES + tableOffset(key.line, key.position, key.level);
+  return betweenDepths(
+    depth,
+    () => headsUpShare(handOfKey(table.hand), against),
+    (depthIndex) => table.values[at + depthIndex]!,
+  );
+}
+
+/**
+ * A value at `depth` read straight between the stored depths: `allIn` at depth 0, `stored(i)` at
+ * `DEPTHS[i]`, and the deepest stored value for any depth past the deepest.
+ */
+export function betweenDepths(
+  depth: number,
+  allIn: () => number,
+  stored: (depthIndex: number) => number,
+): number {
   const valueAtDepth = (d: number) => {
-    if (d === 0) return headsUpShare(handOfKey(table.hand), against);
-    const stored = DEPTHS.indexOf(d as Depth);
-    if (stored < 0) throw new RangeError(`${d} is not a stored depth`);
-    return values[at + stored]!;
+    if (d === 0) return allIn();
+    const index = DEPTHS.indexOf(d as Depth);
+    if (index < 0) throw new RangeError(`${d} is not a stored depth`);
+    return stored(index);
   };
   const { lower, upper, share } = depthBracket(depth, [0, ...DEPTHS]);
   const low = valueAtDepth(lower);
@@ -375,15 +442,3 @@ export const ORDERS_INPUTS = {
   orderLine: ORDER_LINE,
   orders: { firstRanges: fingerprint(winShare.hands), rounds: 8 },
 };
-
-/**
- * Every input of the per-hand tables: the game's, the profile whose ranges train the player's
- * policy, the training starts, and the default hand order (as hand keys) those ranges are cut
- * from.
- */
-export const flopTablesInputs = (order: readonly string[], profile: ReferenceProfile) => ({
-  ...GAME_INPUTS,
-  reference: profile,
-  starts: TRAINING_STARTS,
-  order,
-});

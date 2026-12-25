@@ -10,16 +10,15 @@
  * the policy held. Sweeps repeat until no key changes. That finds a policy no single key can
  * improve, which depends on where it starts, so `bestOfStarts` tries several starts.
  */
+import { cellWidth } from './cells';
 import {
-  cellWidth,
   foldValue,
+  forEachStreetPath,
   pathChance,
   playerSeat,
+  potAfter,
   showdownValues,
-  STREET_STRENGTHS,
-  streetPaths,
   streetValues,
-  strengthAt,
   type Game,
   type StreetPath,
   valueTable,
@@ -53,12 +52,28 @@ export function bestOfStarts(
   weights: Float64Array,
   starts: Readonly<Record<string, Policy>>,
 ): TrainedFromStarts {
+  return bestOf(
+    starts,
+    (start) => bestResponse(playing(game, start), weights),
+    (policy) => policyValue(playing(game, policy), weights),
+  );
+}
+
+/**
+ * Trains from each of `starts` and keeps the trained policy `value` rates highest; ties keep the
+ * earlier start.
+ */
+export function bestOf(
+  starts: Readonly<Record<string, Policy>>,
+  train: (start: Policy) => Trained,
+  value: (policy: Policy) => number,
+): TrainedFromStarts {
   const values: Record<string, number> = {};
   let best: (Trained & { start: string }) | undefined;
   let bestValue = -Infinity;
   for (const [start, player] of Object.entries(starts)) {
-    const trained = bestResponse({ ...game, player }, weights);
-    values[start] = policyValue({ ...game, player: trained.policy }, weights);
+    const trained = train(player);
+    values[start] = value(trained.policy);
     if (Number.isNaN(values[start])) {
       throw new RangeError(`start ${start} has no value: its training deals have no weight`);
     }
@@ -70,6 +85,12 @@ export function bestOfStarts(
   if (!best) throw new RangeError('training needs at least one start');
   return { ...best, values };
 }
+
+/** `game` with the player on `policy`, a trained table rather than habits. */
+export const playing = (game: Game, policy: Policy): Game => ({
+  ...game,
+  player: { table: policy, habits: false },
+});
 
 /** The player's average value per flop pot in `game` over deals weighted by `weights`. */
 export function policyValue(game: Game, weights: Float64Array): number {
@@ -88,13 +109,13 @@ export function policyValue(game: Game, weights: Float64Array): number {
  * per cell, as `valueTable` lays cells out).
  */
 export function bestResponse(game: Game, weights: Float64Array, maxSweeps = 30): Trained {
-  let policy: Policy = game.player.slice();
+  let policy: Policy = game.player.table.slice();
   for (let sweep = 1; sweep <= maxSweeps; sweep++) {
     let changed = false;
     for (let street = STREETS.length - 1; street >= 0; street--) {
-      const current: Game = { ...game, player: policy };
+      const current = playing(game, policy);
       const action = actionValues(current, street, weightsAt(current, street, weights));
-      const next = improved(current, street, action);
+      const next = improved(policy, street, action);
       if (next) {
         policy = next;
         changed = true;
@@ -119,7 +140,7 @@ function weightsAt(game: Game, street: number, weights: Float64Array): Map<numbe
       if (path.folder !== undefined) return;
       const chance = pathChance(game, earlier, path, mine, theirs);
       if (chance === 0) return;
-      const newPot = pot + path.put[0] + path.put[1];
+      const newPot = potAfter(pot, path);
       let out = next.get(newPot);
       if (!out) next.set(newPot, (out = new Float64Array(width)));
       for (let i = 0; i < width; i++) out[i]! += chance * weight[at + i]!;
@@ -152,7 +173,7 @@ function actionValues(
       for (let i = 0; i < width; i++) total += weight[at + i]!;
       worth = total * foldValue(game, pot, path);
     } else {
-      const after = later(pot + path.put[0] + path.put[1]);
+      const after = later(potAfter(pot, path));
       worth = 0;
       for (let i = 0; i < width; i++) worth += weight[at + i]! * after[i]!;
     }
@@ -169,26 +190,24 @@ function actionValues(
   return values;
 }
 
-/** The policy with each reached key of `street` switched to its best action, or undefined. */
-function improved(game: Game, street: number, values: Float64Array): Policy | undefined {
-  const policy = game.player;
+/**
+ * `policy` with each reached key of `street` switched to its best action, or undefined when none
+ * gains. `values` holds one street of action values, indexed as `policyIndex(0, …)`; a key no
+ * deal reaches has none and keeps its chances.
+ */
+export function improved(policy: Policy, street: number, values: Float64Array): Policy | undefined {
   let next: Policy | undefined;
-  const n = STREET_STRENGTHS[street]!;
-  for (let index = 0; index < n; index++) {
-    const strength = strengthAt(street, index);
-    SITUATIONS.forEach((situation, s) => {
-      const key = policyIndex(0, strength, s);
-      const count = ACTIONS[situation].length;
-      const worth = Array.from(values.subarray(key, key + count));
-      const scale = Math.max(...worth.map(Math.abs));
-      if (scale === 0) return;
-      const at = policyIndex(street, strength, s);
-      const held = worth.reduce((sum, w, a) => sum + w * policy[at + a]!, 0);
-      const best = worth.indexOf(Math.max(...worth));
-      if (worth[best]! - held <= TIE * scale) return;
-      next ??= policy.slice();
-      for (let a = 0; a < MAX_ACTIONS; a++) next[at + a] = a === best ? 1 : 0;
-    });
+  for (let key = 0; key < values.length; key += MAX_ACTIONS) {
+    const situation = SITUATIONS[(key / MAX_ACTIONS) % SITUATIONS.length]!;
+    const worth = Array.from(values.subarray(key, key + ACTIONS[situation].length));
+    const scale = Math.max(...worth.map(Math.abs));
+    if (scale === 0) continue;
+    const at = policyIndex(street, 0, 0) + key;
+    const held = worth.reduce((sum, w, a) => sum + w * policy[at + a]!, 0);
+    const best = worth.indexOf(Math.max(...worth));
+    if (worth[best]! - held <= TIE * scale) continue;
+    next ??= policy.slice();
+    for (let a = 0; a < MAX_ACTIONS; a++) next[at + a] = a === best ? 1 : 0;
   }
   return next;
 }
@@ -210,17 +229,9 @@ function forEachPath(
     weight: Float64Array,
   ) => void,
 ) {
-  const n = STREET_STRENGTHS[street]!;
-  const width = cellWidth(street);
   for (const [pot, weight] of reached) {
-    const paths = streetPaths(pot, game.depth - (pot - 1) / 2, game.sizes);
-    for (let i = 0; i < n; i++) {
-      for (let j = 0; j < n; j++) {
-        const at = (i * n + j) * width;
-        for (const path of paths) {
-          each(pot, path, at, strengthAt(street, i), strengthAt(street, j), weight);
-        }
-      }
-    }
+    forEachStreetPath(game, street, pot, (path, at, mine, theirs) =>
+      each(pot, path, at, mine, theirs, weight),
+    );
   }
 }

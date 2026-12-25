@@ -25,21 +25,39 @@ export function CardPicker({ taken, onPick }: CardPickerProps) {
         disabled={(r) => SUITS.every((suit) => isTaken(r, suit))}
         onPick={(r) => setRank(r === rank ? undefined : r)}
       />
-      <View role="group" aria-label="Suit" style={styles.suits}>
-        {SUITS.map((suit) => (
-          <SuitKey
-            key={suit}
-            suit={suit}
-            rank={rank}
-            disabled={!rank || isTaken(rank, suit)}
-            onPress={() => {
-              if (!rank) return;
-              setRank(undefined);
-              onPick({ rank, suit });
-            }}
-          />
-        ))}
-      </View>
+      <SuitKeys
+        rank={rank}
+        disabled={(suit) => !rank || isTaken(rank, suit)}
+        onPick={(suit) => {
+          if (!rank) return;
+          setRank(undefined);
+          onPick({ rank, suit });
+        }}
+      />
+    </View>
+  );
+}
+
+export interface SuitKeysProps {
+  /** The rank the suit is for, once known: each key then names the whole card. */
+  readonly rank: Rank | undefined;
+  readonly disabled: (suit: Suit) => boolean;
+  readonly onPick: (suit: Suit) => void;
+}
+
+/** The four suits as keys, for a card whose rank is picked or already known. */
+export function SuitKeys({ rank, disabled, onPick }: SuitKeysProps) {
+  return (
+    <View role="group" aria-label="Suit" style={styles.suits}>
+      {SUITS.map((suit) => (
+        <SuitKey
+          key={suit}
+          suit={suit}
+          rank={rank}
+          disabled={disabled(suit)}
+          onPress={() => onPick(suit)}
+        />
+      ))}
     </View>
   );
 }

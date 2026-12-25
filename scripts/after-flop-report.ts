@@ -24,11 +24,11 @@ import {
   REFERENCE_CUTS,
   REFERENCE_PROFILE,
   valueAgainstRange,
-  type AfterFlopTable,
   type Line,
   type Position,
   type TableKey,
 } from '../src/opponents/math/afterFlop';
+import { decodeTable } from '../src/opponents/math/tableFile';
 import {
   dealCells,
   flopFamilies,
@@ -37,7 +37,8 @@ import {
   valueAgainst,
   type DealCells,
 } from '../src/opponents/math/deals';
-import { cellParts, valueTable, type BetSizes } from '../src/opponents/math/game';
+import { cellParts } from '../src/opponents/math/cells';
+import { valueTable, type BetSizes } from '../src/opponents/math/game';
 import { FlopStrengths, STREETS } from '../src/opponents/math/strength';
 import { anyHand, crossing, handWeights, orderBy, type HandOrder } from '../src/opponents/range';
 import {
@@ -56,9 +57,8 @@ const sample = SAMPLE.split(' ').map((key) => handIndex(handOfKey(key)));
 /** The raiser the sheet values hands against: the top 8% of the default order. */
 const RAISER = 0.08;
 
-const tables = HANDS.map(
-  (hand) =>
-    JSON.parse(readFileSync(join(OUT, 'flop', `${handKey(hand)}.json`), 'utf8')) as AfterFlopTable,
+const tables = HANDS.map((hand) =>
+  decodeTable(readFileSync(join(OUT, 'flop', `${handKey(hand)}.bin`))),
 );
 const orders = JSON.parse(readFileSync(join(OUT, 'orders.json'), 'utf8')) as {
   orders: Record<string, { order: string[] }>;
@@ -415,7 +415,7 @@ function suitError(policies: readonly TrainedPolicy[]) {
 }
 
 function fileSizes() {
-  const files = readdirSync(join(OUT, 'flop')).filter((f) => f !== 'index.json');
+  const files = readdirSync(join(OUT, 'flop')).filter((f) => f.endsWith('.bin'));
   const sizes = files.map((f) => {
     const bytes = readFileSync(join(OUT, 'flop', f));
     return { raw: bytes.length, gzip: gzipSync(bytes).length };

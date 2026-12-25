@@ -1,13 +1,18 @@
-import type { Decision, Wording } from '../../decision/decision';
+import { resultFor, type Wording } from '../../decision/decision';
 import { ACTION_LABEL } from '../../decision/ui/actionLabel';
 import { rowWords } from '../../decision/ui/rowWords';
 import { BLUFFS_BIG, type BluffsBigLevel } from '../../opponents/traits';
 import { BLUFFS_BIG_WORDS } from '../../opponents/ui/traitWords';
-import { upToPotStep } from '../../outs/price';
-import { POT_MEANS } from '../../outs/ui/quickWording';
-import { potFlipWords, potRowWords } from '../../outs/ui/handWording';
+import { upToPotStep } from '../../price/price';
+import { POT_MEANS, potWords } from '../../price/ui/words';
 import { seatName } from '../../table/ui/seatName';
-import type { FacingBetFactorId, FacingBetInput } from '../decide';
+import type {
+  FacingBetDecision,
+  FacingBetFactId,
+  FacingBetFactors,
+  FacingBetInput,
+} from '../decide';
+import type { NoAdvice } from '../spot';
 import { BLUFF_POOL, BLUFF_SHARE, MAX_MULTIPLE, VALUE_SHARE } from '../range';
 
 /**
@@ -45,24 +50,19 @@ function bettorName(bettor: number | undefined): string {
  */
 export function facingBetWording(
   bettor: number | undefined,
-): Wording<FacingBetInput, FacingBetFactorId> {
+): Wording<FacingBetInput, FacingBetFactors, FacingBetFactId> {
   const who = bettorName(bettor);
   const habit = (level: BluffsBigLevel) => `${who} ${BLUFFS_BIG_WORDS.phrase[level]}`;
   return {
     verdict(decision) {
       return ACTION_LABEL[decision.verdict.action];
     },
-    factor(result) {
-      return result.factor.id === 'potMultiple'
-        ? potRowWords(result.value as number)
-        : rowWords(habit(result.value as BluffsBigLevel), result.assumed);
-    },
-    flip(result, flip) {
-      const action = ACTION_LABEL[flip.verdict.action];
-      if (result.factor.id === BLUFFS_BIG.id) {
-        return `${action} if ${habit(flip.value as BluffsBigLevel)}`;
-      }
-      return potFlipWords(flip.verdict.action, flip.value as number);
+    factors: {
+      [BLUFFS_BIG.id]: {
+        row: (result) => rowWords(habit(result.value), result.assumed),
+        flip: (_result, flip) => `${ACTION_LABEL[flip.verdict.action]} if ${habit(flip.value)}`,
+      },
+      potMultiple: potWords(),
     },
     detail(decision) {
       return `${winWords(decision)} ${rangeWords(decision)} ${POT_MEANS}`;
@@ -70,22 +70,35 @@ export function facingBetWording(
   };
 }
 
-function winWords(decision: Decision<FacingBetInput, FacingBetFactorId>): string {
-  const fact = (id: string) => decision.detail.find((f) => f.id === id)!.value;
-  const needed = fact('needed');
+function winWords(decision: FacingBetDecision): string {
+  const { needed, winChance } = decision.detail;
   const breakEven =
     needed > MAX_MULTIPLE
       ? `It would take a pot of ${needed.toFixed(1)}× your call; past ${MAX_MULTIPLE}× the answer is fold.`
       : `A call breaks even when the pot is ${needed.toFixed(2)}× your call.`;
-  return `You win ${percent(fact('winChance'))} against their bets. ${breakEven}`;
+  return `You win ${percent(winChance)} against their bets. ${breakEven}`;
 }
 
 /** How the range behind a big bet is built, at the level the answer used. */
-function rangeWords(decision: Decision<FacingBetInput, FacingBetFactorId>): string {
-  const level = decision.factors.find((r) => r.factor.id === BLUFFS_BIG.id)!
-    .value as BluffsBigLevel;
+function rangeWords(decision: FacingBetDecision): string {
+  const level = resultFor(decision, BLUFFS_BIG.id)!.value;
   return (
     `Their bets are the strongest ${percent(VALUE_SHARE)} of the hands they could hold, plus ` +
     `bluffs from the weakest ${percent(BLUFF_POOL)} making ${percent(BLUFF_SHARE[level])} of bets.`
   );
 }
+
+/**
+ * The one line for a turn after the flop with no answer yet: what it lacks, so no turn looks
+ * missed.
+ */
+export const NO_ADVICE_WORDS: Record<NoAdvice, string> = {
+  betFirst: 'No advice yet for betting first.',
+  sidePot: 'No advice yet with a side pot.',
+  pairOrBetter: 'No advice yet with a pair or better of your own.',
+  madeHand: 'No advice yet with a straight or better already made.',
+  noDraw: 'No advice yet without a straight or flush draw.',
+  morePlayers: 'No advice with more players in: it covers a bet when only you two are left.',
+  smallBet: 'No advice for a bet of half the pot or less: it covers a bigger bet.',
+  raise: 'No advice yet facing a raise on the river.',
+};
