@@ -1,8 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { multipleNeededOn, potSteps } from '../price/price';
+import { potSteps } from '../price/price';
 import { decideDraw } from './decide';
-import { DRAWS } from './draws';
+import { DRAWS, neededFor } from './draws';
 
 describe('decideDraw', () => {
   it('calls at the assumed price and flips to fold at the largest pot that folds', () => {
@@ -75,9 +75,17 @@ describe('decideDraw', () => {
     );
   });
 
+  it('lists how many outs win only when there are two or more steps', () => {
+    const ids = (winningSteps?: readonly number[]) =>
+      decideDraw({ outs: 12, multiple: 3, winningSteps }).factors.map((f) => f.factor.id);
+    expect(ids()).toEqual(['potMultiple']);
+    expect(ids([12])).toEqual(['potMultiple']);
+    expect(ids([9, 12])).toEqual(['potMultiple', 'winningOuts']);
+  });
+
   it('keeps an exact break-even exact, and calls there', () => {
     // 4 outs on the turn: 42 misses to 4 hits.
-    expect(multipleNeededOn(4, 46)).toBe(10.5);
+    expect(neededFor(4, 46)).toBe(10.5);
     expect(decideDraw({ outs: 4, unseen: 46, multiple: 10.5 }).verdict.action).toBe('call');
     expect(decideDraw({ outs: 4, unseen: 46, multiple: 10.4 }).verdict.action).toBe('fold');
   });
@@ -93,5 +101,25 @@ describe('decideDraw', () => {
     const decision = decideDraw({ outs: 1, unseen: 46, multiple: 45, potSteps: potSteps(45) });
     expect(decision.verdict.action).toBe('call');
     expect(decision.factors[0]!.flips.map((flip) => flip.value)).toEqual([44.5]);
+  });
+
+  it('says when seeing both cards would change the answer, and only then', () => {
+    // 12 outs on the flop: 35 / 12 = 2.92 for the next card, 595 / 486 = 1.22 for both.
+    const folds = decideDraw({ outs: 12, multiple: 2.5, cards: 'either' });
+    expect(folds.verdict.action).toBe('fold');
+    const [cards] = folds.factors;
+    expect(cards!.factor.id).toBe('cardsSeen');
+    expect(cards!.flips.map((flip) => [flip.value, flip.verdict.action])).toEqual([[2, 'call']]);
+    const calls = decideDraw({ outs: 12, multiple: 3, cards: 'either' });
+    expect(calls.factors.map((result) => result.factor.id)).toEqual(['potMultiple']);
+    expect(calls.detail).toMatchObject({ needed: 35 / 12, cards: 1 });
+  });
+
+  it('prices both cards when the call sees them, from whole counts', () => {
+    // 9 outs: 703 pairs of cards miss and 378 hit, so both cards break even at 1.86.
+    expect(neededFor(9, 47, 2)).toBe(703 / 378);
+    expect(decideDraw({ outs: 9, multiple: 3, cards: 2 }).verdict.action).toBe('call');
+    expect(decideDraw({ outs: 9, multiple: 1.8, cards: 2 }).verdict.action).toBe('fold');
+    expect(decideDraw({ outs: 9, multiple: 3, cards: 2 }).detail).toMatchObject({ cards: 2 });
   });
 });

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { DataProvider } from '@data-client/react';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import type { PlayerCount } from '../../players/players';
 import { DEFAULT_SETTINGS } from '../../resources/Settings';
@@ -32,6 +32,16 @@ jest.mock('expo-router', () => {
     useLocalSearchParams: () => useSyncExternalStore(subscribe, () => page.params),
   };
 });
+
+/** Sets page params as the pot slider does. */
+const setParams = (next: Record<string, string | undefined>) =>
+  (
+    jest.requireMock('expo-router') as {
+      useRouter: () => { setParams: (next: Record<string, string | undefined>) => void };
+    }
+  )
+    .useRouter()
+    .setParams(next);
 
 /** The page's params now. */
 const pageParams = () =>
@@ -77,6 +87,13 @@ async function open(url: string) {
 const press = (label: string) => fireEvent.press(screen.getByText(label));
 const prompt = (text: string) => waitFor(() => expect(screen.getByText(text)).toBeTruthy());
 const seat = (label: RegExp) => screen.getByLabelText(label);
+/** Waits for the answer to read `action`: the verdict, not a walk button with the same word. */
+const verdict = (action: string) =>
+  waitFor(() =>
+    expect(screen.getAllByText(action).some((text) => text.props['aria-live'] === 'polite')).toBe(
+      true,
+    ),
+  );
 
 const call = (seat: number): SeatAction => ({ seat, kind: 'call' });
 // Heads-up with the button on the player: the player acts first before the flop, last after it.
@@ -228,6 +245,111 @@ describe('the table screen', () => {
       expect(screen.queryByText('Which suit are your cards?')).toBeNull();
       await fireEvent.press(screen.getAllByLabelText('Add a board card')[0]!);
       await prompt('Which suit are your cards?');
+    });
+  });
+
+  describe('a bet on the flop or turn', () => {
+    const facing = (size: 'small' | 'big' | 'allIn'): Stages => ({
+      ...LIMPED,
+      flop: [{ seat: 1, kind: 'raise', size }],
+    });
+    const BOTH = 'Call if you see both cards: your call is all-in, or no one else can bet again';
+
+    it('answers a draw on a flop picked from the row, and says when both cards would call', async () => {
+      saveTable(2, {});
+      await open('/table?street=flop&hole=Ah9h&board=Kh7h2c&pot=2.5');
+      await prompt('12 outs');
+      await verdict('Fold');
+      expect(screen.getByText(BOTH)).toBeTruthy();
+      expect(
+        screen.getByText('If you need to improve, and no one behind you raises.'),
+      ).toBeTruthy();
+      await cleanup();
+      await open('/table?street=flop&hole=Ah9h&board=Kh7h2c&pot=3');
+      await verdict('Call');
+      expect(screen.queryByText(BOTH)).toBeNull();
+    });
+
+    it('prices both cards on a walked heads-up all-in, and only the next card from the row', async () => {
+      saveTable(2, facing('allIn'));
+      await open('/table?hole=9h8h&board=Kh7h2c&pot=3&walk=saved:3.7');
+      await verdict('Call');
+      expect(screen.getByText('If you need to improve, and these cards win.')).toBeTruthy();
+      await cleanup();
+      saveTable(2, {});
+      await open('/table?street=flop&hole=9h8h&board=Kh7h2c&pot=3');
+      await verdict('Fold');
+      expect(screen.getByText(BOTH)).toBeTruthy();
+    });
+
+    it('asks for the suits when only the hand is known', async () => {
+      saveTable(2, facing('small'));
+      await open('/table?hand=A9s&walk=saved:3.7');
+      await prompt('Which suit are your cards?');
+    });
+
+    it('prices a bet’s size where it settles the answer, and leaves it to the slider where not', async () => {
+      // A Small bet prices at 3× or more, where 12 outs call (2.92).
+      saveTable(2, facing('small'));
+      await open('/table?hole=Ah9h&board=Kh7h2c&walk=saved:3.7');
+      await prompt('Pot 3× your call');
+      await verdict('Call');
+      await cleanup();
+      // 9 outs need 4.22 for the next card and 1.86 for both: a Small bet's 3× floor bounds both.
+      saveTable(2, facing('small'));
+      await open('/table?hole=9h8h&board=Kh7h2c&walk=saved:3.7');
+      await prompt(
+        'Call when the pot is 4.5× your call or more, if you need to improve, and these cards win. ' +
+          'Call when the pot is 3× your call or more if you see both cards: your call is all-in, or no one else can bet again.',
+      );
+      await cleanup();
+      // A Big bet prices below 3×, where a gutshot folds on one card (10.75) and on both (5.07).
+      saveTable(2, facing('big'));
+      await open('/table?hole=9s8d&board=Jc7h2d&walk=saved:3.7');
+      await prompt('Pot 3× your call');
+      await verdict('Fold');
+      // A short stack's call is priced past the big bet's range: the slider moves there.
+      await act(() => setParams({ pot: '11' }));
+      await prompt('Pot 11× your call');
+      await verdict('Call');
+      await cleanup();
+      // Facing a Big bet, 12 outs call above 2.92 and fold below: only the pot can say.
+      saveTable(2, facing('big'));
+      await open('/table?hole=Ah9h&board=Kh7h2c&walk=saved:3.7');
+      await prompt(
+        'Call when the pot is 3× your call or more, if you need to improve, and these cards win. ' +
+          'Call when the pot is 1.5× your call or more if you see both cards: your call is all-in, or no one else can bet again.',
+      );
+    });
+
+    it('adds the raise behind when a seat with chips acts after the player', async () => {
+      // Three players, button on the player: seat 1 checks, seat 2 bets, seat 1 still owes.
+      saveTable(3, {
+        preflop: [call(0), call(1), call(2)],
+        flop: [call(1), { seat: 2, kind: 'raise', size: 'small' }],
+      });
+      await open('/table?hole=Ah9h&board=Kh7h2c&walk=saved:3.7');
+      await prompt('If you need to improve, and no one behind you raises.');
+    });
+
+    it('gives a side pot no answer three-way, and a pair or better of your own none either', async () => {
+      saveTable(3, {
+        preflop: [call(0), { seat: 1, kind: 'call', allIn: true }, call(2)],
+        flop: [{ seat: 2, kind: 'raise', size: 'small' }],
+      });
+      await open('/table?hole=Ah9h&board=Kh7h2c&walk=saved:3.7');
+      await prompt('No advice yet with a side pot.');
+      await cleanup();
+      saveTable(2, facing('big'));
+      await open('/table?hole=AsKs&board=Kh7h2c&walk=saved:3.7');
+      await prompt('No advice yet with a pair or better of your own.');
+    });
+
+    it('calls a turn gutshot at exactly its break-even', async () => {
+      saveTable(2, {});
+      await open('/table?street=turn&hole=9s8d&board=Jc7h2d4s&pot=10.5');
+      await prompt('4 outs');
+      await verdict('Call');
     });
   });
 });

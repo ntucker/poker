@@ -10,6 +10,7 @@ import { YesNoQuestion } from '../../ui/YesNoQuestion';
 import { walkedBetAnswer, yesOrNo } from '../river';
 import { spotOf } from '../spot';
 import { BetAnswerPanel } from './BetAnswerPanel';
+import { DrawBetAnswer } from './DrawBetAnswer';
 import { useShowdown } from './useShowdown';
 import { NO_ADVICE_WORDS } from './wording';
 
@@ -26,9 +27,10 @@ export interface WalkedTurnProps {
 }
 
 /**
- * The player's turn after the flop in a walked hand: the river answer when the walk shows a big
- * bet from the one other player still in, asking only for the cards and the pot; else one line
- * saying what has no answer yet. Nothing on another seat's turn.
+ * The player's turn after the flop in a walked hand: the outs answer for a flop or turn bet, and
+ * the river answer when the walk shows a big bet from the one other player still in, each asking
+ * only for the cards and the pot; else one line saying what has no answer yet. Nothing on another
+ * seat's turn.
  */
 export function WalkedTurn({ table, view, asking, onCards }: WalkedTurnProps) {
   const router = useRouter();
@@ -52,14 +54,17 @@ export function WalkedTurn({ table, view, asking, onCards }: WalkedTurnProps) {
         />
       )}
       {spot?.kind === 'noAdvice' && <Note>{NO_ADVICE_WORDS[spot.why]}</Note>}
+      {spot?.kind === 'drawBet' && <DrawBetAnswer bet={spot.bet} view={view} onCards={onCards} />}
       {riverBet && showdown && (
         <BetAnswerPanel
           answer={walkedBetAnswer(showdown, view.turn.pot, riverBet.bettor, table)}
           bettor={riverBet.bettor}
         />
       )}
-      {/* The river answer asks for the cards it needs; elsewhere, only a tapped card does. */}
-      {(riverBet ? !showdown : asking) && <CardsAsk {...view} onCards={onCards} />}
+      {/* The answers ask for the cards they need; elsewhere, only a tapped card does. */}
+      {(riverBet ? !showdown : asking && spot?.kind !== 'drawBet') && (
+        <CardsAsk {...view} onCards={onCards} />
+      )}
     </>
   );
 }

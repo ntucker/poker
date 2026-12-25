@@ -4,7 +4,7 @@ import { rowWords } from '../../decision/ui/rowWords';
 import { BLUFFS_BIG, type BluffsBigLevel } from '../../opponents/traits';
 import { BLUFFS_BIG_WORDS } from '../../opponents/ui/traitWords';
 import { upToPotStep } from '../../price/price';
-import { POT_MEANS, potFlipWords, potRowWords } from '../../price/ui/words';
+import { POT_MEANS, potWords } from '../../price/ui/words';
 import { seatName } from '../../table/ui/seatName';
 import type {
   FacingBetDecision,
@@ -62,10 +62,7 @@ export function facingBetWording(
         row: (result) => rowWords(habit(result.value), result.assumed),
         flip: (_result, flip) => `${ACTION_LABEL[flip.verdict.action]} if ${habit(flip.value)}`,
       },
-      potMultiple: {
-        row: (result) => potRowWords(result.value),
-        flip: (_result, flip) => potFlipWords(flip.verdict.action, flip.value),
-      },
+      potMultiple: potWords(),
     },
     detail(decision) {
       return `${winWords(decision)} ${rangeWords(decision)} ${POT_MEANS}`;
@@ -97,7 +94,10 @@ function rangeWords(decision: FacingBetDecision): string {
  */
 export const NO_ADVICE_WORDS: Record<NoAdvice, string> = {
   betFirst: 'No advice yet for betting first.',
-  flopOrTurnBet: 'No advice yet for a bet on the flop or turn.',
+  sidePot: 'No advice yet with a side pot.',
+  pairOrBetter: 'No advice yet with a pair or better of your own.',
+  madeHand: 'No advice yet with a straight or better already made.',
+  noDraw: 'No advice yet without a straight or flush draw.',
   morePlayers: 'No advice with more players in: it covers a bet when only you two are left.',
   smallBet: 'No advice for a bet of half the pot or less: it covers a bigger bet.',
   raise: 'No advice yet facing a raise on the river.',

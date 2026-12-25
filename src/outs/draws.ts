@@ -1,5 +1,4 @@
 import { choose } from '../hands/math/odds';
-import { multipleNeeded } from '../price/price';
 
 /** Cards the player can't see on the flop: 52 less two hole cards and three board cards. */
 export const FLOP_UNSEEN = 47;
@@ -53,10 +52,36 @@ export function oneShortMultiple(outs: number): number {
   return shownMultiple(outs) - 1;
 }
 
+/** How many cards a call sees: the next one, or both the turn and the river (an all-in call). */
+export type CardsSeen = 1 | 2;
+
+/**
+ * The deals a call wins and loses with `winning` of the `unseen` cards winning, counted whole so
+ * an exact break-even stays exact: next card, one per card; both cards, one per pair of them.
+ */
+export function outcomes(winning: number, unseen: number, cards: CardsSeen) {
+  if (cards === 1) return { wins: winning, losses: unseen - winning };
+  const losses = choose(unseen - winning, 2);
+  return { wins: choose(unseen, 2) - losses, losses };
+}
+
+/**
+ * The cards a call is priced on: both only when it is known to see both. A call that may see one
+ * or both (`either`) is priced on the next card, which every call sees.
+ */
+export function pricedCards(cards: CardsSeen | 'either' | undefined): CardsSeen {
+  return cards === 2 ? 2 : 1;
+}
+
+/** The pot multiple at which a call on `cards` cards with `outs` outs breaks even. */
+export function neededFor(outs: number, unseen: number, cards: CardsSeen = 1): number {
+  const { wins, losses } = outcomes(outs, unseen, cards);
+  return losses / wins;
+}
+
 /** The exact pot multiple an all-in call on the flop needs: it sees both the turn and the river. */
 export function allInExact(outs: number): number {
-  const missBoth = choose(FLOP_UNSEEN - outs, 2) / choose(FLOP_UNSEEN, 2);
-  return multipleNeeded(1 - missBoth);
+  return neededFor(outs, FLOP_UNSEEN, 2);
 }
 
 /**

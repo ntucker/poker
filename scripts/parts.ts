@@ -5,8 +5,15 @@
 import { spawn } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 
-/** This process's part as [i, n] when it runs as one part, or undefined for the main run. */
-export function partOf(argv: readonly string[]): readonly [number, number] | undefined {
+/**
+ * This process's part as [i, n] when it runs `script` as one part, or undefined for the main run
+ * and when `script` is only imported by another part.
+ */
+export function partOf(
+  argv: readonly string[],
+  script: string,
+): readonly [number, number] | undefined {
+  if (argv[1] !== script) return undefined;
   const at = argv.indexOf('--part');
   if (at < 0) return undefined;
   return argv[at + 1]!.split('/').map(Number) as [number, number];

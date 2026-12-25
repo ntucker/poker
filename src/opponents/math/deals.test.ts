@@ -16,7 +16,8 @@ import {
   pairValues,
   valueAgainst,
 } from './deals';
-import { BET_SIZES, cellParts, RESULTS, valueTable, type Game } from './game';
+import { cellParts, RESULTS } from './cells';
+import { BET_SIZES, valueTable, type Game } from './game';
 import { policyOf } from './policy';
 import { FlopStrengths } from './strength';
 
@@ -131,8 +132,8 @@ describe('pairValues', () => {
     facingRaise: [0, 1],
   }));
   const game = (player: typeof passive): Game => ({
-    player,
-    opponent: passive,
+    player: { table: player, habits: false },
+    opponent: { table: passive, habits: true },
     playerFirst: true,
     depth: 4,
     sizes: BET_SIZES,

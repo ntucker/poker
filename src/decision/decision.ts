@@ -27,6 +27,8 @@ export interface Factor<Input, Value, Id extends string> {
   readonly values: readonly Value[];
   readonly ordered: boolean;
   readonly fallback: Value; // used when the input leaves it unset
+  /** Left out of the decision where it changes nothing, rather than shown as a row that can't. */
+  readonly onlyWhenFlips?: true;
   get(input: Input): Value | undefined;
   set(input: Input, value: Value): Input;
 }
@@ -170,9 +172,9 @@ export function decisionOf<Input, Values extends object, FactId extends string>(
   return {
     verdict,
     // Each result keeps its own factor's id and value type, which `map` can't express.
-    factors: factors.map(
-      (factor) => resultOf(decide, input, verdict, factor) as AnyFactorResult<Input, Values>,
-    ),
+    factors: factors
+      .map((factor) => resultOf(decide, input, verdict, factor) as AnyFactorResult<Input, Values>)
+      .filter((result) => !result.factor.onlyWhenFlips || result.flips.length > 0),
     detail,
   };
 }
