@@ -63,6 +63,12 @@ describe('cardsOfYolo', () => {
     expect(cardsOfYolo(tensor, CLASSES, 0.5)).toEqual([]);
   });
 
+  it('ignores boxes with an unreadable size', () => {
+    const tensor = output([10, [0, 0.9, 0]]);
+    tensor[3] = NaN;
+    expect(cardsOfYolo(tensor, CLASSES, 0.5)).toEqual([]);
+  });
+
   it('refuses an output of the wrong shape', () => {
     expect(() => cardsOfYolo(new Float32Array(10), CLASSES, 0.5)).toThrow(RangeError);
   });
