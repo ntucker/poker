@@ -89,6 +89,15 @@ describe('openChances', () => {
     expect(shareOfHands(raise)).toBeCloseTo(DEFAULT_PROFILE.raises, 12);
   });
 
+  it('still plays `plays` when `tricky` moves raises onto folding hands', () => {
+    // The strong hands that give up raising call, and as much of the weakest limps fold.
+    const profile = { ...DEFAULT_PROFILE, plays: 0.25, raises: 0.12, positional: 1, tricky: 0.2 };
+    for (const behind of [0, 4, 8]) {
+      const { raise, call } = openChances(profile, behind);
+      expect(shareOfHands(raise) + shareOfHands(call)).toBeCloseTo(profile.plays, 12);
+    }
+  });
+
   it('gives every hand chances that add up to 1, for every level', () => {
     for (const profile of ONE_SETTING_CHANGED) {
       for (const behind of [0, 4, 8]) expectChancesOfOne(openChances(profile, behind));
@@ -143,6 +152,26 @@ describe('answerChances', () => {
     expectChancesOfOne(answer);
     expect(shareOfHands(answer.raise) / shareOfHands(continues)).toBeCloseTo(profile.reraises, 12);
     expect(answer.raise[0]).toBe(continues[0]); // AA re-raises whenever it continues
+  });
+
+  it('continues with each hand exactly as often once `tricky` moves re-raises', () => {
+    // Moved re-raises come from hands that would call, so no hand outside part 2's bound raises.
+    const profile = {
+      ...DEFAULT_PROFILE,
+      plays: 0.25,
+      raises: 0.12,
+      positional: 1,
+      tricky: 0.2,
+      sticky: 0.3,
+      reraises: 0.12,
+    };
+    for (const seat of SEATS) {
+      const continues = continuesAt(profile, seat, 5);
+      const answer = answerChances(profile, continues, ALL_HANDS);
+      HANDS.forEach((_, h) =>
+        expect(answer.raise[h]! + answer.call[h]!).toBeCloseTo(continues[h]!, 12),
+      );
+    }
   });
 
   it('leaves positive weights after a limp then a re-raise the model calls unlikely', () => {

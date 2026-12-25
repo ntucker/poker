@@ -63,14 +63,19 @@ interface Seat {
 /**
  * Deals `tables` hands at a table of `players` (2 to 9) who all play `profile`, with `calls` the
  * calls table of `profile`'s own presented ranges, and counts them. The same `seed` deals the
- * same cards and draws the same chances, so two profiles compare without dealing noise.
+ * same cards and the same draw for each seat's each decision, from separate streams, so two
+ * profiles compare without dealing noise however differently their hands play out.
  */
 export function runTable(
   profile: Profile,
   calls: CallsTable,
   { players, tables, seed }: { players: number; tables: number; seed: number },
 ): TableCounts {
-  const random = seededRandom(seed, `table/${players}`);
+  const cards = seededRandom(seed, `cards/${players}`);
+  const actions = seededRandom(seed, `actions/${players}`);
+  // Each seat's draws: opening, answering the open, answering a re-raise.
+  const draws = new Float64Array(3 * players);
+  const draw = (seat: number, decision: 0 | 1 | 2) => draws[3 * seat + decision]!;
   const chances = new ChanceCache(profile, calls);
   const counts = {
     vpip: 0,
@@ -91,7 +96,8 @@ export function runTable(
   const reraiseTo = RERAISE_TIMES * openTo;
 
   for (let t = 0; t < tables; t++) {
-    shuffleFront(deck, 2 * players, 52, random);
+    shuffleFront(deck, 2 * players, 52, cards);
+    for (let d = 0; d < draws.length; d++) draws[d] = actions();
     const seats: Seat[] = Array.from({ length: players }, (_, s) => ({
       hand: HAND_OF_HOLDING[holdingIndex(deck[2 * s]!, deck[2 * s + 1]!)]!,
       inPot: s === smallBlind ? 0.5 : s === bigBlind ? 1 : 0,
@@ -113,8 +119,13 @@ export function runTable(
     let opener = -1;
     for (let s = 0; s < players && opener < 0; s++) {
       const seat = seats[s]!;
+      // Everyone else folded: the big blind takes the blinds without acting.
+      if (s === bigBlind && seats.every((other, o) => o === s || other.state === 'folded')) {
+        seat.state = 'checked';
+        break;
+      }
       const { raise, call } = chances.open(players - 1 - s);
-      const u = random();
+      const u = draw(s, 0);
       if (u < raise[seat.hand]!) {
         opener = s;
         putIn(seat, openTo);
@@ -147,7 +158,7 @@ export function runTable(
       if (reraise) {
         const position = positionAgainst(s, reraiser, players);
         const calls = chances.reraiseCalls(reraise, seat.inPot, pot, position);
-        if (random() < calls[seat.hand]!) callTo(seat, reraiseTo);
+        if (draw(s, 2) < calls[seat.hand]!) callTo(seat, reraiseTo);
         else seat.state = 'folded';
         continue;
       }
@@ -160,7 +171,7 @@ export function runTable(
         pot,
         position,
       );
-      const u = random();
+      const u = draw(s, 1);
       if (fresh) counts.freshFaced++;
       if (u < answer.raise[seat.hand]!) {
         reraiser = s;
@@ -198,7 +209,7 @@ export function runTable(
           pot,
           positionAgainst(s, reraiser, players),
         );
-        const called = random() < calls[seat.hand]!;
+        const called = draw(s, 2) < calls[seat.hand]!;
         if (called) callTo(seat, reraiseTo);
         else seat.state = 'folded';
         if (s === opener) {

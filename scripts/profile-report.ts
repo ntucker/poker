@@ -118,7 +118,7 @@ function presentedSection(calls: CallsTable): string[] {
         `| ${name} | ${OPEN_SIZES.map((size) => pct(share(reraiseRange(DEFAULT_PROFILE, calls, ANSWERING_SEATS[name], size)), 2)).join(' | ')} |`,
     ),
     '',
-    'A limper re-raises from what it limped with, so its range lacks the top hands it would have opened.',
+    'A limper re-raises from what it limped with: mostly the hands just below its opening range, plus the few strong hands that limp instead of raising (`tricky`).',
     '',
   ];
 }

@@ -71,6 +71,7 @@ export function decodeCalls(bytes: Uint8Array): CallsTable {
   const rangeOf = Array.from(bytes.subarray(RANGE_OF_AT, VALUES_AT));
   if (rangeOf.some((r) => r >= count)) throw new Error('a calls file names a range it lacks');
   const unit = view.getUint16(UNIT_AT, true) / 1000;
+  if (unit === 0) throw new Error('a calls file with no unit');
   const high = VALUES_AT + count * PER_RANGE;
   const ranges = Array.from({ length: count }, (_, r) => {
     const values = new Float32Array(PER_RANGE);

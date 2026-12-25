@@ -131,7 +131,8 @@ const positionalGrowth = (profile: Pick<Profile, 'positional'>, behind: number) 
 /**
  * Part 1, "Opens": with nobody raised before them and `behind` players left, a seat raises the
  * top min(raises × m, plays) of hands and calls (limps) with the rest of its top `plays`; a
- * `tricky` share of the raises then moves onto the hands it would otherwise fold.
+ * `tricky` share of the raises then moves onto the hands it would otherwise fold, and as much
+ * of its weakest limps fold, so it still plays `plays`.
  */
 export function openChances(profile: Profile, behind: number): Chances {
   const raisesShare = Math.min(profile.raises * positionalGrowth(profile, behind), profile.plays);
@@ -139,31 +140,59 @@ export function openChances(profile: Profile, behind: number): Chances {
   const played = topOfOrder(profile, profile.plays);
   const call = played.map((p, h) => p - raise[h]!);
   const fold = played.map((p) => 1 - p);
-  return withTricky(profile.tricky, { raise, call, fold }, ALL_HANDS);
+  return trickyOpens(profile.tricky, { raise, call, fold }, HAND_ORDERS[profile.likesDraws]);
 }
 
 /** Every hand, fully: the range of a seat that has not acted. */
 export const ALL_HANDS: PerHand = new Float64Array(HANDS.length).fill(1);
 
 /**
- * Moves a `tricky` share of the raising weight, evenly, onto the hands that would fold (part 1,
- * "Raises with weaker hands"). Weight is counted in holdings over `range` (how much of each hand
- * the seat may hold), so the share of raises made with weaker hands is `tricky`. A strong hand
- * that gives up raising still plays: it calls. With no folding hands nothing moves.
+ * Part 1, "Raises with weaker hands", for an open: a `tricky` share of the raising weight moves,
+ * evenly, onto the hands that would fold. The strong hands that give it up still play (they
+ * call), and the weakest limps fold the same weight, so the seat still plays its `plays`. The
+ * moved weight is capped by the folding and the limping weight.
  */
-function withTricky(tricky: number, { raise, call, fold }: Chances, range: PerHand): Chances {
-  const folding = holdingsOf(fold, range);
+function trickyOpens(tricky: number, { raise, call, fold }: Chances, order: Int16Array): Chances {
+  const raising = holdingsOf(raise, ALL_HANDS);
+  const moved = Math.min(
+    tricky * raising,
+    holdingsOf(fold, ALL_HANDS),
+    holdingsOf(call, ALL_HANDS),
+  );
+  if (moved === 0) return { raise, call, fold };
+  const given = moved / raising;
+  const bluffs = moved / holdingsOf(fold, ALL_HANDS);
+  const raised = raise.map((r, h) => r * (1 - given) + fold[h]! * bluffs);
+  const called = call.map((c, h) => c + raise[h]! * given);
+  let room = moved;
+  for (let i = order.length - 1; i >= 0 && room > 0; i--) {
+    const h = order[i]!;
+    const limps = Math.min(call[h]!, called[h]!) * DEALS[h]!;
+    if (limps === 0) continue;
+    const taken = Math.min(limps, room);
+    called[h] = called[h]! - taken / DEALS[h]!;
+    room -= taken;
+  }
+  return { raise: raised, call: called, fold: raised.map((r, h) => 1 - r - called[h]!) };
+}
+
+/**
+ * Part 1, "Raises with weaker hands", facing a raise: a `tricky` share of the re-raising weight
+ * moves, evenly, onto the hands that would only call, and the strong hands that give it up call
+ * instead. Each hand continues with the same chance as before (part 2 bounds it), so no hand
+ * outside the continuing range re-raises.
+ */
+function trickyAnswers(tricky: number, { raise, call, fold }: Chances, range: PerHand): Chances {
   const raising = holdingsOf(raise, range);
-  if (tricky === 0 || folding === 0 || raising === 0) return { raise, call, fold };
-  // The moved weight is tricky × raising, or every folding hand when there are fewer; the strong
-  // hands give up the same weight, so the raising weight stays the same.
-  const moved = Math.min(tricky * raising, folding);
-  const kept = 1 - moved / raising;
-  const bluffs = moved / folding;
+  const calling = holdingsOf(call, range);
+  const moved = Math.min(tricky * raising, calling);
+  if (moved === 0) return { raise, call, fold };
+  const given = moved / raising;
+  const bluffs = moved / calling;
   return {
-    raise: raise.map((r, h) => r * kept + fold[h]! * bluffs),
-    call: call.map((c, h) => c + raise[h]! * (1 - kept)),
-    fold: fold.map((f) => f * (1 - bluffs)),
+    raise: raise.map((r, h) => r * (1 - given) + call[h]! * bluffs),
+    call: call.map((c, h) => c * (1 - bluffs) + raise[h]! * given),
+    fold,
   };
 }
 
@@ -187,7 +216,8 @@ export function continueChances(profile: Profile, callValue: (hand: number) => n
  * `continues`, and the top `reraises` share of the continuing weight re-raises. The weight is
  * counted over `range`, the seat's range before this answer (`ALL_HANDS` for a seat that has not
  * acted; its limping chances for a seat that limped), so a seat that limped re-raises with the
- * best of what it limped with. A `tricky` share of re-raises then moves onto folding hands.
+ * best of what it limped with. A `tricky` share of re-raises then moves onto hands that only
+ * call.
  */
 export function answerChances(profile: Profile, continues: PerHand, range: PerHand): Chances {
   let room = profile.reraises * holdingsOf(continues, range);
@@ -202,7 +232,7 @@ export function answerChances(profile: Profile, continues: PerHand, range: PerHa
   }
   const call = continues.map((c, h) => c - raise[h]!);
   const fold = continues.map((c) => 1 - c);
-  return withTricky(profile.tricky, { raise, call, fold }, range);
+  return trickyAnswers(profile.tricky, { raise, call, fold }, range);
 }
 
 /** A chance per hand as a likelihood per holding, for `Range.update`. */

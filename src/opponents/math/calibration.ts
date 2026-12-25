@@ -5,10 +5,11 @@
  */
 import { ANSWERING_SEATS, OPEN_SIZES, PRESENTED, PRESENTED_STACK } from '../calls';
 import { RERAISE_TIMES, UNCALIBRATED, type Profile } from '../profile';
+import headsUp from '../../hands/math/headsup.json';
 import { fingerprint, GAME_INPUTS, type ReferenceProfile } from './afterFlop';
 
 /** Raise this when calibration changes what it computes. */
-export const CALIBRATION_VERSION = 2;
+export const CALIBRATION_VERSION = 3;
 
 /**
  * The published totals of Las Vegas $1/$2 games (PokerNews, 2017): VPIP 37%, PFR 6%, at a full
@@ -28,6 +29,8 @@ export const CALIBRATION = {
 export const calibrationInputs = (ordersFingerprint: string) => ({
   version: CALIBRATION_VERSION,
   game: fingerprint(GAME_INPUTS),
+  // The all-in shares price calls at zero chips behind.
+  headsUp: fingerprint(headsUp),
   orders: ordersFingerprint,
   uncalibrated: UNCALIBRATED,
   target: CALIBRATION,

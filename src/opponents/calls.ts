@@ -226,15 +226,26 @@ export const continuesAgainst = (
 
 /**
  * How a seat acting from `from` (all hands, or what it limped with) answers `presented` in
- * `spot`: the chance each hand re-raises, and calls.
+ * `spot`: the chance each hand re-raises, and calls. With no chips left behind after calling
+ * there is nothing to re-raise with, so every continuing hand calls.
  */
-export const answerTo = (
+export function answerTo(
   profile: Profile,
   table: CallsTable,
   presented: Presented,
   spot: CallSpot,
   from: PerHand,
-): Chances => answerChances(profile, continuesAgainst(profile, table, presented, spot), from);
+): Chances {
+  const continues = continuesAgainst(profile, table, presented, spot);
+  if (spot.behind <= 0) {
+    return {
+      raise: new Float64Array(continues.length),
+      call: continues,
+      fold: continues.map((c) => 1 - c),
+    };
+  }
+  return answerChances(profile, continues, from);
+}
 
 /** The range a seat that limped with `behind` players left acts from when it faces a raise. */
 export const limpedRange = (profile: Profile, behind: number): PerHand =>

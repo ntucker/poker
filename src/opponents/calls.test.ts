@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 import { handIndex, handOf, HANDS } from '../hands/cards';
 import {
+  answerTo,
   answeringSeatOf,
   callValues,
   CALL_VALUES,
@@ -17,7 +18,7 @@ import {
 import { fingerprint } from './math/afterFlop';
 import { callsInputs, calibrationInputs } from './math/calibration';
 import { CALLS_FILE_VERSION, decodeCalls, encodeCalls } from './math/callsFile';
-import { DEFAULT_PROFILE } from './profile';
+import { ALL_HANDS, DEFAULT_PROFILE } from './profile';
 
 const read = <T>(file: string) =>
   JSON.parse(readFileSync(join(__dirname, 'math', file), 'utf8')) as T;
@@ -54,6 +55,9 @@ describe('generated calls data', () => {
     new DataView(old.buffer).setUint16(0, CALLS_FILE_VERSION + 1, true);
     expect(() => decodeCalls(old)).toThrow(/layout/);
     expect(() => decodeCalls(bytes.subarray(0, bytes.length - 2))).toThrow(/bytes/);
+    const unitless = bytes.slice();
+    new DataView(unitless.buffer).setUint16(18, 0, true);
+    expect(() => decodeCalls(unitless)).toThrow(/unit/);
   });
 
   it('prices AA above 72o against an open, all-in and deep', () => {
@@ -96,6 +100,18 @@ describe('callValue', () => {
   it('prices an all-in call at the all-in share', () => {
     const allIn = callValue(ACES, spot(101.5, 100, 0));
     expect(allIn).toBeCloseTo(201.5 * share0(ACES) - 100, 5);
+  });
+});
+
+describe('answerTo', () => {
+  it('never re-raises when calling puts the seat all-in', () => {
+    const allIn: CallSpot = { pot: 101.5, owed: 100, behind: 0, position: 'inPosition' };
+    const answer = answerTo(DEFAULT_PROFILE, calls, OPEN, allIn, ALL_HANDS);
+    const deep = answerTo(DEFAULT_PROFILE, calls, OPEN, { ...allIn, behind: 1 }, ALL_HANDS);
+    expect(answer.raise.every((r) => r === 0)).toBe(true);
+    expect(deep.raise.some((r) => r > 0)).toBe(true);
+    HANDS.forEach((_, h) => expect(answer.call[h]! + answer.fold[h]!).toBeCloseTo(1, 12));
+    expect(answer.call[ACES]).toBeGreaterThan(0);
   });
 });
 

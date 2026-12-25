@@ -139,7 +139,10 @@ The ranges in each situation follow from these settings, never from a list of ha
   hands, where m runs from 1 with 8 behind to `1 + positional` with 0 behind, straight in
   between. They call (limp) with the next `plays` minus that raising share, never below 0.
 - **Raises with weaker hands.** A `tricky` share of the raising weight is moved, evenly, onto
-  the hands they would otherwise fold.
+  the hands they would otherwise fold. The strong hands that give up those raises limp instead,
+  and the same weight of the weakest limps folds, so an open still plays `plays`. Facing a
+  raise, a `tricky` share of re-raises comes evenly from hands that would call, so each hand
+  continues exactly as often as part 2 says.
 - **Facing a raise.** Each hand continues with the chance given by part 2. Of those, the top
   `reraises` share re-raises.
 - **Folded players.** A fold removes weight from the hands the folder would have played. A first
