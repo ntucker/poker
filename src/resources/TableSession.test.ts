@@ -36,6 +36,7 @@ describe('table session', () => {
       hand: NEW_HAND,
       ...ANY_ID,
       traits: {},
+      version: 1,
     });
   });
 
@@ -138,6 +139,53 @@ describe('table session', () => {
     expect(loadSaved('table')).toMatchObject({ handId: session.handId });
   });
 
+  it('loads a hand saved without a format that the rules now refuse as ended, until New hand', async () => {
+    // Heads-up, the player all-in and seat 1 raising: the first walk allowed it.
+    const hand = {
+      stages: {
+        preflop: [
+          { seat: 0, kind: 'raise', size: 'allIn' },
+          { seat: 1, kind: 'raise', size: 'small' },
+        ],
+      },
+    };
+    save('table', { players: 2, dealer: 0, hand, handId: 'abc:1', revision: 2 });
+    const ended = await getTableSession({ players: 2 });
+    expect(ended).toMatchObject({ hand: { ...hand, ended: true }, handId: 'abc:1', version: 1 });
+    expect(await undoAction({ at: savedStamp() })).toEqual(ended);
+    expect(await tap(CALL)).toEqual(ended);
+    // Saved in today's format, it reads back ended, not reset.
+    expect(await getTableSession({ players: 2 })).toEqual(ended);
+    expect((await newHand({ at: savedStamp() })).hand).toEqual(NEW_HAND);
+  });
+
+  it('starts a new hand from a save in today’s format that the rules refuse', async () => {
+    const hand = {
+      stages: {
+        preflop: [
+          { seat: 0, kind: 'call', allIn: true },
+          { seat: 1, kind: 'raise', size: 'small' },
+        ],
+      },
+    };
+    save('table', { players: 2, dealer: 0, hand, handId: 'abc:1', revision: 2, version: 1 });
+    expect(await getTableSession({ players: 2 })).toMatchObject({
+      hand: NEW_HAND,
+      handId: 'abc:2',
+    });
+  });
+
+  it('starts a new hand from a save in a format it has no reader for', async () => {
+    const hand = { stages: { preflop: [{ seat: 0, kind: 'call' }] } };
+    for (const version of [99, 'constructor']) {
+      save('table', { players: 2, dealer: 0, hand, handId: 'abc:1', revision: 1, version });
+      expect(await getTableSession({ players: 2 })).toMatchObject({
+        hand: NEW_HAND,
+        handId: 'abc:2',
+      });
+    }
+  });
+
   it('reloads a hand saved mid-turn on the flop', async () => {
     const hand = {
       stages: {
@@ -192,6 +240,7 @@ describe('table session', () => {
       hand: NEW_HAND,
       ...ANY_ID,
       traits: {},
+      version: 1,
     });
     expect(loadSaved('table')).toMatchObject({ players: 4, dealer: 0 });
   });
@@ -206,6 +255,7 @@ describe('table session', () => {
       hand: NEW_HAND,
       ...ANY_ID,
       traits: {},
+      version: 1,
     });
   });
 
@@ -218,6 +268,7 @@ describe('table session', () => {
       hand: NEW_HAND,
       ...ANY_ID,
       traits: {},
+      version: 1,
     });
   });
 

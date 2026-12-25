@@ -3,3 +3,4 @@ src/hands/math/headsup.json linguist-generated=true
 src/opponents/math/flop/** linguist-generated=true
 src/opponents/math/orders.json linguist-generated=true
 src/opponents/math/player-policy.json linguist-generated=true
+src/opponents/math/multiway-policy.json linguist-generated=true

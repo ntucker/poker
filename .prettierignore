@@ -10,4 +10,5 @@ test-results
 src/hands/math/headsup.json
 src/opponents/math/flop/
 src/opponents/math/orders.json
+src/opponents/math/multiway-policy.json
 src/opponents/math/player-policy.json

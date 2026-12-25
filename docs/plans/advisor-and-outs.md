@@ -56,7 +56,13 @@ https://claude.ai/artifact/SD9LfNTgFih5Pam21rX4u7 (screens titled "New" and "Cho
 ### One shape for every answer: `src/decision/`
 
 Every feature returns the same value and one component draws it. The types below are the
-contract between pieces; a piece does not change them without a `Plan deviations:` line.
+contract as first planned; a piece did not change them without a `Plan deviations:` line.
+
+> **Superseded.** The live contract is `src/decision/decision.ts` and its doc comments. Since this
+> sketch, factors carry a per-feature id and value type (`Decision<Input, Values, FactId>`),
+> `detail` is a `Facts<FactId>` record that `decisionOf` requires, and `Wording.factors` holds
+> function-property words per factor id, read through `rowOf`, `flipOf` and `resultFor`. Copy
+> types from that file, not from this block.
 
 ```ts
 export type Action = 'fold' | 'check' | 'call' | 'bet' | 'raise';
@@ -136,10 +142,8 @@ export function decisionOf<Input>(
 - Two verdicts are the same when `action` and `size` are both equal.
 - Verdicts and flip boundaries use exact values. Rounding is only for words: a rounded number
   on screen reads as an estimate ("about 4 times") and the exact value sits in `detail`.
-- `get` and `set` are methods, not function properties, on purpose: methods are checked
-  bivariantly, which is what lets a `Factor<Input, Level>` sit in a
-  `readonly Factor<Input, unknown>[]` under `strict`. Code reads a value back through `Flip.input`
-  and never needs to narrow `unknown`.
+- Each factor's value has the type its id names, so code never narrows `unknown`
+  (`src/decision/decision.ts`).
 - A factor can have a value the player set (`assumed: false`) and still show a flip: the number
   of players behind, the callers and the raise size are factors this way, so an unopened Raise
   gets the line "with 2 more players behind: fold".

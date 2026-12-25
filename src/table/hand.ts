@@ -6,6 +6,14 @@ import { HERO, isSeat, seatAfter, seatsOf, type Table } from './table';
 export const STREETS = ['preflop', 'flop', 'turn', 'river'] as const;
 export type Street = (typeof STREETS)[number];
 
+/** Board cards on each street. */
+export const BOARD_LENGTH: Record<Street, number> = { preflop: 0, flop: 3, turn: 4, river: 5 };
+
+/** Whether any seat is entered: then the walk, not the street row, says where the hand is. */
+export function isWalked(hand: HandState): boolean {
+  return hand.stages.preflop.length > 0;
+}
+
 /**
  * One seat's turn. A check is a `call` of nothing more, and a bet is a street's first `raise`
  * after the flop. A call that puts the seat all-in, for the full amount or less, is marked
@@ -37,6 +45,11 @@ export interface HandState {
   readonly stages: { readonly preflop: readonly SeatAction[] } & Partial<
     Record<Exclude<Street, 'preflop'>, readonly SeatAction[]>
   >;
+  /**
+   * Set on a hand saved before the walk's rules were strict that they refuse: its actions show,
+   * and it takes no more (no turn, no undo) until a new hand.
+   */
+  readonly ended?: true;
 }
 
 export const NEW_HAND: HandState = { stages: { preflop: [] } };
@@ -94,6 +107,17 @@ export function seatsIn(hand: HandState, table: Table): readonly number[] {
   return seatsOf(table).filter((seat) => !folded.has(seat));
 }
 
+/** Seats that are all-in, on this street or an earlier one, in seat order. */
+export function allInSeats(hand: HandState, table: Table): readonly number[] {
+  const { allIn } = replay(hand, table);
+  return seatsOf(table).filter((seat) => allIn.has(seat));
+}
+
+/** The current street's actions so far. */
+export function streetActions(hand: HandState, table: Table): readonly SeatAction[] {
+  return currentRound(replay(hand, table)).actions;
+}
+
 /**
  * Each seat's latest action on the current street, and for a seat that is out of the betting
  * (folded or all-in) on an earlier one, its last action of the hand. A seat still betting that
@@ -115,21 +139,35 @@ export function latestActions(hand: HandState, table: Table): ReadonlyMap<number
 
 /** The latest raise on the current street, or `undefined` while nobody has raised there. */
 export function lastRaise(hand: HandState, table: Table): SeatAction | undefined {
-  return currentRound(replay(hand, table)).actions.findLast((action) => action.kind === 'raise');
+  return streetActions(hand, table).findLast((action) => action.kind === 'raise');
 }
 
 /**
- * The hand with `move` made by the seat whose turn it is, on the current street. Once the walk is
- * over no seat has a turn, and the hand stays as it is.
+ * The hand with `move` made by the seat whose turn it is, on the current street, when the rules
+ * allow it there (`allows`). Otherwise, and once the walk is over, the hand stays as it is.
  */
 export function act(hand: HandState, table: Table, move: Move): HandState {
-  const { street, actions, turn } = currentRound(replay(hand, table));
-  if (!turn) return hand;
-  return withStage(hand, street, [...actions, actionOf(turn, move, street === 'preflop')]);
+  const turn = turnOf(hand, table);
+  return turn && allows(turn, move, currentStreet(hand, table)) ? enter(hand, table, move) : hand;
 }
 
-/** The hand without its last action, which may step back across a street. */
+/**
+ * Whether the rules take `move` on `turn`. A call all-in needs something owed; a raise needs
+ * another seat that can answer it, and a size when it is a bet or comes before the flop. A fold
+ * with nothing owed is never offered, but it is taken: the first walk offered it to the big
+ * blind, and the hands it saved must load.
+ */
+export function allows(turn: Turn, move: Move, street: Street): boolean {
+  if (move.kind === 'call') return !move.allIn || turn.owes;
+  if (move.kind === 'raise') {
+    return turn.mayRaise && (move.size !== undefined || (street !== 'preflop' && !turn.opens));
+  }
+  return true;
+}
+
+/** The hand without its last action, which may step back across a street. An ended hand stays. */
 export function undo(hand: HandState): HandState {
+  if (hand.ended) return hand;
   const street = STREETS.findLast((s) => (hand.stages[s]?.length ?? 0) > 0);
   return street ? withStage(hand, street, hand.stages[street]!.slice(0, -1)) : hand;
 }
@@ -150,33 +188,39 @@ export function restFold(hand: HandState, table: Table): HandState {
   }
 }
 
-/** The pre-flop round's turn, as if no street came after it. For the screen until it walks on. */
-export function preflopTurn(hand: HandState, table: Table): Turn | undefined {
-  return replay(hand, table).rounds[0]!.turn;
+/**
+ * Whether Rest checks for every seat it covers, since none of them owes anything; otherwise it
+ * folds at least one. False when it covers no seat.
+ */
+export function restChecks(hand: HandState, table: Table): boolean {
+  const street = currentStreet(hand, table);
+  const before = hand.stages[street]?.length ?? 0;
+  const rested = restFold(hand, table).stages[street]?.slice(before) ?? [];
+  return rested.length > 0 && rested.every((action) => action.kind === 'call');
 }
 
 /**
- * A saved hand read back for `table`, street by street, or `undefined` when it does not parse or
- * does not replay: an action out of turn, on a street before the one before it is over, or after
- * the walk ended.
+ * A hand saved in today's format read back for `table`, or `undefined` when it does not parse or
+ * the rules refuse it: an action out of turn, a move the buttons don't offer (`allows`), a street
+ * before the one before it is over, or after the walk ended. One saved as ended keeps its log
+ * as it was and stays ended.
  */
 export function handFrom(saved: unknown, table: Table): HandState | undefined {
-  const stages = (saved as { stages?: Partial<Record<Street, unknown>> } | null)?.stages;
-  if (!Array.isArray(stages?.preflop)) return undefined;
-  let hand = NEW_HAND;
-  for (const street of STREETS) {
-    const actions = stages[street] ?? [];
-    if (!Array.isArray(actions)) return undefined;
-    for (const action of actions) {
-      if (!isAction(action, table)) return undefined;
-      const next = act(hand, table, action);
-      const entered = next.stages[street];
-      if (entered?.length !== (hand.stages[street]?.length ?? 0) + 1) return undefined;
-      if (!sameAction(entered.at(-1)!, action)) return undefined;
-      hand = next;
-    }
-  }
-  return hand;
+  if ((saved as HandState | null)?.ended !== true) return readLog(saved, table, act);
+  const hand = readLog(saved, table, enter);
+  return hand && { ...hand, ended: true };
+}
+
+/**
+ * A hand saved before saves had a format, which the first walk wrote before the flop with looser
+ * rules. One today's rules take loads as it is; one only the looser rules take (a raise heads-up
+ * against an all-in) loads ended, never reset and never walked on.
+ */
+export function legacyHandFrom(saved: unknown, table: Table): HandState | undefined {
+  const strict = readLog(saved, table, act);
+  if (strict) return strict;
+  const loose = readLog(saved, table, enter);
+  return loose && { ...loose, ended: true };
 }
 
 /** One street's betting replayed. */
@@ -210,11 +254,52 @@ function replay(hand: HandState, table: Table): Replay {
   const rounds: Round[] = [];
   for (const street of STREETS) {
     const round = playRound(street, hand.stages[street] ?? [], table, folded, allIn);
+    if (round.turn && hand.ended) {
+      // An ended hand stays on the last street it has actions on.
+      if (round.actions.length > 0 || rounds.length === 0)
+        rounds.push({ ...round, turn: undefined });
+      break;
+    }
     rounds.push(round);
     if (round.turn) return { rounds, folded, allIn, over: false };
     if (round.endsWalk) break;
   }
   return { rounds, folded, allIn, over: true };
+}
+
+/**
+ * The hand `move` makes on the turn of the seat to act, without asking whether the rules allow
+ * it; once the walk is over the hand stays as it is. `act` checks first; only a log saved under
+ * looser rules is read with this alone.
+ */
+function enter(hand: HandState, table: Table, move: Move): HandState {
+  const { street, actions, turn } = currentRound(replay(hand, table));
+  if (!turn) return hand;
+  return withStage(hand, street, [...actions, actionOf(turn, move, street === 'preflop')]);
+}
+
+/** A saved log replayed move by move with `step`; `undefined` when any move is not taken as is. */
+function readLog(
+  saved: unknown,
+  table: Table,
+  step: (hand: HandState, table: Table, move: Move) => HandState,
+): HandState | undefined {
+  const stages = (saved as { stages?: Partial<Record<Street, unknown>> } | null)?.stages;
+  if (!Array.isArray(stages?.preflop)) return undefined;
+  let hand = NEW_HAND;
+  for (const street of STREETS) {
+    const actions = stages[street] ?? [];
+    if (!Array.isArray(actions)) return undefined;
+    for (const action of actions) {
+      if (!isAction(action, table)) return undefined;
+      const next = step(hand, table, action);
+      const entered = next.stages[street];
+      if (entered?.length !== (hand.stages[street]?.length ?? 0) + 1) return undefined;
+      if (!sameAction(entered.at(-1)!, action)) return undefined;
+      hand = next;
+    }
+  }
+  return hand;
 }
 
 function currentRound(replayed: Replay): Round {

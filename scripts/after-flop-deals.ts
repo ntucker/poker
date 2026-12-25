@@ -92,5 +92,5 @@ function runPart(directory: string, part: number, parts: number) {
   }
 }
 
-const part = partOf(process.argv);
+const part = partOf(process.argv, __filename);
 if (part) runPart(process.argv[2]!, ...part);
