@@ -24,7 +24,8 @@ export interface CardWriter {
  * page shows new cards a render after they are written, so two changes in between (a camera read
  * and a tap, or two reads) would both start from the cards on screen, and the later one would
  * undo the earlier. Each change is written as the cards it adds and takes away from each group,
- * applied to the cards last written while writes are still on their way.
+ * applied to the cards last written while writes are still on their way, each card in the group
+ * it was added to.
  *
  * `most` is the most board cards the page takes: added cards past it are left out.
  */
@@ -70,7 +71,12 @@ export function useCardWriter(
             missing(current.cards[1], missing(board, nextBoard)),
           ]
         : [missingFromEnd(nextHole, addedHole), missingFromEnd(nextBoard, addedBoard)];
-      const cards = dealt(fromHole, fromBoard, [...addedHole, ...addedBoard], most);
+      // Each card keeps the group it was added to. Hand cards fill only free hand slots; board
+      // cards wait for a full hand, since one added while the hand looked full is stale once a
+      // hand card has gone, and they fill the board up to `most` of the latest cards.
+      const [hand] = dealt(fromHole, fromBoard, addedHole, fromBoard.length);
+      const cards: Cards =
+        hand.length < 2 ? [hand, fromBoard] : dealt(hand, fromBoard, addedBoard, most);
       ahead.current = { cards, unshown: [...(current?.unshown ?? []), keyOf(...cards)] };
       write(...cards);
     },

@@ -126,4 +126,27 @@ describe('useCardWriter', () => {
     await change('2c3d4h5s');
     expect(written()).toBe('2c3d4h5s');
   });
+
+  describe('keeps each card in the group it was added to', () => {
+    it('drops a board card read while a hand card put back is on its way', async () => {
+      const { change, written, writtenHole } = await page('2c3d4h', 'AsKs');
+      await change('2c3d4h', 'As');
+      await change('2c3d4hTh', 'AsKs');
+      expect([writtenHole(), written()]).toEqual(['As', '2c3d4h']);
+    });
+
+    it('drops a hand card read once a pick filled the hand', async () => {
+      const { change, written, writtenHole } = await page('2c3d4h', 'As');
+      await change('2c3d4h', 'AsKs');
+      await change('2c3d4h', 'AsKh');
+      expect([writtenHole(), written()]).toEqual(['AsKs', '2c3d4h']);
+    });
+
+    it('fills only the free hand slot from two hand cards read after a pick', async () => {
+      const { change, written, writtenHole } = await page('2c3d4h', '');
+      await change('2c3d4h', 'As');
+      await change('2c3d4h', 'KsQh');
+      expect([writtenHole(), written()]).toEqual(['AsKs', '2c3d4h']);
+    });
+  });
 });
