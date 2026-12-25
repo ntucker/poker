@@ -44,6 +44,7 @@ export function cardsOfYolo(
   // Each box's best class, for boxes that clear the score.
   const found: { box: number; classIndex: number; score: number }[] = [];
   for (let box = 0; box < boxes; box++) {
+    // Written as a negation so a NaN width or height drops the box too.
     if (!(output[2 * boxes + box]! > 0 && output[3 * boxes + box]! > 0)) continue;
     let classIndex = 0;
     let score = output[4 * boxes + box]!;

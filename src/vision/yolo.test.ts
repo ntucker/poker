@@ -48,8 +48,8 @@ describe('cardsOfYolo', () => {
     expect(cardsOfYolo(tensor, CLASSES, 0.5)).toEqual([{ rank: '9', suit: 'h' }]);
   });
 
-  it('counts boxes that only touch the same spot as separate corners', () => {
-    // 10 wide, 4 apart: they share 6 of 14 widths, under half.
+  it('counts boxes that overlap less than half as separate corners', () => {
+    // 10 wide, 4 apart: they share 60 of 140 square units, under half.
     const tensor = output([10, [0, 0.9, 0]], [14, [0, 0, 0.7]]);
     expect(cardsOfYolo(tensor, CLASSES, 0.5)).toEqual([
       { rank: '9', suit: 'h' },

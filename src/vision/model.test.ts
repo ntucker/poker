@@ -9,7 +9,9 @@ describe('CARD_MODEL.read', () => {
     const boxes = 1;
     const output = new Float32Array((4 + classes) * boxes);
     output.set([100, 100, 20, 20]);
-    output[4 + info.names.indexOf('10H')] = 0.9;
+    const tenOfHearts = info.names.indexOf('10H');
+    expect(tenOfHearts).toBeGreaterThanOrEqual(0);
+    output[4 + tenOfHearts] = 0.9;
     expect(CARD_MODEL.read(output)).toEqual([{ rank: 'T', suit: 'h' }]);
   });
 });
