@@ -61,17 +61,19 @@ function CardAsk({
   // and board keeps them). A pick by hand can still bring one back. Going back a street forgets
   // the cards it took off: they weren't put back as misread.
   const shownWhileWatching = useRef<readonly Card[]>([]);
-  const last = useRef<{ boardCards: number; taken: readonly Card[] }>({ boardCards, taken });
+  const last = useRef<{ boardCards: number; board: readonly Card[] }>({ boardCards, board });
   const takenKey = formatCards(taken);
+  const boardKey = formatCards(board);
   useLayoutEffect(() => {
     const now = parseCards(takenKey);
     const before = last.current;
-    last.current = { boardCards, taken: now };
-    const trimmed =
-      boardCards < before.boardCards ? before.taken.filter((card) => !holds(now, card)) : [];
+    last.current = { boardCards, board: parseCards(boardKey) };
+    // Only board cards past the new limit come off with the street; any other missing card was
+    // put back.
+    const trimmed = before.board.slice(boardCards).filter((card) => !holds(now, card));
     const seen = shownWhileWatching.current.filter((card) => !holds(trimmed, card));
     shownWhileWatching.current = [...seen, ...now.filter((card) => !holds(seen, card))];
-  }, [takenKey, boardCards]);
+  }, [takenKey, boardKey, boardCards]);
   const watch = (on: boolean) => {
     if (on) shownWhileWatching.current = taken;
     setWatching(on);

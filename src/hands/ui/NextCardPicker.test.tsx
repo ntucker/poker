@@ -91,6 +91,24 @@ describe('NextCardPicker', () => {
     expect(formatCards(onCards.mock.calls.at(-1)![0])).toBe('AsTh');
   });
 
+  it('keeps a card put back out when the street goes back in the same render', async () => {
+    const onCards = jest.fn<(hole: readonly Card[], board: readonly Card[]) => void>();
+    const picker = (board: string, boardCards: number) => (
+      <NextCardPicker
+        hole={HOLE}
+        board={parseCards(board)}
+        boardCards={boardCards}
+        onCards={onCards}
+      />
+    );
+    const view = await render(picker('2c3d9h', 4));
+    await fireEvent.press(screen.getByRole('switch', { name: 'Read cards with the camera' }));
+    // The nine goes back and the street moves to the flop together: nothing was past the flop.
+    await view.rerender(picker('2c3d', 3));
+    mockCamera.onRead!(parseCards('9h'));
+    expect(onCards).not.toHaveBeenCalled();
+  });
+
   it('asks for the player’s cards alone first, then the board, in separate sessions', async () => {
     const picker = (hole: string) => (
       <NextCardPicker hole={parseCards(hole)} board={[]} boardCards={5} onCards={jest.fn()} />
