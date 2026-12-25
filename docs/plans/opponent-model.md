@@ -430,19 +430,23 @@ whether it changes an answer is not verified, so piece D treats answers within t
 near ties. A 100-blind stack behind a 9.5-blind pot is
 about 10 pots.
 
-**More than one opponent.** The same policies run with every player still in, acting in seat
-order; the pot goes to the best hand among those left at the river. Multiway values are stored
-for 2, 3, 4, 6 and 8 opponents, and 5 and 7 are read straight between their neighbours. Each
-opponent's range is a band of the default hand order (top cut and bottom cut, on a grid of 0, 5,
-12, 25, 50 and 100%), and values are also stored by depth, the player's place in the acting order
-(first, middle, last) and the opponents' `afterFlop` policy. A band too narrow for every opponent
-to hold a hand is read with its bottom cut one grid step lower. The owner chose this grid
-(2026-12-18) over every count and an 11-point grid: the multiway game is sampled, not enumerated,
-and the full grid's values would carry 0.2 to 1.7 pots of sampling error. Piece B2 measured the
-stored values' standard error at 0.01 pots all-in and a median of 0.2 pots at 32 pots behind,
-and reading 5 or 7 opponents between counts adds about as much again. The true count matters even all-in: AA wins about 49.2% against five random hands and
-34.6% against eight, and nine equal 10-blind stacks with 72o, 4 in and 6 to call for a final pot
-of 90, are worth about −1.16 blinds at the real eight opponents (5.38%) but +1.74 if read as five
+**More than one opponent.** The same policies run with every player still in, acting in seat order;
+the pot goes to the best hand among those left at the river. Multiway values are stored for 2, 3, 4,
+6 and 8 opponents, and 5 and 7 are read straight between their neighbours. Each opponent's range is
+a band of the default hand order (top cut and bottom cut, on a grid of 0, 5, 12, 25, 50 and 100%),
+and values are also stored by depth, the player's place in the acting order (first, middle, last)
+and the opponents' `afterFlop` policy. A band too narrow for every opponent to hold a hand is
+widened one grid step at a time, its bottom cut lowered, until the same band is stored at both
+counts read. The owner chose this grid (2026-12-18) over every count and an 11-point grid: the
+multiway game is sampled, not enumerated, and the full grid's values would carry 0.2 to 1.7 pots of
+sampling error. Piece B2 measured the stored values' standard error at 0.01 pots all-in and a median
+of 0.2 pots at 32 pots behind (`flop/index.json`, by depth). As a proxy for reading 5 or 7 between
+counts, predicting 3 from 2 and 4 differs from the stored 3 by a median of 0.014 pots all-in and
+0.14 at 32 pots behind; those gaps include all three tables' sampling noise, so they bound the
+reading error rather than add to the standard error. The band error gate measures 5 and 7 directly
+(piece B2). The true count matters even all-in: AA wins about 49.2% against five random hands and
+34.6% against eight, and nine equal 10-blind stacks with 72o, 4 in and 6 to call for a final pot of
+90, are worth about −1.16 blinds at the real eight opponents (5.38%) but +1.74 if read as five
 (8.60%).
 
 - **Projection.** A seat's weighted range is projected onto the band whose cuts are the points of
@@ -487,10 +491,10 @@ Expensive work runs once in scripts; the answer is arithmetic over stored tables
 | `src/opponents/math/calls.json`      | `scripts/calls.ts` (piece C)  | For each opponent hand: share per pot against each presented range (one per seat, action and size), by depth, position and the caller's own policy                                                                                       |
 | `src/preflop/snapshot.json`          | `scripts/preflop-snapshot.ts` | The default profile's answer in every situation; a test fixture and the review sheet, not read by the app                                                                                                                                |
 
-The player holds one hand per answer, so the app loads only that hand's file: about
-169 × 5 lines × 7 depths × 2 positions × 3 policies ≈ 35,000 numbers heads-up, plus
-5 counts × 15 bands × (1 all-in + 5 lines × 6 depths × 3 places × 3 policies) ≈ 20,000 multiway
-(piece B2; about 101 KB, 83 KB compressed, per hand file). The
+The player holds one hand per answer, so the app loads only that hand's file: about 169 × 5 lines ×
+6 depths × 2 positions × 3 policies ≈ 30,000 numbers heads-up (the all-in depth comes from
+`headsup.json`), plus 5 counts × 15 bands × (1 all-in + 5 lines × 6 depths × 3 places × 3 policies)
+≈ 20,000 multiway (piece B2): 101,512 bytes per hand file, and for AA 83 KB compressed. The
 pre-flop line is part of the key because the player's policy depends on it, so one hand can be
 worth different amounts on different lines. There are five lines: nobody raised; the player
 raised and was only called; the player called one raise; the player made the last re-raise; the
@@ -751,11 +755,14 @@ each hand's file, with the player's policy trained per number of opponents, and 
 band error gate. Piece C does not need it; piece D does.
 
 Built in PR 45 (2026-12-18). The tables take about 90 minutes on 4 cores. 16 of the 450 trained
-policies cycle between sweeps and keep the best policy seen (`flop/index.json`,
-`cycledPolicies`). The band error gate (`flop/multiway-gate.json`) found soft ranges rough (27
-of 400 answers change); differing bands, mixed policies and 5 or 7 opponents read between counts
-pass. Piece D's near-tie margin includes the stored values' standard errors in `flop/index.json`,
-not only the gate.
+policies cycle between sweeps and keep the best policy seen (`flop/index.json`, `cycledPolicies`).
+The band error gate (`flop/multiway-gate.json`, from `scripts/multiway-gate.ts`) resimulates each
+spot's real ranges at positive depths and compares the call-or-fold answer at 10 prices with the
+answer read from the projected band; a kind is rough when more than 5% of its answers change by more
+than the noise. Soft ranges are rough (35 of 400 answers change, 27 beyond noise); 5 or 7 opponents
+read between counts pass (14 change, 10 beyond noise), as do differing bands (13, 3) and mixed
+policies (9, 6). Piece D's near-tie margin includes the stored values' standard errors in
+`flop/index.json`, not only the gate.
 
 ### Piece C: profiles and responses
 
