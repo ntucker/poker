@@ -112,9 +112,13 @@ describe('the table page’s params', () => {
     expect(normalize({ hole: '9h8h' }, unwalked).hole).toBe('9h8h');
   });
 
-  it('give back one card: its rank before the flop, its suit after it', () => {
+  it('give back a card: its rank before the flop, both suits after it', () => {
     const exact = { hole: '9h8h', walk: 'h:4.2' };
     expect(withoutHandCard(tableView(exact, unwalked, true), 0).ranks).toEqual(['8']);
+    // Picked low card first: slot 0 is the 8, though the pick lists the 9 first.
+    const lowFirst = tableView({ ...exact, hole: '8h9h' }, unwalked, true);
+    expect(withoutHandCard(lowFirst, 0).ranks).toEqual(['9']);
+    expect(withoutHandCard(lowFirst, 1).ranks).toEqual(['8']);
     const flop = tableView({ ...exact, street: 'flop' }, unwalked, true);
     expect(withoutHandCard(flop, 0)).toEqual({ ranks: ['9', '8'], suited: true });
     expect(withoutHandCard(tableView({ hand: '98s' }, unwalked, true), 0).ranks).toEqual(['8']);
