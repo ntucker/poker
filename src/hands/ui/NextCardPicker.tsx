@@ -51,9 +51,10 @@ function CardAsk({
   // show yet, and the page's card writer applies the limit to the latest cards.
   const readingHand = hole.length < 2;
   const add = (cards: readonly Card[]) => onCards(...dealt(hole, board, cards, Infinity));
-  // Every card on screen since the camera opened, including ones since put back: the camera may
-  // still be voting on a card put back as misread, so its reads leave these out until it reopens.
-  // A pick by hand can still bring one back.
+  // Every card on screen since the camera was turned on, including ones since put back: the camera
+  // may still be voting on a card put back as misread, so its reads leave these out until it is
+  // turned off and on (moving between hand and board keeps them). A pick by hand can still bring
+  // one back.
   const shownWhileWatching = useRef<readonly Card[]>([]);
   const takenKey = formatCards(taken);
   useLayoutEffect(() => {
@@ -67,7 +68,9 @@ function CardAsk({
   };
   const read = (cards: readonly Card[]) => {
     const fresh = cards.filter((card) => !holds(shownWhileWatching.current, card));
-    if (fresh.length > 0) add(fresh);
+    // Reading the hand fills only the hand: a board card in view waits for the board's turn.
+    const wanted = readingHand ? fresh.slice(0, 2 - hole.length) : fresh;
+    if (wanted.length > 0) add(wanted);
   };
   return (
     <View>
@@ -76,8 +79,8 @@ function CardAsk({
         <CameraToggle on={watching} onChange={watch} />
       </View>
       {watching && (
-        // The first two cards it reads are the player's, so the board waits until those are in.
-        // Keyed by which it reads, so looks made for the hand can't fill the board, or back.
+        // It reads the player's two cards first, then the board. Keyed by which, so a look made
+        // for the hand can't land on the board, nor a board look in the hand after a put-back.
         <CardCamera
           key={readingHand ? 'hand' : 'board'}
           onRead={read}
