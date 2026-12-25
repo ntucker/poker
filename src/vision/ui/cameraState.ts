@@ -5,6 +5,8 @@ export type CameraState =
   /** `secondsPerLook` is how long the last frame took to read, once one has. */
   | { readonly kind: 'reading'; readonly secondsPerLook?: number }
   | { readonly kind: 'blocked' }
+  /** The browser can't say when a video frame arrives, so the camera never starts. */
+  | { readonly kind: 'unsupported' }
   | { readonly kind: 'failed'; readonly message: string };
 
 /** What the camera is doing, without the look timing: it changes only when the state does. */
@@ -16,6 +18,8 @@ export function cameraStateText(state: CameraState): string {
       return 'Loading the card reader…';
     case 'reading':
       return 'Hold each card close';
+    case 'unsupported':
+      return 'This browser is too old to read cards: update it';
     case 'blocked':
       return 'Camera access is off: allow it to read cards';
     case 'failed':

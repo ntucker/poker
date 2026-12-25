@@ -4,7 +4,7 @@ import type { Card } from '../../hands/cards';
 import { CARD_MODEL, LOOK_EVERY_MS } from '../model';
 import type { CameraState } from '../ui/cameraState';
 import { centreSquare } from '../pixels';
-import { nextFrame } from './frames';
+import { canReadFrames, nextFrame } from './frames';
 import { WorkerCardDetector } from './WorkerCardDetector';
 
 /**
@@ -41,8 +41,11 @@ export function useCardCamera(
   video: RefObject<HTMLVideoElement | null>,
   see: (seen: readonly Card[]) => void,
 ): CameraState {
-  const [state, setState] = useState<CameraState>({ kind: 'starting' });
+  const [state, setState] = useState<CameraState>(() =>
+    canReadFrames() ? { kind: 'starting' } : { kind: 'unsupported' },
+  );
   useEffect(() => {
+    if (!canReadFrames()) return;
     let stopped = false;
     let stream: MediaStream | undefined;
     const watch = async () => {

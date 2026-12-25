@@ -16,4 +16,10 @@ describe('cameraStateText', () => {
     expect(lookTimeText(reading)).toBe('0.4 s a look');
     expect(lookTimeText({ kind: 'reading' })).toBeUndefined();
   });
+
+  it('tells an old browser why it cannot read cards', () => {
+    expect(cameraStateText({ kind: 'unsupported' })).toBe(
+      'This browser is too old to read cards: update it',
+    );
+  });
 });
