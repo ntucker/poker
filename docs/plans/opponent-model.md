@@ -454,8 +454,8 @@ about −1.16 blinds at the real eight opponents (5.38%) but +1.74 if read as fi
   10% and 90% of its weight. Half trust in a top-10% raise leaves 55% of the weight in the top tenth
   and 45% spread below; its band is the one those two percentiles give, not the top 10%.
 - **Mixed seats.** The app averages those unrounded cuts over the seats, then rounds each to the
-  nearest grid point; when their `afterFlop` policies differ, it averages the values at each policy,
-  weighted by how many use it.
+  nearest grid point, keeping at least one grid step between the cuts; when their `afterFlop`
+  policies differ, it averages the values at each policy, weighted by how many use it.
 - **Bounded error.** Piece B2's band error gate measures, on reference spots with soft ranges (trust
   ½), differing bands, mixed policies and 5 or 7 opponents, how often the call-or-fold answer
   changes, beyond two combined standard errors, from a direct simulation with the real weights (see
@@ -767,10 +767,14 @@ standard errors. Soft ranges are rough (35 of 400 answers change, 27 beyond nois
 tables. Read through `multiwayValueAt` instead, more answers change against the same real-range
 simulations: soft 59, differing 25, mixed policies 18 and 5 or 7 opponents 29 of 400 (58, 24, 15 and
 28 beyond two of that simulation's standard errors, the tables' own error not counted), so differing
-bands and 5 or 7 opponents may be rough as the app reads them. Piece D scores the reader before it
-relies on the gate's verdicts. Piece D's near-tie margin includes the stored values' standard
-errors, not only the gate; `flop/index.json` summarises them by depth (median and largest) and
-stores no error per value, so piece D states which estimate it uses when it scores the reader.
+bands and 5 or 7 opponents may be rough as the app reads them. These are results for the seeded
+groups, not clean tests of one cause: per-seat draws gave every seat the same level in 4 of 40 mixed
+spots and the same band in 2 of 40 differing spots, and in 16 of 40 between spots projection also
+moved the band (98o against 7 at 12–100% reads 0.146 pots, at 25–100% 0.509), so a change there is
+not all from reading between counts. Piece D scores the reader before it relies on the gate's
+verdicts. Piece D's near-tie margin includes the stored values' standard errors, not only the gate;
+`flop/index.json` summarises them by depth (median and largest) and stores no error per value, so
+piece D states which estimate it uses when it scores the reader.
 
 ### Piece C: profiles and responses
 
