@@ -22,7 +22,7 @@ const mockReaders: MockReader[] = [];
 let mockStoppedWith: Error | undefined;
 const mockLoad = jest.fn(() => {
   const reader: MockReader = {
-    alive: true,
+    alive: !mockStoppedWith,
     stoppedWith: mockStoppedWith,
     detect: () => new Promise((resolve) => mockReads.push(resolve)),
     whenStopped: (listener: (reason: Error) => void) => {
