@@ -12,6 +12,7 @@ export function useCardVotes(
   onRead: (cards: readonly Card[]) => void,
 ): (seen: readonly Card[]) => void {
   const latest = useRef<typeof onRead | undefined>(onRead);
+  // Cleared on every commit and set again by the next, so only an unmount leaves it cleared.
   useLayoutEffect(() => {
     latest.current = onRead;
     return () => {

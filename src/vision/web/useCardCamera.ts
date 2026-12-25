@@ -53,21 +53,16 @@ export function useCardCamera(
         video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 1280 } },
       });
       if (stopped) return;
-      const ended = new Promise<never>((_, reject) =>
-        stream!
-          .getVideoTracks()[0]
-          ?.addEventListener('ended', () => reject(new Error('The camera feed ended'))),
-      );
-      ended.catch(() => {});
+      const ended = feedEnded(stream);
       const view = video.current!;
       await play(view, stream);
       setState({ kind: 'loading' });
       const reader = await loading;
       setState({ kind: 'reading' });
       // Each look reads a frame the last one didn't, so a frozen feed can't vote a card in.
-      let frame = 0;
+      let presented = 0;
       while (!stopped) {
-        frame = await Promise.race([nextFrame(view, frame), ended]);
+        presented = await Promise.race([nextFrame(view, presented), ended]);
         if (stopped) return;
         const started = performance.now();
         const seen = await reader.detect(await modelSquare(view));
@@ -95,6 +90,17 @@ export function useCardCamera(
     };
   }, [video, see]);
   return state;
+}
+
+/** Rejects when the camera's feed ends, such as when another app takes the camera. */
+function feedEnded(stream: MediaStream): Promise<never> {
+  const ended = new Promise<never>((_, reject) =>
+    stream
+      .getVideoTracks()[0]
+      ?.addEventListener('ended', () => reject(new Error('The camera feed ended'))),
+  );
+  ended.catch(() => {});
+  return ended;
 }
 
 /** The video's centred square at the model's size: the only pixels the worker needs. */

@@ -20,11 +20,9 @@ export function CameraFrame({ state, children }: { state: CameraState; children:
         <View style={[styles.view, { backgroundColor: brand('shadow') }]}>{children}</View>
       </View>
       <View style={styles.caption}>
-        <View aria-live="polite">
-          <Text role="caption" style={{ color: brand('muted') }}>
-            {cameraStateText(state)}
-          </Text>
-        </View>
+        <Text role="caption" aria-live="polite" style={[styles.status, { color: brand('muted') }]}>
+          {cameraStateText(state)}
+        </Text>
         {time && (
           <Text role="caption" style={{ color: brand('muted') }}>
             · {time}
@@ -37,7 +35,8 @@ export function CameraFrame({ state, children }: { state: CameraState; children:
 
 const styles = StyleSheet.create({
   frame: { gap: 6, alignItems: 'center' },
-  caption: { flexDirection: 'row', gap: 4 },
+  caption: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4 },
+  status: { flexShrink: 1 },
   box: { width: '100%', maxWidth: 320 },
   view: { width: '100%', aspectRatio: 1, borderRadius: 16, overflow: 'hidden' },
 });

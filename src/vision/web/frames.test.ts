@@ -6,7 +6,6 @@ import { nextFrame, type FrameSource } from './frames';
 function video() {
   const waiting: VideoFrameRequestCallback[] = [];
   const view: FrameSource = {
-    currentTime: 0,
     requestVideoFrameCallback: (callback) => waiting.push(callback),
   };
   const present = (presentedFrames: number) => {
