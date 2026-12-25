@@ -7,13 +7,12 @@
 import type { InferenceSession, Tensor } from 'onnxruntime-web';
 
 import { CARD_MODEL } from '../model';
-import { cardsOfYolo } from '../yolo';
 import type { FromWorker, ToWorker } from './messages';
 import { writePlanes } from '../pixels';
 
 declare const self: DedicatedWorkerGlobalScope & { ort: typeof import('onnxruntime-web') };
 
-const { classes, inputSize, minScore } = CARD_MODEL;
+const { inputSize, read } = CARD_MODEL;
 const BASE = process.env.EXPO_BASE_URL ?? '';
 /** Where the site serves ONNX Runtime's script and WebAssembly files. */
 const ORT_URL = new URL(`${BASE}/ort/`, self.location.href).href;
@@ -69,7 +68,7 @@ async function detect(frame: ImageBitmap) {
     canvas.drawImage(frame, 0, 0);
     writePlanes(canvas.getImageData(0, 0, inputSize, inputSize).data, planes);
     const outputs = await session.run({ [session.inputNames[0]!]: input });
-    return cardsOfYolo(outputs[session.outputNames[0]!]!.data as Float32Array, classes, minScore);
+    return read(outputs[session.outputNames[0]!]!.data as Float32Array);
   } finally {
     frame.close();
   }

@@ -15,7 +15,6 @@ import { CARD_MODEL, LOOK_EVERY_MS } from '../model';
 import type { Card } from '../../hands/cards';
 import { byteOrder, squareInput } from '../pixels';
 import { useCardVotes } from '../useCardVotes';
-import { cardsOfYolo } from '../yolo';
 import type { CardCameraProps } from './cameraProps';
 import { CameraFrame } from './CameraFrame';
 import type { CameraState } from './cameraState';
@@ -23,7 +22,7 @@ import type { CameraState } from './cameraState';
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- Metro bundles it as an asset.
 const MODEL_FILE: number = require('../../../assets/models/cards.tflite');
 
-const { classes, inputSize, minScore } = CARD_MODEL;
+const { inputSize, read } = CARD_MODEL;
 
 /** The model, loaded once and kept so the camera opens quickly the second time. */
 let model: Promise<TfliteModel> | undefined;
@@ -115,7 +114,7 @@ export function CardCamera({ onRead }: CardCameraProps) {
           inputSize,
         );
         const [output] = tflite.runSync([input.buffer]);
-        const seen = cardsOfYolo(new Float32Array(output!), classes, minScore);
+        const seen = read(new Float32Array(output!));
         scheduleOnRN(look, seen, (Date.now() - started) / 1000);
       } catch (error) {
         scheduleOnRN(fail, String(error));
