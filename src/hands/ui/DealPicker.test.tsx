@@ -62,4 +62,39 @@ describe('DealPicker', () => {
     });
     expect(formatCards(setCards.mock.calls.at(-1)![1])).toBe('2c3dTh8h');
   });
+
+  it('fills only free hand slots from a hand look, never the board', async () => {
+    const setCards = jest.fn<(hole: readonly Card[], board: readonly Card[]) => void>();
+    await render(
+      <DealPicker
+        hole={parseCards('As')}
+        board={parseCards('2c3d4h')}
+        setCards={setCards}
+        boardCards={5}
+      />,
+    );
+    await fireEvent.press(screen.getByRole('switch', { name: 'Read cards with the camera' }));
+    await act(async () => mockCamera.onRead!(parseCards('Ks2s')));
+    const [hole, board] = setCards.mock.calls.at(-1)!;
+    expect([formatCards(hole), formatCards(board)]).toEqual(['AsKs', '2c3d4h']);
+  });
+
+  it('fills both hand slots a put-back freed with a look that lands before the page shows it', async () => {
+    const setCards = jest.fn<(hole: readonly Card[], board: readonly Card[]) => void>();
+    await render(
+      <DealPicker
+        hole={parseCards('As')}
+        board={parseCards('2c3d4h')}
+        setCards={setCards}
+        boardCards={5}
+      />,
+    );
+    await fireEvent.press(screen.getByRole('switch', { name: 'Read cards with the camera' }));
+    await act(async () => {
+      await fireEvent.press(screen.getByLabelText('Put back the Ace of spades'));
+      mockCamera.onRead!(parseCards('KsQh'));
+    });
+    const [hole, board] = setCards.mock.calls.at(-1)!;
+    expect([formatCards(hole), formatCards(board)]).toEqual(['KsQh', '2c3d4h']);
+  });
 });

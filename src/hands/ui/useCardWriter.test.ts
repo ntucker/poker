@@ -149,4 +149,27 @@ describe('useCardWriter', () => {
       expect([writtenHole(), written()]).toEqual(['AsKs', '2c3d4h']);
     });
   });
+
+  it('starts from the screen once a new board limit trims the board', async () => {
+    const write = jest.fn<(hole: readonly Card[], board: readonly Card[]) => void>();
+    const view = await renderHook(
+      ({ most }: { most: number }) =>
+        useCardWriter(parseCards('AsKs'), parseCards('2c3d4h'), most, write),
+      { initialProps: { most: 4 } },
+    );
+    // A turn card written, then back to the flop before the page shows it: the board stays 3.
+    await act(() => view.result.current.write(parseCards('AsKs'), parseCards('2c3d4hTh')));
+    await view.rerender({ most: 3 });
+    await view.rerender({ most: 4 });
+    await act(() => view.result.current.write(parseCards('AsKs'), parseCards('2c3d4h8h')));
+    expect(formatCards(write.mock.calls.at(-1)![1])).toBe('2c3d4h8h');
+  });
+
+  it('writes nothing when a change leaves the cards as they are', async () => {
+    const { change, writes } = await page('2c3d4h', 'AsKs');
+    await change('2c3d4h', 'As');
+    // A board card read while the hand looked full, after a hand card went: dropped, no write.
+    await change('2c3d4hTh', 'AsKs');
+    expect(writes()).toBe(1);
+  });
 });

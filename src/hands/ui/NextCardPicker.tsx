@@ -20,8 +20,9 @@ export interface NextCardPickerProps {
   /** The most board cards to ask for. */
   readonly boardCards: number;
   /**
-   * The cards with the picked ones added: the player's two first, then the board, past
-   * `boardCards` too. The page writes them with `useCardWriter`, which applies the limit.
+   * The cards with the picked ones added: the player's two first, then the board. The hand can
+   * come past two and the board past `boardCards`: the page writes them with `useCardWriter`,
+   * which applies the limits.
    */
   readonly onCards: (hole: readonly Card[], board: readonly Card[]) => void;
 }
@@ -47,11 +48,10 @@ function CardAsk({
 }: Omit<NextCardPickerProps, 'boardCards'> & { readonly prompt: string }) {
   const [watching, setWatching] = useState(false);
   const taken = [...hole, ...board];
-  // No board limit for board cards: a card put back just before may have freed a slot the screen
-  // doesn't show yet, and the page's card writer applies the limit to the latest cards.
+  // No limits here: a card put back just before may have freed a slot the screen doesn't show
+  // yet, and the page's card writer applies the limits to the latest cards.
   const readingHand = hole.length < 2;
-  const add = (cards: readonly Card[], most = Infinity) =>
-    onCards(...dealt(hole, board, cards, most));
+  const add = (cards: readonly Card[]) => onCards(...dealt(hole, board, cards, Infinity));
   // Every card on screen since the camera was turned on, including ones since put back: the camera
   // may still be voting on a card put back as misread, so its reads leave these out until it is
   // turned off and on (moving between hand and board keeps them). A pick by hand can still bring
@@ -72,8 +72,10 @@ function CardAsk({
     // The camera can't tell a hand card from a board card: the player shows it only their own
     // while it reads the hand. A look then fills the hand alone, so a stray extra card doesn't go
     // on the board; it can be read again in the board's session.
-    // A board limit of its own length lets a hand look add no board card.
-    if (fresh.length > 0) add(fresh, readingHand ? board.length : Infinity);
+    if (fresh.length === 0) return;
+    // Every card of a hand look goes to the hand: the writer keeps the ones with a free slot.
+    if (readingHand) onCards([...hole, ...fresh], board);
+    else add(fresh);
   };
   return (
     <View>

@@ -47,6 +47,8 @@ export function useCardWriter(
     if (current && 'elsewhere' in current && current.elsewhere(hole, board))
       ahead.current = undefined;
   });
+  // Also checked when the board limit changes: it can trim the board without changing the cards
+  // shown (the Table moving back a street), and the cards last written then hold too many.
   useLayoutEffect(() => {
     const current = ahead.current;
     if (current === undefined || 'elsewhere' in current) return;
@@ -54,7 +56,7 @@ export function useCardWriter(
     // Caught up, or showing cards set some other way: the screen is the base again.
     if (at < 0 || at === current.unshown.length - 1) ahead.current = undefined;
     else ahead.current = { ...current, unshown: current.unshown.slice(at + 1) };
-  }, [shown]);
+  }, [shown, most]);
   return {
     write: (nextHole, nextBoard) => {
       const current = ahead.current;
@@ -78,6 +80,8 @@ export function useCardWriter(
       const [hand] = dealt(fromHole, fromBoard, addedHole, fromBoard.length);
       const cards: Cards =
         hand.length < 2 ? [hand, fromBoard] : dealt(hand, fromBoard, addedBoard, most);
+      // Nothing new (such as a stale read dropped): no write.
+      if (keyOf(...cards) === keyOf(...(current?.cards ?? [hole, board]))) return;
       ahead.current = { cards, unshown: [...(current?.unshown ?? []), keyOf(...cards)] };
       write(...cards);
     },
