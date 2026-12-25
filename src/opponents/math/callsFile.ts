@@ -8,8 +8,10 @@
  * - bytes 18–19: the unit of the values, in thousandths of a flop pot (uint16);
  * - one byte per entry of `PRESENTED`: the range it reads (`CallsTable.rangeOf`);
  * - then one int16 per value: for each range, `CALL_VALUES` per caller hand in `HANDS` order,
- *   stored as two planes, every value's low byte and then every value's high byte. Neighbouring
- *   values are close, so their high bytes repeat, which keeps the file under 300 KB compressed.
+ *   each range after the first as its difference from the range before it (wrapping at 16
+ *   bits), stored as two planes, every value's low byte and then every value's high byte.
+ *   Neighbouring ranges and values are close, so the differences are small and their high bytes
+ *   repeat, which keeps the file under 300 KB compressed.
  */
 import { HANDS } from '../../hands/cards';
 import { CALL_VALUES, PRESENTED, type CallsTable } from '../calls';
@@ -17,7 +19,7 @@ import { FINGERPRINT_LENGTH } from './afterFlop';
 import { int16Unit } from './tableFile';
 
 /** Raise this with any change to the layout above: files in an older layout then fail to load. */
-export const CALLS_FILE_VERSION = 1;
+export const CALLS_FILE_VERSION = 2;
 
 const FINGERPRINT_AT = 2;
 const RANGES_AT = FINGERPRINT_AT + FINGERPRINT_LENGTH;
@@ -46,10 +48,11 @@ export function encodeCalls({ fingerprint, rangeOf, ranges }: CallsTable): Uint8
   view.setUint16(RANGES_AT, ranges.length, true);
   view.setUint16(UNIT_AT, unit, true);
   bytes.set(rangeOf, RANGE_OF_AT);
-  for (let i = 0; i < values.length; i++) {
-    const value = Math.round((values[i]! * 1000) / unit);
-    bytes[VALUES_AT + i] = value & 0xff;
-    bytes[high + i] = (value >> 8) & 0xff;
+  const units = Int16Array.from(values, (v) => Math.round((v * 1000) / unit));
+  for (let i = 0; i < units.length; i++) {
+    const stored = i < PER_RANGE ? units[i]! : units[i]! - units[i - PER_RANGE]!;
+    bytes[VALUES_AT + i] = stored & 0xff;
+    bytes[high + i] = (stored >> 8) & 0xff;
   }
   return bytes;
 }
@@ -73,15 +76,15 @@ export function decodeCalls(bytes: Uint8Array): CallsTable {
   const unit = view.getUint16(UNIT_AT, true) / 1000;
   if (unit === 0) throw new Error('a calls file with no unit');
   const high = VALUES_AT + count * PER_RANGE;
-  const ranges = Array.from({ length: count }, (_, r) => {
-    const values = new Float32Array(PER_RANGE);
-    const at = r * PER_RANGE;
-    for (let i = 0; i < PER_RANGE; i++) {
-      // The two bytes back into a signed 16-bit number.
-      values[i] = (((bytes[high + at + i]! << 24) >> 16) | bytes[VALUES_AT + at + i]!) * unit;
-    }
-    return values;
-  });
+  const units = new Int16Array(count * PER_RANGE);
+  for (let i = 0; i < units.length; i++) {
+    const stored = (bytes[high + i]! << 8) | bytes[VALUES_AT + i]!;
+    // Int16Array wraps the sum back into a signed 16-bit number.
+    units[i] = i < PER_RANGE ? stored : stored + units[i - PER_RANGE]!;
+  }
+  const ranges = Array.from({ length: count }, (_, r) =>
+    Float32Array.from(units.subarray(r * PER_RANGE, (r + 1) * PER_RANGE), (u) => u * unit),
+  );
   const fingerprint = String.fromCharCode(
     ...bytes.subarray(FINGERPRINT_AT, FINGERPRINT_AT + FINGERPRINT_LENGTH),
   );

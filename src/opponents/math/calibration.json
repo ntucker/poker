@@ -1,19 +1,19 @@
 {
-  "fingerprint": "0b790717d5783c",
-  "plays": 0.4645,
-  "raises": 0.0756,
+  "fingerprint": "18f0f5845b9795",
+  "plays": 0.4678,
+  "raises": 0.0758,
   "training": {
-    "plays": 0.4645,
-    "raises": 0.0756,
-    "continues": 0.1634,
+    "plays": 0.4678,
+    "raises": 0.0758,
+    "continues": 0.1633,
     "reraises": 0.0059,
-    "callsReraise": 0.0716
+    "callsReraise": 0.0711
   },
   "measured": {
-    "rounds": 4,
+    "rounds": 2,
     "vpip": 0.3697,
-    "pfr": 0.0602,
-    "callersPerOpen": 1.1831,
-    "openerCallsReraise": 0.9468
+    "pfr": 0.0601,
+    "callersPerOpen": 1.1846,
+    "openerCallsReraise": 0.9386
   }
 }

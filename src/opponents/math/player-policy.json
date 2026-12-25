@@ -1,15 +1,15 @@
 {
- "fingerprint": "026203a868ac22",
+ "fingerprint": "0a384f5ffca68b",
  "policies": {
   "unraised/1/inPosition": {
    "sweeps": 2,
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.7651,
-    "checksAndCalls": 0.7651,
-    "betsAndRaises": 0.7651,
-    "even": 0.7651
+    "defaultOpponent": 0.7647,
+    "checksAndCalls": 0.7647,
+    "betsAndRaises": 0.7647,
+    "even": 0.7647
    },
    "flop": {
     "c0": {
@@ -103,10 +103,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.844,
-    "checksAndCalls": 0.844,
-    "betsAndRaises": 0.8289,
-    "even": 0.844
+    "defaultOpponent": 0.8434,
+    "checksAndCalls": 0.8434,
+    "betsAndRaises": 0.8284,
+    "even": 0.8434
    },
    "flop": {
     "c0": {
@@ -200,10 +200,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.8658,
-    "checksAndCalls": 0.8658,
-    "betsAndRaises": 0.8658,
-    "even": 0.8658
+    "defaultOpponent": 0.8651,
+    "checksAndCalls": 0.8651,
+    "betsAndRaises": 0.8651,
+    "even": 0.8651
    },
    "flop": {
     "c0": {
@@ -297,10 +297,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.8812,
-    "checksAndCalls": 0.8771,
-    "betsAndRaises": 0.8812,
-    "even": 0.8812
+    "defaultOpponent": 0.8805,
+    "checksAndCalls": 0.8764,
+    "betsAndRaises": 0.8805,
+    "even": 0.8805
    },
    "flop": {
     "c0": {
@@ -394,10 +394,10 @@
    "converged": true,
    "start": "checksAndCalls",
    "valueByStart": {
-    "defaultOpponent": 0.8842,
-    "checksAndCalls": 0.885,
-    "betsAndRaises": 0.885,
-    "even": 0.8842
+    "defaultOpponent": 0.8834,
+    "checksAndCalls": 0.8842,
+    "betsAndRaises": 0.8842,
+    "even": 0.8834
    },
    "flop": {
     "c0": {
@@ -491,10 +491,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.8991,
-    "checksAndCalls": 0.8991,
-    "betsAndRaises": 0.8991,
-    "even": 0.8991
+    "defaultOpponent": 0.8982,
+    "checksAndCalls": 0.8982,
+    "betsAndRaises": 0.8982,
+    "even": 0.8982
    },
    "flop": {
     "c0": {
@@ -588,10 +588,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.546,
-    "checksAndCalls": 0.546,
-    "betsAndRaises": 0.546,
-    "even": 0.546
+    "defaultOpponent": 0.5466,
+    "checksAndCalls": 0.5466,
+    "betsAndRaises": 0.5466,
+    "even": 0.5466
    },
    "flop": {
     "c0": {
@@ -685,10 +685,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.62,
-    "checksAndCalls": 0.62,
-    "betsAndRaises": 0.62,
-    "even": 0.6091
+    "defaultOpponent": 0.6211,
+    "checksAndCalls": 0.6211,
+    "betsAndRaises": 0.6211,
+    "even": 0.6102
    },
    "flop": {
     "c0": {
@@ -782,10 +782,10 @@
    "converged": true,
    "start": "checksAndCalls",
    "valueByStart": {
-    "defaultOpponent": 0.5247,
-    "checksAndCalls": 0.5646,
-    "betsAndRaises": 0.5227,
-    "even": 0.5646
+    "defaultOpponent": 0.5257,
+    "checksAndCalls": 0.5659,
+    "betsAndRaises": 0.5237,
+    "even": 0.5659
    },
    "flop": {
     "c0": {
@@ -879,10 +879,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.5473,
-    "checksAndCalls": 0.5456,
-    "betsAndRaises": 0.5462,
-    "even": 0.5473
+    "defaultOpponent": 0.5483,
+    "checksAndCalls": 0.5467,
+    "betsAndRaises": 0.5472,
+    "even": 0.5483
    },
    "flop": {
     "c0": {
@@ -976,10 +976,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.5455,
-    "checksAndCalls": 0.5319,
-    "betsAndRaises": 0.5401,
-    "even": 0.5455
+    "defaultOpponent": 0.5465,
+    "checksAndCalls": 0.5329,
+    "betsAndRaises": 0.5413,
+    "even": 0.5465
    },
    "flop": {
     "c0": {
@@ -1073,10 +1073,10 @@
    "converged": true,
    "start": "betsAndRaises",
    "valueByStart": {
-    "defaultOpponent": 0.5387,
-    "checksAndCalls": 0.53,
-    "betsAndRaises": 0.5558,
-    "even": 0.5558
+    "defaultOpponent": 0.5396,
+    "checksAndCalls": 0.5309,
+    "betsAndRaises": 0.5568,
+    "even": 0.5568
    },
    "flop": {
     "c0": {
@@ -1170,10 +1170,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.7716,
-    "checksAndCalls": 0.7716,
-    "betsAndRaises": 0.7716,
-    "even": 0.7716
+    "defaultOpponent": 0.7707,
+    "checksAndCalls": 0.7707,
+    "betsAndRaises": 0.7707,
+    "even": 0.7707
    },
    "flop": {
     "c0": {
@@ -1267,10 +1267,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.8648,
-    "checksAndCalls": 0.8627,
-    "betsAndRaises": 0.8648,
-    "even": 0.8648
+    "defaultOpponent": 0.8639,
+    "checksAndCalls": 0.8639,
+    "betsAndRaises": 0.8639,
+    "even": 0.8639
    },
    "flop": {
     "c0": {
@@ -1364,10 +1364,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.9811,
-    "checksAndCalls": 0.9717,
-    "betsAndRaises": 0.9811,
-    "even": 0.9811
+    "defaultOpponent": 0.98,
+    "checksAndCalls": 0.9706,
+    "betsAndRaises": 0.98,
+    "even": 0.98
    },
    "flop": {
     "c0": {
@@ -1461,10 +1461,10 @@
    "converged": true,
    "start": "betsAndRaises",
    "valueByStart": {
-    "defaultOpponent": 1.0857,
-    "checksAndCalls": 1.0719,
-    "betsAndRaises": 1.0862,
-    "even": 1.0857
+    "defaultOpponent": 1.0844,
+    "checksAndCalls": 1.0705,
+    "betsAndRaises": 1.0848,
+    "even": 1.0844
    },
    "flop": {
     "c0": {
@@ -1558,10 +1558,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 1.2207,
-    "checksAndCalls": 1.2128,
-    "betsAndRaises": 1.2189,
-    "even": 1.2185
+    "defaultOpponent": 1.2191,
+    "checksAndCalls": 1.2111,
+    "betsAndRaises": 1.2173,
+    "even": 1.2168
    },
    "flop": {
     "c0": {
@@ -1655,10 +1655,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 1.3154,
-    "checksAndCalls": 1.3101,
-    "betsAndRaises": 1.3154,
-    "even": 1.3154
+    "defaultOpponent": 1.3137,
+    "checksAndCalls": 1.3084,
+    "betsAndRaises": 1.3137,
+    "even": 1.3137
    },
    "flop": {
     "c0": {
@@ -1752,10 +1752,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.7605,
-    "checksAndCalls": 0.7601,
-    "betsAndRaises": 0.7601,
-    "even": 0.7605
+    "defaultOpponent": 0.7596,
+    "checksAndCalls": 0.7592,
+    "betsAndRaises": 0.7592,
+    "even": 0.7596
    },
    "flop": {
     "c0": {
@@ -1849,10 +1849,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.8343,
-    "checksAndCalls": 0.8287,
-    "betsAndRaises": 0.8322,
-    "even": 0.8287
+    "defaultOpponent": 0.8334,
+    "checksAndCalls": 0.8278,
+    "betsAndRaises": 0.8313,
+    "even": 0.8278
    },
    "flop": {
     "c0": {
@@ -1946,10 +1946,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.8651,
-    "checksAndCalls": 0.8503,
-    "betsAndRaises": 0.8651,
-    "even": 0.8651
+    "defaultOpponent": 0.864,
+    "checksAndCalls": 0.8492,
+    "betsAndRaises": 0.864,
+    "even": 0.864
    },
    "flop": {
     "c0": {
@@ -2039,14 +2039,14 @@
    }
   },
   "raisedAndCalled/8/outOfPosition": {
-   "sweeps": 4,
+   "sweeps": 5,
    "converged": true,
-   "start": "betsAndRaises",
+   "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.9293,
-    "checksAndCalls": 0.8818,
-    "betsAndRaises": 0.9295,
-    "even": 0.9295
+    "defaultOpponent": 0.9283,
+    "checksAndCalls": 0.8806,
+    "betsAndRaises": 0.9283,
+    "even": 0.9283
    },
    "flop": {
     "c0": {
@@ -2056,7 +2056,7 @@
     },
     "c1": {
      "first": "bet",
-     "facingBet": "raise",
+     "facingBet": "call",
      "facingRaise": "fold"
     },
     "c2": {
@@ -2125,12 +2125,12 @@
     },
     "c2": {
      "first": "bet",
-     "facingBet": "fold",
+     "facingBet": "raise",
      "facingRaise": "fold"
     },
     "c3": {
      "first": "bet",
-     "facingBet": "raise",
+     "facingBet": "fold",
      "facingRaise": "fold"
     }
    }
@@ -2140,10 +2140,10 @@
    "converged": true,
    "start": "betsAndRaises",
    "valueByStart": {
-    "defaultOpponent": 0.962,
-    "checksAndCalls": 0.9285,
-    "betsAndRaises": 0.967,
-    "even": 0.9623
+    "defaultOpponent": 0.9607,
+    "checksAndCalls": 0.9273,
+    "betsAndRaises": 0.9656,
+    "even": 0.9609
    },
    "flop": {
     "c0": {
@@ -2237,10 +2237,10 @@
    "converged": true,
    "start": "even",
    "valueByStart": {
-    "defaultOpponent": 1.0065,
-    "checksAndCalls": 0.9775,
-    "betsAndRaises": 1.013,
-    "even": 1.0141
+    "defaultOpponent": 1.0051,
+    "checksAndCalls": 0.9763,
+    "betsAndRaises": 1.0116,
+    "even": 1.0128
    },
    "flop": {
     "c0": {
@@ -2334,10 +2334,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.4396,
-    "checksAndCalls": 0.4396,
-    "betsAndRaises": 0.4396,
-    "even": 0.4396
+    "defaultOpponent": 0.4402,
+    "checksAndCalls": 0.4402,
+    "betsAndRaises": 0.4402,
+    "even": 0.4402
    },
    "flop": {
     "c0": {
@@ -2431,10 +2431,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.4746,
-    "checksAndCalls": 0.4745,
-    "betsAndRaises": 0.4745,
-    "even": 0.4746
+    "defaultOpponent": 0.4753,
+    "checksAndCalls": 0.4751,
+    "betsAndRaises": 0.4751,
+    "even": 0.4753
    },
    "flop": {
     "c0": {
@@ -2528,10 +2528,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.5351,
-    "checksAndCalls": 0.5233,
-    "betsAndRaises": 0.5351,
-    "even": 0.5344
+    "defaultOpponent": 0.5358,
+    "checksAndCalls": 0.524,
+    "betsAndRaises": 0.5358,
+    "even": 0.5351
    },
    "flop": {
     "c0": {
@@ -2625,10 +2625,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.584,
-    "checksAndCalls": 0.5646,
-    "betsAndRaises": 0.584,
-    "even": 0.584
+    "defaultOpponent": 0.5847,
+    "checksAndCalls": 0.5652,
+    "betsAndRaises": 0.5847,
+    "even": 0.5847
    },
    "flop": {
     "c0": {
@@ -2722,10 +2722,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.6383,
-    "checksAndCalls": 0.6238,
-    "betsAndRaises": 0.6333,
-    "even": 0.6383
+    "defaultOpponent": 0.639,
+    "checksAndCalls": 0.6245,
+    "betsAndRaises": 0.634,
+    "even": 0.639
    },
    "flop": {
     "c0": {
@@ -2819,10 +2819,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.724,
-    "checksAndCalls": 0.709,
-    "betsAndRaises": 0.724,
-    "even": 0.724
+    "defaultOpponent": 0.7246,
+    "checksAndCalls": 0.7095,
+    "betsAndRaises": 0.7246,
+    "even": 0.7246
    },
    "flop": {
     "c0": {
@@ -2916,10 +2916,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.4142,
-    "checksAndCalls": 0.4142,
-    "betsAndRaises": 0.4136,
-    "even": 0.4142
+    "defaultOpponent": 0.4149,
+    "checksAndCalls": 0.4149,
+    "betsAndRaises": 0.4143,
+    "even": 0.4149
    },
    "flop": {
     "c0": {
@@ -3013,10 +3013,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.439,
-    "checksAndCalls": 0.439,
-    "betsAndRaises": 0.439,
-    "even": 0.4351
+    "defaultOpponent": 0.4398,
+    "checksAndCalls": 0.4398,
+    "betsAndRaises": 0.4398,
+    "even": 0.4359
    },
    "flop": {
     "c0": {
@@ -3110,10 +3110,10 @@
    "converged": true,
    "start": "betsAndRaises",
    "valueByStart": {
-    "defaultOpponent": 0.4606,
-    "checksAndCalls": 0.4435,
-    "betsAndRaises": 0.4613,
-    "even": 0.4613
+    "defaultOpponent": 0.4612,
+    "checksAndCalls": 0.4442,
+    "betsAndRaises": 0.462,
+    "even": 0.462
    },
    "flop": {
     "c0": {
@@ -3207,10 +3207,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.4876,
-    "checksAndCalls": 0.4482,
-    "betsAndRaises": 0.4876,
-    "even": 0.4876
+    "defaultOpponent": 0.4882,
+    "checksAndCalls": 0.4488,
+    "betsAndRaises": 0.4882,
+    "even": 0.4882
    },
    "flop": {
     "c0": {
@@ -3304,10 +3304,10 @@
    "converged": true,
    "start": "even",
    "valueByStart": {
-    "defaultOpponent": 0.4785,
-    "checksAndCalls": 0.4743,
-    "betsAndRaises": 0.4902,
-    "even": 0.491
+    "defaultOpponent": 0.4791,
+    "checksAndCalls": 0.4749,
+    "betsAndRaises": 0.4908,
+    "even": 0.4917
    },
    "flop": {
     "c0": {
@@ -3397,14 +3397,14 @@
    }
   },
   "calledRaise/32/outOfPosition": {
-   "sweeps": 3,
+   "sweeps": 4,
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.524,
-    "checksAndCalls": 0.5151,
-    "betsAndRaises": 0.5128,
-    "even": 0.524
+    "defaultOpponent": 0.5247,
+    "checksAndCalls": 0.5157,
+    "betsAndRaises": 0.5135,
+    "even": 0.5247
    },
    "flop": {
     "c0": {
@@ -3456,7 +3456,7 @@
     },
     "c2draw": {
      "first": "check",
-     "facingBet": "fold",
+     "facingBet": "raise",
      "facingRaise": "fold"
     },
     "c3": {
@@ -3498,10 +3498,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 1.3349,
-    "checksAndCalls": 1.3349,
-    "betsAndRaises": 1.3349,
-    "even": 1.3349
+    "defaultOpponent": 1.336,
+    "checksAndCalls": 1.336,
+    "betsAndRaises": 1.336,
+    "even": 1.336
    },
    "flop": {
     "c0": {
@@ -3645,10 +3645,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 1.7016,
-    "checksAndCalls": 1.7016,
-    "betsAndRaises": 1.7016,
-    "even": 1.7016
+    "defaultOpponent": 1.7039,
+    "checksAndCalls": 1.7039,
+    "betsAndRaises": 1.7039,
+    "even": 1.7039
    },
    "flop": {
     "c0": {
@@ -3792,10 +3792,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 2.3022,
-    "checksAndCalls": 2.3022,
-    "betsAndRaises": 2.3022,
-    "even": 2.3022
+    "defaultOpponent": 2.3067,
+    "checksAndCalls": 2.3067,
+    "betsAndRaises": 2.3067,
+    "even": 2.3067
    },
    "flop": {
     "c0": {
@@ -3939,10 +3939,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 2.9747,
-    "checksAndCalls": 2.9713,
-    "betsAndRaises": 2.9747,
-    "even": 2.9747
+    "defaultOpponent": 2.9822,
+    "checksAndCalls": 2.9788,
+    "betsAndRaises": 2.9822,
+    "even": 2.9822
    },
    "flop": {
     "c0": {
@@ -4086,10 +4086,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 3.6596,
-    "checksAndCalls": 3.6577,
-    "betsAndRaises": 3.6596,
-    "even": 3.6596
+    "defaultOpponent": 3.67,
+    "checksAndCalls": 3.6682,
+    "betsAndRaises": 3.67,
+    "even": 3.67
    },
    "flop": {
     "c0": {
@@ -4233,10 +4233,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 4.1485,
-    "checksAndCalls": 4.1124,
-    "betsAndRaises": 4.1485,
-    "even": 4.1485
+    "defaultOpponent": 4.1614,
+    "checksAndCalls": 4.1251,
+    "betsAndRaises": 4.1614,
+    "even": 4.1614
    },
    "flop": {
     "c0": {
@@ -4380,10 +4380,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 1.3202,
-    "checksAndCalls": 1.3202,
-    "betsAndRaises": 1.3202,
-    "even": 1.3202
+    "defaultOpponent": 1.3209,
+    "checksAndCalls": 1.3209,
+    "betsAndRaises": 1.3209,
+    "even": 1.3209
    },
    "flop": {
     "c0": {
@@ -4527,10 +4527,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 1.6189,
-    "checksAndCalls": 1.6189,
-    "betsAndRaises": 1.6151,
-    "even": 1.6189
+    "defaultOpponent": 1.6211,
+    "checksAndCalls": 1.6211,
+    "betsAndRaises": 1.6174,
+    "even": 1.6211
    },
    "flop": {
     "c0": {
@@ -4674,10 +4674,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 2.1112,
-    "checksAndCalls": 2.1112,
-    "betsAndRaises": 2.1112,
-    "even": 2.1112
+    "defaultOpponent": 2.1154,
+    "checksAndCalls": 2.1154,
+    "betsAndRaises": 2.1154,
+    "even": 2.1154
    },
    "flop": {
     "c0": {
@@ -4821,10 +4821,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 2.5239,
-    "checksAndCalls": 2.5236,
-    "betsAndRaises": 2.5226,
-    "even": 2.5239
+    "defaultOpponent": 2.5301,
+    "checksAndCalls": 2.5299,
+    "betsAndRaises": 2.5288,
+    "even": 2.5301
    },
    "flop": {
     "c0": {
@@ -4968,10 +4968,10 @@
    "converged": true,
    "start": "betsAndRaises",
    "valueByStart": {
-    "defaultOpponent": 2.7939,
-    "checksAndCalls": 2.7644,
-    "betsAndRaises": 2.8073,
-    "even": 2.7939
+    "defaultOpponent": 2.8014,
+    "checksAndCalls": 2.7718,
+    "betsAndRaises": 2.8146,
+    "even": 2.8014
    },
    "flop": {
     "c0": {
@@ -5065,10 +5065,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 3.0449,
-    "checksAndCalls": 3.0086,
-    "betsAndRaises": 3.0449,
-    "even": 3.0449
+    "defaultOpponent": 3.0521,
+    "checksAndCalls": 3.0156,
+    "betsAndRaises": 3.0521,
+    "even": 3.0521
    },
    "flop": {
     "c0": {
@@ -5309,10 +5309,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.1584,
-    "checksAndCalls": 0.1584,
-    "betsAndRaises": 0.1584,
-    "even": 0.1584
+    "defaultOpponent": 0.1583,
+    "checksAndCalls": 0.1583,
+    "betsAndRaises": 0.1583,
+    "even": 0.1583
    },
    "flop": {
     "c0": {
@@ -5503,10 +5503,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.3033,
-    "checksAndCalls": 0.3033,
-    "betsAndRaises": 0.3033,
-    "even": 0.3033
+    "defaultOpponent": 0.3031,
+    "checksAndCalls": 0.3031,
+    "betsAndRaises": 0.3031,
+    "even": 0.3031
    },
    "flop": {
     "c0": {
@@ -5600,10 +5600,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.4367,
-    "checksAndCalls": 0.4367,
-    "betsAndRaises": 0.4366,
-    "even": 0.4367
+    "defaultOpponent": 0.4365,
+    "checksAndCalls": 0.4365,
+    "betsAndRaises": 0.4362,
+    "even": 0.4365
    },
    "flop": {
     "c0": {
@@ -5697,10 +5697,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.6177,
-    "checksAndCalls": 0.6177,
-    "betsAndRaises": 0.6177,
-    "even": 0.6177
+    "defaultOpponent": 0.6173,
+    "checksAndCalls": 0.6173,
+    "betsAndRaises": 0.6173,
+    "even": 0.6173
    },
    "flop": {
     "c0": {
@@ -5794,10 +5794,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.0773,
-    "checksAndCalls": 0.0773,
-    "betsAndRaises": 0.0773,
-    "even": 0.0773
+    "defaultOpponent": 0.0772,
+    "checksAndCalls": 0.0772,
+    "betsAndRaises": 0.0772,
+    "even": 0.0772
    },
    "flop": {
     "c0": {
@@ -5990,7 +5990,7 @@
    "valueByStart": {
     "defaultOpponent": 0.1645,
     "checksAndCalls": 0.1645,
-    "betsAndRaises": 0.1161,
+    "betsAndRaises": 0.1178,
     "even": 0.1645
    },
    "flop": {
@@ -6182,10 +6182,10 @@
    "converged": true,
    "start": "defaultOpponent",
    "valueByStart": {
-    "defaultOpponent": 0.3109,
-    "checksAndCalls": 0.3109,
-    "betsAndRaises": 0.3109,
-    "even": 0.3109
+    "defaultOpponent": 0.3106,
+    "checksAndCalls": 0.3106,
+    "betsAndRaises": 0.3106,
+    "even": 0.3106
    },
    "flop": {
     "c0": {
@@ -6279,10 +6279,10 @@
    "converged": true,
    "start": "checksAndCalls",
    "valueByStart": {
-    "defaultOpponent": 0.4111,
-    "checksAndCalls": 0.4116,
-    "betsAndRaises": 0.3756,
-    "even": 0.4116
+    "defaultOpponent": 0.411,
+    "checksAndCalls": 0.4115,
+    "betsAndRaises": 0.3768,
+    "even": 0.4115
    },
    "flop": {
     "c0": {
