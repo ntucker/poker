@@ -185,7 +185,7 @@ answer for a big bet moves to the model.
 
 - **Chip**: the action worth most (Check, Bet, Fold, Call, Raise), and the size for Bet and Raise.
 - **One line**: the first factor that flips the action or size, in this order: the bettor's
-  `bluffsBig` when facing a bet (said as the bluff share where the chip would change, found only where the chip differs between two of the three `bluffsBig` settings run through the trusted range updates, since a share no setting reaches is no flip; between those two settings the share is found by moving the bluff share of the range and comparing every action and size again at each share,
+  `bluffsBig` when facing a bet (said as the bluff share where the chip would change, found only where another of the three `bluffsBig` settings, run through the trusted range updates, gives a different chip from the seat's current setting, since a share no setting reaches is no flip; the search runs from the current setting toward the nearest setting with a different chip, so the line names the first share where the chip on screen changes, and to what. That share is found by moving the bluff share of the range and comparing every action and size again at each share,
   exactly as the chip is chosen, not by the bluff-catcher formula: "Call if seat 3 bluffs more than
   1 in 4 of these bets"; where Raise can beat both Fold and Call, the line names the share where
   the chip turns to Raise, which can sit below where a call breaks even), the opponent's `afterFlop` level, the price, the depth,
