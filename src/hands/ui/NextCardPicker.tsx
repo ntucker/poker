@@ -59,7 +59,7 @@ function CardAsk({
     shownWhileWatching.current = [...seen, ...now.filter((card) => !holds(seen, card))];
   }, [takenKey]);
   const watch = (on: boolean) => {
-    shownWhileWatching.current = taken;
+    if (on) shownWhileWatching.current = taken;
     setWatching(on);
   };
   const read = (cards: readonly Card[]) =>

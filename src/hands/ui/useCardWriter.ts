@@ -21,15 +21,16 @@ export function useCardWriter(
   most: number,
   write: WriteCards,
 ): WriteCards {
-  // The cards last written, and the writes the page hasn't shown yet, oldest first.
+  // Set only while writes are on their way: the cards last written, and the keys of the writes
+  // the page hasn't shown yet, oldest first.
   const ahead = useRef<{ cards: Cards; unshown: string[] }>(undefined);
   const shown = keyOf(hole, board);
   useLayoutEffect(() => {
-    const unshown = ahead.current?.unshown ?? [];
-    const at = unshown.indexOf(shown);
+    const current = ahead.current;
+    const at = current?.unshown.indexOf(shown) ?? -1;
+    const unshown = current?.unshown.slice(at + 1) ?? [];
     // Caught up, or showing cards set some other way: the screen is the base again.
-    if (at < 0 || at === unshown.length - 1) ahead.current = undefined;
-    else ahead.current!.unshown = unshown.slice(at + 1);
+    ahead.current = current && at >= 0 && unshown.length > 0 ? { ...current, unshown } : undefined;
   }, [shown]);
   return (nextHole, nextBoard) => {
     const before = [...hole, ...board];

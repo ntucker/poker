@@ -56,6 +56,18 @@ describe('CardCamera on Android', () => {
     expect(await screen.findByText('The camera stopped: No activity')).toBeTruthy();
   });
 
+  it('runs the camera when access arrives although the request failed', async () => {
+    Object.assign(mockPermission, { hasPermission: false, canRequestPermission: true });
+    mockPermission.requestPermission.mockImplementationOnce(() =>
+      Promise.reject(new Error('No activity')),
+    );
+    const view = await render(<CardCamera onRead={jest.fn()} />);
+    await screen.findByText('The camera stopped: No activity');
+    Object.assign(mockPermission, { hasPermission: true, canRequestPermission: false });
+    await view.rerender(<CardCamera onRead={jest.fn()} />);
+    expect(screen.getByTestId('camera')).toBeTruthy();
+  });
+
   it('stops the camera when it fails while the model still loads', async () => {
     Object.assign(mockPermission, { hasPermission: true, canRequestPermission: false });
     await render(<CardCamera onRead={jest.fn()} />);
