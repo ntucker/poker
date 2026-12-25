@@ -116,7 +116,9 @@ export function TableScreen() {
             size={afterFlop ? 'inline' : 'panel'}
             // The picker then asks for the card given back; it is drawn only after the flop.
             onRemove={(i) => {
-              elsewhere(() => setPick(withoutHandCard(view, i)));
+              // Only exact cards change what the writer sees.
+              if (view.hole.length > 0) elsewhere(() => setPick(withoutHandCard(view, i)));
+              else setPick(withoutHandCard(view, i));
               setAskingOn(askKey);
             }}
           />

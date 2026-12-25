@@ -6,7 +6,10 @@ import { dealt, formatCards } from '../exactCards';
 type Cards = readonly [hole: readonly Card[], board: readonly Card[]];
 type WriteCards = (hole: readonly Card[], board: readonly Card[]) => void;
 
-/** Writes the page's cards; `elsewhere` runs a change to them made through other params. */
+/**
+ * Writes the page's cards. `elsewhere` runs a change to them made through other params, one that
+ * changes the cards shown: writes from here wait for the page to show it.
+ */
 export interface CardWriter {
   readonly write: WriteCards;
   readonly elsewhere: (change: () => void) => void;
@@ -27,40 +30,45 @@ export function useCardWriter(
   most: number,
   write: WriteCards,
 ): CardWriter {
-  // Set only while writes are on their way: the cards last written and the keys of the writes the
-  // page hasn't shown yet, oldest first; or 'elsewhere' after a change through other params,
-  // until the page shows it.
-  const ahead = useRef<{ cards: Cards; unshown: string[] } | 'elsewhere'>(undefined);
+  // Set only while a change is on its way: the cards last written and the keys of the writes the
+  // page hasn't shown yet, oldest first; or, after a change through other params, the cards on
+  // screen then, until the page shows different ones.
+  const ahead = useRef<{ cards: Cards; unshown: string[] } | { elsewhereFrom: string }>(undefined);
   const shown = keyOf(hole, board);
   useLayoutEffect(() => {
     const current = ahead.current;
-    if (current === undefined || current === 'elsewhere') return;
+    if (current === undefined) return;
+    if ('elsewhereFrom' in current) {
+      if (current.elsewhereFrom !== shown) ahead.current = undefined;
+      return;
+    }
     const at = current.unshown.indexOf(shown);
     // Caught up, or showing cards set some other way: the screen is the base again.
     if (at < 0 || at === current.unshown.length - 1) ahead.current = undefined;
     else ahead.current = { ...current, unshown: current.unshown.slice(at + 1) };
   }, [shown]);
-  // A change through other params shows with the next render: until then the cards written here
-  // would undo it, so changes from here are dropped.
-  useLayoutEffect(() => {
-    if (ahead.current === 'elsewhere') ahead.current = undefined;
-  });
   return {
     write: (nextHole, nextBoard) => {
-      if (ahead.current === 'elsewhere') return;
-      const [fromHole, fromBoard] = ahead.current?.cards ?? [hole, board];
-      const added = [...missing(nextHole, hole), ...missing(nextBoard, board)];
-      const cards = dealt(
-        missing(fromHole, missing(hole, nextHole)),
-        missing(fromBoard, missing(board, nextBoard)),
-        added,
-        most,
-      );
-      ahead.current = { cards, unshown: [...(ahead.current?.unshown ?? []), keyOf(...cards)] };
+      const current = ahead.current;
+      // Written from cards the other change replaces, so it would undo that change.
+      if (current && 'elsewhereFrom' in current) return;
+      const addedHole = missing(nextHole, hole);
+      const addedBoard = missing(nextBoard, board);
+      // With nothing on its way the cards asked for are kept as they are, in their order (a board
+      // card put back keeps the flop the one the player meant); otherwise the cards taken away are
+      // taken from the cards last written.
+      const [fromHole, fromBoard] = current
+        ? [
+            missing(current.cards[0], missing(hole, nextHole)),
+            missing(current.cards[1], missing(board, nextBoard)),
+          ]
+        : [missingFromEnd(nextHole, addedHole), missingFromEnd(nextBoard, addedBoard)];
+      const cards = dealt(fromHole, fromBoard, [...addedHole, ...addedBoard], most);
+      ahead.current = { cards, unshown: [...(current?.unshown ?? []), keyOf(...cards)] };
       write(...cards);
     },
     elsewhere: (change) => {
-      ahead.current = 'elsewhere';
+      ahead.current = { elsewhereFrom: shown };
       change();
     },
   };
@@ -75,6 +83,11 @@ function missing(cards: readonly Card[], taken: readonly Card[]): Card[] {
     left.splice(at, 1);
     return false;
   });
+}
+
+/** `missing`, taking the last copies: cards added come after the ones kept. */
+function missingFromEnd(cards: readonly Card[], taken: readonly Card[]): Card[] {
+  return missing([...cards].reverse(), taken).reverse();
 }
 
 function keyOf(hole: readonly Card[], board: readonly Card[]): string {

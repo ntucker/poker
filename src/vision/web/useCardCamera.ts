@@ -60,9 +60,9 @@ export function useCardCamera(
       setState(next);
     };
     const watch = async () => {
-      // The model loads while the camera starts.
+      // The model loads while the camera starts; a failed load ends the session at once.
       const loading = loadDetector();
-      loading.catch(() => {});
+      loading.catch((error: unknown) => end(stateOfError(error)));
       stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 1280 } },
       });

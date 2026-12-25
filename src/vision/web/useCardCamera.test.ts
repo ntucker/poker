@@ -8,18 +8,17 @@ const NINE: Card = { rank: '9', suit: 'h' };
 
 /** Reads the test answers by hand, one at a time. */
 const mockReads: ((cards: readonly Card[]) => void)[] = [];
-jest.mock('./WorkerCardDetector', () => ({
-  WorkerCardDetector: {
-    load: () =>
-      Promise.resolve({
-        alive: true,
-        detect: () => new Promise((resolve) => mockReads.push(resolve)),
-      }),
-  },
-}));
+/** Every reader loaded: each test marks them dead, so the page's kept model loads again. */
+const mockReaders: { alive: boolean }[] = [];
+const mockLoad = jest.fn(() => {
+  const reader = { alive: true, detect: () => new Promise((resolve) => mockReads.push(resolve)) };
+  mockReaders.push(reader);
+  return Promise.resolve(reader);
+});
+jest.mock('./WorkerCardDetector', () => ({ WorkerCardDetector: { load: () => mockLoad() } }));
 
 /** A browser with a camera whose feed the test can end, and a video whose frames it presents. */
-function browser({ frames = true } = {}) {
+function browser({ frames = true, play = () => Promise.resolve() } = {}) {
   const ended: (() => void)[] = [];
   const track = {
     stop: jest.fn(),
@@ -33,7 +32,7 @@ function browser({ frames = true } = {}) {
     videoWidth: 640,
     videoHeight: 480,
     srcObject: null,
-    play: () => Promise.resolve(),
+    play,
     requestVideoFrameCallback: (callback: VideoFrameRequestCallback) => {
       frame = callback;
       return 1;
@@ -72,6 +71,7 @@ const saved = ['HTMLVideoElement', 'navigator', 'createImageBitmap'].map(
 );
 beforeEach(() => {
   mockReads.length = 0;
+  for (const reader of mockReaders) reader.alive = false;
 });
 afterEach(() => {
   for (const [name, descriptor] of saved) {
@@ -100,5 +100,13 @@ describe('useCardCamera', () => {
     expect(track.stop).toHaveBeenCalled();
     await act(async () => mockReads[0]!([NINE]));
     expect(see).not.toHaveBeenCalled();
+  });
+
+  it('ends at once when the model fails to load, while the video still starts', async () => {
+    mockLoad.mockImplementationOnce(() => Promise.reject(new Error('No model')));
+    const { video, track } = browser({ play: () => new Promise(() => {}) });
+    const { result } = await renderHook(() => useCardCamera(video, jest.fn()));
+    await waitFor(() => expect(result.current).toEqual({ kind: 'failed', message: 'No model' }));
+    expect(track.stop).toHaveBeenCalled();
   });
 });

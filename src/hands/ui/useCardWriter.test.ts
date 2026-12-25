@@ -18,6 +18,7 @@ async function page(board: string, hole = 'AsKs', most = 5) {
     change: (next: string, nextHole = hole) =>
       act(() => view.result.current.write(parseCards(nextHole), parseCards(next))),
     elsewhere: () => act(() => view.result.current.elsewhere(() => {})),
+    rerender: () => view.rerender({ shown: board }),
     show: (shown: string) => view.rerender({ shown }),
     writes: () => write.mock.calls.length,
     written: () => formatCards(write.mock.calls.at(-1)![1]),
@@ -91,12 +92,21 @@ describe('useCardWriter', () => {
   });
 
   it('drops changes from here until the page shows a change made through other params', async () => {
-    const { change, elsewhere, show, writes, written } = await page('2c3d');
+    const { change, elsewhere, rerender, show, writes, written } = await page('2c3d');
     await elsewhere();
     await change('2c3dTh');
-    expect(writes()).toBe(0);
-    await show('2c3d');
+    // A render for something else doesn't show the change yet.
+    await rerender();
     await change('2c3dTh');
-    expect(written()).toBe('2c3dTh');
+    expect(writes()).toBe(0);
+    await show('2c');
+    await change('2cTh');
+    expect(written()).toBe('2cTh');
+  });
+
+  it('puts back the copy asked for, keeping the order of the rest', async () => {
+    const { change, written } = await page('2c3d4h5s2c');
+    await change('2c3d4h5s');
+    expect(written()).toBe('2c3d4h5s');
   });
 });

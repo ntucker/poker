@@ -36,18 +36,15 @@ export function NextCardPicker({ hole, board, boardCards, onCards }: NextCardPic
   // Unmounted once every card is in, so the camera closes with it and stays closed when a card
   // is put back: reopening on its own could read the misread card straight back.
   if (!prompt) return null;
-  return (
-    <CardAsk prompt={prompt} hole={hole} board={board} boardCards={boardCards} onCards={onCards} />
-  );
+  return <CardAsk prompt={prompt} hole={hole} board={board} onCards={onCards} />;
 }
 
 function CardAsk({
   prompt,
   hole,
   board,
-  boardCards,
   onCards,
-}: NextCardPickerProps & { readonly prompt: string }) {
+}: Omit<NextCardPickerProps, 'boardCards'> & { readonly prompt: string }) {
   const [watching, setWatching] = useState(false);
   const taken = [...hole, ...board];
   // No board limit here: a card put back just before may have freed a slot the screen doesn't
