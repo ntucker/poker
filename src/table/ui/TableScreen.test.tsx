@@ -29,6 +29,7 @@ jest.mock('expo-router', () => {
   return {
     page,
     useRouter: () => router,
+    useNavigation: () => router,
     useLocalSearchParams: () => useSyncExternalStore(subscribe, () => page.params),
   };
 });

@@ -1,5 +1,5 @@
 import { useController } from '@data-client/react';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -51,6 +51,9 @@ import { SectionLabel } from '../../ui/SectionLabel';
 export function TableScreen() {
   const ctrl = useController();
   const router = useRouter();
+  // The router writes to the route showing, which is not yet this page in the render after a link
+  // pushes it; the fix below runs then, so it writes to this page's own route.
+  const navigation = useNavigation<{ setParams(params: TableParams): void }>();
   const tableState = useTable();
   const { table, ready } = tableState;
   const hydrated = useHydrated();
@@ -60,7 +63,7 @@ export function TableScreen() {
   // button): what no longer belongs to the saved hand goes from the page too.
   const fix = ready && hydrated ? paramsToFix(params, table) : undefined;
   useEffect(() => {
-    if (fix) router.setParams(fix);
+    if (fix) navigation.setParams(fix);
   });
   // The hand and street where the player tapped a card, theirs or an empty board slot, before a
   // turn needed the cards: the picker shows until the street or the hand changes.
