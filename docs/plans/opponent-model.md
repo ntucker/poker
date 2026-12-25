@@ -440,27 +440,27 @@ widened one grid step at a time, its bottom cut lowered, until the same band is 
 counts read. The owner chose this grid (2026-12-18) over every count and an 11-point grid: the
 multiway game is sampled, not enumerated, and the full grid's values would carry 0.2 to 1.7 pots of
 sampling error. Piece B2 measured the stored values' standard error at 0.01 pots all-in and a median
-of 0.2 pots at 32 pots behind (`flop/index.json`, by depth). As a proxy for reading 5 or 7 between
-counts, predicting 3 from 2 and 4 differs from the stored 3 by a median of 0.014 pots all-in and
-0.14 at 32 pots behind; those gaps include all three tables' sampling noise, so they bound the
-reading error rather than add to the standard error. The band error gate measures 5 and 7 directly
-(piece B2). The true count matters even all-in: AA wins about 49.2% against five random hands and
-34.6% against eight, and nine equal 10-blind stacks with 72o, 4 in and 6 to call for a final pot of
-90, are worth about −1.16 blinds at the real eight opponents (5.38%) but +1.74 if read as five
+of 0.2 pots at 32 pots behind (`flop/index.json`, by depth). Predicting 3 from 2 and 4 differs from
+the stored 3 by a median of 0.014 pots all-in and 0.14 at 32 pots behind. These gaps only describe
+the tables: sampling noise can cancel the error of reading between counts as well as add to it (AA
+all-in: the midpoint of 2 and 4 misses the stored 3 by 0.001, but the midpoint of 4 and 6 gives
+0.515 at 5 against 0.492 computed exactly), so they are neither a bound on reading 5 or 7 nor an
+error term to add. The true count matters even all-in: AA wins about 49.2% against five random hands
+and 34.6% against eight, and nine equal 10-blind stacks with 72o, 4 in and 6 to call for a final pot
+of 90, are worth about −1.16 blinds at the real eight opponents (5.38%) but +1.74 if read as five
 (8.60%).
 
-- **Projection.** A seat's weighted range is projected onto the band whose cuts are the points of
-  the default order holding 10% and 90% of its weight, rounded to the grid. Half trust in a
-  top-10% raise leaves 55% of the weight in the top tenth and 45% spread below; its band is the
-  one those two percentiles give, not the top 10%.
-- **Mixed seats.** When opponents' bands differ, the app uses the band that averages their cuts;
-  when their `afterFlop` policies differ, it averages the values at each policy, weighted by how
-  many use it.
-- **Bounded error.** Piece B measures, on reference spots that include soft ranges (trust ½),
-  differing bands and mixed policies, how often the projected answer's action or size differs
-  from a direct simulation with the real weights. Spot kinds whose error changes more than 1 in
-  20 reference answers do not get more stored tables: their answers add "Rough: ranges
-  simplified" to the line.
+- **Projection.** A seat's weighted range is summarised by the points of the default order holding
+  10% and 90% of its weight. Half trust in a top-10% raise leaves 55% of the weight in the top tenth
+  and 45% spread below; its band is the one those two percentiles give, not the top 10%.
+- **Mixed seats.** The app averages those unrounded cuts over the seats, then rounds each to the
+  nearest grid point; when their `afterFlop` policies differ, it averages the values at each policy,
+  weighted by how many use it.
+- **Bounded error.** Piece B2's band error gate measures, on reference spots with soft ranges (trust
+  ½), differing bands, mixed policies and 5 or 7 opponents, how often the call-or-fold answer
+  changes, beyond two combined standard errors, from a direct simulation with the real weights (see
+  piece B2 for what it compares). Spot kinds that change more than 1 in 20 reference answers do not
+  get more stored tables: their answers add "Rough: ranges simplified" to the line.
 
 **Tests that the simulation is sane.** Each runs in piece B, before anything reads the tables:
 
@@ -519,31 +519,31 @@ two depths. Tests pin two pairs: one with stacks set so both spots have the same
 where the same stored number gives different call values only through the pot; and one at equal
 stacks, where the lookup uses each spot's own depth.
 
-**Which piece makes which table.** Piece B's tables do not depend on any profile: each hand
-against each hand. Besides the player's tables, piece B's script writes a working table that is
-not shipped: each hand against each hand with both sides on opponent policies, the caller on
-each of the three and the raiser on the default, by depth and position. That is the game a call
-is priced in (part 2: the caller plays its own `afterFlop` policy against the raiser).
-Presented ranges depend on the default profile, which piece C calibrates, and the calibration
-itself needs call values. So piece C computes a candidate profile's call values from that
-working table, weighted by that candidate's presented ranges,
-while it searches for the calibrated default; then `scripts/calls.ts` writes `calls.json` for
-the chosen default. The player's after-flop policy is trained against the default profile's
-ranges, so piece B trains it against a fixed reference profile (`plays` 37% and `raises` 6%
-taken as settings), and piece C reruns `scripts/after-flop.ts` with the calibrated default and
+**Which piece makes which table.** Piece B's tables do not depend on any profile: each hand against
+each hand. Besides the player's tables, piece B's script writes a working table that is not shipped:
+each hand against each hand with both sides on opponent policies, the caller on each of the three
+and the raiser on the default, by depth and position. That is the game a call is priced in (part 2:
+the caller plays its own `afterFlop` policy against the raiser). Presented ranges depend on the
+default profile, which piece C calibrates, and the calibration itself needs call values. So piece C
+computes a candidate profile's call values from that working table, weighted by that candidate's
+presented ranges, while it searches for the calibrated default; then `scripts/calls.ts` writes
+`calls.json` for the chosen default. The player's after-flop policy is trained against the default
+profile's ranges, so piece B trains it against a fixed reference profile (`plays` 37% and `raises`
+6% taken as settings), and piece C reruns `scripts/after-flop.ts` with the calibrated default and
 ships the regenerated player tables in its own PR. The three hand orders of part 1 are not
-regenerated by that rerun: piece B's `scripts/orders.ts` computes them against the fixed
-reference profile and writes them to their own file, `src/opponents/math/orders.json`, and every
-later step reads that file. Its generator inputs are the reference profile, the opponent policy
-tables, the grids and the script version, none of which piece C changes, so its fingerprint
-still matches after calibration; the calibrated default and the retrained player policy are
-inputs of the other tables only. So the orders that `plays` and `raises` were calibrated with are the orders that ship.
-Piece C also reports how many hands would move in each order under the retrained policy; if any
-hand would cross the calibrated `plays` or `raises` cutoff, the PR says so and waits for the
-owner instead of shipping. Every generated file records a fingerprint of all its own generator
-inputs (for the player tables: the policy tables, the grids, the default settings, the
-fingerprint of `orders.json` and the script version), and a test recomputes
-the fingerprints and fails on any mismatch, so no change of input can ship stale tables.
+regenerated by that rerun: piece B's `scripts/orders.ts` computes them against the fixed reference
+profile and writes them to their own file, `src/opponents/math/orders.json`, and every later step
+reads that file. Its generator inputs are the reference profile, the opponent policy tables, the
+grids and the script version, none of which piece C changes, so its fingerprint still matches after
+calibration; the calibrated default and the retrained player policy are inputs of the other tables
+only. So the orders that `plays` and `raises` were calibrated with are the orders that ship. Piece C
+also reports how many hands would move in each order under the retrained policy; if any hand would
+cross the calibrated `plays` or `raises` cutoff, the PR says so and waits for the owner instead of
+shipping. Every fingerprinted file (the orders, policies and tables) records a fingerprint of all
+its own generator inputs (for the player tables: the policy tables, the grids, the default settings,
+the fingerprint of `orders.json` and the script version), and a test recomputes the fingerprints and
+fails on any mismatch, so no change of input can ship stale tables. The gate report
+`flop/multiway-gate.json` has no fingerprint and is rerun separately (AGENTS.md).
 
 **Raise sizes become blinds.** The app records a raise today only as small, big or all-in
 (`RaiseSize`), but part 2 needs the amount. `Situation.size` becomes a number of blinds, or
@@ -755,14 +755,20 @@ each hand's file, with the player's policy trained per number of opponents, and 
 band error gate. Piece C does not need it; piece D does.
 
 Built in PR 45 (2026-12-18). The tables take about 90 minutes on 4 cores. 16 of the 450 trained
-policies cycle between sweeps and keep the best policy seen (`flop/index.json`, `cycledPolicies`).
-The band error gate (`flop/multiway-gate.json`, from `scripts/multiway-gate.ts`) resimulates each
-spot's real ranges at positive depths and compares the call-or-fold answer at 10 prices with the
-answer read from the projected band; a kind is rough when more than 5% of its answers change by more
-than the noise. Soft ranges are rough (35 of 400 answers change, 27 beyond noise); 5 or 7 opponents
-read between counts pass (14 change, 10 beyond noise), as do differing bands (13, 3) and mixed
-policies (9, 6). Piece D's near-tie margin includes the stored values' standard errors in
-`flop/index.json`, not only the gate.
+policies hit the 30-sweep limit without converging and keep the best policy seen (`flop/index.json`,
+`cycledPolicies`). The band error gate (`flop/multiway-gate.json`, from `scripts/multiway-gate.ts`)
+compares two simulations at 40 spots per kind, at positive depths only: the real ranges, and the
+projected band at the stored counts that bracket the real one, mixed by count and policy as the
+reader mixes them; for 5 or 7 opponents both play the policy of the count below. It scores the
+call-or-fold answer at 10 prices and never raise sizes, and a kind is rough when more than 5% of its
+answers change by more than two combined standard errors. Soft ranges are rough (35 of 400 answers
+change, 27 beyond noise); 5 or 7 opponents (14, 10), differing bands (13, 3) and mixed
+policies (9, 6) pass. The gate does not read the stored tables. Read through `multiwayValueAt`
+instead, more answers change against the same real-range simulations: soft 59, differing 25 and 5 or 7 opponents
+29 of 400 (58, 24 and 28 beyond two of that simulation's standard errors, the tables' own error not
+counted; mixed policies not checked), so differing bands and 5 or 7 opponents may be rough as the
+app reads them. Piece D scores the reader before it relies on the gate's verdicts. Piece D's
+near-tie margin includes the stored values' standard errors in `flop/index.json`, not only the gate.
 
 ### Piece C: profiles and responses
 
@@ -830,9 +836,10 @@ Each point says what merging this plan decides when you leave it as it is.
    but play after the flop with two or more contested pots is valued pot by pot, and those
    answers are marked "Rough: side pots not counted". Piece D reports how often that happens; if
    often, a later plan models that play.
-7. Multiway ranges: merging means each opponent's range is projected onto one band and the
-   opponents share an average band; spot kinds where piece B finds that changes more than 1 in 20
-   reference answers are marked "Rough: ranges simplified" rather than given more tables.
+7. Multiway ranges: merging means each opponent's range is projected onto one band and the opponents
+   share an average band; spot kinds where piece B2's call-or-fold test finds that changes more than
+   1 in 20 reference answers beyond two combined standard errors are marked "Rough: ranges
+   simplified" rather than given more tables.
 
 ## Review of the first draft (2026-12-17)
 
