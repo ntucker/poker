@@ -1,18 +1,31 @@
 /** The part of a video element that tells when it shows a new frame. */
-export type FrameSource = Pick<HTMLVideoElement, 'requestVideoFrameCallback'>;
+export type FrameSource = Pick<
+  HTMLVideoElement,
+  'requestVideoFrameCallback' | 'cancelVideoFrameCallback'
+>;
 
 /**
  * Resolves with the video's count of presented frames once it presents a frame after frame
  * `after` (from 0). A feed that stalls or freezes presents none, so it never resolves: the same
- * frame can't be read twice and count as two looks. Needs `requestVideoFrameCallback`: check
- * `canReadFrames` first.
+ * frame can't be read twice and count as two looks. Rejects, and stops waiting, once `signal`
+ * aborts. Needs `requestVideoFrameCallback`: check `canReadFrames` first.
  */
-export function nextFrame(view: FrameSource, after: number): Promise<number> {
-  return new Promise((resolve) => {
-    const wait = () =>
-      view.requestVideoFrameCallback((_, { presentedFrames }) =>
-        presentedFrames > after ? resolve(presentedFrames) : wait(),
-      );
+export function nextFrame(view: FrameSource, after: number, signal: AbortSignal): Promise<number> {
+  return new Promise((resolve, reject) => {
+    let request = 0;
+    const stop = () => {
+      view.cancelVideoFrameCallback(request);
+      reject(signal.reason);
+    };
+    if (signal.aborted) return stop();
+    signal.addEventListener('abort', stop, { once: true });
+    const wait = () => {
+      request = view.requestVideoFrameCallback((_, { presentedFrames }) => {
+        if (presentedFrames <= after) return wait();
+        signal.removeEventListener('abort', stop);
+        resolve(presentedFrames);
+      });
+    };
     wait();
   });
 }

@@ -73,8 +73,18 @@ function useCardModel(): ModelState {
  */
 export function CardCamera({ onRead }: CardCameraProps) {
   const { hasPermission, canRequestPermission, requestPermission } = useCameraPermission();
+  // A refused request can leave `canRequestPermission` true, so the answer is kept here.
+  const [refused, setRefused] = useState(false);
   useEffect(() => {
-    if (canRequestPermission) void requestPermission();
+    if (!canRequestPermission) return;
+    let mounted = true;
+    requestPermission().then(
+      (granted) => mounted && !granted && setRefused(true),
+      () => mounted && setRefused(true),
+    );
+    return () => {
+      mounted = false;
+    };
   }, [canRequestPermission, requestPermission]);
   const modelState = useCardModel();
   const see = useCardVotes(onRead);
@@ -131,7 +141,7 @@ export function CardCamera({ onRead }: CardCameraProps) {
       }
     },
   });
-  const state = cameraState(hasPermission, canRequestPermission, modelState, lookState);
+  const state = cameraState(hasPermission, canRequestPermission && !refused, modelState, lookState);
   return (
     <CameraFrame state={state}>
       {/* Unmounted on failure, which stops the camera and its frame reads. */}
@@ -158,6 +168,8 @@ function cameraState(
   lookState: CameraState,
 ): CameraState {
   if (!hasPermission) return canRequestPermission ? { kind: 'starting' } : { kind: 'blocked' };
+  // A failure wins over loading: the camera can fail while the model still loads.
+  if (lookState.kind === 'failed') return lookState;
   if (model.state === 'error') return { kind: 'failed', message: model.error.message };
   if (model.state === 'loading') return { kind: 'loading' };
   return lookState;

@@ -4,53 +4,74 @@ import { canReadFrames, nextFrame, type FrameSource } from './frames';
 
 /** A video whose frames the test presents by hand. */
 function video() {
-  const waiting: VideoFrameRequestCallback[] = [];
+  let waiting: VideoFrameRequestCallback | undefined;
   const view: FrameSource = {
-    requestVideoFrameCallback: (callback) => waiting.push(callback),
+    requestVideoFrameCallback: (callback) => {
+      waiting = callback;
+      return 1;
+    },
+    cancelVideoFrameCallback: () => {
+      waiting = undefined;
+    },
   };
   const present = (presentedFrames: number) => {
-    const callbacks = waiting.splice(0);
-    callbacks.forEach((callback) => callback(0, { presentedFrames } as VideoFrameCallbackMetadata));
+    const callback = waiting;
+    waiting = undefined;
+    callback?.(0, { presentedFrames } as VideoFrameCallbackMetadata);
   };
-  return { view, present };
+  return { view, present, isWaiting: () => waiting !== undefined };
 }
+
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('nextFrame', () => {
   it('waits for a frame after the one last read', async () => {
     const { view, present } = video();
     const next = jest.fn();
-    void nextFrame(view, 4).then(next);
+    void nextFrame(view, 4, new AbortController().signal).then(next);
     present(4);
-    await Promise.resolve();
+    await flush();
     expect(next).not.toHaveBeenCalled();
     present(5);
-    await Promise.resolve();
+    await flush();
     expect(next).toHaveBeenCalledWith(5);
   });
 
   it('never resolves while the feed is frozen', async () => {
     const { view } = video();
     const next = jest.fn();
-    void nextFrame(view, 4).then(next);
+    void nextFrame(view, 4, new AbortController().signal).then(next);
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(next).not.toHaveBeenCalled();
+  });
+
+  it('stops waiting when the session ends', async () => {
+    const { view, isWaiting } = video();
+    const session = new AbortController();
+    const next = nextFrame(view, 4, session.signal);
+    session.abort();
+    await expect(next).rejects.toBeDefined();
+    expect(isWaiting()).toBe(false);
   });
 });
 
 describe('canReadFrames', () => {
-  const real = (globalThis as { HTMLVideoElement?: unknown }).HTMLVideoElement;
+  const real = Object.getOwnPropertyDescriptor(globalThis, 'HTMLVideoElement');
+  const stub = (video: unknown) =>
+    Object.defineProperty(globalThis, 'HTMLVideoElement', { value: video, configurable: true });
   afterEach(() => {
-    (globalThis as { HTMLVideoElement?: unknown }).HTMLVideoElement = real;
+    if (real) Object.defineProperty(globalThis, 'HTMLVideoElement', real);
+    else delete (globalThis as { HTMLVideoElement?: unknown }).HTMLVideoElement;
   });
 
   it('needs videos that report each new frame', () => {
-    class OldVideo {}
-    class Video {
-      requestVideoFrameCallback() {}
-    }
-    (globalThis as { HTMLVideoElement?: unknown }).HTMLVideoElement = OldVideo;
+    stub(class {});
     expect(canReadFrames()).toBe(false);
-    (globalThis as { HTMLVideoElement?: unknown }).HTMLVideoElement = Video;
+    stub(
+      class {
+        requestVideoFrameCallback() {}
+      },
+    );
     expect(canReadFrames()).toBe(true);
   });
 });

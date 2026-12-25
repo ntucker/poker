@@ -1,5 +1,5 @@
 import { Pressable } from '@reactive/silk-native';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useBrand } from '../../theme/useBrand';
@@ -9,6 +9,8 @@ import { SectionLabel } from '../../ui/SectionLabel';
 import { CardCamera } from '../../vision/ui/CardCamera';
 import type { Card } from '../cards';
 import { dealt, formatCards } from '../exactCards';
+
+type Deal = [hole: readonly Card[], board: readonly Card[]];
 
 /** The flop's card count: the board's first cards come down together. */
 export const FLOP = 3;
@@ -47,7 +49,17 @@ function CardAsk({
 }: NextCardPickerProps & { readonly prompt: string }) {
   const [watching, setWatching] = useState(false);
   const taken = [...hole, ...board];
-  const add = (cards: readonly Card[]) => onCards(...dealt(hole, board, cards, boardCards));
+  // A pick and a camera read, or two reads, can land before the page shows the first: each adds
+  // to the deal the last one made, not to the cards on screen, so neither is lost.
+  const shown = `${formatCards(hole)}/${formatCards(board)}`;
+  const pending = useRef<{ shown: string; deal: Deal }>(undefined);
+  const add = (cards: readonly Card[]) => {
+    const [fromHole, fromBoard] =
+      pending.current?.shown === shown ? pending.current.deal : [hole, board];
+    const deal = dealt(fromHole, fromBoard, cards, boardCards);
+    pending.current = { shown, deal };
+    onCards(...deal);
+  };
   return (
     <View>
       <View style={styles.prompt}>
