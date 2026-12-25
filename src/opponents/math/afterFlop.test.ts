@@ -23,6 +23,7 @@ import {
   type TableKey,
 } from './afterFlop';
 import { FLOP_FILES } from './flop/files';
+import { GATE_SETTINGS } from './multiwayGate';
 import { multiwayValueAt } from './multiwayTable';
 import { decodeTable, flopTablesInputs } from './tableFile';
 import { anyHand, type Band } from '../range';
@@ -97,6 +98,8 @@ describe('generated after-flop data', () => {
       summary: Record<string, { changedBeyondNoise: number; rough: boolean }>;
       spots: Spot[];
     }>('flop/multiway-gate.json');
+    // Settings changed without rerunning the gate fail here.
+    expect(gate.inputs).toMatchObject(GATE_SETTINGS);
     expect(gate.spots).toHaveLength(160);
     const beyondNoise: Record<string, number> = {};
     for (const spot of gate.spots) {

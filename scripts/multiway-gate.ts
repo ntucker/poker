@@ -51,6 +51,7 @@ import {
   OPPONENT_COUNTS,
   projectedBand,
 } from '../src/opponents/math/multiwayTable';
+import { GATE_SETTINGS } from '../src/opponents/math/multiwayGate';
 import { decodeTable } from '../src/opponents/math/tableFile';
 import { FlopStrengths } from '../src/opponents/math/strength';
 import { band, type PerHolding } from '../src/opponents/range';
@@ -63,13 +64,8 @@ import {
 import { readCalibration } from './profileModel';
 
 const OUT = join(__dirname, '../src/opponents/math');
-const SPOTS_PER_KIND = 40;
-const DEALS = 20_000;
-const FLOPS = 200;
-const PRICES = Array.from({ length: 10 }, (_, i) => (i + 1) * 0.05);
+const { spotsPerKind: SPOTS_PER_KIND, deals: DEALS, flops: FLOPS, prices: PRICES } = GATE_SETTINGS;
 const KINDS = ['soft', 'differing', 'mixed', 'between'] as const;
-/** The share of a kind's answers that may change beyond noise before the kind is rough (plan: 1 in 20). */
-const ROUGH_SHARE = 1 / 20;
 type Kind = (typeof KINDS)[number];
 
 /** Where a reference spot is played. */
@@ -312,7 +308,7 @@ async function main() {
           changed: t.changed,
           changedBeyondNoise: t.beyondNoise,
           largestGap: Number(t.largestGap.toFixed(3)),
-          rough: t.beyondNoise / t.answers > ROUGH_SHARE,
+          rough: t.beyondNoise / t.answers > GATE_SETTINGS.roughShare,
           projection: {
             changed: t.projectionChanged,
             changedBeyondNoise: t.projectionBeyondNoise,
@@ -336,11 +332,7 @@ function gateInputs() {
   };
   return {
     policies: policies.fingerprint,
-    spotsPerKind: SPOTS_PER_KIND,
-    deals: DEALS,
-    flops: FLOPS,
-    prices: PRICES,
-    roughShare: ROUGH_SHARE,
+    ...GATE_SETTINGS,
   };
 }
 
