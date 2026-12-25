@@ -68,11 +68,20 @@ with `PLAYWRIGHT_CHROMIUM_PATH`.
 - The app reads a hand's after-flop table (`flop/<hand>.bin`) only through `getAfterFlopTable`,
   which loads that one file when asked; importing table data would bundle all 169. A change to
   the file layout in `src/opponents/math/tableFile.ts` raises its `TABLE_FILE_VERSION`.
+- Camera card reading (`src/vision/`) runs one model exported twice: `public/models/cards.onnx`
+  for the web and `assets/models/cards.tflite` (input 416) for Android, with the class names in
+  `assets/models/cards.json`; swap the three together, and for a model that isn't YOLO also its
+  `read` in `src/vision/model.ts` (a worklet: Android runs it on the camera thread). The web loads ONNX Runtime from
+  `public/ort/`, symlinks into `node_modules` that `scripts/publish-pages.sh` copies with `cp -L`.
+  On Android the camera sends CPU RGB frames that the worklet scales: the GPU resizer failed on
+  every emulator frame, and the preview must stay a TextureView (`implementationMode="compatible"`)
+  or overscroll stretch crashes it.
 - Tests sit beside the code and import `describe`, `it` and `expect` from `@jest/globals`.
   Exception: every file in `src/app/` is a route (a test there breaks the static export), so a
   screen lives outside it and its route re-exports it. Screen tests mock `expo-router` (see
   `src/table/ui/TableScreen.test.tsx`): its `renderRouter` needs a `transformIgnorePatterns`
-  change in `package.json`.
+  change in `package.json`. Tests that render the card picker (`NextCardPicker`) also mock
+  `src/vision/ui/CardCamera`, whose native modules Jest can't load.
 
 When you work out a non-obvious procedure or trap, write it down briefly in the same task: in
 this file, or where its topic lives with a link from here.

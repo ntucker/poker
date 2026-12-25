@@ -29,10 +29,10 @@ for attempt in 1 2 3 4 5; do
 
   if [ -z "$target" ]; then
     find . -mindepth 1 -maxdepth 1 ! -name .git ! -name pr-preview -exec rm -rf {} +
-    cp -a "$src"/. ./
+    cp -aL "$src"/. ./
   else
     rm -rf "$target"
-    if [ -n "$src" ]; then mkdir -p "$target" && cp -a "$src"/. "$target"/; fi
+    if [ -n "$src" ]; then mkdir -p "$target" && cp -aL "$src"/. "$target"/; fi
   fi
   touch .nojekyll
 

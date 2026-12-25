@@ -17,7 +17,7 @@ export interface CardsAskProps {
   readonly board: readonly Card[];
   /** The street: how many board cards there are to ask for. */
   readonly street: Street;
-  /** The exact cards and board with one more card picked. */
+  /** The exact cards and board with the picked or camera-read cards added. */
   readonly onCards: (hole: readonly Card[], board: readonly Card[]) => void;
 }
 

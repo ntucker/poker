@@ -1,0 +1,79 @@
+import type { Card } from '../../hands/cards';
+import type { FromWorker, ToWorker } from './messages';
+
+interface Waiter {
+  readonly resolve: (cards: readonly Card[]) => void;
+  readonly reject: (error: Error) => void;
+}
+
+/** The card model running in a Web Worker: frames go in, cards come back. */
+export class WorkerCardDetector {
+  private next = 0;
+  private readonly waiting = new Map<number, Waiter>();
+  /** Why the worker stopped, once it has: every read after that fails at once. */
+  private stopped: Error | undefined;
+
+  private constructor(private readonly worker: Worker) {
+    worker.addEventListener('message', ({ data }: MessageEvent<FromWorker>) => {
+      if (data.type === 'loaded' || data.id === undefined) return;
+      const waiter = this.waiting.get(data.id);
+      this.waiting.delete(data.id);
+      if (data.type === 'cards') waiter?.resolve(data.cards);
+      else waiter?.reject(new Error(data.message));
+    });
+    worker.addEventListener('error', (event) =>
+      this.stop(new Error(event.message || 'The card reader crashed')),
+    );
+  }
+
+  /** Starts the worker and loads the model into it; resolves once it can read. */
+  static async load(): Promise<WorkerCardDetector> {
+    const worker = new Worker(new URL('./detector.worker', window.location.href));
+    const loaded = new Promise<void>((resolve, reject) => {
+      const onMessage = ({ data }: MessageEvent<FromWorker>) => {
+        if (data.type === 'cards') return;
+        worker.removeEventListener('message', onMessage);
+        if (data.type === 'loaded') resolve();
+        else reject(new Error(data.message));
+      };
+      worker.addEventListener('message', onMessage);
+      worker.addEventListener('error', (event) => reject(new Error(event.message)));
+    });
+    worker.postMessage({ type: 'load' } satisfies ToWorker);
+    try {
+      await loaded;
+    } catch (error) {
+      worker.terminate();
+      throw error;
+    }
+    return new WorkerCardDetector(worker);
+  }
+
+  /** Whether the worker still runs; a crashed one is replaced on the next load. */
+  get alive(): boolean {
+    return !this.stopped;
+  }
+
+  /**
+   * Reads one frame, already cropped and scaled to the model's square. The frame moves to the
+   * worker; resolves with the cards it found.
+   */
+  detect(frame: ImageBitmap): Promise<readonly Card[]> {
+    if (this.stopped) {
+      frame.close();
+      return Promise.reject(this.stopped);
+    }
+    const id = this.next++;
+    return new Promise((resolve, reject) => {
+      this.waiting.set(id, { resolve, reject });
+      this.worker.postMessage({ type: 'detect', id, frame } satisfies ToWorker, [frame]);
+    });
+  }
+
+  private stop(reason: Error) {
+    this.worker.terminate();
+    this.stopped ??= reason;
+    for (const waiter of this.waiting.values()) waiter.reject(this.stopped);
+    this.waiting.clear();
+  }
+}

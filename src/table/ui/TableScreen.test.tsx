@@ -11,6 +11,8 @@ import { TableScreen } from './TableScreen';
 jest.mock('expo-sqlite/localStorage/install', () => ({}));
 // The seat sheet is a Silk dialog, which the test stand-in for Silk doesn't draw.
 jest.mock('./SeatSheet', () => ({ SeatSheet: () => null }));
+// The camera needs native modules Jest doesn't have; these tests pick cards by hand.
+jest.mock('../../vision/ui/CardCamera', () => ({ CardCamera: () => null }));
 // The page's search params, as the router keeps them: `setParams` merges, as Expo Router's does.
 jest.mock('expo-router', () => {
   const { useSyncExternalStore } = jest.requireActual<typeof import('react')>('react');

@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { dealOf, formatCards, holds, parseCards } from './exactCards';
+import { dealOf, dealt, formatCards, holds, parseCards } from './exactCards';
 
 describe('exactCards', () => {
   it('reads and writes two characters a card', () => {
@@ -39,5 +39,26 @@ describe('exactCards', () => {
   it('finds a card among others', () => {
     expect(holds(parseCards('AhKd'), { rank: 'K', suit: 'd' })).toBe(true);
     expect(holds(parseCards('AhKd'), { rank: 'K', suit: 'h' })).toBe(false);
+  });
+});
+
+describe('dealt', () => {
+  const card = (code: string) => parseCards(code)[0]!;
+
+  it("fills the player's two cards first, then the board", () => {
+    const [hole, board] = dealt([card('As')], [], [card('Kd'), card('7c'), card('2h')], 5);
+    expect(formatCards(hole)).toBe('AsKd');
+    expect(formatCards(board)).toBe('7c2h');
+  });
+
+  it('leaves out a card already dealt and any past the last slot', () => {
+    const [hole, board] = dealt(
+      [card('As'), card('Kd')],
+      [card('7c'), card('2h'), card('3h')],
+      [card('As'), card('9s'), card('Ts')],
+      4,
+    );
+    expect(formatCards(hole)).toBe('AsKd');
+    expect(formatCards(board)).toBe('7c2h3h9s');
   });
 });
