@@ -44,4 +44,13 @@ describe('the bottom nav', () => {
     await tab('Table');
     expect(router.getSearchParams()).toEqual({ hand: 'AKo' });
   });
+
+  it('goes back to the table straight from the Outs tab', async () => {
+    const router = await renderRouter(routes, { initialUrl: '/table?hand=QJs' });
+    await tab('Outs');
+    await waitFor(() => expect(router.getPathname()).toBe('/outs'));
+    await tab('Table');
+    await waitFor(() => expect(router.getPathname()).toBe('/table'));
+    expect(router.getSearchParams()).toEqual({ hand: 'QJs' });
+  });
 });

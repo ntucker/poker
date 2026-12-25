@@ -45,7 +45,7 @@ export function AppChrome({ area, children }: { area: Area; children: ReactNode 
 /** The three tools, each a link, the one showing in the accent. */
 function BottomNav({ area }: { area: Area }) {
   const brand = useBrand();
-  const table = useTablePage(area);
+  const tableHref = useTablePage(area);
   return (
     <View
       role="tablist"
@@ -53,7 +53,7 @@ function BottomNav({ area }: { area: Area }) {
       style={[styles.nav, { borderTopColor: brand('line'), backgroundColor: brand('felt') }]}
     >
       <Tab label="Hands" href="/" Icon={HandsIcon} current={area === 'Hands'} />
-      <Tab label="Table" href={table} Icon={PreflopIcon} current={area === 'Table'} />
+      <Tab label="Table" href={tableHref} Icon={PreflopIcon} current={area === 'Table'} />
       <Tab label="Outs" href="/outs" Icon={OutsIcon} current={area === 'Outs'} />
     </View>
   );
@@ -62,7 +62,8 @@ function BottomNav({ area }: { area: Area }) {
 /**
  * The Table page as the player left it. Its params hold the cards picked there, so the Table tab
  * goes back to them; the table itself drops whatever no longer fits the saved hand, such as cards
- * from before a player count change.
+ * from before a player count change. It lives outside React because each tool's layout, nav
+ * included, unmounts when its tab is left; it lasts as long as the app runs, as page params do.
  */
 let tablePage: Href = '/table';
 
