@@ -48,11 +48,15 @@ const ONE_SETTING_CHANGED: Profile[] = (Object.keys(LEVELS) as (keyof Profile)[]
 const expectChancesOfOne = ({ raise, call, fold }: Chances) => {
   HANDS.forEach((_, h) => {
     for (const chance of [raise[h]!, call[h]!, fold[h]!]) {
-      expect(chance).toBeGreaterThanOrEqual(-1e-12);
-      expect(chance).toBeLessThanOrEqual(1 + 1e-12);
+      expect(chance).toBeGreaterThanOrEqual(0);
+      expect(chance).toBeLessThanOrEqual(1);
     }
     expect(raise[h]! + call[h]! + fold[h]!).toBeCloseTo(1, 12);
   });
+  // Every action is a likelihood a range can be narrowed by.
+  for (const action of [raise, call, fold]) {
+    if (action.some((c) => c > 0)) Range.random().update(perHolding(action), 1);
+  }
 };
 
 describe('openChances', () => {
@@ -98,7 +102,19 @@ describe('openChances', () => {
     }
   });
 
+  it('moves less than `tricky` of the raises when few hands limp', () => {
+    // 25% played, 22.5% raised with 1 behind: only the 2.5% of limps can make room.
+    const profile = { ...straight, plays: 0.25, raises: 0.12, positional: 1, tricky: 0.2 };
+    const { raise } = openChances(profile, 1);
+    const top = topOfOrder(profile, 0.225);
+    const weaker = shareOfHands(raise.map((r, h) => Math.max(0, r - top[h]!)));
+    expect(weaker).toBeCloseTo(0.025, 12);
+    expect(shareOfHands(raise)).toBeCloseTo(0.225, 12);
+  });
+
   it('gives every hand chances that add up to 1, for every level', () => {
+    const tricky = { ...DEFAULT_PROFILE, tricky: 0.2 }; // AA's fold rounded below 0 here
+    expectChancesOfOne(openChances(tricky, 8));
     for (const profile of ONE_SETTING_CHANGED) {
       for (const behind of [0, 4, 8]) expectChancesOfOne(openChances(profile, behind));
     }

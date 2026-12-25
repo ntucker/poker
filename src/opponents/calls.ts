@@ -226,8 +226,10 @@ export const continuesAgainst = (
 
 /**
  * How a seat acting from `from` (all hands, or what it limped with) answers `presented` in
- * `spot`: the chance each hand re-raises, and calls. With no chips left behind after calling
- * there is nothing to re-raise with, so every continuing hand calls.
+ * `spot`: the chance each hand re-raises, and calls. When the betting rules leave it no raise
+ * (`canRaise` false: calling puts it all-in, or nobody left could call more) every continuing
+ * hand calls. That is not `spot.behind`, which is capped by the raiser's stack for pricing: a
+ * raiser who is all-in for 5 can still be re-raised by a seat that has deeper players behind it.
  */
 export function answerTo(
   profile: Profile,
@@ -235,9 +237,10 @@ export function answerTo(
   presented: Presented,
   spot: CallSpot,
   from: PerHand,
+  canRaise: boolean,
 ): Chances {
   const continues = continuesAgainst(profile, table, presented, spot);
-  if (spot.behind <= 0) {
+  if (!canRaise) {
     return {
       raise: new Float64Array(continues.length),
       call: continues,
@@ -298,7 +301,8 @@ export function reraiseRange(
   // players behind it): later seats limp wider only when `positional` is above 0.
   const from = seat.range === 'fresh' ? ALL_HANDS : limpedRange(profile, MOST_BEHIND);
   const open: Presented = { action: 'open', behind: seat.raiserBehind };
-  return weighted(answerTo(profile, opens, open, answeringSpot(seat, size), from).raise, from);
+  const spot = answeringSpot(seat, size);
+  return weighted(answerTo(profile, opens, open, spot, from, spot.behind > 0).raise, from);
 }
 
 /**

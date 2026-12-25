@@ -46,6 +46,7 @@ import {
   MOST_BEHIND,
   openChances,
   shareOfHands,
+  topOfOrder,
   UNCALIBRATED,
   type PerHand,
   type Profile,
@@ -106,6 +107,12 @@ function presentedSection(calls: CallsTable): string[] {
   const seats = Object.keys(ANSWERING_SEATS) as (keyof typeof ANSWERING_SEATS)[];
   const share = (weights: PerHand) => weights.reduce((sum, w) => sum + w, 0) / TOTAL_DEALS;
   const opens = shareOfHands(openChances(DEFAULT_PROFILE, MOST_BEHIND).raise);
+  // The hands a limper raises without `tricky`: any of them it limped with, it limped instead.
+  const raising = topOfOrder(DEFAULT_PROFILE, DEFAULT_PROFILE.raises);
+  const strongLimps = (size: number) => {
+    const weights = reraiseRange(DEFAULT_PROFILE, calls, ANSWERING_SEATS.limper, size);
+    return share(weights.map((w, h) => w * raising[h]!)) / share(weights);
+  };
   return [
     '## Presented ranges',
     '',
@@ -118,7 +125,7 @@ function presentedSection(calls: CallsTable): string[] {
         `| ${name} | ${OPEN_SIZES.map((size) => pct(share(reraiseRange(DEFAULT_PROFILE, calls, ANSWERING_SEATS[name], size)), 2)).join(' | ')} |`,
     ),
     '',
-    'A limper re-raises from what it limped with: mostly the hands just below its opening range, plus the few strong hands that limp instead of raising (`tricky`).',
+    `A limper re-raises from what it limped with: the strong hands it limped instead of raising (\`tricky\`), and the hands just below its opening range. The strong hands make up ${[2.5, DEFAULT_PROFILE.opensTo, 15].map((size, i) => `${pct(strongLimps(size), 0)}${i === 0 ? ' of its re-raise weight against an open' : ''} to ${size}`).join(', ')}.`,
     '',
   ];
 }
@@ -148,7 +155,8 @@ function continueSection(calls: CallsTable): string[] {
 
 function answerShares(profile: Profile, calls: CallsTable, seat: AnsweringSeat, size: number) {
   const open = { action: 'open', behind: seat.raiserBehind } as const;
-  const { raise, call } = answerTo(profile, calls, open, answeringSpot(seat, size), ALL_HANDS);
+  const spot = answeringSpot(seat, size);
+  const { raise, call } = answerTo(profile, calls, open, spot, ALL_HANDS, spot.behind > 0);
   return {
     continues: shareOfHands(raise) + shareOfHands(call),
     reraises: shareOfHands(raise),

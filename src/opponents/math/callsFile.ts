@@ -51,8 +51,6 @@ export function encodeCalls({ fingerprint, rangeOf, ranges }: CallsTable): Uint8
   const units = Int16Array.from(values, (v) => Math.round((v * 1000) / unit));
   for (let i = 0; i < units.length; i++) {
     const stored = i < PER_RANGE ? units[i]! : units[i]! - units[i - PER_RANGE]!;
-    if (stored < -0x8000 || stored > 0x7fff)
-      throw new Error('two neighbouring ranges differ too much');
     bytes[VALUES_AT + i] = stored & 0xff;
     bytes[high + i] = (stored >> 8) & 0xff;
   }

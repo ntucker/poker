@@ -281,7 +281,8 @@ class ChanceCache {
       const open: Presented = { action: 'open', behind: raiserBehind };
       const spot = spotAt(pot, inPot, profile.opensTo, position);
       const from = limpedBehind === undefined ? ALL_HANDS : limpedRange(profile, limpedBehind);
-      return answerTo(profile, this.#calls, open, spot, from);
+      // Every seat has the same stack, so a seat can re-raise exactly when chips stay behind.
+      return answerTo(profile, this.#calls, open, spot, from, spot.behind > 0);
     });
   }
 

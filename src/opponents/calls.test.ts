@@ -60,10 +60,15 @@ describe('generated calls data', () => {
     expect(() => decodeCalls(unitless)).toThrow(/unit/);
   });
 
-  it('refuses to write neighbouring ranges too far apart to store as a difference', () => {
-    const [first, second, ...rest] = calls.ranges;
-    const apart = [first!.map(() => 30), second!.map(() => -30), ...rest];
-    expect(() => encodeCalls({ ...calls, ranges: apart })).toThrow(/differ/);
+  it('reads back neighbouring ranges whose difference wraps past 16 bits', () => {
+    const [first, second, third, ...rest] = calls.ranges;
+    const apart = [first!.map(() => 30), second!.map(() => -30), third!.map(() => 0), ...rest];
+    const back = decodeCalls(encodeCalls({ ...calls, ranges: apart }));
+    expect(back.ranges.slice(0, 3).map((r) => [r[0], r[r.length - 1]])).toEqual([
+      [30, 30],
+      [-30, -30],
+      [0, 0],
+    ]);
   });
 
   it('prices AA above 72o against an open, all-in and deep', () => {
@@ -112,12 +117,20 @@ describe('callValue', () => {
 describe('answerTo', () => {
   it('never re-raises when calling puts the seat all-in', () => {
     const allIn: CallSpot = { pot: 101.5, owed: 100, behind: 0, position: 'inPosition' };
-    const answer = answerTo(DEFAULT_PROFILE, calls, OPEN, allIn, ALL_HANDS);
-    const deep = answerTo(DEFAULT_PROFILE, calls, OPEN, { ...allIn, behind: 1 }, ALL_HANDS);
+    const answer = answerTo(DEFAULT_PROFILE, calls, OPEN, allIn, ALL_HANDS, false);
+    const deep = answerTo(DEFAULT_PROFILE, calls, OPEN, { ...allIn, behind: 1 }, ALL_HANDS, true);
     expect(answer.raise.every((r) => r === 0)).toBe(true);
     expect(deep.raise.some((r) => r > 0)).toBe(true);
     HANDS.forEach((_, h) => expect(answer.call[h]! + answer.fold[h]!).toBeCloseTo(1, 12));
     expect(answer.call[ACES]).toBeGreaterThan(0);
+  });
+
+  it('re-raises an all-in open when deeper seats are still to act', () => {
+    // Stacks 5, 100 and 100: the open is all-in for 5, so the small blind's call is priced with
+    // nothing behind, yet it can raise the big blind.
+    const short: CallSpot = { pot: 6.5, owed: 4.5, behind: 0, position: 'outOfPosition' };
+    const answer = answerTo(DEFAULT_PROFILE, calls, OPEN, short, ALL_HANDS, true);
+    expect(answer.raise.some((r) => r > 0)).toBe(true);
   });
 });
 

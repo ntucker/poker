@@ -140,7 +140,9 @@ The ranges in each situation follow from these settings, never from a list of ha
   between. They call (limp) with the next `plays` minus that raising share, never below 0.
 - **Raises with weaker hands.** A `tricky` share of the raising weight is moved, evenly, onto
   the hands they would otherwise fold. The strong hands that give up those raises limp instead,
-  and the same weight of the weakest limps folds, so an open still plays `plays`. Facing a
+  and the same weight of the weakest limps folds, so an open still plays `plays`. The moved
+  weight is capped by the limps there are to fold: a seat that raises nearly all it plays moves
+  less than `tricky` of its raises. Facing a
   raise, a `tricky` share of re-raises comes evenly from hands that would call, so each hand
   continues exactly as often as part 2 says.
 - **Facing a raise.** Each hand continues with the chance given by part 2. Of those, the top

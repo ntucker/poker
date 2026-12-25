@@ -140,7 +140,23 @@ export function openChances(profile: Profile, behind: number): Chances {
   const played = topOfOrder(profile, profile.plays);
   const call = played.map((p, h) => p - raise[h]!);
   const fold = played.map((p) => 1 - p);
-  return trickyOpens(profile.tricky, { raise, call, fold }, HAND_ORDERS[profile.likesDraws]);
+  return clamped(
+    trickyOpens(profile.tricky, { raise, call, fold }, HAND_ORDERS[profile.likesDraws]),
+  );
+}
+
+/**
+ * The chances with each kept inside 0 to 1 and the fold the rest of 1: the subtractions that
+ * make them can round a chance a hair below 0, which `Range.update` refuses.
+ */
+function clamped({ raise, call }: Chances): Chances {
+  const raised = raise.map((r) => Math.min(1, Math.max(0, r)));
+  const called = call.map((c, h) => Math.min(1 - raised[h]!, Math.max(0, c)));
+  return {
+    raise: raised,
+    call: called,
+    fold: raised.map((r, h) => Math.max(0, 1 - r - called[h]!)),
+  };
 }
 
 /** Every hand, fully: the range of a seat that has not acted. */
@@ -150,7 +166,8 @@ export const ALL_HANDS: PerHand = new Float64Array(HANDS.length).fill(1);
  * Part 1, "Raises with weaker hands", for an open: a `tricky` share of the raising weight moves,
  * evenly, onto the hands that would fold. The strong hands that give it up still play (they
  * call), and the weakest limps fold the same weight, so the seat still plays its `plays`. The
- * moved weight is capped by the folding and the limping weight.
+ * moved weight is capped by the folding and the limping weight: with little limping (a seat
+ * that raises nearly all it plays) less than `tricky` of its raises move.
  */
 function trickyOpens(tricky: number, { raise, call, fold }: Chances, order: Int16Array): Chances {
   const raising = holdingsOf(raise, ALL_HANDS);
@@ -232,7 +249,7 @@ export function answerChances(profile: Profile, continues: PerHand, range: PerHa
   }
   const call = continues.map((c, h) => c - raise[h]!);
   const fold = continues.map((c) => 1 - c);
-  return trickyAnswers(profile.tricky, { raise, call, fold }, range);
+  return clamped(trickyAnswers(profile.tricky, { raise, call, fold }, range));
 }
 
 /** A chance per hand as a likelihood per holding, for `Range.update`. */
