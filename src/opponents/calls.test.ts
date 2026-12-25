@@ -60,6 +60,12 @@ describe('generated calls data', () => {
     expect(() => decodeCalls(unitless)).toThrow(/unit/);
   });
 
+  it('refuses to write neighbouring ranges too far apart to store as a difference', () => {
+    const [first, second, ...rest] = calls.ranges;
+    const apart = [first!.map(() => 30), second!.map(() => -30), ...rest];
+    expect(() => encodeCalls({ ...calls, ranges: apart })).toThrow(/differ/);
+  });
+
   it('prices AA above 72o against an open, all-in and deep', () => {
     for (const depth of [0, 1, 10, 32]) {
       const share = sharesAgainst(calls, OPEN, 'default', 'inPosition', depth);
