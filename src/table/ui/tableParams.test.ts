@@ -25,7 +25,17 @@ describe('the table page’s params', () => {
       ranks: ['9', '8'],
       suited: true,
     });
-    expect(tableView({ hand: 'QJo', hole: '9h' }, unwalked, true).pick.ranks).toEqual(['Q', 'J']);
+    // A partial `hole` beside ranks comes only from a link: the ranks stand, the card is asked again.
+    for (const hand of ['QJo', 'Q']) {
+      expect(tableView({ hand, hole: '9h' }, unwalked, true).hole).toEqual([]);
+    }
+    // A `hand` with no ranks (only "o", or malformed) holds nothing to conflict with: the card stays.
+    expect(tableView({ hand: 'o', hole: '9h' }, unwalked, true).hole).toHaveLength(1);
+    // The slots show the exact cards from the first one picked.
+    expect(tableView({ hole: '9h' }, unwalked, true).cards).toEqual([
+      { rank: '9', suit: 'h' },
+      undefined,
+    ]);
   });
 
   it('drop the cards of another hand, and the turn of an earlier revision', () => {

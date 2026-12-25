@@ -2,13 +2,12 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { useSearchParam } from '../../navigation/useSearchParam';
-import { CardPicker } from '../../ui/CardPicker';
 import { SectionLabel } from '../../ui/SectionLabel';
 import type { Card } from '../cards';
 import { formatCards, parseCards } from '../exactCards';
 import { BoardCards } from './BoardCards';
 import { HandCards } from './HandCards';
-import { FLOP, pickPrompt } from './pickPrompt';
+import { FLOP, NextCardPicker } from './NextCardPicker';
 
 /** The exact cards picked on this page: the player's in `hole`, the board in `board`. */
 export interface DealParams {
@@ -40,9 +39,6 @@ export interface DealPickerProps extends DealParams {
  * card while one is missing.
  */
 export function DealPicker({ hole, board, setCards, boardCards }: DealPickerProps) {
-  const pick = (card: Card) =>
-    hole.length < 2 ? setCards([...hole, card], board) : setCards(hole, [...board, card]);
-  const prompt = pickPrompt(hole.length, board.length, boardCards);
   return (
     <>
       <View style={styles.deal}>
@@ -63,17 +59,7 @@ export function DealPicker({ hole, board, setCards, boardCards }: DealPickerProp
           />
         </View>
       </View>
-      {prompt && (
-        <>
-          <SectionLabel>{prompt}</SectionLabel>
-          {/* Keyed by the cards, so a rank picked for one slot doesn't carry over to another. */}
-          <CardPicker
-            key={formatCards([...hole, ...board])}
-            taken={[...hole, ...board]}
-            onPick={pick}
-          />
-        </>
-      )}
+      <NextCardPicker hole={hole} board={board} boardCards={boardCards} onCards={setCards} />
     </>
   );
 }

@@ -7,7 +7,7 @@ import { CardsAsk } from '../../table/ui/CardsAsk';
 import type { TableView } from '../../table/ui/tableParams';
 import { Note } from '../../ui/Note';
 import { YesNoQuestion } from '../../ui/YesNoQuestion';
-import { walkedBetAnswer } from '../river';
+import { walkedBetAnswer, yesOrNo } from '../river';
 import { spotOf } from '../spot';
 import { BetAnswerPanel } from './BetAnswerPanel';
 import { DrawBetAnswer } from './DrawBetAnswer';
@@ -18,8 +18,11 @@ export interface WalkedTurnProps {
   /** The saved table: a stand-in has no walk to read. */
   readonly table: PlayedTable & JudgedTable;
   readonly view: TableView;
-  /** Whether the player tapped an empty board slot: the picker shows though no answer needs it. */
-  readonly fill: boolean;
+  /**
+   * Whether the player tapped a card or an empty board slot: the picker shows though no answer
+   * needs it.
+   */
+  readonly asking: boolean;
   readonly onCards: (hole: readonly Card[], board: readonly Card[]) => void;
 }
 
@@ -29,7 +32,7 @@ export interface WalkedTurnProps {
  * only for the cards and the pot; else one line saying what has no answer yet. Nothing on another
  * seat's turn.
  */
-export function WalkedTurn({ table, view, fill, onCards }: WalkedTurnProps) {
+export function WalkedTurn({ table, view, asking, onCards }: WalkedTurnProps) {
   const router = useRouter();
   const overHalf = yesOrNo(view.turn.overHalf);
   // An all-in bet asks "More than half the pot?", and the question stays so a wrong tap can be
@@ -54,18 +57,14 @@ export function WalkedTurn({ table, view, fill, onCards }: WalkedTurnProps) {
       {spot?.kind === 'drawBet' && <DrawBetAnswer bet={spot.bet} view={view} onCards={onCards} />}
       {riverBet && showdown && (
         <BetAnswerPanel
-          answer={walkedBetAnswer(view.turn.pot, showdown, riverBet.bettor, table)}
+          answer={walkedBetAnswer(showdown, view.turn.pot, riverBet.bettor, table)}
           bettor={riverBet.bettor}
         />
       )}
-      {/* The answers ask for the cards they need; elsewhere, only a tapped slot does. */}
-      {(riverBet ? !showdown : fill && spot?.kind !== 'drawBet') && (
+      {/* The answers ask for the cards they need; elsewhere, only a tapped card does. */}
+      {(riverBet ? !showdown : asking && spot?.kind !== 'drawBet') && (
         <CardsAsk {...view} onCards={onCards} />
       )}
     </>
   );
-}
-
-function yesOrNo(param: string | undefined): 'yes' | 'no' | undefined {
-  return param === 'yes' || param === 'no' ? param : undefined;
 }
