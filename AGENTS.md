@@ -80,7 +80,8 @@ with `PLAYWRIGHT_CHROMIUM_PATH`.
   Exception: every file in `src/app/` is a route (a test there breaks the static export), so a
   screen lives outside it and its route re-exports it. Screen tests mock `expo-router` (see
   `src/table/ui/TableScreen.test.tsx`): its `renderRouter` needs a `transformIgnorePatterns`
-  change in `package.json`.
+  change in `package.json`. Tests that render the card picker (`NextCardPicker`) also mock
+  `src/vision/ui/CardCamera`, whose native modules Jest can't load.
 
 When you work out a non-obvious procedure or trap, write it down briefly in the same task: in
 this file, or where its topic lives with a link from here.
