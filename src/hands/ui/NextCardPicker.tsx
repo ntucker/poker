@@ -28,8 +28,8 @@ export interface NextCardPickerProps {
 
 /**
  * The prompt and picker for the next exact card; nothing once every card is in. The camera can
- * read the cards instead: the first two it reads are the player's and the rest the board, so it
- * is shown the player's cards first.
+ * read the cards instead: while the player's cards are missing it asks to be shown only those,
+ * and what it reads fills them; then it reads the board.
  */
 export function NextCardPicker({ hole, board, boardCards, onCards }: NextCardPickerProps) {
   const prompt = pickPrompt(hole.length, board.length, boardCards);
@@ -50,7 +50,8 @@ function CardAsk({
   // No board limit here: a card put back just before may have freed a slot the screen doesn't
   // show yet, and the page's card writer applies the limit to the latest cards.
   const readingHand = hole.length < 2;
-  const add = (cards: readonly Card[]) => onCards(...dealt(hole, board, cards, Infinity));
+  const add = (cards: readonly Card[], most = Infinity) =>
+    onCards(...dealt(hole, board, cards, most));
   // Every card on screen since the camera was turned on, including ones since put back: the camera
   // may still be voting on a card put back as misread, so its reads leave these out until it is
   // turned off and on (moving between hand and board keeps them). A pick by hand can still bring
@@ -68,9 +69,10 @@ function CardAsk({
   };
   const read = (cards: readonly Card[]) => {
     const fresh = cards.filter((card) => !holds(shownWhileWatching.current, card));
-    // Reading the hand fills only the hand: a board card in view waits for the board's turn.
-    const wanted = readingHand ? fresh.slice(0, 2 - hole.length) : fresh;
-    if (wanted.length > 0) add(wanted);
+    // The camera can't tell a hand card from a board card: the player shows it only their own
+    // while it reads the hand. A look then fills the hand alone, so a stray extra card doesn't go
+    // on the board; it can be read again in the board's session.
+    if (fresh.length > 0) add(fresh, readingHand ? board.length : Infinity);
   };
   return (
     <View>
@@ -79,8 +81,8 @@ function CardAsk({
         <CameraToggle on={watching} onChange={watch} />
       </View>
       {watching && (
-        // It reads the player's two cards first, then the board. Keyed by which, so a look made
-        // for the hand can't land on the board, nor a board look in the hand after a put-back.
+        // It reads the player's two cards, then the board, asking for each. Keyed by which, so a
+        // look made for the hand can't land on the board, nor a board look in the hand.
         <CardCamera
           key={readingHand ? 'hand' : 'board'}
           onRead={read}

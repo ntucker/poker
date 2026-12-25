@@ -93,4 +93,15 @@ describe('NextCardPicker', () => {
     mockCamera.onRead!(parseCards('2c'));
     expect(formatCards(onCards.mock.calls.at(-1)![1])).toBe('2c');
   });
+
+  it('fills only the one free hand slot from a look made for the hand', async () => {
+    const onCards = jest.fn<(hole: readonly Card[], board: readonly Card[]) => void>();
+    await render(
+      <NextCardPicker hole={parseCards('As')} board={[]} boardCards={5} onCards={onCards} />,
+    );
+    await fireEvent.press(screen.getByRole('switch', { name: 'Read cards with the camera' }));
+    mockCamera.onRead!(parseCards('Ks2c'));
+    const [hole, board] = onCards.mock.calls.at(-1)!;
+    expect([formatCards(hole), formatCards(board)]).toEqual(['AsKs', '']);
+  });
 });
