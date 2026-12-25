@@ -61,7 +61,7 @@ with `PLAYWRIGHT_CHROMIUM_PATH`.
   gestures run on the UI thread.
 - A page writes its exact cards through `useCardWriter` (`src/hands/ui/`), puts back included,
   and runs a tap that changes them through other params (such as back to a starting hand)
-  through its `elsewhere`:
+  through its `elsewhere`, naming the cards it leaves:
   page params show a write a render later, so a write from the cards on screen undoes one made
   just before it.
 - Browser storage is shared with every site on the GitHub Pages origin: name every saved key with

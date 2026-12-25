@@ -7,12 +7,13 @@ type Cards = readonly [hole: readonly Card[], board: readonly Card[]];
 type WriteCards = (hole: readonly Card[], board: readonly Card[]) => void;
 
 /**
- * Writes the page's cards. `elsewhere` runs a change to them made through other params, one that
- * changes the cards shown: writes from here wait for the page to show it.
+ * Writes the page's cards. `elsewhere` runs `change`, which sets them through other params to
+ * `shows`: writes from here are dropped until the page shows those cards, since they would start
+ * from the cards it replaces.
  */
 export interface CardWriter {
   readonly write: WriteCards;
-  readonly elsewhere: (change: () => void) => void;
+  readonly elsewhere: (shows: Cards, change: () => void) => void;
 }
 
 /**
@@ -54,9 +55,9 @@ export function useCardWriter(
       if (current && 'elsewhereFrom' in current) return;
       const addedHole = missing(nextHole, hole);
       const addedBoard = missing(nextBoard, board);
-      // With nothing on its way the cards asked for are kept as they are, in their order (a board
-      // card put back keeps the flop the one the player meant); otherwise the cards taken away are
-      // taken from the cards last written.
+      // With nothing on its way the cards asked for are kept in the order given, so putting back
+      // one copy of a duplicate doesn't reorder the rest; otherwise the cards taken away are taken
+      // from the cards last written.
       const [fromHole, fromBoard] = current
         ? [
             missing(current.cards[0], missing(hole, nextHole)),
@@ -67,8 +68,9 @@ export function useCardWriter(
       ahead.current = { cards, unshown: [...(current?.unshown ?? []), keyOf(...cards)] };
       write(...cards);
     },
-    elsewhere: (change) => {
-      ahead.current = { elsewhereFrom: shown };
+    elsewhere: (shows, change) => {
+      // A change that leaves the cards as they are has nothing for a write to undo.
+      if (keyOf(...shows) !== shown) ahead.current = { elsewhereFrom: shown };
       change();
     },
   };
