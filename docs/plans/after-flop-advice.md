@@ -167,9 +167,12 @@ one (`node --jitless`, the nearest stand-in for Hermes on Android). Scoring a tu
 boards takes 35 ms without a JIT. So the turn and river are cheap; the flop is over a phone's budget
 if done exactly. The target is 300 ms per answer on Android, off the render path (open point 12). On the flop, if
 the exact build is over the budget on a device, piece A deals a seeded sample of turn cards, each
-with all its rivers (so draw flags stay exact), and measures how often the action or size changes
+with all its rivers, and measures how often the action or size changes
 against the exact answer on reference spots; more than 1 in 20 adds "Rough: runouts sampled" to the
-line. The board is known before the player's turn, so the build can start when the flop is entered.
+line. Draw flags are not sampled: a flop draw flag counts the turn cards that lift a holding into the
+draw class, so piece A classes every holding on all 47 turn boards (cheap next to the rivers) before
+sampling. The board is known before the player's turn, so the build can start when the flop is
+entered.
 
 ### What the answer shows
 
@@ -178,8 +181,11 @@ in, except a raise over a raise (below, open point 9): betting first (Check or B
 made hand facing a bet, a raise faced on any street (a raise over a bet), and a small bet on the
 river. This replaces `after-flop.md`'s no-chip rule for those spots, as its open point 4 expected.
 Part 3's game allows one raise a street (`src/opponents/math/policy.ts`), so a raise over a raise
-gets no chip and one line ("No advice yet after a re-raise") until a later piece extends the game
-(open point 9); for later streets, that seat's range is updated as for its first raise. The river
+keeps what main shows today until a later piece extends the game (open point 9): on the flop and
+turn a draw keeps `after-flop.md` piece C's outs answer (`spotOf` sends every owed flop or turn
+spot there), and other spots keep no chip and one line. For later streets, a seat that re-raised is
+weighted by its policy's chance of raising a bet (`facingBet`'s raise), the strongest action the
+policy has, not by the bet it made first. The river
 answer for a big bet moves to the model.
 
 - **Chip**: the action worth most (Check, Bet, Fold, Call, Raise), and the size for Bet and Raise.
@@ -243,7 +249,7 @@ planner's proposal.
 | `bluffsBig` levels calibrated to piece H's 10%, 22%, 40%                         | Claude: keeps the meaning he approved in piece H                                                       |
 | The model leads for draws; the line keeps the outs price                         | Claude (open point 6)                                                                                  |
 | Unwalked streets assume no earlier bets                                          | Claude (open point 7)                                                                                  |
-| No answer after a raise over a raise                                             | Claude (open point 9)                                                                                  |
+| No model answer after a raise over a raise; today's answer stays                 | Claude (open point 9)                                                                                  |
 | `afterFlop` level learned from answers to bets                                   | Claude (open point 8)                                                                                  |
 | All-in takes the Big share; unwalked bets take Big                               | Claude (open point 3)                                                                                  |
 | No player bet bigger than the pot (raise bigger than 3 times)                    | Claude (open point 5)                                                                                  |
@@ -265,8 +271,10 @@ the board, the betting on the street, the line, position, depth and the opponent
 reuses `game.ts` (started mid-street rather than at the flop) and `FlopStrengths`. No screen change.
 Tests: chips collected equal chips put in; on the river with the opponent checking, the value of a
 bet equals exact arithmetic over the range; the nuts never folds; averaged over flops with part 3's
-reference ranges, the value at the flop's first decision matches the hand's table in
-`flop/<hand>.bin` (read through `getAfterFlopTable`) within the dealing noise piece B reported. Spikes, in the PR description: time per answer on Android for flop,
+reference ranges, with the first decision also taken from the frozen policy (as the tables were
+made), the value matches the hand's table in `flop/<hand>.bin` (read through `getAfterFlopTable`)
+within the dealing noise piece B reported; with the first decision chosen from the real cards, the
+value is never lower than that. Spikes, in the PR description: time per answer on Android for flop,
 turn and river (Remote Control device check); the flop sample if needed, with its flip rate; and on
 turn spots, where it is cheap, how often the frozen-policy answer differs from choosing every later
 decision exactly.
@@ -343,9 +351,10 @@ Each point says what merging this plan decides when you leave it as it is.
 7. **Streets reached by the row** assume nobody bet earlier, and say so. Merging accepts that.
 8. **Learning after-flop play** reads only answers to bets, since shown cards are not recorded.
    Merging accepts that.
-9. **A raise over a raise** after the flop gets no chip yet, because part 3's game allows one raise
-   a street. Extending the game to more raises would retrain the stored policy. Merging accepts the
-   gap; it is not a cut, since no answer exists for it today.
+9. **A raise over a raise** after the flop gets no model answer yet, because part 3's game allows
+   one raise a street. It keeps what main shows: the outs answer for a draw on the flop and turn,
+   otherwise no chip. Extending the game to more raises would retrain the stored policy. Merging
+   accepts the gap; nothing shown today is removed.
 10. **Depth and bet sizes until amounts are recorded.** Before `opponent-model.md` piece D records
     pre-flop amounts, depth defaults to 100 blinds over the flop pot of the pre-flop line (30 to 40
     pots unraised, about 7 after a called raise), asked only when it flips the answer. A Small bet
@@ -366,6 +375,6 @@ deferred, as `advisor-and-outs.md` left it when he merged that plan (PR 11). Ope
 the Table tab answer for reading a draw meanwhile. Three or more players come in piece D, after the
 multiway tables; until then every multiway spot keeps what main shows, including the outs answer
 for a draw on the flop and turn. Shown cards at showdown were never asked for. Bets bigger than the
-pot are not answered (open point 5); no answer exists for them today. One spot stays without a chip: a
-raise over a raise, which the game cannot play yet. It is put to you as open point 9 rather than cut
-silently.
+pot are not answered (open point 5); no answer exists for them today. A raise over a raise gets no model
+answer, since the game cannot play it yet, but keeps what main shows today (the outs answer for a
+draw on the flop and turn); it is put to you as open point 9.
