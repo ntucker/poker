@@ -18,9 +18,12 @@ interface MockReader {
   whenStopped: (listener: (reason: Error) => void) => void;
 }
 const mockReaders: MockReader[] = [];
+/** When set, the next reader loaded has already stopped with it. */
+let mockStoppedWith: Error | undefined;
 const mockLoad = jest.fn(() => {
   const reader: MockReader = {
     alive: true,
+    stoppedWith: mockStoppedWith,
     detect: () => new Promise((resolve) => mockReads.push(resolve)),
     whenStopped: (listener: (reason: Error) => void) => {
       if (reader.stoppedWith) listener(reader.stoppedWith);
@@ -86,6 +89,7 @@ const saved = ['HTMLVideoElement', 'navigator', 'createImageBitmap'].map(
 );
 beforeEach(() => {
   mockReads.length = 0;
+  mockStoppedWith = undefined;
   for (const reader of mockReaders) reader.alive = false;
 });
 afterEach(() => {
@@ -138,16 +142,7 @@ describe('useCardCamera', () => {
   });
 
   it('ends when the card reader stopped before the camera started', async () => {
-    mockLoad.mockImplementationOnce(() => {
-      const reader: MockReader = {
-        alive: false,
-        stoppedWith: new Error('The card reader crashed'),
-        detect: () => new Promise(() => {}),
-        whenStopped: (listener) => listener(reader.stoppedWith!),
-      };
-      mockReaders.push(reader);
-      return Promise.resolve(reader);
-    });
+    mockStoppedWith = new Error('The card reader crashed');
     const { video, track } = browser();
     const see = jest.fn();
     const { result } = await renderHook(() => useCardCamera(video, see));

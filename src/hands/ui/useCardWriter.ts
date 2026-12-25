@@ -37,17 +37,18 @@ export function useCardWriter(
   // Set only while a change is on its way: the cards last written and the keys of the writes the
   // page hasn't shown yet, oldest first; or, after a change through other params, what the page
   // must show for it to be done.
-  const ahead = useRef<{ cards: Cards; unshown: string[] } | { done: Done }>(undefined);
+  const ahead = useRef<{ cards: Cards; unshown: string[] } | { elsewhere: Done }>(undefined);
   const shown = keyOf(hole, board);
   // Checked on every render: a render for something else, or showing only some of the cards,
   // leaves the change on its way.
   useLayoutEffect(() => {
     const current = ahead.current;
-    if (current && 'done' in current && current.done(hole, board)) ahead.current = undefined;
+    if (current && 'elsewhere' in current && current.elsewhere(hole, board))
+      ahead.current = undefined;
   });
   useLayoutEffect(() => {
     const current = ahead.current;
-    if (current === undefined || 'done' in current) return;
+    if (current === undefined || 'elsewhere' in current) return;
     const at = current.unshown.indexOf(shown);
     // Caught up, or showing cards set some other way: the screen is the base again.
     if (at < 0 || at === current.unshown.length - 1) ahead.current = undefined;
@@ -57,7 +58,7 @@ export function useCardWriter(
     write: (nextHole, nextBoard) => {
       const current = ahead.current;
       // Written from cards the other change replaces, so it would undo that change.
-      if (current && 'done' in current) return;
+      if (current && 'elsewhere' in current) return;
       const addedHole = missing(nextHole, hole);
       const addedBoard = missing(nextBoard, board);
       // With nothing on its way the cards asked for are kept in the order given, so putting back
@@ -74,7 +75,7 @@ export function useCardWriter(
       write(...cards);
     },
     elsewhere: (done, change) => {
-      ahead.current = done(hole, board) ? undefined : { done };
+      ahead.current = done(hole, board) ? undefined : { elsewhere: done };
       change();
     },
   };
