@@ -45,6 +45,10 @@ describe('NextCardPicker', () => {
     await view.rerender(picker('2c3d'));
     mockCamera.onRead!(parseCards('9hTh'));
     expect(formatCards(onCards.mock.calls.at(-1)![1])).toBe('2c3dTh');
+    // A read of only cards it leaves out writes nothing.
+    const writes = onCards.mock.calls.length;
+    mockCamera.onRead!(parseCards('9h'));
+    expect(onCards).toHaveBeenCalledTimes(writes);
     await fireEvent.press(camera());
     await fireEvent.press(camera());
     mockCamera.onRead!(parseCards('9h'));

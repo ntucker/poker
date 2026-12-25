@@ -77,8 +77,12 @@ export function TableScreen() {
       board: formatCards(board) || undefined,
       ...(hole.length > 0 && { hand: undefined }),
     });
-  const cards = useCardWriter(view.hole, view.board, BOARD_LENGTH[view.street], writeCards);
-  const setCards = cards.write;
+  const { write: setCards, elsewhere } = useCardWriter(
+    view.hole,
+    view.board,
+    BOARD_LENGTH[view.street],
+    writeCards,
+  );
   // Each change to the hand moves its stamp on, and the params it ends are dropped above.
   const walk = {
     table,
@@ -112,7 +116,7 @@ export function TableScreen() {
             size={afterFlop ? 'inline' : 'panel'}
             // The picker then asks for the card given back; it is drawn only after the flop.
             onRemove={(i) => {
-              cards.elsewhere(() => setPick(withoutHandCard(view, i)));
+              elsewhere(() => setPick(withoutHandCard(view, i)));
               setAskingOn(askKey);
             }}
           />
