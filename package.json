@@ -74,7 +74,7 @@
       "/e2e/"
     ],
     "transformIgnorePatterns": [
-      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|react-native-svg|@reactive/.*|@data-client/.*)"
+      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|react-native-svg|@reactive/.*|@data-client/.*|standard-navigation)"
     ],
     "moduleNameMapper": {
       "\\.bin$": "<rootDir>/__mocks__/binAsset.js"

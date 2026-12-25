@@ -6,6 +6,10 @@ import { Pressable, Text } from 'react-native';
 
 export { Pressable, Text };
 
+export function Heading({ children }: { children?: ReactNode }) {
+  return <Text role="heading">{children}</Text>;
+}
+
 export function Button({ children, ...rest }: { children?: ReactNode }) {
   return (
     <Pressable {...rest}>
