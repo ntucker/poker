@@ -41,14 +41,13 @@ export function useCardCamera(
   video: RefObject<HTMLVideoElement | null>,
   see: (seen: readonly Card[]) => void,
 ): CameraState {
-  const [state, setState] = useState<CameraState>(() =>
-    canReadFrames() ? { kind: 'starting' } : { kind: 'unsupported' },
-  );
+  const [state, setState] = useState<CameraState>({ kind: 'starting' });
   useEffect(() => {
-    if (!canReadFrames()) return;
     let stopped = false;
     let stream: MediaStream | undefined;
     const watch = async () => {
+      // Refused before the permission prompt and the model download.
+      if (!canReadFrames()) throw new UnsupportedBrowser();
       // The model loads while the camera starts.
       const loading = loadDetector();
       loading.catch(() => {});
@@ -81,9 +80,11 @@ export function useCardCamera(
       .catch((error: unknown) => {
         if (stopped) return;
         setState(
-          error instanceof DOMException && error.name === 'NotAllowedError'
-            ? { kind: 'blocked' }
-            : { kind: 'failed', message: error instanceof Error ? error.message : String(error) },
+          error instanceof UnsupportedBrowser
+            ? { kind: 'unsupported' }
+            : error instanceof DOMException && error.name === 'NotAllowedError'
+              ? { kind: 'blocked' }
+              : { kind: 'failed', message: error instanceof Error ? error.message : String(error) },
         );
       })
       .finally(release);
@@ -94,6 +95,8 @@ export function useCardCamera(
   }, [video, see]);
   return state;
 }
+
+class UnsupportedBrowser extends Error {}
 
 /** Rejects when the camera's feed ends, such as when another app takes the camera. */
 function feedEnded(stream: MediaStream): Promise<never> {

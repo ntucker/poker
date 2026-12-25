@@ -4,9 +4,8 @@ export type FrameSource = Pick<HTMLVideoElement, 'requestVideoFrameCallback'>;
 /**
  * Resolves with the video's count of presented frames once it presents a frame after frame
  * `after` (from 0). A feed that stalls or freezes presents none, so it never resolves: the same
- * frame can't be read twice and count as two looks. Browsers without `requestVideoFrameCallback`
- * (Firefox before 132) are refused before the camera starts (`canReadFrames`): a playback-time
- * check would count a frozen live feed as moving.
+ * frame can't be read twice and count as two looks. Needs `requestVideoFrameCallback`: check
+ * `canReadFrames` first.
  */
 export function nextFrame(view: FrameSource, after: number): Promise<number> {
   return new Promise((resolve) => {
@@ -18,7 +17,11 @@ export function nextFrame(view: FrameSource, after: number): Promise<number> {
   });
 }
 
-/** Whether this browser can say when a video frame arrives, which reading cards needs. */
+/**
+ * Whether this browser can say when a video frame arrives, which reading cards needs. Browsers
+ * without it (Firefox before 132) can't read cards: a playback-time check instead would count a
+ * frozen live feed as moving.
+ */
 export function canReadFrames(): boolean {
   return (
     typeof HTMLVideoElement !== 'undefined' &&

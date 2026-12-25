@@ -1,6 +1,6 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
-import { nextFrame, type FrameSource } from './frames';
+import { canReadFrames, nextFrame, type FrameSource } from './frames';
 
 /** A video whose frames the test presents by hand. */
 function video() {
@@ -34,5 +34,23 @@ describe('nextFrame', () => {
     void nextFrame(view, 4).then(next);
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(next).not.toHaveBeenCalled();
+  });
+});
+
+describe('canReadFrames', () => {
+  const real = (globalThis as { HTMLVideoElement?: unknown }).HTMLVideoElement;
+  afterEach(() => {
+    (globalThis as { HTMLVideoElement?: unknown }).HTMLVideoElement = real;
+  });
+
+  it('needs videos that report each new frame', () => {
+    class OldVideo {}
+    class Video {
+      requestVideoFrameCallback() {}
+    }
+    (globalThis as { HTMLVideoElement?: unknown }).HTMLVideoElement = OldVideo;
+    expect(canReadFrames()).toBe(false);
+    (globalThis as { HTMLVideoElement?: unknown }).HTMLVideoElement = Video;
+    expect(canReadFrames()).toBe(true);
   });
 });
