@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { Asset } from 'expo-asset';
 import { loadTensorflowModel, type TfliteModel } from 'react-native-fast-tflite';
@@ -79,11 +79,19 @@ export function CardCamera({ onRead }: CardCameraProps) {
   const modelState = useCardModel();
   const see = useCardVotes(onRead);
   const [lookState, setLookState] = useState<CameraState>({ kind: 'reading' });
+  // Any failure ends this camera session: looks still on their way are dropped, and closing and
+  // opening the camera tries again.
+  const failed = useRef(false);
   const look = (seen: readonly Card[], seconds: number) => {
+    if (failed.current) return;
     see(seen);
     setLookState({ kind: 'reading', secondsPerLook: seconds });
   };
-  const fail = (message: string) => setLookState({ kind: 'failed', message });
+  const fail = (message: string) => {
+    if (failed.current) return;
+    failed.current = true;
+    setLookState({ kind: 'failed', message });
+  };
   const lastLook = useSharedValue(0);
   const tflite = modelState.state === 'loaded' ? modelState.model : undefined;
   const frames = useFrameOutput({
@@ -126,7 +134,8 @@ export function CardCamera({ onRead }: CardCameraProps) {
   const state = cameraState(hasPermission, canRequestPermission, modelState, lookState);
   return (
     <CameraFrame state={state}>
-      {hasPermission && (
+      {/* Unmounted on failure, which stops the camera and its frame reads. */}
+      {hasPermission && state.kind !== 'failed' && (
         <Camera
           device="back"
           isActive
@@ -134,6 +143,7 @@ export function CardCamera({ onRead }: CardCameraProps) {
           resizeMode="cover"
           // A TextureView: Android's overscroll stretch crashed drawing over the default SurfaceView.
           implementationMode="compatible"
+          onError={(error) => fail(error.message)}
           style={StyleSheet.absoluteFill}
         />
       )}

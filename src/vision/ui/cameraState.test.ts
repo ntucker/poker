@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { cameraStateText } from './cameraState';
+import { cameraStateText, lookTimeText } from './cameraState';
 
 describe('cameraStateText', () => {
   it('shows only the first line of an error', () => {
@@ -10,9 +10,10 @@ describe('cameraStateText', () => {
     );
   });
 
-  it('shows how long a look takes once one has', () => {
-    expect(cameraStateText({ kind: 'reading', secondsPerLook: 0.42 })).toBe(
-      'Hold each card close · 0.4 s a look',
-    );
+  it('keeps the look timing apart from the state, which only changes with it', () => {
+    const reading = { kind: 'reading', secondsPerLook: 0.42 } as const;
+    expect(cameraStateText(reading)).toBe('Hold each card close');
+    expect(lookTimeText(reading)).toBe('0.4 s a look');
+    expect(lookTimeText({ kind: 'reading' })).toBeUndefined();
   });
 });

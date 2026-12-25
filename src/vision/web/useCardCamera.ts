@@ -4,6 +4,7 @@ import type { Card } from '../../hands/cards';
 import { CARD_MODEL, LOOK_EVERY_MS } from '../model';
 import type { CameraState } from '../ui/cameraState';
 import { centreSquare } from '../pixels';
+import { nextFrame } from './frames';
 import { WorkerCardDetector } from './WorkerCardDetector';
 
 /**
@@ -52,12 +53,22 @@ export function useCardCamera(
         video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 1280 } },
       });
       if (stopped) return;
+      const ended = new Promise<never>((_, reject) =>
+        stream!
+          .getVideoTracks()[0]
+          ?.addEventListener('ended', () => reject(new Error('The camera feed ended'))),
+      );
+      ended.catch(() => {});
       const view = video.current!;
       await play(view, stream);
       setState({ kind: 'loading' });
       const reader = await loading;
       setState({ kind: 'reading' });
+      // Each look reads a frame the last one didn't, so a frozen feed can't vote a card in.
+      let frame = 0;
       while (!stopped) {
+        frame = await Promise.race([nextFrame(view, frame), ended]);
+        if (stopped) return;
         const started = performance.now();
         const seen = await reader.detect(await modelSquare(view));
         if (stopped) return;

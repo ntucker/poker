@@ -29,9 +29,23 @@ export interface NextCardPickerProps {
  * is shown the player's cards first.
  */
 export function NextCardPicker({ hole, board, boardCards, onCards }: NextCardPickerProps) {
-  const [watching, setWatching] = useState(false);
   const prompt = pickPrompt(hole.length, board.length, boardCards);
+  // Unmounted once every card is in, so the camera closes with it and stays closed when a card
+  // is put back: reopening on its own could read the misread card straight back.
   if (!prompt) return null;
+  return (
+    <CardAsk prompt={prompt} hole={hole} board={board} boardCards={boardCards} onCards={onCards} />
+  );
+}
+
+function CardAsk({
+  prompt,
+  hole,
+  board,
+  boardCards,
+  onCards,
+}: NextCardPickerProps & { readonly prompt: string }) {
+  const [watching, setWatching] = useState(false);
   const taken = [...hole, ...board];
   const add = (cards: readonly Card[]) => onCards(...dealt(hole, board, cards, boardCards));
   return (

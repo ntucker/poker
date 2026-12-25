@@ -7,6 +7,7 @@ export type CameraState =
   | { readonly kind: 'blocked' }
   | { readonly kind: 'failed'; readonly message: string };
 
+/** What the camera is doing, without the look timing: it changes only when the state does. */
 export function cameraStateText(state: CameraState): string {
   switch (state.kind) {
     case 'starting':
@@ -14,13 +15,17 @@ export function cameraStateText(state: CameraState): string {
     case 'loading':
       return 'Loading the card reader…';
     case 'reading':
-      return state.secondsPerLook === undefined
-        ? 'Hold each card close'
-        : `Hold each card close · ${state.secondsPerLook.toFixed(1)} s a look`;
+      return 'Hold each card close';
     case 'blocked':
       return 'Camera access is off: allow it to read cards';
     case 'failed':
       // A native error can carry its whole stack trace; its first line says what went wrong.
       return `The camera stopped: ${state.message.split('\n')[0]}`;
   }
+}
+
+/** How long the last look took, once one has: it changes with every look. */
+export function lookTimeText(state: CameraState): string | undefined {
+  if (state.kind !== 'reading' || state.secondsPerLook === undefined) return undefined;
+  return `${state.secondsPerLook.toFixed(1)} s a look`;
 }
