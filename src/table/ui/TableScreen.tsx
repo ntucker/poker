@@ -107,11 +107,16 @@ export function TableScreen() {
             cards={view.cards}
             // Beside the board the cards shrink to its size, so the column clears the top seats.
             size={afterFlop ? 'inline' : 'panel'}
-            // The picker then asks for the card given back; it is drawn only after the flop.
-            onRemove={(i) => {
-              setPick(withoutHandCard(view, i));
-              setAskingOn(askKey);
-            }}
+            // The picker then asks for the card given back; it is drawn only after the flop. What a
+            // tap gives back depends on the street, which the saved walk sets, so it waits for it.
+            onRemove={
+              ready
+                ? (i) => {
+                    setPick(withoutHandCard(view, i));
+                    setAskingOn(askKey);
+                  }
+                : undefined
+            }
           />
         </View>
       </SeatedTable>
