@@ -91,6 +91,24 @@ describe('NextCardPicker', () => {
     expect(formatCards(onCards.mock.calls.at(-1)![0])).toBe('AsTh');
   });
 
+  it('keeps a card put back from past the limit out when the street stays', async () => {
+    const onCards = jest.fn<(hole: readonly Card[], board: readonly Card[]) => void>();
+    const picker = (board: string) => (
+      <NextCardPicker
+        hole={parseCards('As')}
+        board={parseCards(board)}
+        boardCards={4}
+        onCards={onCards}
+      />
+    );
+    // A link can hold more board cards than the page takes.
+    const view = await render(picker('2c3d4hTh9h'));
+    await fireEvent.press(screen.getByRole('switch', { name: 'Read cards with the camera' }));
+    await view.rerender(picker('2c3d4hTh'));
+    mockCamera.onRead!(parseCards('9h'));
+    expect(onCards).not.toHaveBeenCalled();
+  });
+
   it('keeps a card put back out when the street goes back in the same render', async () => {
     const onCards = jest.fn<(hole: readonly Card[], board: readonly Card[]) => void>();
     const picker = (board: string, boardCards: number) => (

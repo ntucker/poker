@@ -70,7 +70,10 @@ function CardAsk({
     last.current = { boardCards, board: parseCards(boardKey) };
     // Only board cards past the new limit come off with the street; any other missing card was
     // put back.
-    const trimmed = before.board.slice(boardCards).filter((card) => !holds(now, card));
+    const trimmed =
+      boardCards < before.boardCards
+        ? before.board.slice(boardCards).filter((card) => !holds(now, card))
+        : [];
     const seen = shownWhileWatching.current.filter((card) => !holds(trimmed, card));
     shownWhileWatching.current = [...seen, ...now.filter((card) => !holds(seen, card))];
   }, [takenKey, boardKey, boardCards]);
