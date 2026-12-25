@@ -138,7 +138,7 @@ the pot, a raise when it is at most 3 times the bet. Only the decision in front 
 these sizes; every later bet keeps `BET_SIZES` (2/3 pot, raises to 3 times), the size the policies
 were trained at. An opponent's fold chance in its policy is for the 2/3-pot size; at another size it
 scales with the price (`actionChance` in `src/opponents/math/policy.ts` already does this below full
-size), now up to a pot as well, capped at 1.
+size), now up to a pot as well. Above full size the scaled fold chance is capped at 1, and the call takes what is left after the fold and the raise, so no chance goes below 0 (fed the pot bet's price ratio of 7/6 unchanged, `actionChance` would give the default class 3 a fold of 1.05 and a call of −0.05). Piece A tests that every row is non-negative and sums to 1, a closed raise included.
 
 Bigger bets are not tried because the model has no basis for how strong hands answer them, and that
 guess alone would pick the answer. Example, on the river with the best possible hand, 10 pots
@@ -170,8 +170,7 @@ the exact build is over the budget on a device, piece A deals a seeded sample of
 with all its rivers, and measures how often the action or size changes
 against the exact answer on reference spots; more than 1 in 20 adds "Rough: runouts sampled" to the
 line. Draw flags are not sampled: a flop draw flag counts the turn cards that lift a holding into the
-draw class, so piece A classes every holding on all 47 turn boards (cheap next to the rivers) before
-sampling. The board is known before the player's turn, so the build can start when the flop is
+draw class, so piece A classes every holding on every turn before sampling (cheap next to the rivers). Each holding's flag counts the 47 turns its own two cards leave of the 49 off the board, as `FlopStrengths` counts them, never removing the player's cards: removing them would leak the player's hand into the opponent's play (with A♥Q♥ on K♥7♥2♣, 9♥8♥ would fall from 9 qualifying turns to 7, under the cutoff of 8). Both hands' cards are removed only from the runouts actually dealt. The board is known before the player's turn, so the build can start when the flop is
 entered.
 
 ### What the answer shows
@@ -190,9 +189,11 @@ answer for a big bet moves to the model.
 
 - **Chip**: the action worth most (Check, Bet, Fold, Call, Raise), and the size for Bet and Raise.
 - **One line**: the first factor that flips the action or size, in this order: the bettor's
-  `bluffsBig` when facing a bet (said as the bluff share where the model's call value crosses zero,
-  found by moving the bluff share of the range, not by the bluff-catcher formula: "Call if seat 3
-  bluffs more than 1 in 4 of these bets"), the opponent's `afterFlop` level, the price, the depth,
+  `bluffsBig` when facing a bet (said as the bluff share where the chip would change, found by
+  moving the bluff share of the range and comparing every action and size again at each share,
+  exactly as the chip is chosen, not by the bluff-catcher formula: "Call if seat 3 bluffs more than
+  1 in 4 of these bets"; where Raise can beat both Fold and Call, the line names the share where
+  the chip turns to Raise, which can sit below where a call breaks even), the opponent's `afterFlop` level, the price, the depth,
   the current read. A factor that flips nothing is dimmed, as `decisionOf` does today.
 - **Reading a draw** (`GOALS.md`, goal 2, defense): when the opponent's range holds draws and the
   bet size flips on them, the line says so: "Bet Big: a flush draw calls a Small bet profitably".
@@ -203,13 +204,16 @@ answer for a big bet moves to the model.
   bettor with a raise). The model's chip leads, and the line keeps the outs price, so the ballpark
   of goal 2 stays on screen: "9 outs: call at a pot of 4 times your call". When the model's action
   differs from that price, the line says why instead: "Call: 9 outs need 4 times, but seat 3 pays
-  off when the flush comes" (open point 6). The outs price and its words come from `src/outs/`
-  (`multipleNeeded` in `src/price/price.ts`, `shownMultiple` in `src/outs/draws.ts`, the words in
-  `src/outs/ui/handWording.ts`). Piece C folds
-  the copy of those words in `src/postflop/ui/wording.ts` into the same place.
-- **A street reached by the row** (no walk): the opponent's earlier actions are unknown, so the
-  range is the pre-flop range of the line the row implies, narrowed only by the bet faced, and the
-  line says "Assumes no earlier bets" (open point 7).
+  off when the flush comes" (open point 6). The outs price and its words come from the helpers main's draw answer already uses (`DrawPrice` in `src/outs/ui/DrawPrice.tsx`, the words in `src/outs/ui/handWording.ts`, `multipleNeeded` in `src/price/price.ts`).
+- **A street reached by the row** (no walk): neither the pre-flop line nor who is still in is
+  known; the row gives only the street (`rowDrawBet` in `src/postflop/spot.ts`). The model answers
+  only heads-up, so it asks the river's question "Only you two left?" (`RiverBet.tsx`), and only
+  when the model's answer differs from what main shows there today. Yes gets the model's answer
+  against one opponent whose range is the pre-flop range of a raise and one call (part 3's
+  `raisedAndCalled`, the most common heads-up line), narrowed only by the bet faced; the line says
+  "Assumes a raise and a call before the flop, and no earlier bets" (open point 7). No or no answer
+  keeps what main shows (the outs answer for a draw, otherwise no chip). Piece C tests both paths
+  from the same link.
 - **Three or more players in**: until piece D, every spot keeps what main shows today. A draw on the
   flop or turn keeps `after-flop.md` piece C's outs answer (main answers it with any number of
   players, `src/postflop/spot.ts`); the other spots keep no chip and one line.
@@ -248,7 +252,7 @@ planner's proposal.
 | Fold chances scale with the price at every size                                  | Claude (open point 5)                                                                                  |
 | `bluffsBig` levels calibrated to piece H's 10%, 22%, 40%                         | Claude: keeps the meaning he approved in piece H                                                       |
 | The model leads for draws; the line keeps the outs price                         | Claude (open point 6)                                                                                  |
-| Unwalked streets assume no earlier bets                                          | Claude (open point 7)                                                                                  |
+| Unwalked streets: heads-up asked; a raise and a call, no earlier bets assumed    | Claude (open point 7)                                                                                  |
 | No model answer after a raise over a raise; today's answer stays                 | Claude (open point 9)                                                                                  |
 | `afterFlop` level learned from answers to bets                                   | Claude (open point 8)                                                                                  |
 | All-in takes the Big share; unwalked bets take Big                               | Claude (open point 3)                                                                                  |
@@ -292,7 +296,7 @@ range's kinds after each action.
 
 Needs B; `after-flop.md` pieces B and C (PRs 31 and 44) have merged. The answers above in every heads-up
 spot; piece H's range constants retire, and its tests move to the model with the expected changes
-listed. The outs words in `src/postflop/ui/wording.ts` fold into `src/outs/ui/handWording.ts`.
+listed.
 **This PR waits for the owner**, because it changes answers: its description lists, for about 30
 reference spots across the streets, the old answer, the new one, and the number that decides it.
 Screenshots of betting first, a made hand facing a bet, and the river, light and dark. Android
@@ -348,7 +352,9 @@ Each point says what merging this plan decides when you leave it as it is.
 6. **The model leads for draws.** A draw facing a bet gets the model's chip, and the line keeps the
    outs price (or says why the model departs from it). The other way keeps the outs chip and ignores
    what happens after the next card. Merging lets the model lead.
-7. **Streets reached by the row** assume nobody bet earlier, and say so. Merging accepts that.
+7. **Streets reached by the row** get the model's answer only when you say only two of you are left
+   (asked only when it changes the answer), and then assume a raise and a call before the flop and
+   no earlier bets, and say so. Otherwise they keep today's answer. Merging accepts that.
 8. **Learning after-flop play** reads only answers to bets, since shown cards are not recorded.
    Merging accepts that.
 9. **A raise over a raise** after the flop gets no model answer yet, because part 3's game allows
