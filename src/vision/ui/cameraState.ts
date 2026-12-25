@@ -33,3 +33,10 @@ export function lookTimeText(state: CameraState): string | undefined {
   if (state.kind !== 'reading' || state.secondsPerLook === undefined) return undefined;
   return `${state.secondsPerLook.toFixed(1)} s a look`;
 }
+
+/** What an error says. Native rejections are often plain `{ code, message }` objects, not Errors. */
+export function messageOf(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  const message = (error as { message?: unknown } | null)?.message;
+  return typeof message === 'string' ? message : String(error);
+}

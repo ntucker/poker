@@ -9,15 +9,15 @@ const mockPermission = {
   canRequestPermission: true,
   requestPermission: jest.fn(() => Promise.resolve(false)),
 };
-const mockCamera: { onError?: (error: Error) => void; mounted: boolean } = { mounted: false };
+const mockCamera: { onError?: (error: Error) => void } = {};
 jest.mock('react-native-vision-camera', () => ({
   CommonResolutions: { VGA_4_3: { width: 480, height: 640 } },
   useCameraPermission: () => mockPermission,
   useFrameOutput: () => ({}),
   Camera: ({ onError }: { onError: (error: Error) => void }) => {
+    const { View } = jest.requireActual<typeof import('react-native')>('react-native');
     mockCamera.onError = onError;
-    mockCamera.mounted = true;
-    return null;
+    return <View testID="camera" />;
   },
 }));
 // The model never finishes loading, so a camera error arrives while it loads.
@@ -28,7 +28,6 @@ jest.mock('react-native-worklets', () => ({ scheduleOnRN: jest.fn() }));
 jest.mock('../../../assets/models/cards.tflite', () => 1);
 
 beforeEach(() => {
-  mockCamera.mounted = false;
   mockCamera.onError = undefined;
 });
 
@@ -48,14 +47,21 @@ describe('CardCamera on Android', () => {
     expect(await screen.findByText('The camera stopped: No activity')).toBeTruthy();
   });
 
+  it('keeps the message of a request that fails with a plain object', async () => {
+    Object.assign(mockPermission, { hasPermission: false, canRequestPermission: true });
+    mockPermission.requestPermission.mockImplementationOnce(() =>
+      Promise.reject({ code: 'E_ACTIVITY', message: 'No activity' }),
+    );
+    await render(<CardCamera onRead={jest.fn()} />);
+    expect(await screen.findByText('The camera stopped: No activity')).toBeTruthy();
+  });
+
   it('stops the camera when it fails while the model still loads', async () => {
     Object.assign(mockPermission, { hasPermission: true, canRequestPermission: false });
-    const view = await render(<CardCamera onRead={jest.fn()} />);
-    expect(mockCamera.mounted).toBe(true);
+    await render(<CardCamera onRead={jest.fn()} />);
+    expect(screen.getByTestId('camera')).toBeTruthy();
     await act(async () => mockCamera.onError!(new Error('Camera is in use')));
     expect(screen.getByText('The camera stopped: Camera is in use')).toBeTruthy();
-    mockCamera.mounted = false;
-    await view.rerender(<CardCamera onRead={jest.fn()} />);
-    expect(mockCamera.mounted).toBe(false);
+    expect(screen.queryByTestId('camera')).toBeNull();
   });
 });

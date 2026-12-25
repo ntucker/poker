@@ -10,6 +10,7 @@ import { formatPick, pickedHand, type Pick } from '../../hands/pick';
 import { BoardCards } from '../../hands/ui/BoardCards';
 import { HandCards } from '../../hands/ui/HandCards';
 import { HandPicker } from '../../hands/ui/HandPicker';
+import { useCardWriter } from '../../hands/ui/useCardWriter';
 import { useSearchParam } from '../../navigation/useSearchParam';
 import { RiverBet } from '../../postflop/ui/RiverBet';
 import { rowDrawBet } from '../../postflop/spot';
@@ -70,12 +71,13 @@ export function TableScreen() {
   const setPick = (next: Pick) =>
     router.setParams({ hand: formatPick(next) || undefined, hole: undefined });
   // From the first exact card on, the exact cards are the one source of the player's cards.
-  const setCards = (hole: readonly Card[], board: readonly Card[]) =>
+  const writeCards = (hole: readonly Card[], board: readonly Card[]) =>
     router.setParams({
       hole: formatCards(hole) || undefined,
       board: formatCards(board) || undefined,
       ...(hole.length > 0 && { hand: undefined }),
     });
+  const setCards = useCardWriter(view.hole, view.board, BOARD_LENGTH[view.street], writeCards);
   // Each change to the hand moves its stamp on, and the params it ends are dropped above.
   const walk = {
     table,

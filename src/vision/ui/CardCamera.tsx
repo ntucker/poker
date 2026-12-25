@@ -17,7 +17,7 @@ import { byteOrder, squareInput } from '../pixels';
 import { useCardVotes } from '../useCardVotes';
 import type { CardCameraProps } from './cameraProps';
 import { CameraFrame } from './CameraFrame';
-import type { CameraState } from './cameraState';
+import { messageOf, type CameraState } from './cameraState';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- Metro bundles it as an asset.
 const MODEL_FILE: number = require('../../../assets/models/cards.tflite');
@@ -55,7 +55,7 @@ function useCardModel(): ModelState {
         mounted &&
         setState({
           state: 'error',
-          error: errorOf(error),
+          error: error instanceof Error ? error : new Error(messageOf(error)),
         }),
     );
     return () => {
@@ -74,13 +74,13 @@ function useCardModel(): ModelState {
 export function CardCamera({ onRead }: CardCameraProps) {
   const { hasPermission, canRequestPermission, requestPermission } = useCameraPermission();
   // A refused request can leave `canRequestPermission` true, so the answer is kept here.
-  const [answer, setAnswer] = useState<PermissionAnswer>();
+  const [answer, setAnswer] = useState<Answer>();
   useEffect(() => {
     if (!canRequestPermission) return;
     let mounted = true;
     requestPermission().then(
-      (granted) => mounted && !granted && setAnswer({ refused: true }),
-      (error: unknown) => mounted && setAnswer({ refused: false, error: errorOf(error) }),
+      (granted) => mounted && !granted && setAnswer('refused'),
+      (error: unknown) => mounted && setAnswer({ failed: messageOf(error) }),
     );
     return () => {
       mounted = false;
@@ -141,14 +141,11 @@ export function CardCamera({ onRead }: CardCameraProps) {
       }
     },
   });
-  const permission: Permission = hasPermission
-    ? 'granted'
-    : answer?.error
-      ? answer.error
-      : canRequestPermission && !answer?.refused
-        ? 'asking'
-        : 'blocked';
-  const state = cameraState(permission, modelState, lookState);
+  const state = cameraState(
+    accessOf(hasPermission, canRequestPermission, answer),
+    modelState,
+    lookState,
+  );
   return (
     <CameraFrame state={state}>
       {/* Unmounted on failure, which stops the camera and its frame reads. */}
@@ -168,25 +165,24 @@ export function CardCamera({ onRead }: CardCameraProps) {
   );
 }
 
-type PermissionAnswer = { refused: true; error?: never } | { refused: false; error: Error };
-/** Where camera access stands: an Error when the request itself failed. */
-type Permission = 'granted' | 'asking' | 'blocked' | Error;
+/**
+ * Where camera access stands. A request that failed shows only while access is still missing:
+ * once the camera has access, it runs.
+ */
+type Access = 'granted' | 'asking' | 'blocked' | { failed: string };
+/** How the last permission request ended, when it didn't grant access. */
+type Answer = 'refused' | { failed: string };
 
-/** Native rejections are often plain `{ code, message }` objects, not Errors. */
-function errorOf(error: unknown): Error {
-  if (error instanceof Error) return error;
-  const message = (error as { message?: unknown } | null)?.message;
-  return new Error(typeof message === 'string' ? message : String(error));
+function accessOf(hasPermission: boolean, canRequest: boolean, answer: Answer | undefined): Access {
+  if (hasPermission) return 'granted';
+  if (typeof answer === 'object') return answer;
+  return canRequest && answer !== 'refused' ? 'asking' : 'blocked';
 }
 
-function cameraState(
-  permission: Permission,
-  model: ModelState,
-  lookState: CameraState,
-): CameraState {
-  if (permission instanceof Error) return { kind: 'failed', message: permission.message };
-  if (permission === 'asking') return { kind: 'starting' };
-  if (permission === 'blocked') return { kind: 'blocked' };
+function cameraState(access: Access, model: ModelState, lookState: CameraState): CameraState {
+  if (typeof access === 'object') return { kind: 'failed', message: access.failed };
+  if (access === 'asking') return { kind: 'starting' };
+  if (access === 'blocked') return { kind: 'blocked' };
   // The camera mounts only once access is granted, so its failure can win over loading.
   if (lookState.kind === 'failed') return lookState;
   if (model.state === 'error') return { kind: 'failed', message: model.error.message };

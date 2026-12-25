@@ -2,7 +2,7 @@ import { useEffect, useState, type RefObject } from 'react';
 
 import type { Card } from '../../hands/cards';
 import { CARD_MODEL, LOOK_EVERY_MS } from '../model';
-import type { CameraState } from '../ui/cameraState';
+import { messageOf, type CameraState } from '../ui/cameraState';
 import { centreSquare } from '../pixels';
 import { canReadFrames, nextFrame } from './frames';
 import { WorkerCardDetector } from './WorkerCardDetector';
@@ -114,7 +114,7 @@ export function useCardCamera(
 /** What a camera session that failed with `error` shows. */
 function stateOfError(error: unknown): CameraState {
   if (error instanceof DOMException && error.name === 'NotAllowedError') return { kind: 'blocked' };
-  return { kind: 'failed', message: error instanceof Error ? error.message : String(error) };
+  return { kind: 'failed', message: messageOf(error) };
 }
 
 /** The video's centred square at the model's size: the only pixels the worker needs. */

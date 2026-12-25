@@ -8,6 +8,7 @@ import { formatCards, parseCards } from '../exactCards';
 import { BoardCards } from './BoardCards';
 import { HandCards } from './HandCards';
 import { FLOP, NextCardPicker } from './NextCardPicker';
+import { useCardWriter } from './useCardWriter';
 
 /** The exact cards picked on this page: the player's in `hole`, the board in `board`. */
 export interface DealParams {
@@ -38,7 +39,8 @@ export interface DealPickerProps extends DealParams {
  * The player's two cards and the board, each put back with a tap, and the picker for the next
  * card while one is missing.
  */
-export function DealPicker({ hole, board, setCards, boardCards }: DealPickerProps) {
+export function DealPicker({ hole, board, setCards: writeCards, boardCards }: DealPickerProps) {
+  const setCards = useCardWriter(hole, board, boardCards, writeCards);
   return (
     <>
       <View style={styles.deal}>

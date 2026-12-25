@@ -8,9 +8,7 @@ import { CameraIcon } from '../../ui/icons';
 import { SectionLabel } from '../../ui/SectionLabel';
 import { CardCamera } from '../../vision/ui/CardCamera';
 import type { Card } from '../cards';
-import { dealt, formatCards } from '../exactCards';
-
-type DealtCards = [hole: readonly Card[], board: readonly Card[]];
+import { dealt, formatCards, holds, parseCards } from '../exactCards';
 
 /** The flop's card count: the board's first cards come down together. */
 export const FLOP = 3;
@@ -40,9 +38,6 @@ export function NextCardPicker({ hole, board, boardCards, onCards }: NextCardPic
   );
 }
 
-const shownCards = (hole: readonly Card[], board: readonly Card[]) =>
-  `${formatCards(hole)}/${formatCards(board)}`;
-
 function CardAsk({
   prompt,
   hole,
@@ -52,34 +47,32 @@ function CardAsk({
 }: NextCardPickerProps & { readonly prompt: string }) {
   const [watching, setWatching] = useState(false);
   const taken = [...hole, ...board];
-  // A pick and a camera read, or two reads, can land before the page shows the first: each adds
-  // to the deal the last one made, not to the cards on screen, so neither is lost.
-  // Once the page shows a deal it didn't get from here (a card put back by hand), that is the base
-  // again. Checked as each render commits, so a pick right after a put-back already sees it.
-  const pending = useRef<{ deal: DealtCards; sent: Set<string> }>(undefined);
-  const shown = shownCards(hole, board);
+  const add = (cards: readonly Card[]) => onCards(...dealt(hole, board, cards, boardCards));
+  // Every card on screen since the camera opened, including ones since put back: the camera may
+  // still be voting on a card put back as misread, so its reads leave these out until it reopens.
+  // A pick by hand can still bring one back.
+  const shownWhileWatching = useRef<readonly Card[]>([]);
+  const takenKey = formatCards(taken);
   useLayoutEffect(() => {
-    if (!pending.current?.sent.has(shown)) pending.current = undefined;
-  }, [shown]);
-  const add = (cards: readonly Card[]) => {
-    const [fromHole, fromBoard] = pending.current?.deal ?? [hole, board];
-    const deal = dealt(fromHole, fromBoard, cards, boardCards);
-    const sent = pending.current?.sent ?? new Set();
-    pending.current = { deal, sent: sent.add(shownCards(...deal)) };
-    onCards(...deal);
+    const seen = shownWhileWatching.current;
+    const now = parseCards(takenKey);
+    shownWhileWatching.current = [...seen, ...now.filter((card) => !holds(seen, card))];
+  }, [takenKey]);
+  const watch = (on: boolean) => {
+    shownWhileWatching.current = taken;
+    setWatching(on);
   };
+  const read = (cards: readonly Card[]) =>
+    add(cards.filter((card) => !holds(shownWhileWatching.current, card)));
   return (
     <View>
       <View style={styles.prompt}>
         <SectionLabel>{prompt}</SectionLabel>
-        <CameraToggle on={watching} onChange={setWatching} />
+        <CameraToggle on={watching} onChange={watch} />
       </View>
-      {watching && (
-        // A card put back by hand isn't read again while the camera stays open.
-        <CardCamera onRead={add} />
-      )}
+      {watching && <CardCamera onRead={read} />}
       {/* Keyed by the cards, so a rank picked for one slot doesn't carry over to another. */}
-      <CardPicker key={formatCards(taken)} taken={taken} onPick={(card) => add([card])} />
+      <CardPicker key={takenKey} taken={taken} onPick={(card) => add([card])} />
     </View>
   );
 }
