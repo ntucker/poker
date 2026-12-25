@@ -11,6 +11,8 @@ const mockReads: ((cards: readonly Card[]) => void)[] = [];
 /** Every reader loaded: each test marks them dead, so the page's kept model loads again. */
 interface MockReader {
   alive: boolean;
+  /** Set for a reader that stops before the session listens. */
+  stoppedWith?: Error;
   crash?: (reason: Error) => void;
   detect: () => Promise<unknown>;
   whenStopped: (listener: (reason: Error) => void) => void;
@@ -21,7 +23,8 @@ const mockLoad = jest.fn(() => {
     alive: true,
     detect: () => new Promise((resolve) => mockReads.push(resolve)),
     whenStopped: (listener: (reason: Error) => void) => {
-      reader.crash = listener;
+      if (reader.stoppedWith) listener(reader.stoppedWith);
+      else reader.crash = listener;
     },
   };
   mockReaders.push(reader);
@@ -131,6 +134,26 @@ describe('useCardCamera', () => {
     // No frame comes after the crash.
     await act(async () => mockReaders.at(-1)!.crash!(new Error('The card reader crashed')));
     expect(result.current).toEqual({ kind: 'failed', message: 'The card reader crashed' });
+    expect(track.stop).toHaveBeenCalled();
+  });
+
+  it('ends when the card reader stopped before the camera started', async () => {
+    mockLoad.mockImplementationOnce(() => {
+      const reader: MockReader = {
+        alive: false,
+        stoppedWith: new Error('The card reader crashed'),
+        detect: () => new Promise(() => {}),
+        whenStopped: (listener) => listener(reader.stoppedWith!),
+      };
+      mockReaders.push(reader);
+      return Promise.resolve(reader);
+    });
+    const { video, track } = browser();
+    const see = jest.fn();
+    const { result } = await renderHook(() => useCardCamera(video, see));
+    await waitFor(() =>
+      expect(result.current).toEqual({ kind: 'failed', message: 'The card reader crashed' }),
+    );
     expect(track.stop).toHaveBeenCalled();
   });
 });
