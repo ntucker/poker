@@ -67,13 +67,17 @@ function BottomNav({ area }: { area: Area }) {
  */
 let tablePage: Href = '/table';
 
-/** Where the Table tab goes: this page while it is the table, else the table as it was left. */
+/**
+ * Where the Table tab goes: this page while it is the table, else the table as it was left. The
+ * route read is the one showing, and the Table layout can stay mounted under another page (a link
+ * opened while the app runs pushes it), so the page is the table only when the route says so.
+ */
 function useTablePage(area: Area): Href {
   const pathname = usePathname();
   const params = useGlobalSearchParams();
   const hydrated = useHydrated();
   const page: Href | undefined =
-    area === 'Table' && hydrated ? ({ pathname, params } as Href) : undefined;
+    area === 'Table' && hydrated && pathname === '/table' ? { pathname, params } : undefined;
   useEffect(() => {
     if (page) tablePage = page;
   });
