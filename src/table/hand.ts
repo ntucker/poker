@@ -107,6 +107,17 @@ export function seatsIn(hand: HandState, table: Table): readonly number[] {
   return seatsOf(table).filter((seat) => !folded.has(seat));
 }
 
+/** Seats that are all-in, on this street or an earlier one, in seat order. */
+export function allInSeats(hand: HandState, table: Table): readonly number[] {
+  const { allIn } = replay(hand, table);
+  return seatsOf(table).filter((seat) => allIn.has(seat));
+}
+
+/** The current street's actions so far. */
+export function streetActions(hand: HandState, table: Table): readonly SeatAction[] {
+  return currentRound(replay(hand, table)).actions;
+}
+
 /**
  * Each seat's latest action on the current street, and for a seat that is out of the betting
  * (folded or all-in) on an earlier one, its last action of the hand. A seat still betting that
@@ -128,7 +139,7 @@ export function latestActions(hand: HandState, table: Table): ReadonlyMap<number
 
 /** The latest raise on the current street, or `undefined` while nobody has raised there. */
 export function lastRaise(hand: HandState, table: Table): SeatAction | undefined {
-  return currentRound(replay(hand, table)).actions.findLast((action) => action.kind === 'raise');
+  return streetActions(hand, table).findLast((action) => action.kind === 'raise');
 }
 
 /**

@@ -1,4 +1,4 @@
-import type { Action } from '../../decision/decision';
+import type { Action, FactorWords } from '../../decision/decision';
 
 /** What "the pot" means in every pot-priced answer. */
 export const POT_MEANS =
@@ -23,4 +23,12 @@ export function potFlipWords(action: Action, multiple: number): string {
   return action === 'call'
     ? `Call when the pot is ${multipleText(multiple)}× your call or more`
     : `Fold when the pot is ${multipleText(multiple)}× your call or less`;
+}
+
+/** The words for the `potMultiple` factor, in every answer priced by the pot. */
+export function potWords<Input>(): FactorWords<Input, number, 'potMultiple'> {
+  return {
+    row: (result) => potRowWords(result.value),
+    flip: (_result, flip) => potFlipWords(flip.verdict.action, flip.value),
+  };
 }

@@ -4,8 +4,8 @@ import { View } from 'react-native';
 import { rankText, type Card, type Rank, type Suit } from '../../hands/cards';
 import { formatCards, holds } from '../../hands/exactCards';
 import { pickedHand, type Pick } from '../../hands/pick';
-import { pickPrompt } from '../../hands/ui/pickPrompt';
-import { CardPicker, SuitKeys } from '../../ui/CardPicker';
+import { NextCardPicker } from '../../hands/ui/NextCardPicker';
+import { SuitKeys } from '../../ui/CardPicker';
 import { SectionLabel } from '../../ui/SectionLabel';
 import { BOARD_LENGTH, type Street } from '../hand';
 
@@ -28,11 +28,10 @@ export interface CardsAskProps {
  */
 export function CardsAsk({ pick, hole, board, street, onCards }: CardsAskProps) {
   const ranks = pickedHand(pick);
-  const taken = [...hole, ...board];
   if (hole.length < 2 && ranks) {
     return (
       <SuitsAsk
-        key={formatCards(taken)}
+        key={formatCards([...hole, ...board])}
         ranks={[ranks.high, ranks.low]}
         suited={ranks.suited}
         taken={board}
@@ -40,20 +39,8 @@ export function CardsAsk({ pick, hole, board, street, onCards }: CardsAskProps) 
       />
     );
   }
-  const prompt = pickPrompt(hole.length, board.length, BOARD_LENGTH[street]);
-  if (!prompt) return null;
   return (
-    <View>
-      <SectionLabel>{prompt}</SectionLabel>
-      {/* Keyed by the cards, so a rank picked for one slot doesn't carry over to another. */}
-      <CardPicker
-        key={formatCards(taken)}
-        taken={taken}
-        onPick={(card) =>
-          hole.length < 2 ? onCards([...hole, card], board) : onCards(hole, [...board, card])
-        }
-      />
-    </View>
+    <NextCardPicker hole={hole} board={board} boardCards={BOARD_LENGTH[street]} onCards={onCards} />
   );
 }
 

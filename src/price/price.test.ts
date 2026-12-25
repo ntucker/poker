@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { multipleNeeded, potOf, potSteps, upToPotStep, winChanceNeeded } from './price';
+import { multipleNeeded, potOf, potSteps, settledPot, upToPotStep, winChanceNeeded } from './price';
 
 describe('price', () => {
   it('needs a pot of 3 calls to break even at a 25% win chance', () => {
@@ -42,5 +42,16 @@ describe('price', () => {
   it('rounds a pot up to the next slider step, but not a step with float error', () => {
     expect(upToPotStep(1.2)).toBe(1.5);
     expect(upToPotStep(3 + 4e-10)).toBe(3);
+  });
+
+  it('settles the pot at an end of a range only where every break-even is on one side', () => {
+    const small = { low: 3 };
+    const big = { low: 1, high: 3 };
+    expect(settledPot(small, [2.9, 1.2])).toBe(3);
+    expect(settledPot(small, [3])).toBe(3); // a pot equal to the break-even calls
+    expect(settledPot(small, [4.2])).toBeUndefined();
+    expect(settledPot(big, [10.75, 5.07])).toBe(3);
+    expect(settledPot(big, [3])).toBeUndefined(); // at 3 it calls, below it folds
+    expect(settledPot(big, [4.2, 1.86])).toBeUndefined();
   });
 });
