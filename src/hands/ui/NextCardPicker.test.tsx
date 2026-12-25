@@ -7,13 +7,21 @@ import { NextCardPicker } from './NextCardPicker';
 
 // The camera needs native modules Jest doesn't have. The stand-in keeps its `onRead`, so a test
 // can deliver reads.
-const mockCamera: { onRead?: (cards: readonly Card[]) => void; hint?: string } = {};
-jest.mock('../../vision/ui/CardCamera', () => ({
-  CardCamera: ({ onRead, hint }: { onRead: (cards: readonly Card[]) => void; hint: string }) => {
-    Object.assign(mockCamera, { onRead, hint });
-    return null;
-  },
-}));
+const mockCamera: { onRead?: (cards: readonly Card[]) => void; hint?: string; opened: number } = {
+  opened: 0,
+};
+jest.mock('../../vision/ui/CardCamera', () => {
+  const { useEffect } = jest.requireActual<typeof import('react')>('react');
+  return {
+    CardCamera: ({ onRead, hint }: { onRead: (cards: readonly Card[]) => void; hint: string }) => {
+      Object.assign(mockCamera, { onRead, hint });
+      useEffect(() => {
+        mockCamera.opened++;
+      }, []);
+      return null;
+    },
+  };
+});
 
 const HOLE = parseCards('AsKs');
 
@@ -55,14 +63,19 @@ describe('NextCardPicker', () => {
     expect(formatCards(onCards.mock.calls.at(-1)![1])).toBe('2c3d9h');
   });
 
-  it('asks for the player’s cards alone first, then the board', async () => {
+  it('asks for the player’s cards alone first, then the board, in separate sessions', async () => {
     const picker = (hole: string) => (
       <NextCardPicker hole={parseCards(hole)} board={[]} boardCards={5} onCards={jest.fn()} />
     );
     const view = await render(picker('As'));
     await fireEvent.press(screen.getByRole('switch', { name: 'Read cards with the camera' }));
-    expect(mockCamera.hint).toBe('Show only your cards first');
+    expect(mockCamera.hint).toBe('Hold only your cards close');
+    const opened = mockCamera.opened;
     await view.rerender(picker('AsKs'));
     expect(mockCamera.hint).toBe('Hold each board card close');
+    // A new camera session: looks made for the hand don't carry over to the board.
+    expect(mockCamera.opened).toBe(opened + 1);
+    await view.rerender(picker('As'));
+    expect(mockCamera.opened).toBe(opened + 2);
   });
 });

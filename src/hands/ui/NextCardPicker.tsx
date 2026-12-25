@@ -49,6 +49,7 @@ function CardAsk({
   const taken = [...hole, ...board];
   // No board limit here: a card put back just before may have freed a slot the screen doesn't
   // show yet, and the page's card writer applies the limit to the latest cards.
+  const readingHand = hole.length < 2;
   const add = (cards: readonly Card[]) => onCards(...dealt(hole, board, cards, Infinity));
   // Every card on screen since the camera opened, including ones since put back: the camera may
   // still be voting on a card put back as misread, so its reads leave these out until it reopens.
@@ -76,9 +77,11 @@ function CardAsk({
       </View>
       {watching && (
         // The first two cards it reads are the player's, so the board waits until those are in.
+        // Keyed by which it reads, so looks made for the hand can't fill the board, or back.
         <CardCamera
+          key={readingHand ? 'hand' : 'board'}
           onRead={read}
-          hint={hole.length < 2 ? 'Show only your cards first' : 'Hold each board card close'}
+          hint={readingHand ? 'Hold only your cards close' : 'Hold each board card close'}
         />
       )}
       {/* Keyed by the cards, so a rank picked for one slot doesn't carry over to another. */}
