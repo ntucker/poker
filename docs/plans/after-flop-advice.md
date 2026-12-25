@@ -154,8 +154,7 @@ the flop, it names the smallest size worth within 0.1 blinds of the best, and ne
 action boundary to do so.
 
 **Depth.** Values need the chips behind in pots. Once `opponent-model.md` piece D records pre-flop
-amounts and stacks, the depth at the flop is exact. Later bets are buckets, so a Small bet counts as
-1/3 of the pot and a Big one as 3/4 unless the slider says otherwise (open point 10). Until piece D,
+amounts and stacks, the depth at the flop is exact. Later bets are buckets, so a Small bet counts as 1/3 of the pot and a Big one as 3/4 unless the slider says otherwise (open point 10). A raise that is not all-in is saved without a size (`src/table/hand.ts`), and the slider clears on a new revision, so on later streets, and on reload, an earlier raise counts as 3 times the bet it raised (the game's raise size); this matters, since with 12 blinds in the pot and 96 behind, "bet 4, raise to 8, call" leaves 3.1 pots for the turn and "raise to 24" leaves 1.2. When depth flips the answer, the line names the assumption and the depth question lets the player correct it. Until piece D,
 depth is a factor whose default is 100 blinds behind (the reference stack of `opponent-model.md`)
 over the flop pot the walk's pre-flop line implies: 30 to 40 pots in an unraised pot, about 7 after
 a raise to 6 blinds that one seat calls and the blinds fold (open point 10). It is asked only when it flips the
@@ -202,16 +201,15 @@ answer for a big bet moves to the model.
 - **Draws facing a bet.** `after-flop.md` piece C answers these from the outs price alone. The model
   also counts what happens later (a raise behind, being paid when the draw hits, folding out the
   bettor with a raise). The model's chip leads, and the line keeps the outs price, so the ballpark
-  of goal 2 stays on screen: "9 outs: call at a pot of 4 times your call". When the model's action
-  differs from that price, the line says why instead: "Call: 9 outs need 4 times, but seat 3 pays
+  of goal 2 stays on screen: "9 outs: call at a pot of about 4 times your call" (the rounded rule of `ux-principle.md`, 38 ÷ 9); an instruction to act names the first payable slider step, as `DrawPrice` does (`decideDraw` folds at exactly 4 times and calls at 4.5). When the model's action
+  differs from that price, the line says why instead: "Call: 9 outs need about 4 times, but seat 3 pays
   off when the flush comes" (open point 6). The outs price and its words come from the helpers main's draw answer already uses (`DrawPrice` in `src/outs/ui/DrawPrice.tsx`, the words in `src/outs/ui/handWording.ts`, `multipleNeeded` in `src/price/price.ts`).
 - **A street reached by the row** (no walk): neither the pre-flop line nor who is still in is
   known; the row gives only the street (`rowDrawBet` in `src/postflop/spot.ts`). The model answers
   only heads-up, so it asks the river's question "Only you two left?" (`RiverBet.tsx`), and only
   when the model's answer differs from what main shows there today. Yes gets the model's answer
   against one opponent whose range is the pre-flop range of a raise and one call (part 3's
-  `raisedAndCalled`, the most common heads-up line), narrowed only by the bet faced; the line says
-  "Assumes a raise and a call before the flop, and no earlier bets" (open point 7). No or no answer keeps what main shows: on the flop and turn the outs answer for a draw, otherwise no chip; on the river, where main already asks this question, No keeps the more-players line and no answer keeps no call or fold. Piece C tests both paths
+  `raisedAndCalled`, the most common heads-up line), narrowed only by the bet faced; the line says "Assumes a raise and a call before the flop, and no earlier bets" (open point 7). The answer also needs position, which the policies tell apart (`POSITIONS` in `src/opponents/math/afterFlop.ts`): with A♠Q♦ on K♥7♥2♣4♦ facing a 2/3-pot turn bet, a reviewer's fixture made Raise worth +0.25 pots in position and Fold best out of position. Position comes from the bettor's seat and the button (`src/table/position.ts`) when the bettor is known, as on the river when the player names the seat (`river.ts`). Otherwise the answer values every seat that could have bet, and asks which seat bet only when the action or size differs between them; until answered, it keeps today's answer. No or no answer keeps what main shows: on the flop and turn the outs answer for a draw, otherwise no chip; on the river, where main already asks this question, No keeps the more-players line and no answer keeps no call or fold. Piece C tests both paths
   from the same link.
 - **Three or more players in**: until piece D, every spot keeps what main shows today. A draw on the
   flop or turn keeps `after-flop.md` piece C's outs answer (main answers it with any number of
@@ -272,7 +270,7 @@ Needs `opponent-model.md` piece B (PR 27) and the binary table files (PR 35), bo
 `src/opponents/math/spot.ts`: the value of each legal action at a heads-up spot, given the cards,
 the board, the betting on the street, the line, position, depth and the opponent's range weights. It
 reuses `game.ts` (started mid-street rather than at the flop) and `FlopStrengths`. No screen change.
-Tests: chips collected equal chips put in; on the river with the opponent checking, the value of a
+Tests: chips collected equal chips put in; the three-action flip-line fixture from the review (4♠3♠ on K♥7♥2♣4♦9♠ facing 2/3 pot, bluffs Q♠J♦, value 40% K♠K♦ and 60% 7♠6♠: at 22% bluffs Raise +0.102 pots, Call −0.153), so the chip and the line agree; on the river with the opponent checking, the value of a
 bet equals exact arithmetic over the range; the nuts never folds; averaged over flops with part 3's
 reference ranges, with the first decision also taken from the frozen policy (as the tables were
 made), the value matches the hand's table in `flop/<hand>.bin` (read through `getAfterFlopTable`)
@@ -310,7 +308,7 @@ from B2 is its game: `src/opponents/math/multiway.ts` plays a fixed flop with ea
 drawn from its own per-holding weights (`multiwayDeals.ts`), every seat on its policy, and the
 player's later decisions on B2's trained `multiway-policy.json`. Piece D starts that game at the
 spot's place in the street, with each opponent's range narrowed as in piece B, and values each
-action over seeded sampled deals. It measures on a device, at 2 to 8 opponents, the time per answer
+action over seeded sampled deals. The deals must follow the ranges jointly: B2's dealer redraws only the seat whose cards collide, which biases the deal when ranges share cards (a reviewer's two-opponent river fixture, where both strong holdings need K♠, gave the weak pair 20% in sampling against an exact 29%, and turned a call worth +0.16 pots into −0.19). Piece D redraws the whole deal on any collision, or enumerates narrow ranges, so each legal combination is weighted by the product of its range weights, and adds an exact two-opponent reference test by enumeration beside the seed check. It measures on a device, at 2 to 8 opponents, the time per answer
 and how often the action changes between two seeds. Where an answer cannot be both within the 300
 ms budget and stable between seeds, the spot keeps what main shows today (the outs answer for a
 draw, otherwise no chip and one line) and the PR lists those spot kinds.
