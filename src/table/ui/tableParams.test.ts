@@ -59,7 +59,7 @@ describe('the table page’s params', () => {
     const copied = { hand: '98s', before: 'raise', walk: 'x:0.2' };
     expect(tableView(copied, unwalked, true).pick.ranks).toEqual(['9', '8']);
     expect(paramsToFix(copied, unwalked)).toEqual({ walk: 'h:4.2' });
-    // From this device's earlier hand (New hand, a new player count), the cards go.
+    // From this device's earlier hand (New hand, a moved button), the cards go.
     expect(tableView({ ...copied, walk: 'h:3.2' }, unwalked, true).pick.ranks).toEqual([]);
     expect(tableView(copied, onFlop, true).pick.ranks).toEqual([]);
     // A link copied on a later street keeps what any plain link keeps.
@@ -105,13 +105,6 @@ describe('the table page’s params', () => {
   it('leave the stacks alone: they are a read of the table, not of one hand', () => {
     expect(TABLE_PARAMS).not.toContain('stack');
     expect(TABLE_PARAMS).toEqual(expect.arrayContaining(['before', 'callers', 'size', 'raiser']));
-  });
-
-  it('drop the one-tap answer when the dealer button moves, and keep the street and cards', () => {
-    const moved = { ...unwalked, revision: 3 };
-    expect(
-      paramsToFix({ hand: '98s', street: 'flop', before: 'raise', walk: 'h:4.2' }, moved),
-    ).toStrictEqual({ before: undefined, walk: 'h:4.3' });
   });
 
   it('drop more than two cards of the player’s, so they are asked again', () => {

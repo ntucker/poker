@@ -205,14 +205,10 @@ describe('table session', () => {
     });
   });
 
-  it('clears the actions when the dealer button moves, and keeps the hand id', async () => {
+  it('clears the actions when the dealer button moves', async () => {
     await getTableSession({ players: 3 });
-    const before = await tap({ kind: 'call' });
-    const moved = await moveDealer({ seat: 2 });
-    expect(moved).toMatchObject({ hand: NEW_HAND, handId: before.handId });
-    expect(moved.revision).toBeGreaterThan(before.revision);
-    // A tap drawn before the move lands nowhere.
-    expect(await recordAction({ move: CALL, at: stampOf(before) })).toEqual(moved);
+    await tap({ kind: 'call' });
+    expect((await moveDealer({ seat: 2 })).hand).toEqual(NEW_HAND);
     await tap({ kind: 'call' });
     expect(await newHand({ at: savedStamp() })).toMatchObject({ dealer: 0, hand: NEW_HAND });
   });

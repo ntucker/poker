@@ -28,9 +28,9 @@ export class TableSession extends Entity implements Table {
   readonly players: PlayerCount = DEFAULT_PLAYERS;
   readonly dealer: number = HERO;
   readonly hand: HandState = NEW_HAND;
-  /** Names the hand; a new hand or a new player count gets a new one. */
+  /** Names the hand; a new hand, a moved dealer button or a new player count gets a new one. */
   readonly handId: string = '';
-  /** Goes up on every change to the hand: an action, an undo, a Rest, a moved dealer button. */
+  /** Goes up on every change to the hand: an action, an undo, a Rest. */
   readonly revision: number = 0;
   /** How the player judges each other seat; kept from hand to hand. */
   readonly traits: TableTraits = NO_TRAITS;
@@ -217,16 +217,14 @@ function sessionChange<Params = void>(
 }
 
 /**
- * Put the dealer button on `seat`. Blinds and order change, so the actions start over. The hand
- * id stays, so the page keeps the player's cards, which were dealt all the same; the revision
- * moves on, so a tap drawn before the move lands nowhere. On the seat that already has it,
- * nothing changes.
+ * Put the dealer button on `seat`. Blinds and order change, so the hand starts over; on the
+ * seat that already has it, nothing changes.
  */
 export const moveDealer = sessionChange('moveDealer', (session, { seat }: { seat: number }) => {
   if (!isSeat(session, seat))
     throw new RangeError(`No seat ${seat} at a table of ${session.players}.`);
   if (seat === session.dealer) return session;
-  return { ...session, dealer: seat, hand: NEW_HAND, revision: session.revision + 1 };
+  return { ...session, dealer: seat, ...freshHand(session.handId) };
 });
 
 /** Start the next hand: the button moves one seat on and the actions are cleared. */

@@ -20,18 +20,15 @@ type TapAnswer = Exclude<(typeof TAP_PARAMS)[number], 'stack'>;
  * change comes from (`normalize`):
  * - `hand`: the hand the `walk` param names. The player's ranks (`hand`), exact cards (`hole`) and
  *   the board, which is also cut to the street's length.
- * - `unwalked`: that hand while no seat is entered. The row's street; the first seat entered
- *   replaces it.
- * - `tap`: that hand at the revision `walk` names, while no seat is entered. The one-tap answer's
- *   params, which name seats around the dealer button: moving it drops them.
+ * - `unwalked`: that hand while no seat is entered. The row's street and the one-tap answer's
+ *   params; the first seat entered replaces them.
  * - `turn`: that hand at the revision `walk` names. What the player said about the bet they face.
  * `walk` itself names the saved hand they were set on, `<hand id>.<revision>`. The stacks (`stack`)
  * are a read of the table and belong to none of these.
  */
 const OWNED = {
   hand: ['hand', 'hole', 'board'],
-  unwalked: ['street'],
-  tap: TAP_PARAMS.filter((name): name is TapAnswer => name !== 'stack'),
+  unwalked: ['street', ...TAP_PARAMS.filter((name): name is TapAnswer => name !== 'stack')],
   turn: ['pot', 'twoLeft', 'bettor', 'overHalf'],
 } as const;
 
@@ -132,7 +129,6 @@ export function normalize(params: TableParams, table: PlayedTable & HandStamp): 
   const keeps: Record<keyof typeof OWNED, boolean> = {
     hand: sameHand,
     unwalked: sameHand && !walked,
-    tap: sameRevision && !walked,
     turn: sameRevision,
   };
   const out: Partial<Record<keyof TableParams, string>> = { walk: walkParam(table) };
