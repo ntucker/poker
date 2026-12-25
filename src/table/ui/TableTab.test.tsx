@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { DataProvider } from '@data-client/react';
-import { Slot, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import {
   act,
   cleanup,
@@ -10,9 +10,9 @@ import {
   testRouter,
 } from 'expo-router/testing-library';
 
+import HandsLayout from '../../app/(hands)/_layout';
 import Lookup from '../../app/(hands)/index';
-import { PlayerRow } from '../../players/PlayerRow';
-import { AppChrome } from '../../ui/AppChrome';
+import TableLayout from '../../app/table/_layout';
 import { TableScreen } from './TableScreen';
 
 jest.mock('expo-sqlite/localStorage/install', () => ({}));
@@ -22,27 +22,17 @@ jest.mock('./SeatSheet', () => ({ SeatSheet: () => null }));
 // Cleanup is async: an unmount left running overlaps the next render.
 afterEach(() => cleanup());
 
-/** A tool's layout as in src/app: the frame, the player count, then the page. */
-const layout = (area: 'Hands' | 'Table') =>
-  function Layout() {
-    return (
-      <AppChrome area={area}>
-        <PlayerRow />
-        <Slot />
-      </AppChrome>
-    );
-  };
-
-// The app's routes for Hands' lookup and the table, under the root stack of src/app/_layout.tsx.
+// The app's own Hands and Table layouts, lookup and table, under a root stack like src/app/_layout.tsx
+// (which adds fonts and providers the stand-ins don't need).
 const routes = {
   _layout: () => (
     <DataProvider>
       <Stack screenOptions={{ headerShown: false }} />
     </DataProvider>
   ),
-  '(hands)/_layout': layout('Hands'),
+  '(hands)/_layout': HandsLayout,
   '(hands)/index': Lookup,
-  'table/_layout': layout('Table'),
+  'table/_layout': TableLayout,
   'table/index': TableScreen,
 };
 

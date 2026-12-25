@@ -51,8 +51,9 @@ import { SectionLabel } from '../../ui/SectionLabel';
 export function TableScreen() {
   const ctrl = useController();
   const router = useRouter();
-  // The router writes to the route showing, which is not yet this page in the render after a link
-  // pushes it; the fix below runs then, so it writes to this page's own route.
+  // The fix below runs on the first render after a link pushes this page, while the router's
+  // setParams still reaches the page underneath, so it writes through this page's own route. Taps
+  // come later, once this page shows, so they use the router.
   const navigation = useNavigation<{ setParams(params: TableParams): void }>();
   const tableState = useTable();
   const { table, ready } = tableState;
