@@ -232,7 +232,7 @@ describe('referenceRanges', () => {
       opponent: callsIt,
     });
     expect(referenceRanges('calledReraise', training, 'inPosition').player).toEqual(callsIt);
-    expect(callsReraise / training.raises).toBeGreaterThan(0.9); // nearly every opener calls
+    expect(callsReraise).toBe(training.raises); // every opener within `plays` calls
   });
 });
 

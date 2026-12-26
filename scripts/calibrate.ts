@@ -8,16 +8,16 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { handOfKey } from '../src/hands/cards';
+import { fingerprint } from '../src/opponents/math/afterFlop';
 import {
   CALIBRATION,
   calibrationInputs,
+  measuredProfile,
+  round,
   solveCalibration,
   type Calibration,
 } from '../src/opponents/math/calibration';
-import { dealsOf, handOfKey, HANDS } from '../src/hands/cards';
-import { HAND_OF_HOLDING } from '../src/hands/holdings';
-import { fingerprint } from '../src/opponents/math/afterFlop';
-import { weightBand } from '../src/opponents/math/multiwayTable';
 import { UNCALIBRATED } from '../src/opponents/profile';
 import { loadWorkingTable } from './afterFlopModel';
 import { measureProfile, workingPricer } from './profileModel';
@@ -45,38 +45,17 @@ async function main() {
   const plays = round(solved.plays);
   const raises = round(solved.raises);
   const { counts } = measureProfile({ ...UNCALIBRATED, plays, raises }, price);
-  const reraises = counts.freshReraises;
   const order = orders.orders.default!.order.map(handOfKey);
-  const othersCall = weightBand(spreadOverHoldings(counts.othersCallingReraise), order);
+  const { training, measured } = measuredProfile(counts, { plays, raises }, order);
   const calibration: Calibration = {
     fingerprint: fingerprint(calibrationInputs(orders.fingerprint)),
     plays,
     raises,
-    training: {
-      plays,
-      raises,
-      continues: round(counts.freshContinues),
-      reraises: round(reraises),
-      callsReraise: round(raises * counts.openerCallsReraise),
-      othersCallFrom: round(othersCall.from),
-      othersCallTo: round(othersCall.to),
-    },
-    measured: {
-      rounds: solved.rounds,
-      vpip: round(counts.vpip),
-      pfr: round(counts.pfr),
-      callersPerOpen: round(counts.callersPerOpen),
-      openerCallsReraise: round(counts.openerCallsReraise),
-    },
+    training,
+    measured: { rounds: solved.rounds, ...measured },
   };
   writeFileSync(join(OUT, 'calibration.json'), JSON.stringify(calibration, null, 2) + '\n');
   console.log(JSON.stringify(calibration, null, 2));
 }
-
-const round = (x: number) => Number(x.toFixed(4));
-
-/** Counts by hand spread evenly over each hand's holdings. */
-const spreadOverHoldings = (byHand: Float64Array) =>
-  Float64Array.from(HAND_OF_HOLDING, (h) => byHand[h]! / dealsOf(HANDS[h]!));
 
 void main();

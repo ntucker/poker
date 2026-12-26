@@ -1,13 +1,14 @@
 {
-  "fingerprint": "0aebba50c1fe41",
+  "fingerprint": "0546f1045888e1",
   "plays": 0.4678,
   "raises": 0.0758,
   "training": {
     "plays": 0.4678,
     "raises": 0.0758,
-    "continues": 0.1633,
+    "callsFrom": 0.0236,
+    "callsTo": 0.3593,
     "reraises": 0.0059,
-    "callsReraise": 0.0711,
+    "callsReraise": 0.0758,
     "othersCallFrom": 0.0247,
     "othersCallTo": 0.3388
   },
@@ -16,6 +17,7 @@
     "vpip": 0.3697,
     "pfr": 0.0601,
     "callersPerOpen": 1.1846,
+    "freshContinues": 0.1633,
     "openerCallsReraise": 0.9386
   }
 }

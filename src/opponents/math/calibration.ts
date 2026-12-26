@@ -5,11 +5,15 @@
  */
 import { ANSWERING_SEATS, OPEN_SIZES, PRESENTED, PRESENTED_STACK } from '../calls';
 import { RERAISE_TIMES, UNCALIBRATED, type Profile } from '../profile';
+import { dealsOf, HANDS, type Hand } from '../../hands/cards';
+import { HAND_OF_HOLDING } from '../../hands/holdings';
 import headsUp from '../../hands/math/headsup.json';
 import { fingerprint, GAME_INPUTS, type ReferenceProfile } from './afterFlop';
+import { weightBand } from './multiwayTable';
+import type { TableCounts } from './tableSim';
 
 /** Raise this when calibration changes what it computes. */
-export const CALIBRATION_VERSION = 5;
+export const CALIBRATION_VERSION = 6;
 
 /**
  * The published totals of Las Vegas $1/$2 games (PokerNews, 2017): VPIP 37%, PFR 6%, at a full
@@ -53,11 +57,11 @@ export interface Calibration {
   readonly raises: number;
   /**
    * The ranges the player's after-flop policy is trained on (part 3), as shares of all hands,
-   * measured on the calibrated table: `continues` is the share of hands that continue facing an
-   * open, `reraises` the share that re-raise it, and `callsReraise` the cut below which an opener
-   * calls a re-raise (`raises` times the share of openers that call one). `othersCallFrom` and
-   * `othersCallTo` are the band the other seats that call a re-raise hold: the points of the
-   * default order holding 10% and 90% of their hands (part 3, "Projection").
+   * measured on the calibrated table. `callsFrom` and `callsTo` are the band seats that had not
+   * acted call an open with, and `othersCallFrom` and `othersCallTo` the band seats other than
+   * the opener call a re-raise with: each the points of the default order holding 10% and 90% of
+   * those hands (part 3, "Projection"). `reraises` is the share of seats that had not acted that
+   * re-raise an open, and `callsReraise` the cut below which an opener calls a re-raise.
    */
   readonly training: ReferenceProfile;
   /** What the calibrated table counted, for the review sheet. */
@@ -66,9 +70,52 @@ export interface Calibration {
     readonly vpip: number;
     readonly pfr: number;
     readonly callersPerOpen: number;
+    /** Of seats that had not acted facing an open: the share that called or re-raised. */
+    readonly freshContinues: number;
     readonly openerCallsReraise: number;
   };
 }
+
+/**
+ * The training ranges and the counts kept for the review sheet, from what the calibrated table
+ * (`plays`, `raises`) counted, cut on the default hand order.
+ */
+export function measuredProfile(
+  counts: TableCounts,
+  { plays, raises }: { readonly plays: number; readonly raises: number },
+  order: readonly Hand[],
+): Pick<Calibration, 'training'> & { measured: Omit<Calibration['measured'], 'rounds'> } {
+  const calls = weightBand(spreadOverHoldings(counts.freshCallingOpen), order);
+  const othersCall = weightBand(spreadOverHoldings(counts.othersCallingReraise), order);
+  return {
+    training: {
+      plays,
+      raises,
+      callsFrom: round(calls.from),
+      callsTo: round(calls.to),
+      reraises: round(counts.freshReraises),
+      // Every opener within `plays` calls (its hands are sticky); those that fold are `tricky`
+      // raises from outside it, so the calling range is the whole opening range.
+      callsReraise: raises,
+      othersCallFrom: round(othersCall.from),
+      othersCallTo: round(othersCall.to),
+    },
+    measured: {
+      vpip: round(counts.vpip),
+      pfr: round(counts.pfr),
+      callersPerOpen: round(counts.callersPerOpen),
+      freshContinues: round(counts.freshContinues),
+      openerCallsReraise: round(counts.openerCallsReraise),
+    },
+  };
+}
+
+/** Calibration's output precision. */
+export const round = (x: number) => Number(x.toFixed(4));
+
+/** Counts by hand spread evenly over each hand's holdings. */
+const spreadOverHoldings = (byHand: Float64Array) =>
+  Float64Array.from(HAND_OF_HOLDING, (h) => byHand[h]! / dealsOf(HANDS[h]!));
 
 /**
  * Finds the `plays` and `raises` where `measure` gives the target VPIP and PFR, by Newton steps

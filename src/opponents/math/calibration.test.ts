@@ -1,7 +1,15 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { handOfKey } from '../../hands/cards';
+import { UNCALIBRATED } from '../profile';
 import calibration from './calibration.json';
-import { CALIBRATION, solveCalibration } from './calibration';
+import { CALIBRATION, measuredProfile, solveCalibration } from './calibration';
+import { decodeCalls } from './callsFile';
+import orders from './orders.json';
+import { runTable } from './tableSim';
 
 describe('solveCalibration', () => {
   it('finds the settings that give the target totals', () => {
@@ -41,5 +49,26 @@ describe('calibration.json', () => {
   it('trains the after-flop policy on its own settings', () => {
     expect(calibration.training.plays).toBe(calibration.plays);
     expect(calibration.training.raises).toBe(calibration.raises);
+  });
+
+  it('is what the calibrated table counts with the shipped calls', () => {
+    // A change to the table, the profile, the presented ranges or the cuts, made without
+    // rerunning scripts/opponents.ts, fails here.
+    const { plays, raises } = calibration;
+    const calls = decodeCalls(new Uint8Array(readFileSync(join(__dirname, 'calls.bin'))));
+    const counts = runTable({ ...UNCALIBRATED, plays, raises }, calls, CALIBRATION);
+    const order = orders.orders.default.order.map(handOfKey);
+    const { training, measured } = measuredProfile(counts, { plays, raises }, order);
+    // calls.bin stores shares to 16 bits, a little coarser than the table calibration priced:
+    // rates move by under 2e-4, and the 10% and 90% weight points of a band, which sit in thin
+    // tails, by up to 2e-3.
+    const BAND_EDGES = ['callsFrom', 'callsTo', 'othersCallFrom', 'othersCallTo'];
+    const near = (got: Record<string, number>, stored: Record<string, number>) =>
+      Object.entries(got).forEach(([name, value]) => {
+        const bound = BAND_EDGES.includes(name) ? 2e-3 : 2e-4;
+        expect([name, Math.abs(value - stored[name]!) <= bound]).toEqual([name, true]);
+      });
+    near({ ...training }, calibration.training);
+    near({ ...measured }, calibration.measured);
   });
 });

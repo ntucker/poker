@@ -1,5 +1,5 @@
 {
-  "fingerprint": "1c13a852a76b91",
+  "fingerprint": "0f7989347b319c",
   "dealsPerPair": {
     "fewest": 2844,
     "most": 17523
@@ -32,18 +32,25 @@
   "multiway": {
     "missingBands": [],
     "cycledPolicies": [
-      "2/reraised/middle/32",
+      "2/calledRaise/first/4",
+      "2/calledReraise/middle/4",
+      "2/raisedAndCalled/last/32",
+      "2/raisedAndCalled/middle/1",
       "2/unraised/last/8",
-      "3/raisedAndCalled/last/1",
+      "3/calledRaise/middle/1",
+      "3/calledReraise/middle/8",
+      "3/raisedAndCalled/middle/16",
+      "3/raisedAndCalled/middle/2",
       "3/raisedAndCalled/middle/8",
-      "3/reraised/middle/8",
+      "3/reraised/first/32",
       "3/unraised/middle/1",
+      "4/calledReraise/middle/1",
       "4/calledReraise/middle/32",
-      "4/raisedAndCalled/last/16",
       "4/unraised/last/1",
       "4/unraised/middle/4",
-      "6/calledReraise/first/8",
-      "8/raisedAndCalled/middle/4"
+      "6/calledRaise/last/2",
+      "6/raisedAndCalled/middle/32",
+      "6/reraised/first/32"
     ],
     "standardErrors": {
       "0": {
@@ -52,34 +59,34 @@
         "largest": 0.012
       },
       "1": {
-        "median": 0.029,
-        "within5Hundredths": 0.973,
+        "median": 0.03,
+        "within5Hundredths": 0.969,
         "largest": 0.101
       },
       "2": {
-        "median": 0.041,
-        "within5Hundredths": 0.723,
+        "median": 0.043,
+        "within5Hundredths": 0.68,
         "largest": 0.185
       },
       "4": {
-        "median": 0.061,
-        "within5Hundredths": 0.323,
-        "largest": 0.351
+        "median": 0.063,
+        "within5Hundredths": 0.29,
+        "largest": 0.337
       },
       "8": {
-        "median": 0.09,
-        "within5Hundredths": 0.132,
+        "median": 0.092,
+        "within5Hundredths": 0.122,
         "largest": 0.627
       },
       "16": {
         "median": 0.136,
-        "within5Hundredths": 0.047,
-        "largest": 1.179
+        "within5Hundredths": 0.048,
+        "largest": 1.177
       },
       "32": {
-        "median": 0.196,
-        "within5Hundredths": 0.019,
-        "largest": 2.243
+        "median": 0.197,
+        "within5Hundredths": 0.023,
+        "largest": 2.231
       }
     }
   }

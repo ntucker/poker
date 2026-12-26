@@ -66,7 +66,7 @@ with `PLAYWRIGHT_CHROMIUM_PATH`.
   A change to how `src/opponents/math/` deals, classes, plays or trains must raise
   `AFTER_FLOP_VERSION`, and a change to how profiles act or the calibration table runs
   (`src/opponents/profile.ts`, `src/opponents/calls.ts`, `src/opponents/math/tableSim.ts`,
-  `src/opponents/math/calibration.ts`) must raise `CALIBRATION_VERSION`,
+  `src/opponents/math/calibration.ts`, `scripts/calibrate.ts`) must raise `CALIBRATION_VERSION`,
   or the staleness tests pass on stale data. Then rerun `scripts/opponents.ts`.
 - The app reads a hand's after-flop table (`flop/<hand>.bin`) only through `getAfterFlopTable`,
   which loads that one file when asked; importing table data would bundle all 169. A change to

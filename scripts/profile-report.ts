@@ -24,6 +24,7 @@ import {
   answeringSeatOf,
   answerTo,
   continuesAgainst,
+  limpedRange,
   positionAgainst,
   OPEN_SIZES,
   PRESENTED_STACK,
@@ -84,7 +85,7 @@ function calibrationSection(): string[] {
     `| VPIP | 37% | ${pct(c.measured.vpip, 2)} |`,
     `| PFR | 6% | ${pct(c.measured.pfr, 2)} |`,
     '',
-    `Found in ${c.measured.rounds} Newton rounds. Measured on the calibrated table: a seat that has not acted continues against an open ${pct(c.training.continues)} of the time and re-raises ${pct(c.training.reraises, 2)}; an opener calls a re-raise ${pct(c.measured.openerCallsReraise)} of the time.`,
+    `Found in ${c.measured.rounds} Newton rounds. Measured on the calibrated table: a seat that has not acted continues against an open ${pct(c.measured.freshContinues)} of the time and re-raises ${pct(c.training.reraises, 2)}; an opener calls a re-raise ${pct(c.measured.openerCallsReraise)} of the time.`,
     '',
     "The player's after-flop policy now trains on these ranges (shares of all hands, as cuts of the default order):",
     '',
@@ -135,9 +136,17 @@ function presentedSection(calls: CallsTable): string[] {
   ];
 }
 
-/** The share of all hands that continue, and re-raise, facing a default open to each size. */
+/**
+ * The share of each seat's range that continues, and re-raises, facing a default open to each
+ * size: all hands for a seat that has not acted, its limps for a limper.
+ */
 function continueSection(calls: CallsTable): string[] {
-  const seats = { button: ANSWERING_SEATS.late, 'big blind': ANSWERING_SEATS.bigBlind };
+  const seats = {
+    button: ANSWERING_SEATS.late,
+    'big blind': ANSWERING_SEATS.bigBlind,
+    'limper, out of position': ANSWERING_SEATS.limper,
+    'limper, in position': ANSWERING_SEATS.limperInPosition,
+  };
   const sizes = [...OPEN_SIZES, PRESENTED_STACK];
   const rows = Object.entries(seats).map(([name, seat]) => {
     const cells = sizes.map((size) => {
@@ -149,7 +158,7 @@ function continueSection(calls: CallsTable): string[] {
   return [
     '## Continue shares of the default player',
     '',
-    `Facing a default open from early position (top ${pct(DEFAULT_PROFILE.raises)} plus ${pct(DEFAULT_PROFILE.tricky, 0)} weaker raises), ${PRESENTED_STACK} blinds deep, nobody else in. Share of all hands that continue, and (in brackets) that re-raise:`,
+    `Facing a default open (top ${pct(DEFAULT_PROFILE.raises)} plus ${pct(DEFAULT_PROFILE.tricky, 0)} weaker raises), ${PRESENTED_STACK} blinds deep, nobody else in: from early position, or from a blind behind the limper in position. Share of the seat's range that continues, and (in brackets) that re-raises: all hands for the button and big blind, the hands it limped for a limper:`,
     '',
     `| Seat | ${sizes.map((s) => (s === PRESENTED_STACK ? 'all-in' : `to ${s}`)).join(' | ')} |`,
     `| --- | ${sizes.map(() => '---').join(' | ')} |`,
@@ -161,10 +170,12 @@ function continueSection(calls: CallsTable): string[] {
 function answerShares(profile: Profile, calls: CallsTable, seat: AnsweringSeat, size: number) {
   const open = { action: 'open', behind: seat.raiserBehind } as const;
   const spot = answeringSpot(seat, size);
-  const { raise, call } = answerTo(profile, calls, open, spot, ALL_HANDS, spot.behind > 0);
+  const from = seat.range === 'fresh' ? ALL_HANDS : limpedRange(profile, MOST_BEHIND);
+  const { raise, call } = answerTo(profile, calls, open, spot, from, spot.behind > 0);
+  const range = shareOfHands(ALL_HANDS, from);
   return {
-    continues: shareOfHands(raise) + shareOfHands(call),
-    reraises: shareOfHands(raise),
+    continues: (shareOfHands(raise, from) + shareOfHands(call, from)) / range,
+    reraises: shareOfHands(raise, from) / range,
   };
 }
 

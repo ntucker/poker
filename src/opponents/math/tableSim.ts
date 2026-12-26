@@ -51,6 +51,8 @@ export interface TableCounts {
   readonly freshReraises: number;
   /** Of openers facing a re-raise: the share that called. */
   readonly openerCallsReraise: number;
+  /** Seats that had not acted and called the open (not re-raised it), counted by hand (as `HANDS`). */
+  readonly freshCallingOpen: Float64Array;
   /** Seats other than the opener that called a re-raise, counted by hand (indexed as `HANDS`). */
   readonly othersCallingReraise: Float64Array;
 }
@@ -91,6 +93,7 @@ export function runTable(
     openerFaced: 0,
     openerCalled: 0,
   };
+  const freshCallingOpen = new Float64Array(HANDS.length);
   const othersCallingReraise = new Float64Array(HANDS.length);
   const deck = Array.from({ length: 52 }, (_, c) => c);
   const smallBlind = players - 2;
@@ -194,7 +197,10 @@ export function runTable(
       } else if (u < answer.raise[seat.hand]! + answer.call[seat.hand]!) {
         callTo(seat, openTo);
         counts.callsOfOpen++;
-        if (fresh) counts.freshContinued++;
+        if (fresh) {
+          counts.freshContinued++;
+          freshCallingOpen[seat.hand]! += 1;
+        }
       } else {
         seat.state = 'folded';
       }
@@ -237,6 +243,7 @@ export function runTable(
     freshContinues: counts.freshContinued / counts.freshFaced,
     freshReraises: counts.freshReraised / counts.freshFaced,
     openerCallsReraise: counts.openerCalled / counts.openerFaced,
+    freshCallingOpen,
     othersCallingReraise,
   };
 }

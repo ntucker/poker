@@ -13,7 +13,7 @@ import { policyOf, type Habits, type Policy } from './policy';
 import { CLASS_CUTS, DRAW_CLASS, DRAW_OUTS, strengthName } from './strength';
 
 /** Raise this when the generators change what they compute, so stale tables fail their test. */
-export const AFTER_FLOP_VERSION = 5;
+export const AFTER_FLOP_VERSION = 6;
 
 /**
  * Chips behind at the flop, in flop pots, where the tables store values (part 3, "Stack depth").
@@ -49,7 +49,12 @@ export type AfterFlopLevel = (typeof AFTER_FLOP_LEVELS)[number];
 export interface ReferenceProfile {
   readonly plays: number;
   readonly raises: number;
-  readonly continues: number;
+  /**
+   * The band a seat that had not acted calls an open with (re-raises taken out): the points of
+   * the order holding 10% and 90% of those calls' weight, like `othersCallFrom`.
+   */
+  readonly callsFrom: number;
+  readonly callsTo: number;
   readonly reraises: number;
   readonly callsReraise: number;
   /**
@@ -71,7 +76,9 @@ export const REFERENCE_PROFILE: ReferenceProfile = {
   /** `raises`: hands raised when nobody raised. */
   raises: 0.06,
   /** Hands that continue facing a raise, at the default continue rule (part 1). */
-  continues: 0.2,
+  /** Piece B cut callers of an open below the re-raises, at the share that continues. */
+  callsFrom: 0.008,
+  callsTo: 0.2,
   /** Hands that re-raise: `reraises` 4% of the 20% that continue. */
   reraises: 0.008,
   /** Hands an opener calls a re-raise with: the top of its raising range (no 4-bets). */
@@ -96,10 +103,10 @@ export function referenceRanges(
   profile: ReferenceProfile,
   position: Position,
 ): { readonly player: Band; readonly opponent: Band } {
-  const { plays, raises, continues, reraises, callsReraise } = profile;
+  const { plays, raises, callsFrom, callsTo, reraises, callsReraise } = profile;
   const limps = { from: raises, to: plays };
   const opens = { from: 0, to: raises };
-  const calls = { from: reraises, to: continues };
+  const calls = { from: callsFrom, to: callsTo };
   const reraise = { from: 0, to: reraises };
   // Another seat re-raised, so the opener's calling range keeps its top hands: with no 4-bets
   // in the model, an opener calls a re-raise with AA too.

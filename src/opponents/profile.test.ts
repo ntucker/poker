@@ -135,7 +135,10 @@ describe('continueChances', () => {
   });
 
   it('continues no more often as the raise grows, all-in included, for the default', () => {
-    // A regression check, not a law (part 2): pots and ranges change with the size.
+    // A regression check, not a law (part 2): pots and ranges change with the size. It holds
+    // here because the sticky hands fill most of what continues: at `sticky` 0 an all-in gets
+    // a few more calls than a raise to 15, since at 0 chips behind a hand like TT takes its full
+    // all-in share, while deeper it loses value after the flop.
     for (const seat of SEATS) {
       const shares = SIZES.map((size) => shareOfHands(continuesAt(DEFAULT_PROFILE, seat, size)));
       for (let s = 1; s < shares.length; s++) {
