@@ -298,8 +298,9 @@ export function presentedAnswer(
   seat: AnsweringSeat,
   size: number,
 ) {
-  // One presented range stands for every limper, so it takes the first seat's limps (MOST_BEHIND
-  // players behind it): later seats limp wider only when `positional` is above 0.
+  // One presented range stands for every limper: the first seat's limps (MOST_BEHIND players
+  // behind it) are the reference. Seats differ only when `positional` is above 0, which moves
+  // hands from limping to raising while `plays` stays fixed.
   const from = seat.range === 'fresh' ? ALL_HANDS : limpedRange(profile, MOST_BEHIND);
   const open: Presented = { action: 'open', behind: seat.raiserBehind };
   const spot = answeringSpot(seat, size);
