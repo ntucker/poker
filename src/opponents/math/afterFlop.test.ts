@@ -23,8 +23,14 @@ import {
   type TableKey,
 } from './afterFlop';
 import { FLOP_FILES } from './flop/files';
-import { GATE_SETTINGS } from './multiwayGate';
-import { multiwayValueAt } from './multiwayTable';
+import {
+  changedBeyondNoise,
+  GATE_KINDS,
+  GATE_SETTINGS,
+  storedValue,
+  type GateKind,
+  type GateSpot,
+} from './multiwayGate';
 import { decodeTable, flopTablesInputs } from './tableFile';
 import { anyHand, type Band } from '../range';
 
@@ -81,51 +87,28 @@ describe('generated after-flop data', () => {
   });
 
   it('judged the multiway gate on the values the app reads', () => {
-    interface Spot {
-      kind: string;
-      hand: string;
-      opponents: number;
-      line: (typeof LINES)[number];
-      place: (typeof PLACES)[number];
-      depth: number;
-      band: Band;
-      levels: Record<(typeof AFTER_FLOP_LEVELS)[number], number>;
-      direct: { mean: number; error: number };
-      stored: number;
-    }
     const gate = read<{
-      inputs: { policies: string; prices: number[]; roughShare: number };
-      summary: Record<string, { changedBeyondNoise: number; rough: boolean }>;
-      spots: Spot[];
+      inputs: Record<string, unknown>;
+      summary: Record<GateKind, { changedBeyondNoise: number; rough: boolean }>;
+      spots: GateSpot[];
     }>('flop/multiway-gate.json');
     // Settings changed without rerunning the gate fail here.
     const { policies: _, ...settings } = gate.inputs;
     expect(settings).toEqual(GATE_SETTINGS);
-    expect(gate.spots).toHaveLength(160);
-    const beyondNoise: Record<string, number> = {};
-    for (const spot of gate.spots) {
-      const { multiway } = tables[HANDS.findIndex((h) => handKey(h) === spot.hand)]!;
-      // The app's reading: each level's stored value, weighted by the seats that play it.
-      const stored = AFTER_FLOP_LEVELS.filter((level) => spot.levels[level] > 0).reduce(
-        (sum, level) =>
-          sum +
-          (spot.levels[level] / spot.opponents) *
-            multiwayValueAt(multiway, { ...spot, level }, spot.depth),
-        0,
-      );
-      expect(stored).toBeCloseTo(spot.stored, 9);
-      const { mean, error } = spot.direct;
-      beyondNoise[spot.kind] =
-        (beyondNoise[spot.kind] ?? 0) +
-        gate.inputs.prices.filter(
-          (price) => stored >= price !== mean >= price && Math.abs(mean - price) > 2 * error,
-        ).length;
-    }
-    for (const [kind, { changedBeyondNoise, rough }] of Object.entries(gate.summary)) {
-      expect(beyondNoise[kind]).toBe(changedBeyondNoise);
-      const answers =
-        gate.spots.filter((spot) => spot.kind === kind).length * gate.inputs.prices.length;
-      expect(rough).toBe(changedBeyondNoise / answers > gate.inputs.roughShare);
+    expect(gate.spots).toHaveLength(GATE_KINDS.length * GATE_SETTINGS.spotsPerKind);
+    for (const kind of GATE_KINDS) {
+      const spots = gate.spots.filter((spot) => spot.kind === kind);
+      let beyondNoise = 0;
+      for (const spot of spots) {
+        const { multiway } = tables[HANDS.findIndex((h) => handKey(h) === spot.hand)]!;
+        const stored = storedValue(multiway, spot);
+        expect(stored).toBeCloseTo(spot.stored, 9);
+        beyondNoise += changedBeyondNoise(stored, spot.direct).length;
+      }
+      const { changedBeyondNoise: counted, rough } = gate.summary[kind];
+      expect(beyondNoise).toBe(counted);
+      const answers = spots.length * GATE_SETTINGS.prices.length;
+      expect(rough).toBe(counted / answers > GATE_SETTINGS.roughShare);
     }
   });
 

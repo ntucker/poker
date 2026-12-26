@@ -47,11 +47,17 @@ import {
   BANDS,
   countBracket,
   MULTIWAY_DEALS,
-  multiwayValueAt,
   OPPONENT_COUNTS,
   projectedBand,
 } from '../src/opponents/math/multiwayTable';
-import { GATE_SETTINGS } from '../src/opponents/math/multiwayGate';
+import {
+  changedBeyondNoise,
+  GATE_KINDS,
+  GATE_SETTINGS,
+  storedValue,
+  type GateKind,
+  type GateSpot,
+} from '../src/opponents/math/multiwayGate';
 import { decodeTable } from '../src/opponents/math/tableFile';
 import { FlopStrengths } from '../src/opponents/math/strength';
 import { band, type PerHolding } from '../src/opponents/range';
@@ -65,8 +71,6 @@ import { readCalibration } from './profileModel';
 
 const OUT = join(__dirname, '../src/opponents/math');
 const { spotsPerKind: SPOTS_PER_KIND, deals: DEALS, flops: FLOPS, prices: PRICES } = GATE_SETTINGS;
-const KINDS = ['soft', 'differing', 'mixed', 'between'] as const;
-type Kind = (typeof KINDS)[number];
 
 /** Where a reference spot is played. */
 interface ReferenceSpot {
@@ -85,21 +89,6 @@ interface Tally {
   projectionChanged: number;
   projectionBeyondNoise: number;
   projectionLargestGap: number;
-}
-
-/** One reference spot as `flop/multiway-gate.json` records it, unrounded. */
-interface GateSpot extends ReferenceSpot {
-  readonly kind: Kind;
-  readonly hand: string;
-  readonly opponents: number;
-  /** The projected band the app reads. */
-  readonly band: { readonly from: number; readonly to: number };
-  /** How many seats play each `afterFlop` level. */
-  readonly levels: Record<AfterFlopLevel, number>;
-  readonly direct: { readonly mean: number; readonly error: number };
-  /** The shipped answer: the stored values, averaged over the seats' levels. */
-  readonly stored: number;
-  readonly projection: { readonly mean: number; readonly error: number };
 }
 
 /** The multiway values the app reads for `hand`, from its shipped table file. */
@@ -166,8 +155,8 @@ async function main() {
     return { mean, error: Math.sqrt((squares / played - mean ** 2) / played) };
   };
 
-  const report: Record<Kind, Tally> = Object.fromEntries(
-    KINDS.map((k) => [
+  const report: Record<GateKind, Tally> = Object.fromEntries(
+    GATE_KINDS.map((k) => [
       k,
       {
         spots: 0,
@@ -183,7 +172,7 @@ async function main() {
   ) as never;
   const rows: GateSpot[] = [];
 
-  for (const kind of KINDS) {
+  for (const kind of GATE_KINDS) {
     for (let s = 0; s < SPOTS_PER_KIND; s++) {
       const count = kind === 'between' ? pick([5, 7]) : pick(OPPONENT_COUNTS);
       const hand = Math.floor(random() * HANDS.length);
@@ -213,6 +202,12 @@ async function main() {
         seats.forEach((_, i) => (seats[i] = { weights: band(order, from, to), level: 'default' }));
       }
       const name = `${kind} ${s}`;
+      const levels = Object.fromEntries(
+        AFTER_FLOP_LEVELS.map((level) => [
+          level,
+          seats.filter((seat) => seat.level === level).length,
+        ]),
+      ) as Record<AfterFlopLevel, number>;
       const direct = simulate(hand, seats, spot, `${name} direct`);
       // The app's reading: the projected band for every seat, each level's value averaged by
       // how many seats play it.
@@ -230,7 +225,7 @@ async function main() {
       let mean = 0;
       let variance = 0;
       for (const level of AFTER_FLOP_LEVELS) {
-        const levelShare = seats.filter((seat) => seat.level === level).length / count;
+        const levelShare = levels[level] / count;
         if (levelShare === 0) continue;
         for (const stored of counts) {
           const value = simulate(
@@ -244,33 +239,23 @@ async function main() {
         }
       }
       // The shipped answer: the stored values at the projected band, averaged over the levels.
-      const values = storedValues(hand);
-      let stored = 0;
-      for (const level of AFTER_FLOP_LEVELS) {
-        const levelShare = seats.filter((seat) => seat.level === level).length / count;
-        if (levelShare === 0) continue;
-        const key = {
-          opponents: count,
-          band: projected,
-          line: spot.line,
-          place: spot.place,
-          level,
-        };
-        stored += levelShare * multiwayValueAt(values, key, spot.depth);
-      }
+      const stored = storedValue(storedValues(hand), {
+        opponents: count,
+        band: projected,
+        ...spot,
+        levels,
+      });
       const gap = Math.abs(mean - direct.mean);
       const noise = 2 * Math.sqrt(variance + direct.error ** 2);
       const entry = report[kind];
       entry.spots++;
       entry.largestGap = Math.max(entry.largestGap, Math.abs(stored - direct.mean));
       entry.projectionLargestGap = Math.max(entry.projectionLargestGap, gap);
+      entry.beyondNoise += changedBeyondNoise(stored, direct).length;
       for (const price of PRICES) {
         entry.answers++;
         const directCalls = direct.mean >= price;
-        if (stored >= price !== directCalls) {
-          entry.changed++;
-          if (Math.abs(direct.mean - price) > 2 * direct.error) entry.beyondNoise++;
-        }
+        if (stored >= price !== directCalls) entry.changed++;
         if (mean >= price !== directCalls) {
           entry.projectionChanged++;
           if (gap > noise) entry.projectionBeyondNoise++;
@@ -282,12 +267,7 @@ async function main() {
         opponents: count,
         ...spot,
         band: projected,
-        levels: Object.fromEntries(
-          AFTER_FLOP_LEVELS.map((level) => [
-            level,
-            seats.filter((seat) => seat.level === level).length,
-          ]),
-        ) as Record<AfterFlopLevel, number>,
+        levels,
         direct,
         stored,
         projection: { mean, error: Math.sqrt(variance) },
@@ -298,7 +278,7 @@ async function main() {
     }
   }
   const summary = Object.fromEntries(
-    KINDS.map((kind) => {
+    GATE_KINDS.map((kind) => {
       const t = report[kind];
       return [
         kind,

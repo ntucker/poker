@@ -47,7 +47,7 @@ async function main() {
   const { counts } = measureProfile({ ...UNCALIBRATED, plays, raises }, price);
   const reraises = counts.freshReraises;
   const order = orders.orders.default!.order.map(handOfKey);
-  const othersCall = weightBand(perHolding(counts.othersCallingReraise), order);
+  const othersCall = weightBand(spreadOverHoldings(counts.othersCallingReraise), order);
   const calibration: Calibration = {
     fingerprint: fingerprint(calibrationInputs(orders.fingerprint)),
     plays,
@@ -76,7 +76,7 @@ async function main() {
 const round = (x: number) => Number(x.toFixed(4));
 
 /** Counts by hand spread evenly over each hand's holdings. */
-const perHolding = (byHand: Float64Array) =>
+const spreadOverHoldings = (byHand: Float64Array) =>
   Float64Array.from(HAND_OF_HOLDING, (h) => byHand[h]! / dealsOf(HANDS[h]!));
 
 void main();

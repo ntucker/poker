@@ -76,13 +76,11 @@ function train(directory: string, part: number, parts: number) {
       share: seating.share,
       bands: [seating.player, ...seating.opponents],
     }));
-    const drawn = seatings[0]!;
-    const mine = drawOf(order, drawn.bands[0]!);
-    const opponents = drawn.bands.slice(1).map((range) => drawOf(order, range));
+    const [mine, ...opponents] = seatings[0]!.bands.map((range) => drawOf(order, range));
     return {
       ...group,
       seatings,
-      mine,
+      mine: mine!,
       opponents,
       random: seededRandom(MULTIWAY_DEALS.seed, `train ${count} ${line} ${place}`),
       deals: [] as MultiwayDeal[],
