@@ -843,7 +843,8 @@ and K♠K♦ and 7♠6♠ beat the player.
   raise to 21, 24 or 27, so the chip names no blind total until the bet is known. An all-in says its
   amount.
 - **C19. Reading a draw.** K♠Q♠ on K♥7♥2♣4♦ against 75% 9♥8♥ and 25% Q♣J♦: 9♥8♥ earns +0.025 pots calling 1/3
-  and −0.104 calling 1/2, so the sizes matter; without the draw, 1/3 pot is best. The policy's draw
+  and −0.104 calling 1/2, so the sizes matter; without the draw, 1/3 pot is best
+  (in position, 12 in the pot, 24 behind, the `raisedAndCalled` policy at depth 2). The policy's draw
   flag also marks 7♠6♠ there, which is no flush or straight draw.
 - **C20. The why-line inside a step.** (reload) 9♥8♥ on K♦7♣5♠2♦ facing a heads-up all-in from K♠K♣ wins on
   the four sixes only. The model calls at 10.4 and 10.6, while the four-out rule turns from Fold to
@@ -890,10 +891,10 @@ and K♠K♦ and 7♠6♠ beat the player.
 - **C29. All-in on the flop sees two cards.** 9♥8♥ on K♥7♥2♣, 12 in the middle, 6, 24 and 24 behind; seat 1
   bets 8 and seat 2 calls. The price is 24 ÷ 6 = 4: Fold on one card, Call on both. Test with no
   slider entry, with 4 set, and with the stack unknown.
-- **C30. Chips already in this street count.** Nine outs on the turn, 12 in the middle and 14 behind: bet
-  4, a raise to 16 and a full call, amounts given, leave the last 10 able to win 12 + 4 + 14 + 14 =
+- **C30. Chips already in this street count.** Nine outs on the turn, 12 in the middle, the player 14 behind and
+  the raiser and caller 24 each, so both still have chips: bet 4, a raise to 16 and a full call, amounts given, leave the last 10 able to win 12 + 4 + 14 + 14 =
   44, a price of 4.4 and Call. Leaving out the earlier 4 gives 4 and Fold.
-- **C31. Two walks that save alike.** (reload) Bets of 4 and of 2 are both Small. With C30's raise and
+- **C31. Two walks that save alike.** (reload) Bets of 4 and of 2 are both Small. With C30's stacks, raise and
   call they give 4.4 (Call) and 3.5 (Fold), so the amount is asked. Where every Big bet gives Call,
   nothing is asked.
 
