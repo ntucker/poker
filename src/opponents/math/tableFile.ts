@@ -79,6 +79,20 @@ export function encodeTable({ fingerprint, hand, values, multiway }: TableToWrit
 }
 
 /**
+ * The smallest unit, in thousandths of a flop pot, that fits every one of `values` in an int16,
+ * NaN left out; `name` names them in an error.
+ */
+export function int16Unit(values: ArrayLike<number>, name: string): number {
+  let largest = 0;
+  for (let i = 0; i < values.length; i++) {
+    if (!Number.isNaN(values[i]!)) largest = Math.max(largest, Math.abs(values[i]!));
+  }
+  const unit = Math.max(1, Math.ceil((largest * 1000) / INT16_MAX));
+  if (unit > 0xffff) throw new Error(`${name} reach ${largest} pots`);
+  return unit;
+}
+
+/**
  * Writes `values` as int16 from byte `at`, in the smallest unit that fits, and the unit at
  * `unitAt`. NaN is written as `NONE` where `missing` allows it.
  */
@@ -90,14 +104,10 @@ function writePart(
   name: string,
   missing: boolean,
 ) {
-  let largest = 0;
   for (let i = 0; i < values.length; i++) {
-    const value = values[i]!;
-    if (Number.isNaN(value) && !missing) throw new Error(`${name} include NaN`);
-    if (!Number.isNaN(value)) largest = Math.max(largest, Math.abs(value));
+    if (Number.isNaN(values[i]!) && !missing) throw new Error(`${name} include NaN`);
   }
-  const unit = Math.max(1, Math.ceil((largest * 1000) / INT16_MAX));
-  if (unit > 0xffff) throw new Error(`${name} reach ${largest} pots`);
+  const unit = int16Unit(values, name);
   view.setUint16(unitAt, unit, true);
   for (let i = 0; i < values.length; i++) {
     const value = values[i]!;

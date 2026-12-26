@@ -10,6 +10,12 @@ export const HOLDINGS: readonly (readonly [number, number])[] = Array.from({ len
 ).flat();
 if (HOLDINGS.length !== TOTAL_DEALS) throw new Error('HOLDINGS must hold every two-card deal');
 
+/** The place in `HOLDINGS` of the holding of two different cards (evaluator numbers). */
+export function holdingIndex(a: number, b: number): number {
+  const [low, high] = a < b ? [a, b] : [b, a];
+  return low * 51 - (low * (low - 1)) / 2 + high - low - 1;
+}
+
 /** For each holding, the place in `HANDS` of the starting hand it makes. */
 export const HAND_OF_HOLDING: Int16Array = Int16Array.from(HOLDINGS, ([a, b]) =>
   handIndex(handOfCards(cardOfNumber(a), cardOfNumber(b))),

@@ -18,7 +18,7 @@ import {
   AFTER_FLOP_LEVELS,
   DEPTHS,
   LINES,
-  multiwayReferenceRanges,
+  multiwaySeatings,
   opponentsBefore,
   PLACES,
   startPolicy,
@@ -29,6 +29,7 @@ import { playDeal, type MultiwayDeal, type MultiwayGame } from '../src/opponents
 import type { Policy } from '../src/opponents/math/policy';
 import {
   dealCards,
+  reseat,
   seatDeal,
   showdownShare,
   type HoldingDraw,
@@ -70,11 +71,17 @@ function train(directory: string, part: number, parts: number) {
   );
   const groups = TRAINING_GROUPS.filter((_, g) => g % parts === part).map((group) => {
     const { count, line, place } = group;
-    const ranges = multiwayReferenceRanges(line, profile, place, count);
+    // Every seating holds the same bands: deal on the first, then seat by share.
+    const seatings = multiwaySeatings(line, profile, place, count).map((seating) => ({
+      share: seating.share,
+      bands: [seating.player, ...seating.opponents],
+    }));
+    const [mine, ...opponents] = seatings[0]!.bands.map((range) => drawOf(order, range));
     return {
       ...group,
-      mine: drawOf(order, ranges.player),
-      opponents: ranges.opponents.map((range) => drawOf(order, range)),
+      seatings,
+      mine: mine!,
+      opponents,
       random: seededRandom(MULTIWAY_DEALS.seed, `train ${count} ${line} ${place}`),
       deals: [] as MultiwayDeal[],
     };
@@ -84,10 +91,16 @@ function train(directory: string, part: number, parts: number) {
   const { trainingDeals, trainingFlops } = MULTIWAY_DEALS;
   for (const { cards } of flopsByWeight(flopFamilies(), trainingFlops, 0.5)) {
     const flop = new FlopStrengths(cards);
-    for (const { count, place, mine, opponents, random, deals } of groups) {
+    for (const { count, place, seatings, mine, opponents, random, deals } of groups) {
       for (let i = 0; i < trainingDeals / trainingFlops; i++) {
         const dealt = dealCards(flop, mine(random), opponents, random);
-        if (dealt) deals.push(seatDeal(flop, dealt, opponentsBefore(place, count)));
+        if (!dealt) continue;
+        // A line with one seating draws nothing for it, so its deals stay as they were.
+        const seated =
+          seatings.length === 1
+            ? dealt
+            : reseat(dealt, seatings[0]!.bands, pickSeating(seatings, random).bands);
+        deals.push(seatDeal(flop, seated, opponentsBefore(place, count)));
       }
     }
   }
@@ -248,6 +261,16 @@ function onFlop(flop: FlopStrengths, holding: number): boolean {
 function add(out: Float64Array, at: number, value: number) {
   out[at]! += value;
   out[MULTIWAY_VALUES + at]! += value * value;
+}
+
+/** One of `seatings`, each as often as its share. */
+function pickSeating<T extends { share: number }>(seatings: readonly T[], random: () => number): T {
+  let u = random();
+  for (const seating of seatings) {
+    if (u < seating.share) return seating;
+    u -= seating.share;
+  }
+  return seatings[seatings.length - 1]!;
 }
 
 function readInputs(directory: string): MultiwayInputs {

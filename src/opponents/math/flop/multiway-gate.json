@@ -1,198 +1,4237 @@
 {
+ "inputs": {
+  "policies": "0f7989347b319c",
+  "spotsPerKind": 40,
+  "deals": 20000,
+  "flops": 200,
+  "prices": [
+   0.05,
+   0.1,
+   0.15000000000000002,
+   0.2,
+   0.25,
+   0.30000000000000004,
+   0.35000000000000003,
+   0.4,
+   0.45,
+   0.5
+  ],
+  "roughShare": 0.05
+ },
  "summary": {
   "soft": {
    "spots": 40,
    "answers": 400,
-   "changed": 35,
+   "changed": 45,
    "changedBeyondNoise": 27,
-   "largestGap": 0.438,
-   "rough": true
+   "largestGap": 1.475,
+   "rough": true,
+   "projection": {
+    "changed": 29,
+    "changedBeyondNoise": 18,
+    "largestGap": 0.783
+   }
   },
   "differing": {
    "spots": 40,
    "answers": 400,
-   "changed": 13,
-   "changedBeyondNoise": 3,
-   "largestGap": 0.881,
-   "rough": false
+   "changed": 26,
+   "changedBeyondNoise": 10,
+   "largestGap": 0.973,
+   "rough": false,
+   "projection": {
+    "changed": 8,
+    "changedBeyondNoise": 5,
+    "largestGap": 0.895
+   }
   },
   "mixed": {
    "spots": 40,
    "answers": 400,
-   "changed": 9,
-   "changedBeyondNoise": 6,
-   "largestGap": 0.313,
-   "rough": false
+   "changed": 30,
+   "changedBeyondNoise": 19,
+   "largestGap": 0.505,
+   "rough": false,
+   "projection": {
+    "changed": 15,
+    "changedBeyondNoise": 7,
+    "largestGap": 0.35
+   }
   },
   "between": {
    "spots": 40,
    "answers": 400,
-   "changed": 14,
-   "changedBeyondNoise": 10,
-   "largestGap": 0.504,
-   "rough": false
+   "changed": 32,
+   "changedBeyondNoise": 20,
+   "largestGap": 1.074,
+   "rough": false,
+   "projection": {
+    "changed": 22,
+    "changedBeyondNoise": 16,
+    "largestGap": 1.066
+   }
   }
  },
  "spots": [
-  "soft 0: KTs vs 4, calledReraise middle depth 32, band 0.12–1: direct 0.903 ± 0.058, projected 0.937",
-  "soft 1: J2o vs 3, calledRaise last depth 32, band 0–1: direct 0.192 ± 0.031, projected 0.240",
-  "soft 2: 94s vs 4, reraised middle depth 8, band 0.12–1: direct 0.070 ± 0.033, projected 0.145",
-  "soft 3: T9o vs 8, calledReraise last depth 1, band 0.05–1: direct -0.103 ± 0.010, projected -0.010",
-  "soft 4: 32s vs 8, calledReraise middle depth 16, band 0.12–1: direct 0.236 ± 0.044, projected 0.306",
-  "soft 5: 87s vs 4, unraised last depth 1, band 0.05–1: direct 0.322 ± 0.010, projected 0.390",
-  "soft 6: Q2s vs 4, calledRaise middle depth 8, band 0.12–1: direct 0.455 ± 0.024, projected 0.447",
-  "soft 7: AJs vs 4, calledReraise last depth 32, band 0.12–1: direct 1.235 ± 0.054, projected 1.295",
-  "soft 8: 75s vs 8, calledRaise first depth 32, band 0.05–1: direct 2.380 ± 0.123, projected 2.002",
-  "soft 9: KJo vs 8, raisedAndCalled first depth 8, band 0.25–1: direct 1.208 ± 0.045, projected 1.458",
-  "soft 10: 97o vs 3, unraised first depth 2, band 0.12–1: direct 0.347 ± 0.012, projected 0.466",
-  "soft 11: 76o vs 3, calledRaise middle depth 4, band 0.25–1: direct 0.283 ± 0.012, projected 0.271",
-  "soft 12: Q2s vs 2, calledRaise middle depth 32, band 0.12–1: direct 0.418 ± 0.022, projected 0.446",
-  "soft 13: 87o vs 3, raisedAndCalled first depth 16, band 0.25–1: direct 0.363 ± 0.024, projected 0.388",
-  "soft 14: 94s vs 8, calledRaise first depth 4, band 0–1: direct 0.221 ± 0.023, projected 0.246",
-  "soft 15: 44 vs 2, calledRaise first depth 2, band 0.25–1: direct 0.423 ± 0.008, projected 0.423",
-  "soft 16: 92o vs 2, calledReraise middle depth 1, band 0.12–1: direct 0.029 ± 0.006, projected 0.113",
-  "soft 17: T2o vs 3, calledRaise middle depth 32, band 0.25–1: direct 0.168 ± 0.019, projected 0.169",
-  "soft 18: 43s vs 6, raisedAndCalled last depth 1, band 0.05–1: direct 0.218 ± 0.010, projected 0.210",
-  "soft 19: 64o vs 6, reraised middle depth 32, band 0.12–1: direct 0.416 ± 0.066, projected 0.234",
-  "soft 20: KQo vs 2, unraised first depth 16, band 0.25–1: direct 0.814 ± 0.030, projected 0.835",
-  "soft 21: J4s vs 3, calledRaise middle depth 2, band 0.12–1: direct 0.326 ± 0.011, projected 0.393",
-  "soft 22: K3s vs 3, reraised first depth 32, band 0–1: direct -0.023 ± 0.078, projected 0.415",
-  "soft 23: 64o vs 8, unraised first depth 32, band 0.05–1: direct 1.113 ± 0.080, projected 0.903",
-  "soft 24: J8o vs 6, unraised first depth 16, band 0.05–1: direct 0.414 ± 0.050, projected 0.558",
-  "soft 25: 98o vs 6, calledReraise middle depth 2, band 0.12–1: direct 0.116 ± 0.010, projected 0.133",
-  "soft 26: AQo vs 8, unraised first depth 4, band 0.05–1: direct 0.961 ± 0.035, projected 1.074",
-  "soft 27: A5o vs 6, raisedAndCalled first depth 32, band 0.25–1: direct 0.965 ± 0.062, projected 0.921",
-  "soft 28: 75s vs 3, reraised first depth 32, band 0.12–1: direct 0.392 ± 0.045, projected 0.423",
-  "soft 29: 75s vs 2, calledReraise middle depth 8, band 0.12–1: direct 0.309 ± 0.014, projected 0.310",
-  "soft 30: T4o vs 4, raisedAndCalled last depth 1, band 0.12–1: direct 0.147 ± 0.008, projected 0.169",
-  "soft 31: Q7o vs 4, raisedAndCalled last depth 2, band 0.12–1: direct 0.305 ± 0.012, projected 0.377",
-  "soft 32: 43o vs 3, calledReraise last depth 2, band 0.25–1: direct -0.107 ± 0.013, projected 0.090",
-  "soft 33: 53o vs 6, reraised first depth 8, band 0.25–1: direct -0.077 ± 0.032, projected -0.142",
-  "soft 34: J8o vs 4, calledRaise middle depth 1, band 0.12–1: direct 0.272 ± 0.009, projected 0.356",
-  "soft 35: 32s vs 6, unraised last depth 4, band 0.12–1: direct 0.255 ± 0.021, projected 0.246",
-  "soft 36: 87o vs 6, raisedAndCalled first depth 16, band 0.12–1: direct 0.490 ± 0.037, projected 0.509",
-  "soft 37: T8o vs 4, calledReraise first depth 2, band 0.25–1: direct 0.154 ± 0.009, projected 0.163",
-  "soft 38: J2o vs 3, reraised middle depth 16, band 0.12–1: direct -0.487 ± 0.035, projected -0.350",
-  "soft 39: Q8s vs 6, calledReraise first depth 1, band 0–1: direct 0.069 ± 0.008, projected 0.117",
-  "differing 0: J9o vs 3, reraised first depth 1, band 0.12–0.5: direct 0.303 ± 0.009, projected 0.293",
-  "differing 1: T5s vs 4, reraised last depth 4, band 0.12–0.5: direct 0.272 ± 0.022, projected 0.226",
-  "differing 2: TT vs 8, calledReraise first depth 4, band 0.12–0.5: direct 0.648 ± 0.025, projected 0.647",
-  "differing 3: AQs vs 6, reraised first depth 32, band 0.25–0.5: direct 1.452 ± 0.158, projected 2.333",
-  "differing 4: J9s vs 6, calledRaise middle depth 32, band 0.12–0.5: direct 1.391 ± 0.089, projected 1.230",
-  "differing 5: 94o vs 3, calledReraise middle depth 2, band 0.25–0.5: direct 0.020 ± 0.005, projected 0.002",
-  "differing 6: 32o vs 2, reraised middle depth 1, band 0.12–1: direct 0.100 ± 0.007, projected 0.127",
-  "differing 7: A5o vs 2, reraised middle depth 1, band 0.25–0.5: direct 0.414 ± 0.009, projected 0.422",
-  "differing 8: K7s vs 3, calledReraise middle depth 32, band 0.12–0.5: direct 0.267 ± 0.039, projected 0.342",
-  "differing 9: 77 vs 8, unraised middle depth 16, band 0.25–1: direct 1.764 ± 0.067, projected 1.834",
-  "differing 10: 97o vs 4, calledRaise last depth 1, band 0.12–0.5: direct 0.229 ± 0.009, projected 0.220",
-  "differing 11: K8o vs 2, reraised first depth 8, band 0.05–0.25: direct 0.038 ± 0.028, projected 0.067",
-  "differing 12: 84o vs 6, calledReraise middle depth 4, band 0.25–1: direct -0.041 ± 0.010, projected -0.045",
-  "differing 13: 93s vs 2, calledRaise last depth 32, band 0.12–0.5: direct 0.457 ± 0.032, projected 0.449",
-  "differing 14: 42o vs 6, raisedAndCalled first depth 4, band 0.12–0.5: direct 0.141 ± 0.011, projected 0.174",
-  "differing 15: 43s vs 3, raisedAndCalled first depth 1, band 0.5–1: direct 0.208 ± 0.008, projected 0.229",
-  "differing 16: K5s vs 4, raisedAndCalled first depth 1, band 0.12–0.5: direct 0.402 ± 0.010, projected 0.387",
-  "differing 17: QTs vs 2, calledRaise middle depth 16, band 0.12–0.5: direct 0.611 ± 0.025, projected 0.672",
-  "differing 18: J6o vs 4, raisedAndCalled first depth 8, band 0.12–0.5: direct 0.221 ± 0.021, projected 0.208",
-  "differing 19: Q8s vs 2, raisedAndCalled first depth 4, band 0.25–0.5: direct 0.539 ± 0.015, projected 0.509",
-  "differing 20: T2s vs 4, calledRaise last depth 4, band 0.12–0.5: direct 0.310 ± 0.017, projected 0.305",
-  "differing 21: AJs vs 6, calledReraise first depth 1, band 0.12–0.5: direct 0.300 ± 0.009, projected 0.339",
-  "differing 22: AA vs 6, reraised middle depth 4, band 0.12–0.5: direct 3.243 ± 0.053, projected 3.084",
-  "differing 23: 65o vs 3, raisedAndCalled last depth 4, band 0.05–0.5: direct 0.225 ± 0.015, projected 0.210",
-  "differing 24: AKo vs 4, raisedAndCalled middle depth 32, band 0.12–0.25: direct 2.157 ± 0.112, projected 1.969",
-  "differing 25: 76s vs 3, raisedAndCalled middle depth 1, band 0.25–0.5: direct 0.320 ± 0.009, projected 0.320",
-  "differing 26: 95o vs 4, unraised middle depth 16, band 0.25–0.5: direct 0.227 ± 0.025, projected 0.226",
-  "differing 27: J8s vs 6, reraised last depth 16, band 0.25–0.5: direct 0.216 ± 0.078, projected 0.332",
-  "differing 28: 63s vs 2, reraised last depth 16, band 0.05–0.5: direct 0.352 ± 0.029, projected 0.301",
-  "differing 29: AJo vs 8, calledRaise middle depth 32, band 0.25–1: direct 2.335 ± 0.117, projected 1.933",
-  "differing 30: T4s vs 8, calledRaise middle depth 32, band 0.12–0.5: direct 1.336 ± 0.099, projected 1.223",
-  "differing 31: A2s vs 3, calledReraise middle depth 2, band 0.12–0.5: direct 0.150 ± 0.007, projected 0.153",
-  "differing 32: 55 vs 4, calledRaise middle depth 4, band 0.12–0.5: direct 0.572 ± 0.019, projected 0.651",
-  "differing 33: QQ vs 2, reraised middle depth 32, band 0.25–0.5: direct 1.269 ± 0.080, projected 1.137",
-  "differing 34: 53o vs 4, calledReraise last depth 4, band 0.12–0.5: direct -0.583 ± 0.017, projected -0.574",
-  "differing 35: A2s vs 4, unraised first depth 16, band 0.25–1: direct 0.829 ± 0.036, projected 0.895",
-  "differing 36: J3s vs 2, reraised middle depth 1, band 0.25–1: direct 0.352 ± 0.008, projected 0.386",
-  "differing 37: J4s vs 2, raisedAndCalled first depth 1, band 0.05–0.5: direct 0.274 ± 0.009, projected 0.325",
-  "differing 38: 88 vs 6, calledRaise first depth 32, band 0.12–0.5: direct 2.637 ± 0.107, projected 2.601",
-  "differing 39: J6s vs 4, calledRaise last depth 2, band 0.12–0.5: direct 0.301 ± 0.012, projected 0.329",
-  "mixed 0: J6s vs 8, calledReraise first depth 2, band 0.25–1: direct -0.064 ± 0.019, projected -0.033",
-  "mixed 1: A3s vs 2, calledRaise last depth 8, band 0.25–1: direct 0.588 ± 0.014, projected 0.589",
-  "mixed 2: K4s vs 3, raisedAndCalled first depth 4, band 0.12–1: direct 0.564 ± 0.019, projected 0.629",
-  "mixed 3: ATo vs 4, calledReraise last depth 1, band 0.12–1: direct 0.201 ± 0.006, projected 0.224",
-  "mixed 4: 75s vs 2, unraised last depth 8, band 0.5–1: direct 0.897 ± 0.019, projected 0.905",
-  "mixed 5: 63s vs 6, calledReraise first depth 4, band 0.12–0.5: direct -0.216 ± 0.019, projected -0.198",
-  "mixed 6: A3s vs 6, calledReraise middle depth 1, band 0.05–0.5: direct 0.133 ± 0.009, projected 0.139",
-  "mixed 7: 95o vs 4, unraised last depth 4, band 0.12–0.5: direct 0.195 ± 0.016, projected 0.191",
-  "mixed 8: 75o vs 8, unraised last depth 16, band 0.25–0.5: direct 1.320 ± 0.071, projected 1.418",
-  "mixed 9: QTo vs 6, calledRaise last depth 1, band 0–0.25: direct 0.111 ± 0.009, projected 0.109",
-  "mixed 10: J5o vs 3, unraised first depth 2, band 0.12–1: direct 0.344 ± 0.011, projected 0.394",
-  "mixed 11: 76s vs 3, raisedAndCalled middle depth 8, band 0.12–0.5: direct 0.607 ± 0.030, projected 0.584",
-  "mixed 12: 53o vs 2, reraised middle depth 1, band 0.12–1: direct 0.154 ± 0.007, projected 0.169",
-  "mixed 13: Q9o vs 8, raisedAndCalled first depth 1, band 0.25–1: direct 0.445 ± 0.012, projected 0.461",
-  "mixed 14: 76o vs 8, unraised middle depth 8, band 0.12–0.5: direct 0.637 ± 0.038, projected 0.539",
-  "mixed 15: Q2o vs 2, reraised last depth 8, band 0.12–1: direct 0.391 ± 0.018, projected 0.408",
-  "mixed 16: 55 vs 2, calledReraise last depth 4, band 0.25–1: direct 0.428 ± 0.010, projected 0.438",
-  "mixed 17: 92o vs 3, calledReraise first depth 1, band 0.05–0.5: direct -0.208 ± 0.006, projected -0.155",
-  "mixed 18: 96o vs 3, reraised last depth 1, band 0–0.25: direct 0.109 ± 0.008, projected 0.103",
-  "mixed 19: 54o vs 4, calledRaise last depth 2, band 0.12–0.5: direct 0.155 ± 0.009, projected 0.182",
-  "mixed 20: AQo vs 6, unraised first depth 16, band 0.12–1: direct 1.709 ± 0.071, projected 1.840",
-  "mixed 21: K4o vs 8, reraised middle depth 32, band 0.05–0.25: direct -1.904 ± 0.188, projected -2.062",
-  "mixed 22: J2o vs 8, raisedAndCalled last depth 4, band 0.25–1: direct 0.188 ± 0.017, projected 0.219",
-  "mixed 23: 43o vs 4, calledRaise last depth 16, band 0.5–1: direct 0.201 ± 0.021, projected 0.244",
-  "mixed 24: K9s vs 4, reraised middle depth 8, band 0.05–0.5: direct 0.276 ± 0.045, projected 0.509",
-  "mixed 25: QJo vs 3, unraised last depth 32, band 0.05–0.5: direct 1.485 ± 0.092, projected 1.797",
-  "mixed 26: J7s vs 8, raisedAndCalled last depth 16, band 0.12–0.5: direct 1.433 ± 0.084, projected 1.323",
-  "mixed 27: T3o vs 2, reraised first depth 4, band 0.25–0.5: direct 0.121 ± 0.015, projected 0.140",
-  "mixed 28: 42o vs 6, calledReraise middle depth 1, band 0.12–0.5: direct -0.354 ± 0.009, projected -0.350",
-  "mixed 29: Q9s vs 2, raisedAndCalled last depth 16, band 0.25–1: direct 1.053 ± 0.029, projected 1.074",
-  "mixed 30: A6o vs 2, calledReraise middle depth 1, band 0.25–1: direct 0.204 ± 0.004, projected 0.201",
-  "mixed 31: 97s vs 8, calledRaise first depth 16, band 0.25–1: direct 1.214 ± 0.065, projected 1.174",
-  "mixed 32: 88 vs 6, calledReraise first depth 16, band 0.5–1: direct 0.937 ± 0.035, projected 0.940",
-  "mixed 33: A7o vs 4, calledReraise last depth 1, band 0.12–0.5: direct 0.135 ± 0.005, projected 0.142",
-  "mixed 34: 43o vs 4, unraised middle depth 1, band 0.12–1: direct 0.127 ± 0.007, projected 0.136",
-  "mixed 35: 83s vs 4, reraised last depth 2, band 0–0.25: direct 0.063 ± 0.013, projected 0.082",
-  "mixed 36: KJo vs 3, unraised last depth 2, band 0.12–1: direct 0.733 ± 0.014, projected 0.772",
-  "mixed 37: 74s vs 4, raisedAndCalled first depth 8, band 0–0.25: direct 0.414 ± 0.031, projected 0.447",
-  "mixed 38: 63o vs 4, reraised first depth 32, band 0.25–1: direct 0.230 ± 0.039, projected 0.248",
-  "mixed 39: J4o vs 4, calledRaise first depth 4, band 0.25–1: direct 0.315 ± 0.016, projected 0.345",
-  "between 0: T3o vs 5, calledReraise middle depth 8, band 0.05–0.25: direct 0.027 ± 0.017, projected 0.013",
-  "between 1: 43s vs 7, calledRaise first depth 16, band 0.25–1: direct 0.814 ± 0.049, projected 0.713",
-  "between 2: T4s vs 7, unraised last depth 8, band 0.25–1: direct 0.625 ± 0.036, projected 0.619",
-  "between 3: Q3o vs 5, raisedAndCalled middle depth 4, band 0.5–1: direct 0.294 ± 0.014, projected 0.310",
-  "between 4: 85o vs 7, calledReraise last depth 1, band 0.12–1: direct 0.089 ± 0.008, projected -0.011",
-  "between 5: 86s vs 7, calledRaise last depth 8, band 0.05–0.25: direct 0.716 ± 0.043, projected 0.732",
-  "between 6: 86o vs 5, raisedAndCalled last depth 4, band 0.05–0.5: direct 0.217 ± 0.019, projected 0.213",
-  "between 7: 44 vs 7, unraised middle depth 8, band 0.12–0.5: direct 1.306 ± 0.041, projected 1.314",
-  "between 8: 77 vs 5, raisedAndCalled middle depth 32, band 0.5–1: direct 1.033 ± 0.050, projected 1.042",
-  "between 9: QJo vs 5, reraised middle depth 32, band 0.12–0.5: direct -0.356 ± 0.110, projected 0.120",
-  "between 10: 22 vs 5, raisedAndCalled middle depth 8, band 0.12–1: direct 0.905 ± 0.028, projected 0.921",
-  "between 11: 74o vs 5, reraised last depth 4, band 0.25–1: direct 0.130 ± 0.019, projected 0.126",
-  "between 12: 66 vs 7, reraised last depth 16, band 0.12–0.5: direct -0.217 ± 0.110, projected -0.721",
-  "between 13: K5o vs 5, calledRaise middle depth 32, band 0–0.25: direct 0.491 ± 0.071, projected 0.435",
-  "between 14: Q6o vs 5, calledRaise middle depth 8, band 0.25–1: direct 0.435 ± 0.021, projected 0.331",
-  "between 15: 98o vs 7, reraised first depth 8, band 0.25–1: direct 0.231 ± 0.046, projected 0.357",
-  "between 16: J2o vs 7, raisedAndCalled middle depth 2, band 0.12–0.5: direct 0.105 ± 0.010, projected 0.106",
-  "between 17: J6s vs 5, reraised last depth 32, band 0–0.25: direct -0.095 ± 0.110, projected -0.360",
-  "between 18: J9s vs 7, calledRaise last depth 16, band 0.25–1: direct 1.471 ± 0.061, projected 1.492",
-  "between 19: 43s vs 7, reraised first depth 2, band 0.25–0.5: direct -0.226 ± 0.024, projected -0.057",
-  "between 20: 96s vs 7, unraised middle depth 8, band 0.25–0.5: direct 0.478 ± 0.035, projected 0.511",
-  "between 21: 32s vs 7, unraised middle depth 1, band 0.12–0.5: direct 0.173 ± 0.009, projected 0.165",
-  "between 22: KQs vs 7, raisedAndCalled last depth 32, band 0.12–0.5: direct 4.100 ± 0.161, projected 4.318",
-  "between 23: KK vs 7, reraised first depth 4, band 0.12–0.5: direct 2.315 ± 0.059, projected 2.086",
-  "between 24: Q6o vs 7, calledRaise first depth 8, band 0.25–0.5: direct 0.487 ± 0.030, projected 0.476",
-  "between 25: A8s vs 5, unraised first depth 8, band 0.25–0.5: direct 1.244 ± 0.038, projected 1.235",
-  "between 26: KQs vs 7, calledReraise first depth 32, band 0.5–1: direct 1.565 ± 0.066, projected 1.456",
-  "between 27: Q2s vs 7, calledRaise last depth 2, band 0.25–0.5: direct 0.359 ± 0.015, projected 0.328",
-  "between 28: K9s vs 7, raisedAndCalled last depth 16, band 0.12–1: direct 1.683 ± 0.082, projected 1.807",
-  "between 29: 62o vs 7, reraised first depth 32, band 0.12–0.5: direct -0.179 ± 0.076, projected -0.221",
-  "between 30: Q6o vs 7, reraised last depth 8, band 0–0.25: direct -0.448 ± 0.047, projected -0.502",
-  "between 31: 86o vs 7, reraised first depth 4, band 0–0.25: direct 0.061 ± 0.028, projected 0.056",
-  "between 32: 63o vs 7, reraised first depth 2, band 0.12–1: direct -0.582 ± 0.018, projected -0.303",
-  "between 33: 54s vs 5, reraised middle depth 1, band 0.12–0.5: direct 0.149 ± 0.010, projected 0.083",
-  "between 34: 22 vs 5, calledReraise first depth 1, band 0.05–0.5: direct 0.316 ± 0.009, projected 0.322",
-  "between 35: T8o vs 5, calledReraise last depth 8, band 0–0.25: direct 0.222 ± 0.024, projected 0.236",
-  "between 36: AJs vs 5, reraised first depth 8, band 0–0.25: direct 0.665 ± 0.064, projected 0.461",
-  "between 37: 32o vs 5, reraised middle depth 1, band 0.25–0.5: direct 0.007 ± 0.007, projected -0.155",
-  "between 38: Q7s vs 5, calledRaise middle depth 8, band 0.12–1: direct 0.640 ± 0.030, projected 0.508",
-  "between 39: A9o vs 5, calledReraise last depth 4, band 0.12–0.5: direct 0.225 ± 0.012, projected 0.222"
+  {
+   "kind": "soft",
+   "hand": "KTs",
+   "opponents": 4,
+   "line": "calledReraise",
+   "place": "middle",
+   "depth": 32,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 4,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.8803194757963557,
+    "error": 0.055270423646375764
+   },
+   "stored": 0.671999990940094,
+   "projection": {
+    "mean": 0.6777235874028325,
+    "error": 0.041840848119845654
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "J2o",
+   "opponents": 3,
+   "line": "calledRaise",
+   "place": "last",
+   "depth": 32,
+   "band": {
+    "from": 0,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 3,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.22609330444420145,
+    "error": 0.03592959350593752
+   },
+   "stored": 0.4569999873638153,
+   "projection": {
+    "mean": 0.24918477809348438,
+    "error": 0.0281052529871543
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "94s",
+   "opponents": 4,
+   "line": "reraised",
+   "place": "middle",
+   "depth": 8,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 4,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.22834167142681613,
+    "error": 0.02886937349149924
+   },
+   "stored": 0.2549999952316284,
+   "projection": {
+    "mean": 0.25512707802184287,
+    "error": 0.025868798396030946
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "T9o",
+   "opponents": 8,
+   "line": "calledReraise",
+   "place": "last",
+   "depth": 1,
+   "band": {
+    "from": 0.05,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 8,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.1164152769970648,
+    "error": 0.008680145478201269
+   },
+   "stored": 0.17399999499320984,
+   "projection": {
+    "mean": 0.16172656826797172,
+    "error": 0.00861343695408669
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "32s",
+   "opponents": 8,
+   "line": "calledReraise",
+   "place": "middle",
+   "depth": 16,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 8,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.45217108278130796,
+    "error": 0.04184207938098839
+   },
+   "stored": 0.656000018119812,
+   "projection": {
+    "mean": 0.4277055490841874,
+    "error": 0.03630856348855996
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "87s",
+   "opponents": 4,
+   "line": "unraised",
+   "place": "last",
+   "depth": 1,
+   "band": {
+    "from": 0.05,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 4,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.3216859123849666,
+    "error": 0.010276405397845662
+   },
+   "stored": 0.39399999380111694,
+   "projection": {
+    "mean": 0.3925862241766007,
+    "error": 0.009996027561117041
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "Q2s",
+   "opponents": 4,
+   "line": "calledRaise",
+   "place": "middle",
+   "depth": 8,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 4,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.4612019436272516,
+    "error": 0.02351298948686941
+   },
+   "stored": 0.5809999704360962,
+   "projection": {
+    "mean": 0.5103264193093408,
+    "error": 0.02209778328354126
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "AJs",
+   "opponents": 4,
+   "line": "calledReraise",
+   "place": "last",
+   "depth": 32,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 4,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 1.2237706609631935,
+    "error": 0.05280740892254807
+   },
+   "stored": 1.0859999656677246,
+   "projection": {
+    "mean": 1.27087344151079,
+    "error": 0.050083788766464646
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "75s",
+   "opponents": 8,
+   "line": "calledRaise",
+   "place": "first",
+   "depth": 32,
+   "band": {
+    "from": 0.05,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 8,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 2.499324544800947,
+    "error": 0.14051418500311896
+   },
+   "stored": 1.0240000486373901,
+   "projection": {
+    "mean": 2.1819498789577803,
+    "error": 0.1185247512969613
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "KJo",
+   "opponents": 8,
+   "line": "raisedAndCalled",
+   "place": "first",
+   "depth": 8,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 8,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 1.2451580231567816,
+    "error": 0.04577481037341657
+   },
+   "stored": 1.5290000438690186,
+   "projection": {
+    "mean": 1.4305293639418903,
+    "error": 0.04577716016480458
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "97o",
+   "opponents": 3,
+   "line": "unraised",
+   "place": "first",
+   "depth": 2,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 3,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.3141397859598224,
+    "error": 0.01234573028828841
+   },
+   "stored": 0.4169999957084656,
+   "projection": {
+    "mean": 0.4617609943845165,
+    "error": 0.01182945380377043
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "76o",
+   "opponents": 3,
+   "line": "calledRaise",
+   "place": "middle",
+   "depth": 4,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 3,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.30692387293037926,
+    "error": 0.013407500335273896
+   },
+   "stored": 0.2809999883174896,
+   "projection": {
+    "mean": 0.3044255908903607,
+    "error": 0.012317336096913127
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "Q2s",
+   "opponents": 2,
+   "line": "calledRaise",
+   "place": "middle",
+   "depth": 32,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 2,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.44114381535641006,
+    "error": 0.022571078959422897
+   },
+   "stored": 0.5740000009536743,
+   "projection": {
+    "mean": 0.4766559709474398,
+    "error": 0.02105581011222951
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "87o",
+   "opponents": 3,
+   "line": "raisedAndCalled",
+   "place": "first",
+   "depth": 16,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 3,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.20385024562723428,
+    "error": 0.028521989065419355
+   },
+   "stored": 0.38199999928474426,
+   "projection": {
+    "mean": 0.24674603074351112,
+    "error": 0.025851503046982645
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "94s",
+   "opponents": 8,
+   "line": "calledRaise",
+   "place": "first",
+   "depth": 4,
+   "band": {
+    "from": 0,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 8,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.2628921384826924,
+    "error": 0.026660296190889624
+   },
+   "stored": 0.289000004529953,
+   "projection": {
+    "mean": 0.3139836712894768,
+    "error": 0.02416576545871328
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "44",
+   "opponents": 2,
+   "line": "calledRaise",
+   "place": "first",
+   "depth": 2,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 2,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.40869728562036844,
+    "error": 0.008183073052299003
+   },
+   "stored": 0.40799999237060547,
+   "projection": {
+    "mean": 0.4101034658223608,
+    "error": 0.008141651008996442
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "92o",
+   "opponents": 2,
+   "line": "calledReraise",
+   "place": "middle",
+   "depth": 1,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 2,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.09961157396982676,
+    "error": 0.0032710847553678673
+   },
+   "stored": 0.10000000149011612,
+   "projection": {
+    "mean": 0.11593382755173272,
+    "error": 0.0033529962428550638
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "T2o",
+   "opponents": 3,
+   "line": "calledRaise",
+   "place": "middle",
+   "depth": 32,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 3,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.1700994133426571,
+    "error": 0.02123678931294894
+   },
+   "stored": 0.30300000309944153,
+   "projection": {
+    "mean": 0.17194494679253444,
+    "error": 0.01769763853557611
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "43s",
+   "opponents": 6,
+   "line": "raisedAndCalled",
+   "place": "last",
+   "depth": 1,
+   "band": {
+    "from": 0.05,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 6,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.22257747714296355,
+    "error": 0.00967147323535726
+   },
+   "stored": 0.1889999955892563,
+   "projection": {
+    "mean": 0.21632730511802262,
+    "error": 0.009127753863473096
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "64o",
+   "opponents": 6,
+   "line": "reraised",
+   "place": "middle",
+   "depth": 32,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 6,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.57441689800962,
+    "error": 0.05533378593100821
+   },
+   "stored": 0.4830000102519989,
+   "projection": {
+    "mean": 0.29049749474301967,
+    "error": 0.0440097808030372
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "KQo",
+   "opponents": 2,
+   "line": "unraised",
+   "place": "first",
+   "depth": 16,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 2,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.7928982400721998,
+    "error": 0.03297018083435915
+   },
+   "stored": 0.8629999756813049,
+   "projection": {
+    "mean": 0.8607077167460826,
+    "error": 0.028130596053973087
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "J4s",
+   "opponents": 3,
+   "line": "calledRaise",
+   "place": "middle",
+   "depth": 2,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 3,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.35157356952481233,
+    "error": 0.011022088344162401
+   },
+   "stored": 0.3720000088214874,
+   "projection": {
+    "mean": 0.4003105182183255,
+    "error": 0.010404900884917793
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "K3s",
+   "opponents": 3,
+   "line": "reraised",
+   "place": "first",
+   "depth": 32,
+   "band": {
+    "from": 0,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 3,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": -0.7519403459371082,
+    "error": 0.0865800539648889
+   },
+   "stored": 0.18299999833106995,
+   "projection": {
+    "mean": 0.030669197642791954,
+    "error": 0.05910341378575212
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "64o",
+   "opponents": 8,
+   "line": "unraised",
+   "place": "first",
+   "depth": 32,
+   "band": {
+    "from": 0.05,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 8,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 1.105479158514548,
+    "error": 0.07999444417737826
+   },
+   "stored": 0.9639999866485596,
+   "projection": {
+    "mean": 0.9206339870090802,
+    "error": 0.07217702390259526
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "J8o",
+   "opponents": 6,
+   "line": "unraised",
+   "place": "first",
+   "depth": 16,
+   "band": {
+    "from": 0.05,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 6,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.4322685678998276,
+    "error": 0.042653985244144474
+   },
+   "stored": 0.6169999837875366,
+   "projection": {
+    "mean": 0.49966483166683967,
+    "error": 0.03655319450056611
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "98o",
+   "opponents": 6,
+   "line": "calledReraise",
+   "place": "middle",
+   "depth": 2,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 6,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.16576959217006984,
+    "error": 0.010435500706347177
+   },
+   "stored": 0.13500000536441803,
+   "projection": {
+    "mean": 0.19870275253523204,
+    "error": 0.010222118983398452
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "AQo",
+   "opponents": 8,
+   "line": "unraised",
+   "place": "first",
+   "depth": 4,
+   "band": {
+    "from": 0.05,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 8,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.9643830304554791,
+    "error": 0.03629801330616162
+   },
+   "stored": 1.2289999723434448,
+   "projection": {
+    "mean": 1.1190789183327359,
+    "error": 0.0338895457263454
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "A5o",
+   "opponents": 6,
+   "line": "raisedAndCalled",
+   "place": "first",
+   "depth": 32,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 6,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.9184039370664296,
+    "error": 0.07142206678962869
+   },
+   "stored": 0.41100001335144043,
+   "projection": {
+    "mean": 0.9986784475682495,
+    "error": 0.06932840267991987
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "75s",
+   "opponents": 3,
+   "line": "reraised",
+   "place": "first",
+   "depth": 32,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 3,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.050737866074108136,
+    "error": 0.05563957116289869
+   },
+   "stored": 0.06800000369548798,
+   "projection": {
+    "mean": 0.23527102984204232,
+    "error": 0.04839775493595473
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "75s",
+   "opponents": 2,
+   "line": "calledReraise",
+   "place": "middle",
+   "depth": 8,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 2,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.30729707449988053,
+    "error": 0.011879482436990328
+   },
+   "stored": 0.26899999380111694,
+   "projection": {
+    "mean": 0.2924733764701916,
+    "error": 0.011000072807223798
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "T4o",
+   "opponents": 4,
+   "line": "raisedAndCalled",
+   "place": "last",
+   "depth": 1,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 4,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.1456380973707292,
+    "error": 0.007727879980664994
+   },
+   "stored": 0.15700000524520874,
+   "projection": {
+    "mean": 0.15813023267360526,
+    "error": 0.007678379771330941
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "Q7o",
+   "opponents": 4,
+   "line": "raisedAndCalled",
+   "place": "last",
+   "depth": 2,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 4,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.3174104149827395,
+    "error": 0.011780975429686057
+   },
+   "stored": 0.4020000100135803,
+   "projection": {
+    "mean": 0.3891394825646831,
+    "error": 0.011472465185353739
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "43o",
+   "opponents": 3,
+   "line": "calledReraise",
+   "place": "last",
+   "depth": 2,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 3,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.11617384774241955,
+    "error": 0.005800285724321434
+   },
+   "stored": 0.11900000274181366,
+   "projection": {
+    "mean": 0.11282416785455235,
+    "error": 0.005477130193824849
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "53o",
+   "opponents": 6,
+   "line": "reraised",
+   "place": "first",
+   "depth": 8,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 6,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.10291703451464285,
+    "error": 0.022757850021865603
+   },
+   "stored": 0.2720000147819519,
+   "projection": {
+    "mean": 0.06872775086189728,
+    "error": 0.021486898396146103
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "J8o",
+   "opponents": 4,
+   "line": "calledRaise",
+   "place": "middle",
+   "depth": 1,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 4,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.283292410156446,
+    "error": 0.00884042555893838
+   },
+   "stored": 0.38999998569488525,
+   "projection": {
+    "mean": 0.3630804847304937,
+    "error": 0.009012017740771223
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "32s",
+   "opponents": 6,
+   "line": "unraised",
+   "place": "last",
+   "depth": 4,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 6,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.23761030632120203,
+    "error": 0.019850924194606285
+   },
+   "stored": 0.3140000104904175,
+   "projection": {
+    "mean": 0.28111946141576183,
+    "error": 0.018959751074514197
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "87o",
+   "opponents": 6,
+   "line": "raisedAndCalled",
+   "place": "first",
+   "depth": 16,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 6,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.5697571619359383,
+    "error": 0.04045056244882696
+   },
+   "stored": 0.7450000047683716,
+   "projection": {
+    "mean": 0.5119843854244297,
+    "error": 0.03719151901598221
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "T8o",
+   "opponents": 4,
+   "line": "calledReraise",
+   "place": "first",
+   "depth": 2,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 4,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.17669306092467163,
+    "error": 0.007810361578305658
+   },
+   "stored": 0.1860000044107437,
+   "projection": {
+    "mean": 0.18482494399830374,
+    "error": 0.007522479368577178
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "J2o",
+   "opponents": 3,
+   "line": "reraised",
+   "place": "middle",
+   "depth": 16,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 3,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.11317824385623439,
+    "error": 0.024699173400323626
+   },
+   "stored": 0.17499999701976776,
+   "projection": {
+    "mean": 0.1559551776858002,
+    "error": 0.02387178423401498
+   }
+  },
+  {
+   "kind": "soft",
+   "hand": "Q8s",
+   "opponents": 6,
+   "line": "calledReraise",
+   "place": "first",
+   "depth": 1,
+   "band": {
+    "from": 0,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 6,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.15734001258590488,
+    "error": 0.008498134491976514
+   },
+   "stored": 0.21699999272823334,
+   "projection": {
+    "mean": 0.19567613157154803,
+    "error": 0.008157584314506139
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "J9o",
+   "opponents": 3,
+   "line": "reraised",
+   "place": "first",
+   "depth": 1,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 3,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.22629256423727886,
+    "error": 0.011893704536286109
+   },
+   "stored": 0.24400000274181366,
+   "projection": {
+    "mean": 0.2489989288694562,
+    "error": 0.012110024559106203
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "T5s",
+   "opponents": 4,
+   "line": "reraised",
+   "place": "last",
+   "depth": 4,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 4,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.29889939363682216,
+    "error": 0.019232616874151696
+   },
+   "stored": 0.2619999945163727,
+   "projection": {
+    "mean": 0.25944138473642897,
+    "error": 0.01981727841683167
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "TT",
+   "opponents": 8,
+   "line": "calledReraise",
+   "place": "first",
+   "depth": 4,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 8,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.8014117385504679,
+    "error": 0.026292749384337673
+   },
+   "stored": 0.9419999718666077,
+   "projection": {
+    "mean": 0.8264864481339583,
+    "error": 0.026732970514880494
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "AQs",
+   "opponents": 6,
+   "line": "reraised",
+   "place": "first",
+   "depth": 32,
+   "band": {
+    "from": 0.25,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 6,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 2.4911323854675262,
+    "error": 0.13261505032743298
+   },
+   "stored": 2.825000047683716,
+   "projection": {
+    "mean": 3.3864842656726375,
+    "error": 0.13466679787809815
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "J9s",
+   "opponents": 6,
+   "line": "calledRaise",
+   "place": "middle",
+   "depth": 32,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 6,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 1.5174779154350506,
+    "error": 0.09517581783841249
+   },
+   "stored": 2.490000009536743,
+   "projection": {
+    "mean": 1.433044581309576,
+    "error": 0.09864590948121493
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "94o",
+   "opponents": 3,
+   "line": "calledReraise",
+   "place": "middle",
+   "depth": 2,
+   "band": {
+    "from": 0.25,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 3,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.09108954773490259,
+    "error": 0.004679171080069702
+   },
+   "stored": 0.10000000149011612,
+   "projection": {
+    "mean": 0.07740711521845298,
+    "error": 0.004489019768122998
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "32o",
+   "opponents": 2,
+   "line": "reraised",
+   "place": "middle",
+   "depth": 1,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 2,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.16506148502769385,
+    "error": 0.006982127021140402
+   },
+   "stored": 0.21199999749660492,
+   "projection": {
+    "mean": 0.18863610703398676,
+    "error": 0.006936946119463417
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "A5o",
+   "opponents": 2,
+   "line": "reraised",
+   "place": "middle",
+   "depth": 1,
+   "band": {
+    "from": 0.25,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 2,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.4468925911184347,
+    "error": 0.009257313182656794
+   },
+   "stored": 0.4819999933242798,
+   "projection": {
+    "mean": 0.4482296035974726,
+    "error": 0.009238570428803411
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "K7s",
+   "opponents": 3,
+   "line": "calledReraise",
+   "place": "middle",
+   "depth": 32,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 3,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.5387184382817435,
+    "error": 0.04129165592696868
+   },
+   "stored": 0.7950000166893005,
+   "projection": {
+    "mean": 0.5611788810086766,
+    "error": 0.037835692370708156
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "77",
+   "opponents": 8,
+   "line": "unraised",
+   "place": "middle",
+   "depth": 16,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 8,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 1.7041387685027236,
+    "error": 0.0669044447558665
+   },
+   "stored": 2.122999906539917,
+   "projection": {
+    "mean": 1.8346043257953937,
+    "error": 0.06631733929005051
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "97o",
+   "opponents": 4,
+   "line": "calledRaise",
+   "place": "last",
+   "depth": 1,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 4,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.22719281781781633,
+    "error": 0.008651688100610757
+   },
+   "stored": 0.2240000069141388,
+   "projection": {
+    "mean": 0.20375033080034685,
+    "error": 0.008397710524472059
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "K8o",
+   "opponents": 2,
+   "line": "reraised",
+   "place": "first",
+   "depth": 8,
+   "band": {
+    "from": 0.05,
+    "to": 0.25
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 2,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.18459579751912797,
+    "error": 0.024720078082473826
+   },
+   "stored": -0.014000000432133675,
+   "projection": {
+    "mean": 0.19436749477164375,
+    "error": 0.025149884616206736
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "84o",
+   "opponents": 6,
+   "line": "calledReraise",
+   "place": "middle",
+   "depth": 4,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 6,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.09432399879554261,
+    "error": 0.00964746121193774
+   },
+   "stored": 0.11900000274181366,
+   "projection": {
+    "mean": 0.083748363922237,
+    "error": 0.008715162599413519
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "93s",
+   "opponents": 2,
+   "line": "calledRaise",
+   "place": "last",
+   "depth": 32,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 2,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.4530573686377489,
+    "error": 0.030803401978670347
+   },
+   "stored": 0.6330000162124634,
+   "projection": {
+    "mean": 0.46026580725525157,
+    "error": 0.03167267630405828
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "42o",
+   "opponents": 6,
+   "line": "raisedAndCalled",
+   "place": "first",
+   "depth": 4,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 6,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.14279354689038107,
+    "error": 0.011993271387824005
+   },
+   "stored": 0.2029999941587448,
+   "projection": {
+    "mean": 0.15597350677995828,
+    "error": 0.012293880624731713
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "43s",
+   "opponents": 3,
+   "line": "raisedAndCalled",
+   "place": "first",
+   "depth": 1,
+   "band": {
+    "from": 0.5,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 3,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.31098853212447514,
+    "error": 0.009426909717848424
+   },
+   "stored": 0.3240000009536743,
+   "projection": {
+    "mean": 0.3301075470870886,
+    "error": 0.009249985413371905
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "K5s",
+   "opponents": 4,
+   "line": "raisedAndCalled",
+   "place": "first",
+   "depth": 1,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 4,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.40268364541466456,
+    "error": 0.010074751790875242
+   },
+   "stored": 0.3230000138282776,
+   "projection": {
+    "mean": 0.4124322144753109,
+    "error": 0.010284430740380948
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "QTs",
+   "opponents": 2,
+   "line": "calledRaise",
+   "place": "middle",
+   "depth": 16,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 2,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.6298281309447151,
+    "error": 0.026491949691036316
+   },
+   "stored": 0.9459999799728394,
+   "projection": {
+    "mean": 0.6994481016025194,
+    "error": 0.025718237066721113
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "J6o",
+   "opponents": 4,
+   "line": "raisedAndCalled",
+   "place": "first",
+   "depth": 8,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 4,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.2119244987117783,
+    "error": 0.021831792307664785
+   },
+   "stored": 0.29899999499320984,
+   "projection": {
+    "mean": 0.23072547583884936,
+    "error": 0.021376148503056948
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "Q8s",
+   "opponents": 2,
+   "line": "raisedAndCalled",
+   "place": "first",
+   "depth": 4,
+   "band": {
+    "from": 0.25,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 2,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.6109173526341751,
+    "error": 0.01862156761323155
+   },
+   "stored": 0.640999972820282,
+   "projection": {
+    "mean": 0.5389920590258303,
+    "error": 0.019474378182098434
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "T2s",
+   "opponents": 4,
+   "line": "calledRaise",
+   "place": "last",
+   "depth": 4,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 4,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.31787403234103306,
+    "error": 0.0158352180984125
+   },
+   "stored": 0.18199999630451202,
+   "projection": {
+    "mean": 0.27770813989476784,
+    "error": 0.01572080352602527
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "AJs",
+   "opponents": 6,
+   "line": "calledReraise",
+   "place": "first",
+   "depth": 1,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 6,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.39748744031813954,
+    "error": 0.010904390012368072
+   },
+   "stored": 0.47600001096725464,
+   "projection": {
+    "mean": 0.4577342293301341,
+    "error": 0.011516311835577279
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "AA",
+   "opponents": 6,
+   "line": "reraised",
+   "place": "middle",
+   "depth": 4,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 6,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 3.424685358845574,
+    "error": 0.053053553845419335
+   },
+   "stored": 3.0199999809265137,
+   "projection": {
+    "mean": 3.340687604769521,
+    "error": 0.05265809926369047
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "65o",
+   "opponents": 3,
+   "line": "raisedAndCalled",
+   "place": "last",
+   "depth": 4,
+   "band": {
+    "from": 0.05,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 3,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.2597415991599166,
+    "error": 0.014787960572945888
+   },
+   "stored": 0.23800000548362732,
+   "projection": {
+    "mean": 0.2636328616795384,
+    "error": 0.014531267917572144
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "AKo",
+   "opponents": 4,
+   "line": "raisedAndCalled",
+   "place": "middle",
+   "depth": 32,
+   "band": {
+    "from": 0.12,
+    "to": 0.25
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 4,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 2.267188517588182,
+    "error": 0.11365880972948664
+   },
+   "stored": 1.8630000352859497,
+   "projection": {
+    "mean": 2.270381368748141,
+    "error": 0.10785989787694757
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "76s",
+   "opponents": 3,
+   "line": "raisedAndCalled",
+   "place": "middle",
+   "depth": 1,
+   "band": {
+    "from": 0.25,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 3,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.3401190431507983,
+    "error": 0.010128589226804862
+   },
+   "stored": 0.3140000104904175,
+   "projection": {
+    "mean": 0.3282040208302072,
+    "error": 0.009996745237854182
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "95o",
+   "opponents": 4,
+   "line": "unraised",
+   "place": "middle",
+   "depth": 16,
+   "band": {
+    "from": 0.25,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 4,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.19112350103987086,
+    "error": 0.02747018475933907
+   },
+   "stored": 0.21299999952316284,
+   "projection": {
+    "mean": 0.19403467297084445,
+    "error": 0.02834402557964397
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "J8s",
+   "opponents": 6,
+   "line": "reraised",
+   "place": "last",
+   "depth": 16,
+   "band": {
+    "from": 0.25,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 6,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.9055884446271011,
+    "error": 0.06027224763277304
+   },
+   "stored": 1.3660000562667847,
+   "projection": {
+    "mean": 0.9395626153488007,
+    "error": 0.06159310440076309
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "63s",
+   "opponents": 2,
+   "line": "reraised",
+   "place": "last",
+   "depth": 16,
+   "band": {
+    "from": 0.05,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 2,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.33389384003138506,
+    "error": 0.027570597582841052
+   },
+   "stored": 0.23499999940395355,
+   "projection": {
+    "mean": 0.30832933891928677,
+    "error": 0.0262576275706913
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "AJo",
+   "opponents": 8,
+   "line": "calledRaise",
+   "place": "middle",
+   "depth": 32,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 8,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 2.0627787899467855,
+    "error": 0.1172066141214198
+   },
+   "stored": 1.715000033378601,
+   "projection": {
+    "mean": 2.003151305699575,
+    "error": 0.09600924715611496
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "T4s",
+   "opponents": 8,
+   "line": "calledRaise",
+   "place": "middle",
+   "depth": 32,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 8,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 1.33434555462263,
+    "error": 0.10204044936463684
+   },
+   "stored": 1.534999966621399,
+   "projection": {
+    "mean": 1.2675949712697052,
+    "error": 0.10256983399599427
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "A2s",
+   "opponents": 3,
+   "line": "calledReraise",
+   "place": "middle",
+   "depth": 2,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 3,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.19895226239649894,
+    "error": 0.00721555705945686
+   },
+   "stored": 0.20499999821186066,
+   "projection": {
+    "mean": 0.20416957838341418,
+    "error": 0.007034645254947116
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "55",
+   "opponents": 4,
+   "line": "calledRaise",
+   "place": "middle",
+   "depth": 4,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 4,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.6704795797322587,
+    "error": 0.02053484091531236
+   },
+   "stored": 0.6259999871253967,
+   "projection": {
+    "mean": 0.6726300443640194,
+    "error": 0.019961778211922757
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "QQ",
+   "opponents": 2,
+   "line": "reraised",
+   "place": "middle",
+   "depth": 32,
+   "band": {
+    "from": 0.25,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 2,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 1.5944631290483433,
+    "error": 0.06651422008279816
+   },
+   "stored": 1.284999966621399,
+   "projection": {
+    "mean": 1.5797487010391782,
+    "error": 0.07255839389722114
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "53o",
+   "opponents": 4,
+   "line": "calledReraise",
+   "place": "last",
+   "depth": 4,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 4,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.12527927078421985,
+    "error": 0.009336391237974893
+   },
+   "stored": 0.18299999833106995,
+   "projection": {
+    "mean": 0.10915719197851452,
+    "error": 0.008614521829473113
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "A2s",
+   "opponents": 4,
+   "line": "unraised",
+   "place": "first",
+   "depth": 16,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 4,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.8458445741054496,
+    "error": 0.036461971208120725
+   },
+   "stored": 0.7850000262260437,
+   "projection": {
+    "mean": 0.8955646681749693,
+    "error": 0.03488788414570616
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "J3s",
+   "opponents": 2,
+   "line": "reraised",
+   "place": "middle",
+   "depth": 1,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 2,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.4182714801714286,
+    "error": 0.008193148561855795
+   },
+   "stored": 0.4359999895095825,
+   "projection": {
+    "mean": 0.43229545836366584,
+    "error": 0.00814206643558013
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "J4s",
+   "opponents": 2,
+   "line": "raisedAndCalled",
+   "place": "first",
+   "depth": 1,
+   "band": {
+    "from": 0.05,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 2,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.19299377348964566,
+    "error": 0.011014928239473832
+   },
+   "stored": 0.22699999809265137,
+   "projection": {
+    "mean": 0.25940115964725663,
+    "error": 0.011029520895557856
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "88",
+   "opponents": 6,
+   "line": "calledRaise",
+   "place": "first",
+   "depth": 32,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 6,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 2.458866496121687,
+    "error": 0.10688825565533613
+   },
+   "stored": 3.2170000076293945,
+   "projection": {
+    "mean": 2.5934030371446695,
+    "error": 0.11165318751315897
+   }
+  },
+  {
+   "kind": "differing",
+   "hand": "J6s",
+   "opponents": 4,
+   "line": "calledRaise",
+   "place": "last",
+   "depth": 2,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 4,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.3266711267213036,
+    "error": 0.013471978420069622
+   },
+   "stored": 0.39399999380111694,
+   "projection": {
+    "mean": 0.37990605784206183,
+    "error": 0.013196909215568512
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "J6s",
+   "opponents": 8,
+   "line": "calledReraise",
+   "place": "first",
+   "depth": 2,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 3,
+    "default": 1,
+    "paysOff": 4
+   },
+   "direct": {
+    "mean": 0.2770715447456137,
+    "error": 0.013970449925170192
+   },
+   "stored": 0.24712500348687172,
+   "projection": {
+    "mean": 0.31211082666050527,
+    "error": 0.009403566326365846
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "A3s",
+   "opponents": 2,
+   "line": "calledRaise",
+   "place": "last",
+   "depth": 8,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 2,
+    "default": 0,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.5708807191086801,
+    "error": 0.015514246306364539
+   },
+   "stored": 0.5339999794960022,
+   "projection": {
+    "mean": 0.592661895281544,
+    "error": 0.014049178456877177
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "K4s",
+   "opponents": 3,
+   "line": "raisedAndCalled",
+   "place": "first",
+   "depth": 4,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 2,
+    "paysOff": 1
+   },
+   "direct": {
+    "mean": 0.5613389166162553,
+    "error": 0.019514030315922005
+   },
+   "stored": 0.5660000046094258,
+   "projection": {
+    "mean": 0.6227240218731674,
+    "error": 0.013586913595594509
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "ATo",
+   "opponents": 4,
+   "line": "calledReraise",
+   "place": "last",
+   "depth": 1,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 2,
+    "default": 2,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.13191906127575043,
+    "error": 0.004731326059717746
+   },
+   "stored": 0.10600000247359276,
+   "projection": {
+    "mean": 0.13577432317341803,
+    "error": 0.0033096547815509485
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "75s",
+   "opponents": 2,
+   "line": "unraised",
+   "place": "last",
+   "depth": 8,
+   "band": {
+    "from": 0.5,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 1,
+    "default": 1,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.7554853381961547,
+    "error": 0.017833463175338307
+   },
+   "stored": 0.676499992609024,
+   "projection": {
+    "mean": 0.7571274634987231,
+    "error": 0.012891112052819037
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "63s",
+   "opponents": 6,
+   "line": "calledReraise",
+   "place": "first",
+   "depth": 4,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 3,
+    "default": 3,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.19260069016207712,
+    "error": 0.017152002005339353
+   },
+   "stored": 0.1469999998807907,
+   "projection": {
+    "mean": 0.20742750835011334,
+    "error": 0.012302506933531512
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "A3s",
+   "opponents": 6,
+   "line": "calledReraise",
+   "place": "middle",
+   "depth": 1,
+   "band": {
+    "from": 0.05,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 2,
+    "default": 3,
+    "paysOff": 1
+   },
+   "direct": {
+    "mean": 0.13084739663238448,
+    "error": 0.006401461897955059
+   },
+   "stored": 0.13500000288089117,
+   "projection": {
+    "mean": 0.13321963848958587,
+    "error": 0.0039116118610606375
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "95o",
+   "opponents": 4,
+   "line": "unraised",
+   "place": "last",
+   "depth": 4,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 1,
+    "default": 2,
+    "paysOff": 1
+   },
+   "direct": {
+    "mean": 0.19428166859469082,
+    "error": 0.016594339871187535
+   },
+   "stored": 0.24375000223517418,
+   "projection": {
+    "mean": 0.2030610461000689,
+    "error": 0.009899571565944195
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "75o",
+   "opponents": 8,
+   "line": "unraised",
+   "place": "last",
+   "depth": 16,
+   "band": {
+    "from": 0.25,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 4,
+    "paysOff": 4
+   },
+   "direct": {
+    "mean": 1.4691346123554185,
+    "error": 0.07631841633247258
+   },
+   "stored": 1.1589999794960022,
+   "projection": {
+    "mean": 1.5441980322420448,
+    "error": 0.05607040746351684
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "QTo",
+   "opponents": 6,
+   "line": "calledRaise",
+   "place": "last",
+   "depth": 1,
+   "band": {
+    "from": 0,
+    "to": 0.25
+   },
+   "levels": {
+    "foldsALot": 3,
+    "default": 1,
+    "paysOff": 2
+   },
+   "direct": {
+    "mean": 0.1142414506104058,
+    "error": 0.009784133689462954
+   },
+   "stored": 0.13599999994039536,
+   "projection": {
+    "mean": 0.10933936054532825,
+    "error": 0.0059635482623908035
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "J5o",
+   "opponents": 3,
+   "line": "unraised",
+   "place": "first",
+   "depth": 2,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 1,
+    "default": 2,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.35035205753197,
+    "error": 0.010971301418468898
+   },
+   "stored": 0.4443333248297373,
+   "projection": {
+    "mean": 0.41184522531434187,
+    "error": 0.00810992012927223
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "76s",
+   "opponents": 3,
+   "line": "raisedAndCalled",
+   "place": "middle",
+   "depth": 8,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 1,
+    "default": 0,
+    "paysOff": 2
+   },
+   "direct": {
+    "mean": 0.5992165162244871,
+    "error": 0.029879816662754115
+   },
+   "stored": 0.48000000417232513,
+   "projection": {
+    "mean": 0.604163890665923,
+    "error": 0.02361326975086368
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "53o",
+   "opponents": 2,
+   "line": "reraised",
+   "place": "middle",
+   "depth": 1,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 2,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.21132497930308108,
+    "error": 0.0073941766407442985
+   },
+   "stored": 0.2680000066757202,
+   "projection": {
+    "mean": 0.25417968380195155,
+    "error": 0.007427228951151738
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "Q9o",
+   "opponents": 8,
+   "line": "raisedAndCalled",
+   "place": "first",
+   "depth": 1,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 3,
+    "default": 3,
+    "paysOff": 2
+   },
+   "direct": {
+    "mean": 0.44644712471118553,
+    "error": 0.011938097679292742
+   },
+   "stored": 0.4547500014305115,
+   "projection": {
+    "mean": 0.4579641499465134,
+    "error": 0.0069868349028573635
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "76o",
+   "opponents": 8,
+   "line": "unraised",
+   "place": "middle",
+   "depth": 8,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 3,
+    "default": 3,
+    "paysOff": 2
+   },
+   "direct": {
+    "mean": 0.6105308077864103,
+    "error": 0.043943500155702274
+   },
+   "stored": 0.4917500149458647,
+   "projection": {
+    "mean": 0.4980044885821831,
+    "error": 0.024431944303475547
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "Q2o",
+   "opponents": 2,
+   "line": "reraised",
+   "place": "last",
+   "depth": 8,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 2,
+    "default": 0,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.36511838516774464,
+    "error": 0.016666354615283516
+   },
+   "stored": 0.36399999260902405,
+   "projection": {
+    "mean": 0.37197643606966946,
+    "error": 0.01585462695698325
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "55",
+   "opponents": 2,
+   "line": "calledReraise",
+   "place": "last",
+   "depth": 4,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 1,
+    "default": 0,
+    "paysOff": 1
+   },
+   "direct": {
+    "mean": 0.4695660723234016,
+    "error": 0.01044180694205975
+   },
+   "stored": 0.5094999819993973,
+   "projection": {
+    "mean": 0.47183084030918554,
+    "error": 0.0074638326061216165
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "92o",
+   "opponents": 3,
+   "line": "calledReraise",
+   "place": "first",
+   "depth": 1,
+   "band": {
+    "from": 0.05,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 2,
+    "default": 1,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.0699853453589444,
+    "error": 0.0038870879061950006
+   },
+   "stored": 0.09933333595593768,
+   "projection": {
+    "mean": 0.08102313084539492,
+    "error": 0.002923995683523258
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "96o",
+   "opponents": 3,
+   "line": "reraised",
+   "place": "last",
+   "depth": 1,
+   "band": {
+    "from": 0,
+    "to": 0.25
+   },
+   "levels": {
+    "foldsALot": 2,
+    "default": 0,
+    "paysOff": 1
+   },
+   "direct": {
+    "mean": -0.168079624125277,
+    "error": 0.01145047235987683
+   },
+   "stored": -0.07966666420300801,
+   "projection": {
+    "mean": -0.1484065787386835,
+    "error": 0.008434859340519754
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "54o",
+   "opponents": 4,
+   "line": "calledRaise",
+   "place": "last",
+   "depth": 2,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 2,
+    "default": 0,
+    "paysOff": 2
+   },
+   "direct": {
+    "mean": 0.17357015528691014,
+    "error": 0.0093410513587448
+   },
+   "stored": 0.23099999874830246,
+   "projection": {
+    "mean": 0.20154481726805185,
+    "error": 0.006609172869482543
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "AQo",
+   "opponents": 6,
+   "line": "unraised",
+   "place": "first",
+   "depth": 16,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 4,
+    "default": 0,
+    "paysOff": 2
+   },
+   "direct": {
+    "mean": 1.6064308750586898,
+    "error": 0.06196164101935466
+   },
+   "stored": 1.3373332818349202,
+   "projection": {
+    "mean": 1.7739535790287464,
+    "error": 0.04308705312683291
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "K4o",
+   "opponents": 8,
+   "line": "reraised",
+   "place": "middle",
+   "depth": 32,
+   "band": {
+    "from": 0.05,
+    "to": 0.25
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 4,
+    "paysOff": 4
+   },
+   "direct": {
+    "mean": 0.6358797918144148,
+    "error": 0.141785443028017
+   },
+   "stored": 0.13049998879432678,
+   "projection": {
+    "mean": 0.4889060916991669,
+    "error": 0.1003698598406202
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "J2o",
+   "opponents": 8,
+   "line": "raisedAndCalled",
+   "place": "last",
+   "depth": 4,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 2,
+    "default": 5,
+    "paysOff": 1
+   },
+   "direct": {
+    "mean": 0.16328261613616102,
+    "error": 0.01730703247206289
+   },
+   "stored": 0.2051249984651804,
+   "projection": {
+    "mean": 0.18440615444584144,
+    "error": 0.01170312997689263
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "43o",
+   "opponents": 4,
+   "line": "calledRaise",
+   "place": "last",
+   "depth": 16,
+   "band": {
+    "from": 0.5,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 2,
+    "default": 1,
+    "paysOff": 1
+   },
+   "direct": {
+    "mean": 0.2502158126086385,
+    "error": 0.02167339326545894
+   },
+   "stored": 0.276249997317791,
+   "projection": {
+    "mean": 0.2875034614684606,
+    "error": 0.013273824951318736
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "K9s",
+   "opponents": 4,
+   "line": "reraised",
+   "place": "middle",
+   "depth": 8,
+   "band": {
+    "from": 0.05,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 1,
+    "default": 3,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.43504442385545183,
+    "error": 0.04261002520621271
+   },
+   "stored": 0.5257500037550926,
+   "projection": {
+    "mean": 0.6324884585925818,
+    "error": 0.03408113606871968
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "QJo",
+   "opponents": 3,
+   "line": "unraised",
+   "place": "last",
+   "depth": 32,
+   "band": {
+    "from": 0.05,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 1,
+    "paysOff": 2
+   },
+   "direct": {
+    "mean": 1.3668737182398214,
+    "error": 0.07909978084652299
+   },
+   "stored": 1.7680000066757202,
+   "projection": {
+    "mean": 1.7165641448201536,
+    "error": 0.06394567342293453
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "J7s",
+   "opponents": 8,
+   "line": "raisedAndCalled",
+   "place": "last",
+   "depth": 16,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 3,
+    "default": 2,
+    "paysOff": 3
+   },
+   "direct": {
+    "mean": 1.6164066085042759,
+    "error": 0.08647205922358936
+   },
+   "stored": 1.667125053703785,
+   "projection": {
+    "mean": 1.561563501597722,
+    "error": 0.05340277223293115
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "T3o",
+   "opponents": 2,
+   "line": "reraised",
+   "place": "first",
+   "depth": 4,
+   "band": {
+    "from": 0.25,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 1,
+    "paysOff": 1
+   },
+   "direct": {
+    "mean": 0.06486486486486447,
+    "error": 0.016737977504904876
+   },
+   "stored": 0.10200000181794167,
+   "projection": {
+    "mean": 0.08159700166640463,
+    "error": 0.011854809197352678
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "42o",
+   "opponents": 6,
+   "line": "calledReraise",
+   "place": "middle",
+   "depth": 1,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 1,
+    "default": 2,
+    "paysOff": 3
+   },
+   "direct": {
+    "mean": 0.06466181667794572,
+    "error": 0.004810144425888639
+   },
+   "stored": 0.06149999983608723,
+   "projection": {
+    "mean": 0.06169769005504536,
+    "error": 0.0030651229261981446
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "Q9s",
+   "opponents": 2,
+   "line": "raisedAndCalled",
+   "place": "last",
+   "depth": 16,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 1,
+    "default": 0,
+    "paysOff": 1
+   },
+   "direct": {
+    "mean": 1.1093098734124438,
+    "error": 0.03144745915615533
+   },
+   "stored": 1.2585000097751617,
+   "projection": {
+    "mean": 1.1367447190587687,
+    "error": 0.02368495501437648
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "A6o",
+   "opponents": 2,
+   "line": "calledReraise",
+   "place": "middle",
+   "depth": 1,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 2,
+    "default": 0,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.20027230046948252,
+    "error": 0.00401405268767794
+   },
+   "stored": 0.210999995470047,
+   "projection": {
+    "mean": 0.19556823746562638,
+    "error": 0.0039850124053579196
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "97s",
+   "opponents": 8,
+   "line": "calledRaise",
+   "place": "first",
+   "depth": 16,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 3,
+    "default": 2,
+    "paysOff": 3
+   },
+   "direct": {
+    "mean": 1.3883177121843202,
+    "error": 0.06894606897227233
+   },
+   "stored": 1.1037500351667404,
+   "projection": {
+    "mean": 1.362565890892696,
+    "error": 0.0435138317655736
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "88",
+   "opponents": 6,
+   "line": "calledReraise",
+   "place": "first",
+   "depth": 16,
+   "band": {
+    "from": 0.5,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 5,
+    "default": 0,
+    "paysOff": 1
+   },
+   "direct": {
+    "mean": 0.8502599991197222,
+    "error": 0.03198618538123889
+   },
+   "stored": 0.9759999910990397,
+   "projection": {
+    "mean": 0.9049096728934601,
+    "error": 0.02433211759465156
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "A7o",
+   "opponents": 4,
+   "line": "calledReraise",
+   "place": "last",
+   "depth": 1,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 3,
+    "default": 1,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.10798028622879376,
+    "error": 0.004498855957862264
+   },
+   "stored": 0.0819999985396862,
+   "projection": {
+    "mean": 0.11421732704401723,
+    "error": 0.003529795168302252
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "43o",
+   "opponents": 4,
+   "line": "unraised",
+   "place": "middle",
+   "depth": 1,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 2,
+    "default": 0,
+    "paysOff": 2
+   },
+   "direct": {
+    "mean": 0.1288429312824364,
+    "error": 0.0063794456777315775
+   },
+   "stored": 0.15850000083446503,
+   "projection": {
+    "mean": 0.14569143987535113,
+    "error": 0.004623325073992446
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "83s",
+   "opponents": 4,
+   "line": "reraised",
+   "place": "last",
+   "depth": 2,
+   "band": {
+    "from": 0,
+    "to": 0.25
+   },
+   "levels": {
+    "foldsALot": 3,
+    "default": 1,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.09180631399850968,
+    "error": 0.011505611141513848
+   },
+   "stored": 0.1255000028759241,
+   "projection": {
+    "mean": 0.10662695967221077,
+    "error": 0.008978008056187797
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "KJo",
+   "opponents": 3,
+   "line": "unraised",
+   "place": "last",
+   "depth": 2,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 1,
+    "default": 1,
+    "paysOff": 1
+   },
+   "direct": {
+    "mean": 0.7794278031627587,
+    "error": 0.01546675577820135
+   },
+   "stored": 0.827999989191691,
+   "projection": {
+    "mean": 0.8027411038548857,
+    "error": 0.00874620887710876
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "74s",
+   "opponents": 4,
+   "line": "raisedAndCalled",
+   "place": "first",
+   "depth": 8,
+   "band": {
+    "from": 0,
+    "to": 0.25
+   },
+   "levels": {
+    "foldsALot": 1,
+    "default": 2,
+    "paysOff": 1
+   },
+   "direct": {
+    "mean": 0.3611038100900028,
+    "error": 0.03229592176320676
+   },
+   "stored": 0.5690000057220459,
+   "projection": {
+    "mean": 0.4071493420907977,
+    "error": 0.019726185506502132
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "63o",
+   "opponents": 4,
+   "line": "reraised",
+   "place": "first",
+   "depth": 32,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 2,
+    "paysOff": 2
+   },
+   "direct": {
+    "mean": -1.0934388326461386,
+    "error": 0.06380993296945953
+   },
+   "stored": -1.0625000298023224,
+   "projection": {
+    "mean": -0.9080510987751078,
+    "error": 0.04475823461206583
+   }
+  },
+  {
+   "kind": "mixed",
+   "hand": "J4o",
+   "opponents": 4,
+   "line": "calledRaise",
+   "place": "first",
+   "depth": 4,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 1,
+    "default": 0,
+    "paysOff": 3
+   },
+   "direct": {
+    "mean": 0.3148659766536578,
+    "error": 0.015516375011246425
+   },
+   "stored": 0.4087499901652336,
+   "projection": {
+    "mean": 0.35138263299670647,
+    "error": 0.012851732781436457
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "T3o",
+   "opponents": 5,
+   "line": "calledReraise",
+   "place": "middle",
+   "depth": 8,
+   "band": {
+    "from": 0.05,
+    "to": 0.25
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 5,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.12575376884422013,
+    "error": 0.019492705555767043
+   },
+   "stored": 0.1484999991953373,
+   "projection": {
+    "mean": 0.11091278558783935,
+    "error": 0.01225626382412159
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "43s",
+   "opponents": 7,
+   "line": "calledRaise",
+   "place": "first",
+   "depth": 16,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 7,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.9132564052742874,
+    "error": 0.05492437261124784
+   },
+   "stored": 0.7195000052452087,
+   "projection": {
+    "mean": 0.8031233912978857,
+    "error": 0.035841474817278646
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "T4s",
+   "opponents": 7,
+   "line": "unraised",
+   "place": "last",
+   "depth": 8,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 7,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.5306583272423894,
+    "error": 0.03185607715085428
+   },
+   "stored": 0.5455000102519989,
+   "projection": {
+    "mean": 0.6156285438280377,
+    "error": 0.0224508330556564
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "Q3o",
+   "opponents": 5,
+   "line": "raisedAndCalled",
+   "place": "middle",
+   "depth": 4,
+   "band": {
+    "from": 0.5,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 5,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.368030569922293,
+    "error": 0.014923409004515187
+   },
+   "stored": 0.39100000262260437,
+   "projection": {
+    "mean": 0.353551322508345,
+    "error": 0.010386502280605434
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "85o",
+   "opponents": 7,
+   "line": "calledReraise",
+   "place": "last",
+   "depth": 1,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 7,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.12008043131845646,
+    "error": 0.007987526012281542
+   },
+   "stored": 0.10250000283122063,
+   "projection": {
+    "mean": 0.13259725476335146,
+    "error": 0.005555607987510832
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "86s",
+   "opponents": 7,
+   "line": "calledRaise",
+   "place": "last",
+   "depth": 8,
+   "band": {
+    "from": 0.05,
+    "to": 0.25
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 7,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.7831558169396179,
+    "error": 0.04708857099121603
+   },
+   "stored": 0.6984999775886536,
+   "projection": {
+    "mean": 0.7339441302021688,
+    "error": 0.030748344270389822
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "86o",
+   "opponents": 5,
+   "line": "raisedAndCalled",
+   "place": "last",
+   "depth": 4,
+   "band": {
+    "from": 0.05,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 5,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.22786618930689473,
+    "error": 0.019787508954353567
+   },
+   "stored": 0.2575000077486038,
+   "projection": {
+    "mean": 0.22884656355114083,
+    "error": 0.013665710098095654
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "44",
+   "opponents": 7,
+   "line": "unraised",
+   "place": "middle",
+   "depth": 8,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 7,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 1.4158783783783666,
+    "error": 0.042213460893790286
+   },
+   "stored": 1.2989999651908875,
+   "projection": {
+    "mean": 1.349115832355906,
+    "error": 0.029644299597914255
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "77",
+   "opponents": 5,
+   "line": "raisedAndCalled",
+   "place": "middle",
+   "depth": 32,
+   "band": {
+    "from": 0.5,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 5,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 1.11638847133493,
+    "error": 0.05288178854367293
+   },
+   "stored": 1.152999997138977,
+   "projection": {
+    "mean": 1.086684555620217,
+    "error": 0.03673753947826791
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "QJo",
+   "opponents": 5,
+   "line": "reraised",
+   "place": "middle",
+   "depth": 32,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 5,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": -0.43218054000252315,
+    "error": 0.10769642181282571
+   },
+   "stored": 0.6419999841600657,
+   "projection": {
+    "mean": 0.6335050135173012,
+    "error": 0.06189847174364456
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "22",
+   "opponents": 5,
+   "line": "raisedAndCalled",
+   "place": "middle",
+   "depth": 8,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 5,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.9124298303383848,
+    "error": 0.028666411994634676
+   },
+   "stored": 0.8310000002384186,
+   "projection": {
+    "mean": 0.9360794040689795,
+    "error": 0.02048372209001059
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "74o",
+   "opponents": 5,
+   "line": "reraised",
+   "place": "last",
+   "depth": 4,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 5,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.14589987477017027,
+    "error": 0.015069434709069858
+   },
+   "stored": 0.1054999977350235,
+   "projection": {
+    "mean": 0.13970548216481837,
+    "error": 0.010676907538686031
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "66",
+   "opponents": 7,
+   "line": "reraised",
+   "place": "last",
+   "depth": 16,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 7,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 1.8897687101200829,
+    "error": 0.0791862486470474
+   },
+   "stored": 2.325000047683716,
+   "projection": {
+    "mean": 1.7828504878307285,
+    "error": 0.05388354265153359
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "K5o",
+   "opponents": 5,
+   "line": "calledRaise",
+   "place": "middle",
+   "depth": 32,
+   "band": {
+    "from": 0,
+    "to": 0.25
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 5,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.49756351020572953,
+    "error": 0.06129606624679547
+   },
+   "stored": 0.523499995470047,
+   "projection": {
+    "mean": 0.43966287047002045,
+    "error": 0.04986865972813682
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "Q6o",
+   "opponents": 5,
+   "line": "calledRaise",
+   "place": "middle",
+   "depth": 8,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 5,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.41508375595511215,
+    "error": 0.020832643794663583
+   },
+   "stored": 0.41050000488758087,
+   "projection": {
+    "mean": 0.39992925748097274,
+    "error": 0.01524354579976382
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "98o",
+   "opponents": 7,
+   "line": "reraised",
+   "place": "first",
+   "depth": 8,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 7,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.5448097707789098,
+    "error": 0.03851932559951958
+   },
+   "stored": 0.4364999830722809,
+   "projection": {
+    "mean": 0.3942264285098996,
+    "error": 0.025888197047966823
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "J2o",
+   "opponents": 7,
+   "line": "raisedAndCalled",
+   "place": "middle",
+   "depth": 2,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 7,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.06470281057087998,
+    "error": 0.011649553128026758
+   },
+   "stored": 0.12150000222027302,
+   "projection": {
+    "mean": 0.066964342132222,
+    "error": 0.00847110971192969
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "J6s",
+   "opponents": 5,
+   "line": "reraised",
+   "place": "last",
+   "depth": 32,
+   "band": {
+    "from": 0,
+    "to": 0.25
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 5,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.39853810968985093,
+    "error": 0.08922535650250048
+   },
+   "stored": 0.43400000035762787,
+   "projection": {
+    "mean": 0.6123693021347099,
+    "error": 0.06660761548756541
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "J9s",
+   "opponents": 7,
+   "line": "calledRaise",
+   "place": "last",
+   "depth": 16,
+   "band": {
+    "from": 0.25,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 7,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 1.6606751725807347,
+    "error": 0.06309962746085787
+   },
+   "stored": 1.981000006198883,
+   "projection": {
+    "mean": 1.6287275050498975,
+    "error": 0.04427504094748548
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "43s",
+   "opponents": 7,
+   "line": "reraised",
+   "place": "first",
+   "depth": 2,
+   "band": {
+    "from": 0.25,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 7,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.17408350785834692,
+    "error": 0.0156428743962026
+   },
+   "stored": 0.1329999975860119,
+   "projection": {
+    "mean": 0.1537889529823507,
+    "error": 0.010770402542703313
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "96s",
+   "opponents": 7,
+   "line": "unraised",
+   "place": "middle",
+   "depth": 8,
+   "band": {
+    "from": 0.25,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 7,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.49488550080731875,
+    "error": 0.03456342297436292
+   },
+   "stored": 0.5875000059604645,
+   "projection": {
+    "mean": 0.5659910611849932,
+    "error": 0.029008047065891024
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "32s",
+   "opponents": 7,
+   "line": "unraised",
+   "place": "middle",
+   "depth": 1,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 7,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.1711517934870617,
+    "error": 0.008871097355093192
+   },
+   "stored": 0.20250000059604645,
+   "projection": {
+    "mean": 0.17173215291036256,
+    "error": 0.006256522561907027
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "KQs",
+   "opponents": 7,
+   "line": "raisedAndCalled",
+   "place": "last",
+   "depth": 32,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 7,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 4.439327710411206,
+    "error": 0.16186055240264843
+   },
+   "stored": 4.140499949455261,
+   "projection": {
+    "mean": 4.434706592009343,
+    "error": 0.1141691704282094
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "KK",
+   "opponents": 7,
+   "line": "reraised",
+   "place": "first",
+   "depth": 4,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 7,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 2.4950502895789675,
+    "error": 0.058364004344780215
+   },
+   "stored": 2.6480000019073486,
+   "projection": {
+    "mean": 2.4736508215747737,
+    "error": 0.03892026898361676
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "Q6o",
+   "opponents": 7,
+   "line": "calledRaise",
+   "place": "first",
+   "depth": 8,
+   "band": {
+    "from": 0.25,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 7,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.4840085976617243,
+    "error": 0.02995894646405301
+   },
+   "stored": 0.4584999978542328,
+   "projection": {
+    "mean": 0.46720379830959746,
+    "error": 0.02165282431882255
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "A8s",
+   "opponents": 5,
+   "line": "unraised",
+   "place": "first",
+   "depth": 8,
+   "band": {
+    "from": 0.25,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 5,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 1.2424399743845636,
+    "error": 0.037414632208669266
+   },
+   "stored": 1.040499985218048,
+   "projection": {
+    "mean": 1.2173945747379116,
+    "error": 0.02623815070331632
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "KQs",
+   "opponents": 7,
+   "line": "calledReraise",
+   "place": "first",
+   "depth": 32,
+   "band": {
+    "from": 0.5,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 7,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 1.5205360044447864,
+    "error": 0.06973566728618487
+   },
+   "stored": 1.6514999866485596,
+   "projection": {
+    "mean": 1.5973859429926942,
+    "error": 0.05118028674519138
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "Q2s",
+   "opponents": 7,
+   "line": "calledRaise",
+   "place": "last",
+   "depth": 2,
+   "band": {
+    "from": 0.25,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 7,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.39676306215070783,
+    "error": 0.016010975479258102
+   },
+   "stored": 0.4519999921321869,
+   "projection": {
+    "mean": 0.3922996985283993,
+    "error": 0.010992530020694462
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "K9s",
+   "opponents": 7,
+   "line": "raisedAndCalled",
+   "place": "last",
+   "depth": 16,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 7,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 1.5826783737880943,
+    "error": 0.0787431804650003
+   },
+   "stored": 1.8295000195503235,
+   "projection": {
+    "mean": 1.8608566826303907,
+    "error": 0.05205749987378302
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "62o",
+   "opponents": 7,
+   "line": "reraised",
+   "place": "first",
+   "depth": 32,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 7,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.41917465372085055,
+    "error": 0.05514300032763904
+   },
+   "stored": 0.05650000274181366,
+   "projection": {
+    "mean": 0.25247045776746413,
+    "error": 0.04016424954551487
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "Q6o",
+   "opponents": 7,
+   "line": "reraised",
+   "place": "last",
+   "depth": 8,
+   "band": {
+    "from": 0,
+    "to": 0.25
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 7,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.12924635552485272,
+    "error": 0.0389719214323174
+   },
+   "stored": 0.17800000682473183,
+   "projection": {
+    "mean": 0.14102788091509716,
+    "error": 0.027021016517580872
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "86o",
+   "opponents": 7,
+   "line": "reraised",
+   "place": "first",
+   "depth": 4,
+   "band": {
+    "from": 0,
+    "to": 0.25
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 7,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": -0.34800933283630775,
+    "error": 0.02940168433596977
+   },
+   "stored": -0.3279999941587448,
+   "projection": {
+    "mean": -0.33414357365861663,
+    "error": 0.020613404967953462
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "63o",
+   "opponents": 7,
+   "line": "reraised",
+   "place": "first",
+   "depth": 2,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 7,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.017878555580484075,
+    "error": 0.010813470443454855
+   },
+   "stored": 0.001500000071246177,
+   "projection": {
+    "mean": 0.012416440885506804,
+    "error": 0.0074076318761501616
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "54s",
+   "opponents": 5,
+   "line": "reraised",
+   "place": "middle",
+   "depth": 1,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 5,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.1467729825225573,
+    "error": 0.010057415908625075
+   },
+   "stored": 0.09650000371038914,
+   "projection": {
+    "mean": 0.10700545968741698,
+    "error": 0.008557669908365673
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "22",
+   "opponents": 5,
+   "line": "calledReraise",
+   "place": "first",
+   "depth": 1,
+   "band": {
+    "from": 0.05,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 5,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.32352654820007515,
+    "error": 0.008620629258951866
+   },
+   "stored": 0.3344999998807907,
+   "projection": {
+    "mean": 0.3316083580238751,
+    "error": 0.006013417971930132
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "T8o",
+   "opponents": 5,
+   "line": "calledReraise",
+   "place": "last",
+   "depth": 8,
+   "band": {
+    "from": 0,
+    "to": 0.25
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 5,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.3507114061146919,
+    "error": 0.02604224629015514
+   },
+   "stored": 0.3060000091791153,
+   "projection": {
+    "mean": 0.37566053844027736,
+    "error": 0.01934860474359687
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "AJs",
+   "opponents": 5,
+   "line": "reraised",
+   "place": "first",
+   "depth": 8,
+   "band": {
+    "from": 0,
+    "to": 0.25
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 5,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.6959372531903683,
+    "error": 0.06028545837715117
+   },
+   "stored": 0.843999981880188,
+   "projection": {
+    "mean": 0.787156919405899,
+    "error": 0.04124840576475883
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "32o",
+   "opponents": 5,
+   "line": "reraised",
+   "place": "middle",
+   "depth": 1,
+   "band": {
+    "from": 0.25,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 5,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.003730082465032332,
+    "error": 0.00741110170395592
+   },
+   "stored": -0.14549999870359898,
+   "projection": {
+    "mean": -0.14188437597587938,
+    "error": 0.006398647667923051
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "Q7s",
+   "opponents": 5,
+   "line": "calledRaise",
+   "place": "middle",
+   "depth": 8,
+   "band": {
+    "from": 0.12,
+    "to": 1
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 5,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.6395981773939596,
+    "error": 0.029862879412278342
+   },
+   "stored": 0.6660000085830688,
+   "projection": {
+    "mean": 0.6183362908875739,
+    "error": 0.019699488535019957
+   }
+  },
+  {
+   "kind": "between",
+   "hand": "A9o",
+   "opponents": 5,
+   "line": "calledReraise",
+   "place": "last",
+   "depth": 4,
+   "band": {
+    "from": 0.12,
+    "to": 0.5
+   },
+   "levels": {
+    "foldsALot": 0,
+    "default": 5,
+    "paysOff": 0
+   },
+   "direct": {
+    "mean": 0.31726607356930997,
+    "error": 0.014937814173896967
+   },
+   "stored": 0.2919999957084656,
+   "projection": {
+    "mean": 0.30895188655948363,
+    "error": 0.0104541042093285
+   }
+  }
  ]
 }

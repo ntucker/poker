@@ -21,8 +21,7 @@ import {
   OPPONENT_HABITS,
   opponentPolicy,
   POSITIONS,
-  REFERENCE_CUTS,
-  REFERENCE_PROFILE,
+  cutsOf,
   valueAgainstRange,
   type Line,
   type Position,
@@ -50,6 +49,7 @@ import {
   trainPolicies,
   type TrainedPolicy,
 } from './afterFlopModel';
+import { readCalibration } from './profileModel';
 
 const OUT = join(__dirname, '../src/opponents/math');
 const SAMPLE = 'AA KK QQ TT 77 44 22 AKs AKo AQo AJs KQs QJs JTs T9s 87s 65s A5s K9o QJo J8o 72o';
@@ -64,6 +64,7 @@ const orders = JSON.parse(readFileSync(join(OUT, 'orders.json'), 'utf8')) as {
   orders: Record<string, { order: string[] }>;
 };
 const order: HandOrder = orders.orders.default!.order.map(handOfKey);
+const { training } = readCalibration();
 const raiser = handWeights(order, { from: 0, to: RAISER });
 
 const f2 = (x: number) => x.toFixed(2);
@@ -213,17 +214,17 @@ function pastDeepest(deals: readonly DealCells[], policies: readonly TrainedPoli
 
 /** What moves when bets are 1/2 or 1 pot instead of 2/3. */
 function otherSizes(deals: readonly DealCells[]) {
-  const shipped = orderScores(deals, trainPolicies(deals, order, REFERENCE_PROFILE)).default;
+  const shipped = orderScores(deals, trainPolicies(deals, order, training)).default;
   const rows: string[][] = [];
   for (const bet of [0.5, 1]) {
     const sizes: BetSizes = { bet, raiseTimes: 3 };
-    const policies = trainPolicies(deals, order, REFERENCE_PROFILE, sizes);
+    const policies = trainPolicies(deals, order, training, sizes);
     const score = orderScores(deals, policies, sizes).default;
     const moved = orderBy(score);
     const largest = Math.max(...HANDS.map((_, h) => Math.abs(score[h]! - shipped[h]!)));
     rows.push([
       `${bet} pot`,
-      String(crossing(order, moved, REFERENCE_CUTS)),
+      String(crossing(order, moved, cutsOf(training))),
       largest.toFixed(3),
       sample
         .slice(0, 8)
@@ -234,7 +235,7 @@ function otherSizes(deals: readonly DealCells[]) {
   return table(
     [
       'Bet size',
-      'Hands crossing a reference cut of the default order',
+      'Hands crossing a calibrated cut of the default order',
       'Largest change in an order score (pots)',
       'Order scores, 2/3 pot → this size',
     ],
@@ -428,7 +429,7 @@ function fileSizes() {
 
 async function main() {
   const deals = await loadDeals();
-  const policies = trainPolicies(deals, order, REFERENCE_PROFILE);
+  const policies = trainPolicies(deals, order, training);
   const sections: [string, string][] = [
     ['Value per flop pot (default opponent)', sampleValues()],
     ['Opponent policies', opponentPolicies()],

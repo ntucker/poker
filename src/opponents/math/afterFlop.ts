@@ -4,7 +4,7 @@
  * `scripts/orders.ts` play the game (`game.ts`) with them; every number below is an input of the
  * tables, so each one is part of their fingerprint.
  */
-import { handIndex, handOfKey, HANDS, type Hand } from '../../hands/cards';
+import { handIndex, handKey, handOfKey, HANDS, type Hand } from '../../hands/cards';
 import { pairWeight, type Band } from '../range';
 import { headsUpShare } from '../../hands/math/headsUp';
 import winShare from '../../hands/math/win-share.json';
@@ -13,7 +13,7 @@ import { policyOf, type Habits, type Policy } from './policy';
 import { CLASS_CUTS, DRAW_CLASS, DRAW_OUTS, strengthName } from './strength';
 
 /** Raise this when the generators change what they compute, so stale tables fail their test. */
-export const AFTER_FLOP_VERSION = 2;
+export const AFTER_FLOP_VERSION = 6;
 
 /**
  * Chips behind at the flop, in flop pots, where the tables store values (part 3, "Stack depth").
@@ -49,15 +49,26 @@ export type AfterFlopLevel = (typeof AFTER_FLOP_LEVELS)[number];
 export interface ReferenceProfile {
   readonly plays: number;
   readonly raises: number;
-  readonly continues: number;
+  /**
+   * The band a seat that had not acted calls an open with (re-raises taken out): the points of
+   * the order holding 10% and 90% of those calls' weight, like `othersCallFrom`.
+   */
+  readonly callsFrom: number;
+  readonly callsTo: number;
   readonly reraises: number;
   readonly callsReraise: number;
+  /**
+   * The band a seat other than the opener calls a re-raise with: below the re-raises when it
+   * called the open first, or any strong hand when it had not acted yet (there are no 4-bets).
+   */
+  readonly othersCallFrom: number;
+  readonly othersCallTo: number;
 }
 
 /**
- * The fixed reference profile the player's policy and the hand orders are trained against
- * (part 3, "Which piece makes which table"): the published 37% played and 6% raised taken as
- * settings, not calibrated.
+ * Piece B's training ranges: the published 37% played and 6% raised taken as settings. The
+ * shipped data trains on the calibrated default's instead (`calibration.json`, `training`); this
+ * stays as the reference that tests and reports compare against.
  */
 export const REFERENCE_PROFILE: ReferenceProfile = {
   /** `plays`: hands put in when nobody raised. */
@@ -65,15 +76,20 @@ export const REFERENCE_PROFILE: ReferenceProfile = {
   /** `raises`: hands raised when nobody raised. */
   raises: 0.06,
   /** Hands that continue facing a raise, at the default continue rule (part 1). */
-  continues: 0.2,
+  /** Piece B cut callers of an open below the re-raises, at the share that continues. */
+  callsFrom: 0.008,
+  callsTo: 0.2,
   /** Hands that re-raise: `reraises` 4% of the 20% that continue. */
   reraises: 0.008,
-  /** Hands that call a re-raise: the top half of the raising range, below the re-raisers. */
+  /** Hands an opener calls a re-raise with: the top of its raising range (no 4-bets). */
   callsReraise: 0.03,
+  /** Piece B gave every caller of a re-raise one band: below the re-raises, to `callsReraise`. */
+  othersCallFrom: 0.008,
+  othersCallTo: 0.03,
 };
 
-/** The reference profile's shares as cuts of a hand order: every range edge it makes. */
-export const REFERENCE_CUTS = Object.values(REFERENCE_PROFILE);
+/** A profile's shares as cuts of a hand order: every range edge it makes. */
+export const cutsOf = (profile: ReferenceProfile): number[] => Object.values(profile);
 
 /**
  * The player's and the opponent's ranges on each line, from `profile`, with the player in
@@ -87,12 +103,14 @@ export function referenceRanges(
   profile: ReferenceProfile,
   position: Position,
 ): { readonly player: Band; readonly opponent: Band } {
-  const { plays, raises, continues, reraises, callsReraise } = profile;
+  const { plays, raises, callsFrom, callsTo, reraises, callsReraise } = profile;
   const limps = { from: raises, to: plays };
   const opens = { from: 0, to: raises };
-  const calls = { from: reraises, to: continues };
+  const calls = { from: callsFrom, to: callsTo };
   const reraise = { from: 0, to: reraises };
-  const callsIt = { from: reraises, to: callsReraise };
+  // Another seat re-raised, so the opener's calling range keeps its top hands: with no 4-bets
+  // in the model, an opener calls a re-raise with AA too.
+  const callsIt = { from: 0, to: callsReraise };
   const checks = { from: raises, to: 1 };
   switch (line) {
     case 'unraised':
@@ -120,35 +138,71 @@ export function opponentsBefore(place: Place, opponents: number): number {
   return place === 'last' ? opponents : Math.floor(opponents / 2);
 }
 
+/** Who holds what in a multiway spot: the player's band and each opponent's, in acting order. */
+export interface Seating {
+  /** How often the line is played with this seating. */
+  readonly share: number;
+  readonly player: Band;
+  readonly opponents: readonly Band[];
+}
+
 /**
- * The player's and each opponent's range on `line` with `opponents` opponents, the opponents in
- * acting order, as `referenceRanges` gives them heads-up. When nobody raised, the seat acting
- * first after the flop is the big blind, holding every hand it did not raise, and the rest
- * limped. When the player called a raise or a re-raise, the raiser is the opponent acting last;
- * the other opponents called it, as the player did.
+ * The seatings of `line` with `opponents` opponents, as `referenceRanges` gives them heads-up.
+ * When nobody raised, the seat acting first after the flop is the big blind, holding every hand
+ * it did not raise, and the rest limped. When the player called a raise, the raiser is the
+ * opponent acting last and the other opponents called it, as the player did.
+ *
+ * After a re-raise, one seat is the opener, holding the top of its raising range (no 4-bets), and
+ * the rest called the re-raise without opening (`othersCallFrom` to `othersCallTo`). The line does
+ * not say where the opener sits after the flop, so each seat that could have opened is the opener
+ * as often: every opponent when the player re-raised; when the player called the re-raise, the
+ * re-raiser acts last and each caller, the player included, is the opener as often.
  */
-export function multiwayReferenceRanges(
+export function multiwaySeatings(
   line: Line,
   profile: ReferenceProfile,
   place: Place,
   opponents: number,
-): { readonly player: Band; readonly opponents: readonly Band[] } {
+): readonly Seating[] {
   const callers = referenceRanges(line, profile, 'outOfPosition');
+  const others = { from: profile.othersCallFrom, to: profile.othersCallTo };
+  const only = (player: Band, seats: readonly Band[]) => [{ share: 1, player, opponents: seats }];
+  /** For each of `slots` seats, the seats with that one holding `opener` and the rest `others`. */
+  const openerIn = (slots: number, opener: Band) =>
+    Array.from({ length: slots }, (_, slot) =>
+      Array.from({ length: slots }, (_, i) => (i === slot ? opener : others)),
+    );
   switch (line) {
     case 'unraised': {
       const { player: checks, opponent: limps } = callers;
-      if (place === 'first') return { player: checks, opponents: Array(opponents).fill(limps) };
-      return { player: limps, opponents: [checks, ...Array(opponents - 1).fill(limps)] };
+      if (place === 'first') return only(checks, Array(opponents).fill(limps));
+      return only(limps, [checks, ...Array(opponents - 1).fill(limps)]);
     }
     case 'raisedAndCalled':
-    case 'reraised':
-      return { player: callers.player, opponents: Array(opponents).fill(callers.opponent) };
+      return only(callers.player, Array(opponents).fill(callers.opponent));
     case 'calledRaise':
-    case 'calledReraise':
-      return {
+      return only(callers.player, [...Array(opponents - 1).fill(callers.player), callers.opponent]);
+    case 'reraised':
+      return openerIn(opponents, callers.opponent).map((seats) => ({
+        share: 1 / opponents,
         player: callers.player,
-        opponents: [...Array(opponents - 1).fill(callers.player), callers.opponent],
-      };
+        opponents: seats,
+      }));
+    case 'calledReraise': {
+      const { player: opener, opponent: reraiser } = callers;
+      return [
+        {
+          share: 1 / opponents,
+          player: opener,
+          opponents: [...Array(opponents - 1).fill(others), reraiser],
+        },
+        ...openerIn(opponents - 1, opener).map((seats) => ({
+          share: 1 / opponents,
+          player: others,
+          opponents: [...seats, reraiser],
+        })),
+      ];
+    }
   }
 }
 
@@ -225,9 +279,13 @@ export function opponentPolicy(level: AfterFlopLevel): Policy {
  */
 export const DEALS = { tries: 4, seed: 20261217, shards: 16 } as const;
 
-/** What the dealt cells depend on: the deals cache is keyed by its fingerprint. */
+/**
+ * What the dealt cells depend on: the deals cache is keyed by its fingerprint. Every generated
+ * file indexes hands by their place in `HANDS`, so that order is an input too.
+ */
 export const DEAL_INPUTS = {
   version: AFTER_FLOP_VERSION,
+  hands: HANDS.map(handKey),
   classCuts: CLASS_CUTS,
   drawOuts: DRAW_OUTS,
   drawClass: DRAW_CLASS,
@@ -427,18 +485,18 @@ export function startPolicy(name: keyof typeof TRAINING_STARTS): Policy {
 }
 
 /**
- * The hand orders (part 1) are always trained on `REFERENCE_PROFILE`, never a calibrated
- * profile, so calibrating later leaves them alone. Evaluating a hand against a random hand picks
- * no range from an order, but training the player's policy does, so the orders are a fixed
- * point found in rounds: the first round's ranges come from the all-in share against one random
- * hand (win-share.json, fingerprinted under `firstRanges`); each later round uses the default
- * order the round before it found, until no hand crosses a reference cut or `rounds` runs out.
+ * Every input of the hand orders (part 1), trained on the ranges of `profile`: the calibrated
+ * default's, so the orders and the calibration are solved together (`scripts/opponents.ts`). Evaluating a hand against a random hand picks no range from an
+ * order, but training the player's policy does, so the orders are a fixed point found in
+ * rounds: the first round's ranges come from the all-in share against one random hand
+ * (win-share.json, fingerprinted under `firstRanges`); each later round uses the default order
+ * the round before it found, until no hand crosses a cut of `profile` or `rounds` runs out.
  */
-export const ORDERS_INPUTS = {
+export const ordersInputs = (profile: ReferenceProfile) => ({
   ...GAME_INPUTS,
-  reference: REFERENCE_PROFILE,
+  reference: profile,
   starts: TRAINING_STARTS,
   orderDepth: ORDER_DEPTH,
   orderLine: ORDER_LINE,
   orders: { firstRanges: fingerprint(winShare.hands), rounds: 8 },
-};
+});
