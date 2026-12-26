@@ -288,6 +288,25 @@ export function answeringSeatOf(
 }
 
 /**
+ * How the one seat standing for every seat of kind `seat` answers an open to `size`: the range it
+ * holds before acting (`from`, a weight per hand) and its answer chances per hand, with `opens`
+ * the calls table that prices the open it faces.
+ */
+export function presentedAnswer(
+  profile: Profile,
+  opens: CallsTable,
+  seat: AnsweringSeat,
+  size: number,
+) {
+  // One presented range stands for every limper, so it takes the first seat's limps (MOST_BEHIND
+  // players behind it): later seats limp wider only when `positional` is above 0.
+  const from = seat.range === 'fresh' ? ALL_HANDS : limpedRange(profile, MOST_BEHIND);
+  const open: Presented = { action: 'open', behind: seat.raiserBehind };
+  const spot = answeringSpot(seat, size);
+  return { from, ...answerTo(profile, opens, open, spot, from, spot.behind > 0) };
+}
+
+/**
  * The range a seat of kind `seat` re-raises an open to `size` with, as a weight per hand (the
  * form `pairWeight` reads), with `opens` the calls table that prices the open it faces.
  */
@@ -297,12 +316,8 @@ export function reraiseRange(
   seat: AnsweringSeat,
   size: number,
 ): PerHand {
-  // One presented range stands for every limper, so it takes the first seat's limps (MOST_BEHIND
-  // players behind it): later seats limp wider only when `positional` is above 0.
-  const from = seat.range === 'fresh' ? ALL_HANDS : limpedRange(profile, MOST_BEHIND);
-  const open: Presented = { action: 'open', behind: seat.raiserBehind };
-  const spot = answeringSpot(seat, size);
-  return weighted(answerTo(profile, opens, open, spot, from, spot.behind > 0).raise, from);
+  const { from, raise } = presentedAnswer(profile, opens, seat, size);
+  return weighted(raise, from);
 }
 
 /**

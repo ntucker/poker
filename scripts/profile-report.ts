@@ -22,12 +22,11 @@ import {
   ANSWERING_SEATS,
   answeringSpot,
   answeringSeatOf,
-  answerTo,
   continuesAgainst,
-  limpedRange,
   positionAgainst,
   OPEN_SIZES,
   PRESENTED_STACK,
+  presentedAnswer,
   reraiseRange,
   type AnsweringSeat,
   type CallsTable,
@@ -168,10 +167,7 @@ function continueSection(calls: CallsTable): string[] {
 }
 
 function answerShares(profile: Profile, calls: CallsTable, seat: AnsweringSeat, size: number) {
-  const open = { action: 'open', behind: seat.raiserBehind } as const;
-  const spot = answeringSpot(seat, size);
-  const from = seat.range === 'fresh' ? ALL_HANDS : limpedRange(profile, MOST_BEHIND);
-  const { raise, call } = answerTo(profile, calls, open, spot, from, spot.behind > 0);
+  const { from, raise, call } = presentedAnswer(profile, calls, seat, size);
   const range = shareOfHands(ALL_HANDS, from);
   return {
     continues: (shareOfHands(raise, from) + shareOfHands(call, from)) / range,
