@@ -746,7 +746,7 @@ and K♠K♦ and 7♠6♠ beat the player.
 
 ### Piece B
 
-- **B1. Cards come off in street order.** Q♠J♦ on K♥7♥2♣ 7♠ 2♥, facing 14 into 63: Call, 15.48% against
+- **B1. Cards come off in street order.** Q♠J♦ on K♥7♥2♣ 7♠ 2♥ against a uniform range and the default policy: a called 2/3-pot flop bet with raising open at half trust, a checked turn, then 14 all-in into 63 on the river, the opponent's turn check and river bet at zero trust. Call, 15.48% against
   the 15.39% needed. Starting with the whole final board removed changes the average rates that
   half-trusted earlier actions mix with, and gives 15.22%, Fold. Live play and a reload give the
   same range, and a blocked holding has zero weight at every trust.
@@ -760,7 +760,7 @@ and K♠K♦ and 7♠6♠ beat the player.
 
 ### Piece C: unknown inputs
 
-- **C1. Can you cover the bet?** (reload) C5's river with the player 24 behind: bets of 24 and 48 both
+- **C1. Can you cover the bet?** (reload) C7's river (32 in the pot, 100 behind the bettor, its starting range, full trust) with the player 24 behind: bets of 24 and 48 both
   cost 24 at a price of 56/24, nearest the 2.5 step, and give Call at +1.355 and −1.113. The covered
   reading alone calls across the step. Test both answers at the exact price and at the step, with the
   player still to act. Control: the readings agree and nothing extra is asked.
@@ -800,7 +800,7 @@ and K♠K♦ and 7♠6♠ beat the player.
   No: 20 and 24 left to call both save the 2.5 step and give Call at +0.598 and Fold at −1.113.
 - **C9. The bettor's own stack.** C1 with 24 left to call and 32 announced: a bettor with 100 behind at
   the start of the river gives Call at +0.556, and one with 60 gives Fold at −1.692.
-- **C10. The saved amount beats an older link.** (reload) A link saved at 24, reopened after the
+- **C10. The saved amount beats an older link.** (reload) In C1, a link saved at 24, reopened after the
   correction to 48 at the same revision, keeps 48 and Fold.
 - **C11. The amount before the seat.** (reload) The 4♠3♠ river, 32 in the pot, two possible bettors
   holding 36% and 31% Q♠J♦ and otherwise K♠K♦, the bet ignored as evidence.
@@ -829,7 +829,7 @@ and K♠K♦ and 7♠6♠ beat the player.
     win share a raise to 10 calls at +1.40 and one to 15 folds at −1.60, so the amount is asked.
 - **C16. A corrected card keeps its slot.** (reload) A♣A♦ against 50.7% K♠K♦ and 49.3% 9♥8♥, a flop bet
   called on K♥7♥2♣, the turn 4♦, then 2♣ corrected to 2♥. Facing a river raise, Call is +1.22 with the
-  slot kept and −1.16 with the card appended. The range and chip match clean entry.
+  slot kept and −1.16 with the card appended. The range and chip match clean entry. Amounts: [review](https://github.com/ntucker/poker/pull/34#issuecomment-8060741527).
 - **C17. A setting for an unknown bettor.** (reload) Three seats, the player on the button facing a
   two-thirds-pot bet (`pot=2.5`), values in pots; each possible bettor holds A8's range, bluff share
   10% now and 22% at the next setting. Both seats give Fold (Call −0.433, Raise −0.144). Changing seat
@@ -856,8 +856,7 @@ and K♠K♦ and 7♠6♠ beat the player.
   rate of 3% gives 13.07% and Fold at −7.29, and 12% gives 45.23% and Call at +4.28. Tapping the flip
   gives that chip with trust untouched. With zero trust in the open too, both give 75.45% and the
   flip goes away.
-- **C22. A trust change flips it.** (reload) C26's river Checks at full trust in the turn bet and Bets
-  10 all-in at half or zero, which no `bluffsBig` setting reaches. In C25's, at zero trust the bluff
+- **C22. A trust change flips it.** (reload) C25's hand and action order against 76% 9♣8♠ and 24% K♣K♦: a turn bet of 9 into 12, Big chances before risk of .06 and .40, full trust in the river check. It Checks at full trust in the turn bet (11.30 against 7.64 for betting 10) and Bets 10 all-in at half (19.85 against 19.11) or zero (29.39 against 25.22), which no `bluffsBig` setting reaches. At C25's 85/15, at zero trust the bluff
   line goes away while a trust change can still flip the chip back. The saved trust leaves the other
   actions' trust alone.
 - **C23. More than one change between settings.** Fold, then Call from 28.6%, then Raise from 34.3%: the
@@ -877,7 +876,7 @@ and K♠K♦ and 7♠6♠ beat the player.
   3.41 checking and calling, 2.46 betting 10) and Bets 10 at .18 (10.16, 13.86, 14.41), with no river
   bluff share. The line is offered, and goes away at zero trust in the turn bet.
 - **C27. Position matters on a row street.** A♠Q♦ on K♥7♥2♣4♦ facing a 2/3-pot turn bet: Raise is worth
-  +0.25 pots in position, and Fold is best out of position. Also test, from the same link, Yes and No
+  +0.25 pots in position, and Fold is best out of position (range and depth: [review](https://github.com/ntucker/poker/pull/34#issuecomment-8059175124)). Also test, from the same link, Yes and No
   to "Only you two left?"; an unknown bettor with seats that agree and that differ; and a two-seat
   table with neither `twoLeft` nor `bettor` in the link, which asks neither question.
 
@@ -887,7 +886,7 @@ and K♠K♦ and 7♠6♠ beat the player.
   the player on the button with 4 behind and the others 24; seat 1 bets 8 and seat 2 calls. Main
   prices the Big bet at 4 and says Fold, since nine outs need 37/9. The player can win only 12 + 4 +
   4, a price of 5: Call. Every Big bet here is over 6, so recorded stacks settle it with the slider
-  unset. Control: 24, 6 and 24 behind, where only a raise would split the pot, keeps main's answer.
+  unset. Control: D2's hand, where only a raise would split the pot, keeps main's answer.
 - **C29. All-in on the flop sees two cards.** 9♥8♥ on K♥7♥2♣, 12 in the middle, 6, 24 and 24 behind; seat 1
   bets 8 and seat 2 calls. The price is 24 ÷ 6 = 4: Fold on one card, Call on both. Test with no
   slider entry, with 4 set, and with the stack unknown.
